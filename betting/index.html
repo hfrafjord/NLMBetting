@@ -103,7 +103,7 @@ label.f{display:grid;gap:4px;font-size:14px;color:var(--mut)}
   <div class="me"><div id="konto"></div>
     <div class="pill"><small>Saldo</small><b id="bal">–</b></div><div class="pill"><small>I markeder</small><b id="inv" style="color:inherit">–</b></div></div>
 </div></header>
-<nav aria-label="Faner"><a href="#marked">Markeder</a><a href="#tavle">Poengtavle</a><a href="#poeng">Poeng</a><a href="#jury">Jury</a><a href="#om">Slik virker det</a></nav>
+<nav aria-label="Faner"><a href="#marked">Markeder</a><a href="#tavle">Poengtavle</a><a href="#poeng">Poeng</a><a href="#jury" id="jurylink" hidden>Jury</a><a href="#om">Slik virker det</a></nav>
 <main><div class="wrap">
   <p id="status">Laster…</p>
   <section data-v="marked"><h2>Hva tror gjengen?</h2><p class="lead">Prisen på Ja er gjengens samlede sannsynlighet. Kjøp Ja hvis du tror den er for lav, Nei hvis den er for høy. En riktig andel betaler 1 poeng. Bare fiktive poeng.</p>
@@ -253,6 +253,8 @@ function marketView(st,me){const m=S.markets.find(x=>x.id===S.mid),v=$('#mview')
 function render(){
   const aid=document.activeElement&&document.activeElement.id;
   const u=NLM.user();S.me=u?u.id:'';S.isJury=!!(u&&S.jury.has(u.id));
+  $('#jurylink').hidden=!S.isJury;
+  if(S.view==='jury'&&S.ready&&!S.isJury){location.hash='#marked';return}
   const st=stats(),me=st.get(S.me);
   $('#bal').textContent=me?f1(me.cash):'–';$('#inv').textContent=me?f1(me.val):'–';
   const ms=S.markets.filter(m=>S.filt==='all'||(S.filt==='open')===(m.status==='open')).sort((a,b)=>vol(b)-vol(a)||b.at-a.at);
