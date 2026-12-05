@@ -323,3 +323,6 @@ do $$ declare f text; begin
   end loop;
 end $$;
 grant select on public.players, public.jury, public.scores, public.markets, public.trades, public.awards, public.claims, public.highscores to anon, authenticated;
+
+-- Be API-et lese inn de nye funksjonene med en gang
+notify pgrst, 'reload schema';
