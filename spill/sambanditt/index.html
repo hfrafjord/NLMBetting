@@ -204,7 +204,7 @@ g.sparks.forEach(s=>draw(W.spark,M.ch(M.T(s.x,s.y,s.z),M.RY(s.l*5),M.S(Math.max(
 if(g.done){const k=Math.min(1,g.done/3);draw(W.glow,M.ch(M.T(g.x,2,g.z),M.S(2+k*30)),{e:1,a:k*0.6})}
 gl.depthMask(true);gl.disable(gl.BLEND)}
 /* ---------- loop ---------- */
-let last=performance.now();function loop(now){const dt=Math.min(0.05,(now-last)/1000);last=now;if(active){if(running)update(dt);render()}requestAnimationFrame(loop)}
+let last=performance.now();function loop(now){const dt=Math.min(0.05,(now-last)/1000);last=now;if(active){if(running&&!window.__paused)update(dt);render()}requestAnimationFrame(loop)}
 function start(){audio();newGame();running=true;hud.classList.remove('hidden');near.classList.remove('hidden');touch.classList.add('on');flash('Pløy!',0);camE=[0,8,-14];camT=[0,1,4]}
 function init(){if(inited)return true;gl=cv.getContext('webgl',{antialias:true,alpha:false});if(!gl)return false;initGL();buildWorld();newGame();inited=true;requestAnimationFrame(loop);return true}
 function stop(){active=false;running=false;cv.classList.add('hidden');hud.classList.add('hidden');near.classList.add('hidden');touch.classList.remove('on');msgEl.style.opacity=0}
@@ -689,7 +689,7 @@ const fall=(G.t*24)%30;[0,30].forEach(o=>draw(RAIN(),M.T(camE[0],camE[1]-15-fall
 // 2D overlay
 g2.setTransform(2,0,0,2,0,0);g2.clearRect(0,0,960,540);if(mini&&mini.draw2d)mini.draw2d(g2);
 for(const b of G.bubbles){const pp=proj([b.n.x,(b.n.lift||0)+2.75,b.n.z]);if(!pp)continue;g2.globalAlpha=Math.min(1,b.life);g2.font='600 15px Rubik,sans-serif';const w=Math.min(300,g2.measureText(b.text).width+24);g2.fillStyle='rgba(255,246,226,.95)';g2.beginPath();g2.roundRect(pp[0]-w/2,pp[1]-44,w,34,10);g2.fill();g2.beginPath();g2.moveTo(pp[0]-8,pp[1]-10);g2.lineTo(pp[0],pp[1]);g2.lineTo(pp[0]+8,pp[1]-10);g2.fill();g2.fillStyle='#3a2010';g2.textAlign='center';g2.fillText(b.text,pp[0],pp[1]-22,w-16);g2.globalAlpha=1}}
-let last=0;function loop(ts){const dt=Math.min(0.05,(ts-last)/1000||0.016);last=ts;if(active&&G){update(dt);if(G.mode==='interior'&&!G.dlgOpen&&!G.mini){G.menuT=(G.menuT||0)+dt;if(G.menuT>0.6){G.menuT=0;(S.name==='kloster'?klosterMenu:tavMenu)()}}else G.menuT=0;render(dt)}requestAnimationFrame(loop)}
+let last=0;function loop(ts){const dt=Math.min(0.05,(ts-last)/1000||0.016);last=ts;if(active&&G){if(window.__paused){render(0);requestAnimationFrame(loop);return}update(dt);if(G.mode==='interior'&&!G.dlgOpen&&!G.mini){G.menuT=(G.menuT||0)+dt;if(G.menuT>0.6){G.menuT=0;(S.name==='kloster'?klosterMenu:tavMenu)()}}else G.menuT=0;render(dt)}requestAnimationFrame(loop)}
 function init(box){if(inited)return true;mount(box);gl=LC.getContext('webgl',{antialias:true,alpha:false});if(!gl)return false;initGL();inited=true;requestAnimationFrame(loop);return true}
 function showAll(on){[LC,LM,UI.luUI].forEach(e=>e.classList.toggle('lu-hide',!on))}
 function stop(){active=false;rain(false);if(LC)showAll(false)}
@@ -1047,7 +1047,7 @@ g.fillStyle='#3a5a2a';g.beginPath();g.moveTo(0,H);g.lineTo(0,360);for(let x=0;x<
 g.fillStyle='#2a4a6a';g.fillRect(0,400,W,30);drawBedehus(700,330);drawCar(260+Math.sin(tick/40)*6,440,6)}
 /* ---------- loop ---------- */
 let lastT=performance.now(),acc=0;
-function loop(nw){acc+=Math.min(100,nw-lastT);lastT=nw;while(acc>=1000/60){step();acc-=1000/60}draw();requestAnimationFrame(loop)}
+function loop(nw){acc+=Math.min(100,nw-lastT);lastT=nw;while(acc>=1000/60){if(!window.__paused)step();acc-=1000/60}draw();requestAnimationFrame(loop)}
 function step(){tick++;if(scene==='drive')stepDrive();if(scene==='church')stepChurch();if(scene==='devil')stepDevil();if(scene==='plow')stepPlow();if(scene==='walk')stepWalk();if(scene==='build')stepBuild();pk={...keys};popups.forEach(p=>{p.life--;p.y-=0.8});popups=popups.filter(p=>p.life>0);if(shakeT>0)shakeT--}
 function draw(){g.save();if(shakeT)g.translate((Math.random()-0.5)*shakeT,(Math.random()-0.5)*shakeT);
 if(view==='drive'&&D)drawDrive();else if(view==='church'&&C)drawChurch();else if(view==='devil'&&V)drawDevil();else if(view==='plow')drawPlow();else if(view==='walk')drawWalk();else if(view==='build')drawBuild();else drawTitle();
@@ -1057,13 +1057,26 @@ menu();requestAnimationFrame(loop);
 </script>
 <script src="../../nlm/config.js"></script>
 <script src="../../nlm/nlm.js"></script>
-<script src="../../nlm/bar.js"></script>
 <script>window.__nlm=(game,score)=>{try{if(window.NLM&&NLM.user()&&typeof score==='number'&&isFinite(score))NLM.submitScore(game,Math.round(score))}catch(e){}};</script>
 <script>
 addEventListener('load',()=>{for(const k of Object.keys(window)){let o;try{o=window[k]}catch(e){continue}
  if(o===window||o===document)continue;
  if(o&&typeof o==='object'&&typeof o.start==='function'&&!o.__nlm){const st=o.start;
   o.start=function(cb,...a){return st.call(this,r=>{try{if(r)window.__nlm('sambanditt-'+k.toLowerCase(),r.score)}catch(e){}return cb&&cb(r)},...a)};o.__nlm=1}}});
+</script>
+<div id="sbpause" style="position:fixed;inset:0;z-index:2147483000;display:none;place-items:center;background:rgba(20,12,8,.72);font-family:Rubik,system-ui,sans-serif">
+<div role="dialog" aria-modal="true" aria-labelledby="sbph" style="background:#fff6e0;color:#3a2010;border-radius:16px;padding:28px 30px;min-width:min(320px,90vw);display:grid;gap:10px;box-shadow:0 12px 40px #0008;text-align:center">
+<h2 id="sbph" style="margin:0 0 6px;font-size:34px">Pause</h2>
+<button data-p="go" style="font:inherit;font-weight:700;font-size:17px;min-height:46px;border:0;border-radius:10px;background:#f2a93b;color:#3a2010;cursor:pointer">Fortsett</button>
+<button data-p="sb" style="font:inherit;font-weight:600;font-size:17px;min-height:46px;border:2px solid #d8c4a0;border-radius:10px;background:transparent;color:#3a2010;cursor:pointer">Sambanditt IV startside</button>
+<button data-p="home" style="font:inherit;font-weight:600;font-size:17px;min-height:46px;border:2px solid #d8c4a0;border-radius:10px;background:transparent;color:#3a2010;cursor:pointer">Tilbake til forsiden</button>
+<p style="margin:4px 0 0;font-size:14px;opacity:.75">Esc for å fortsette</p></div></div>
+<script>
+{const P=document.getElementById('sbpause');
+function setP(on){window.__paused=on;P.style.display=on?'grid':'none';if(on)P.querySelector('button').focus()}
+addEventListener('keydown',e=>{if(e.key!=='Escape')return;e.preventDefault();e.stopImmediatePropagation();setP(!window.__paused)},true);
+P.addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;const a=b.dataset.p;
+ if(a==='go')setP(false);else if(a==='sb')location.reload();else location.href='../../'});}
 </script>
 </body>
 </html>
