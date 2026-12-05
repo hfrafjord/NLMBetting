@@ -78,6 +78,12 @@ button.ghost{background:transparent;color:var(--ink);border:2px solid rgba(251,2
 .rbar.tele b{color:#ffd27a}.rbar.stun b{color:#8fd0c8}
 .ft{position:absolute;transform:translate(-50%,-50%);font-weight:800;font-size:22px;text-shadow:0 2px 8px #000;animation:ft 1s forwards}
 @keyframes ft{to{transform:translate(-50%,-160%);opacity:0}}
+.touchui #help,.touchui #keys2,.touchui #season,.touchui #log{display:none}
+.touchui #obj{top:8px;left:max(8px,env(safe-area-inset-left));width:300px;transform:scale(.62);transform-origin:top left}.touchui #tip{display:none}
+.touchui #mapbox{top:62px;right:max(8px,env(safe-area-inset-right));padding:4px}.touchui #map{width:120px;height:74px}.touchui #maplbl{display:none}
+.touchui #stats{left:50%;bottom:6px;transform:translateX(-50%) scale(.55);transform-origin:bottom center}
+.touchui #prompt{bottom:auto;top:64px;font-size:16px;min-width:0}.touchui #duel,.touchui #mate{bottom:auto;top:56px;width:min(60vw,420px)}
+.touchui .pk{display:none}.touchui .ov{overflow-y:auto}.touchui .touchnote{display:block!important}.touchui #start .keys{display:none}
 @media(max-width:760px){#help,#season,#keys2{display:none}#obj{width:220px}#obj li{font-size:15px}#map{width:150px;height:93px}#log{top:140px;width:180px}#stats{width:200px}}
 </style>
 <div id="app"></div>
@@ -162,6 +168,7 @@ button.ghost{background:transparent;color:var(--ink);border:2px solid rgba(251,2
       <b>V / M</b><span>fiskeblikk / kart over deteksjonene dine</span>
       <b>O</b><span>bli måka (eller spis måkebæsj)</span>
     </div>
+    <p class="touchnote" style="display:none">På mobil: styrespaken nede til venstre svømmer, knappene til høyre er opp, ned, bit og spurt. Dra på skjermen for å se deg rundt.</p>
     <button id="go" disabled>Laster …</button>
     <div class="note" id="loadnote">Henter terreng fra DTM10 og kartdata fra N50 …</div>
   </div>
@@ -1114,6 +1121,18 @@ addEventListener('keydown',e=>{if(['Space','ArrowUp','ArrowDown','ArrowLeft','Ar
 const pressedNow=new Set();addEventListener('keydown',e=>{if(!e.repeat)pressedNow.add(e.code)});
 addEventListener('keyup',e=>keys.delete(e.code));addEventListener('blur',()=>keys.clear());
 const k=(...c)=>c.some(x=>keys.has(x));
+/* Mobil: styrespak, knapper og pauseknapp (nlm/touch.js sender tastetrykk) */
+const touchPad=window.NLMTouch&&NLMTouch.pad({stick:{up:'KeyW',down:'KeyS',left:'KeyA',right:'KeyD'},
+  buttons:[{label:'Opp',code:'Space'},{label:'Bit',code:'KeyF'},{label:'Ned',code:'KeyC'},{label:'Spurt',code:'ShiftLeft'},{id:'R',label:'Smolt',code:'KeyR',title:'Smoltifiser (hold)'},{id:'G',label:'Gyte',code:'KeyG',title:'Gytedrakt (hold)'}],
+  extra:[{label:'Kart',code:'KeyM',title:'Deteksjonskart'},{label:'Blikk',code:'KeyV',title:'Fiskeblikk'},{label:'Måke',code:'KeyO',title:'Bli måka'}]});
+const touchPause=touchPad&&NLMTouch.pauseButton();
+if(touchPad){document.documentElement.classList.add('touchui');
+  let touchLook=null;renderer.domElement.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'&&!['intro','pause','dmap'].includes(state)){touchLook={id:e.pointerId,x:e.clientX,y:e.clientY};look.on=true}});
+  addEventListener('pointermove',e=>{if(touchLook&&e.pointerId===touchLook.id){look.yaw-=(e.clientX-touchLook.x)*.008;look.pitch=clamp(look.pitch-(e.clientY-touchLook.y)*.006,-1,1.2);touchLook.x=e.clientX;touchLook.y=e.clientY}});
+  const touchLookEnd=e=>{if(touchLook&&e.pointerId===touchLook.id){touchLook=null;look.on=false}};addEventListener('pointerup',touchLookEnd);addEventListener('pointercancel',touchLookEnd);
+  let touchVis='';setInterval(()=>{const play=['swim','hooked','tagging','gull'].includes(state);const v=play+'|'+state;
+    if(v!==touchVis){touchVis=v;touchPad.show(play);touchPause.hidden=!play}
+    if(play){touchPad.buttons.R.hidden=!(!P.smolt&&cm()>=SMOLT_CM);touchPad.buttons.G.hidden=!(seasonIdx()===2&&P.smolt&&P.spawnP<1)}},200)}
 $('go').onclick=()=>{$('start').style.display='none';initAudio();state='swim';
   toast('Vår i Moldelva','Du er en liten parr. Spis insektlarver og fluer, og bli klar for havet.',5500);setTimeout(()=>{$('help').style.opacity=0},30000)};
 $('again').onclick=()=>{$('dead').style.display='none';P.pos.copy(P.fjord&&seasonIdx()!==2?MOUTH:P.checkpoint);P.size=Math.max(SMIN,P.size*.93);P.hp=75;P.energy=70;P.speed=0;P.vy=0;P.sedate=0;P.air=false;
@@ -1464,10 +1483,12 @@ function frame(){requestAnimationFrame(frame);const dt=Math.min(clock.getDelta()
     $('extra').innerHTML='';if(P.hidden){const e=document.createElement('div');e.className='hid';e.textContent='Skjult i tareskogen';$('extra').appendChild(e)}if(P.lice>=1){const e=document.createElement('div');e.className='lus';e.textContent=`Lakselus: ${Math.floor(P.lice)}`;$('extra').appendChild(e)}
     $('tagline').textContent=P.tagged?`Sender ${P.tagId} · ${P.dets} deteksjoner`:'Ingen sender';$('tip').textContent=tipText(SAL,TOL);$('objh').textContent=`Mål – ${SEASONS[seasonIdx()].name.toLowerCase()}`;renderObj();drawMap()}}
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);if(state==='tagging')sizeTag();if(state==='dmap')drawDMap()});
-$('loadnote').textContent='Krever tastatur. Fungerer best på PC eller Mac.';$('go').disabled=false;$('go').textContent='Start';
+$('loadnote').textContent=touchPad?'Klar. Best med telefonen sidelengs.':'Krever tastatur, eller berøringsskjerm.';$('go').disabled=false;$('go').textContent='Start';
 frame();
 </script>
 <script src="../../nlm/config.js"></script>
 <script src="../../nlm/nlm.js"></script>
+<script src="../../nlm/touch.js"></script>
+<script>NLMTouch.rotateHint('Snu telefonen sidelengs for å spille Sjøørret.')</script>
 </body>
 </html>

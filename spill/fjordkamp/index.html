@@ -42,7 +42,12 @@ kbd{font:600 14px Rubik,sans-serif;background:#26365a;border-radius:6px;padding:
 @media (hover:none) and (pointer:coarse){.touch.on{display:flex}}
 @media (prefers-reduced-motion:reduce){button:active{transform:none}}
 </style>
-<style>/* plass til tilbakeknappen */body{padding-top:44px}</style>
+<style>/* plass til tilbakeknappen */body{padding-top:44px}
+/* Mobil på tvers: bare spillskjermen, fyller hele vinduet */
+@media (hover:none) and (pointer:coarse) and (orientation:landscape){body{padding:0;overflow:hidden;background:#000}.wrap{padding:0;max-width:none}.wrap>h1,.wrap>.sub,.info,.note{display:none}
+.cab{position:fixed;inset:0;border-radius:0;padding:0;background:#000;box-shadow:none;display:flex;align-items:center;justify-content:center}
+.screen{width:min(100vw,calc(100vh * 16 / 9));width:min(100vw,calc(100dvh * 16 / 9));border-radius:0}
+.touch{padding:8px max(8px,env(safe-area-inset-right)) 8px max(8px,env(safe-area-inset-left))}.menu h2{font-size:clamp(22px,6vh,40px)}.menu{gap:8px}}</style>
 </head>
 <body>
 <div class="wrap">
@@ -217,5 +222,7 @@ requestAnimationFrame(loop);
 <script src="../../nlm/config.js"></script>
 <script src="../../nlm/nlm.js"></script>
 <script src="../../nlm/bar.js"></script>
+<script src="../../nlm/touch.js"></script>
+<script>NLMTouch.pauseButton();NLMTouch.rotateHint('Snu telefonen sidelengs for å spille Fjordkamp.')</script>
 </body>
 </html>

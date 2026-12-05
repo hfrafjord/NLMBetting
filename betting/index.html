@@ -95,6 +95,9 @@ label.f{display:grid;gap:4px;font-size:14px;color:var(--mut)}
 @media(prefers-reduced-motion:reduce){#toast{transition:none}}
 @media(max-width:860px){.mv{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.fig{height:200px}.pill b{font-size:22px}.two{grid-template-columns:minmax(0,1fr)}}
+
+/* Mobil: innloggingsfeltene fyller bredden, 16px hindrer zoom på iPhone */
+@media(max-width:600px){.nlm-box input{flex:1 1 130px;font-size:16px;min-height:44px}.nlm-box button{min-height:44px}}
 </style>
 </head>
 <body>
