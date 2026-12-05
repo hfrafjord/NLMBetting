@@ -96,7 +96,7 @@ button.ghost{background:transparent;color:var(--ink);border:2px solid rgba(251,2
   <div id="extra"></div>
 </div>
 <div class="hud pnl" id="help">W/S fram og bak · A/D sving · Mellomrom opp · C ned · Shift spurt · F bit · Full fart + mellomrom ved overflaten = hopp</div>
-<div class="hud pnl" id="keys2">1–7 teleport · Esc pause · V fiskeblikk · M kart · midtknapp: se deg rundt · hold P: neste årstid</div>
+<div class="hud pnl" id="keys2">1–7 teleport · Esc pause · V fiskeblikk · M kart · midtknapp: se deg rundt · hold P: neste årstid · O: bli måka</div>
 <div class="hud" id="toast"></div>
 <div class="hud pnl" id="duel"><div class="dh"><span>Du</span><b id="dtitle">Duell!</b><span id="dmname">Rival</span></div>
   <div class="dbars"><div class="bar" id="dph"><i></i></div><div class="bar" id="dmh"><i></i></div></div>
@@ -159,6 +159,7 @@ button.ghost{background:transparent;color:var(--ink);border:2px solid rgba(251,2
       <b>R (hold)</b><span>smoltifiser når du er 12 cm</span>
       <b>G (hold)</b><span>gytedrakt om høsten</span>
       <b>V / M</b><span>fiskeblikk / kart over deteksjonene dine</span>
+      <b>O</b><span>bli måka (eller spis måkebæsj)</span>
     </div>
     <button id="go" disabled>Laster …</button>
     <div class="note" id="loadnote">Henter terreng fra DTM10 og kartdata fra N50 …</div>
@@ -170,7 +171,7 @@ button.ghost{background:transparent;color:var(--ink);border:2px solid rgba(251,2
   <div class="pm"><button id="presume">Fortsett</button><button class="ghost" id="pmap">Deteksjonskart</button><button class="ghost" id="pmute">Lyd: på</button><button class="ghost" id="phome" onclick="location.href='../../'">Tilbake til forsiden</button>
   <label class="ghost filebtn">Velg musikk til merkingen<input type="file" id="pmusic" accept="audio/*"></label><span class="note" id="pmname">Ingen fil valgt – spillet bruker sitt eget lydspor.</span>
   <button class="ghost" id="prestart">Start på nytt</button></div>
-  <div class="keys pk"><b>W / S</b><span>fram / bak</span><b>A / D</b><span>sving</span><b>Mellomrom / C</b><span>opp / ned</span><b>Shift</b><span>spurt</span><b>F</b><span>bit (i duell)</span><b>R (hold)</b><span>smoltifiser</span><b>G (hold)</b><span>gytedrakt</span><b>Midtknapp + mus</b><span>se deg rundt, hjulet zoomer</span><b>V</b><span>fiskeblikk</span><b>M</b><span>deteksjonskart</span><b>P (hold)</b><span>hopp til neste årstid</span></div>
+  <div class="keys pk"><b>W / S</b><span>fram / bak</span><b>A / D</b><span>sving</span><b>Mellomrom / C</b><span>opp / ned</span><b>Shift</b><span>spurt</span><b>F</b><span>bit (i duell)</span><b>R (hold)</b><span>smoltifiser</span><b>G (hold)</b><span>gytedrakt</span><b>Midtknapp + mus</b><span>se deg rundt, hjulet zoomer</span><b>V</b><span>fiskeblikk</span><b>M</b><span>deteksjonskart</span><b>P (hold)</b><span>hopp til neste årstid</span><b>O</b><span>bli måka i 30 s / tilbake</span></div>
   <div class="keys pk"><b>1</b><span>øverst i Moldelva</span><b>2</b><span>midten av Moldelva</span><b>3</b><span>fjæra</span><b>4</b><span>midten av Hjellbotn</span><b>5</b><span>Hjellosen</span><b>6</b><span>Beitstadsundet</span><b>7</b><span>Tørret</span></div>
 </div></div>
 <div class="ov" id="tagwrap"><canvas id="tagcv"></canvas></div>
@@ -257,6 +258,12 @@ const RI2=new Uint16Array(NN).fill(65535);
 const RIV=[{X:RX,Z:RZ,S:RS,W:RW,D:RD,C:RC,N:RN,M:MI,I:RI,id:1},{X:R2X,Z:R2Z,S:R2S,W:R2W,D:R2D,C:R2C,N:RN2,M:MI2,I:RI2,id:2}];
 // Hjellosen utvides
 {const hx=-418,hz=-106;for(let k=0;k<NN;k++){const x=X0+(k%NX)*CELL,z=Z0+Math.floor(k/NX)*CELL,d=Math.hypot((x-hx)/1.25,z-hz);if(d<40&&MK[k]!==2&&HG[k]/50<4.5+d*.05)MK[k]=2}}
+// høyeste elveflate i nærheten – bredden må alltid ligge over denne
+const RSMAX=new Float32Array(NN).fill(-1e9);
+for(const rv of RIV)for(let i=0;i<rv.N;i++){if(i>rv.M)break;const R_=rv.W[i]+16,ci=Math.round((rv.X[i]-X0)/CELL),cj=Math.round((rv.Z[i]-Z0)/CELL),rc=Math.ceil(R_/CELL);
+  for(let dj=-rc;dj<=rc;dj++)for(let di=-rc;di<=rc;di++){const ii=ci+di,jj=cj+dj;if(ii<0||jj<0||ii>=NX||jj>=NZ)continue;if(Math.hypot(di,dj)*CELL>R_)continue;const k=jj*NX+ii;if(rv.S[i]>RSMAX[k])RSMAX[k]=rv.S[i]}}
+function rsMax(x,z){let fx=clamp((x-X0)/CELL,0,NX-1.001),fz=clamp((z-Z0)/CELL,0,NZ-1.001);const i=fx|0,j=fz|0,u=fx-i,v=fz-j,k=j*NX+i,a=RSMAX[k],b=RSMAX[k+1],c=RSMAX[k+NX],d=RSMAX[k+NX+1];
+  if(a<-1e8||b<-1e8||c<-1e8||d<-1e8)return Math.max(a,b,c,d);return mix(mix(a,b,u),mix(c,d,u),v)}
 const RQ={ok:false,d:0,f:0,s:0,w:0,dep:0,cur:0,tx:0,tz:1,r:1,mouth:0};
 function riverQ(x,z){const c=cellOf(x,z);let found=false,score=1e9;
   for(const rv of RIV){const k=rv.I[c];if(k===65535)continue;const X=rv.X,Z=rv.Z;let best=1e9,bj=0,bt=0;const a=Math.max(0,k-10),b=Math.min(rv.N-2,k+10);
@@ -272,7 +279,8 @@ function probe(x,z,tide=TIDE){const g=ground(x,z),m=MK[cellOf(x,z)],r=riverQ(x,z
   if(r.ok){const d=r.d,s=r.s,w=r.w;
     if(d<w){const t=d/w,bed=s-r.dep*(1-t*t)+(fbm(x*.25,z*.25)-.5)*.5;h=g<0?Math.min(g,bed):bed;
       if(r.f<r.mouth+1){PR.river=true;PR.cur=r.cur;PR.tx=r.tx;PR.tz=r.tz;PR.s=s}}
-    else if(g>=0){const lift=mix(.4,1.3,ss(0,2.5,s));let hb=mix(s+lift+(d-w)*.3,g,ss(w+2,w+42,d));if(d<w+3)hb=Math.max(hb,s+lift*.8);h=hb}}
+    else if(g>=0){const lift=mix(.4,1.3,ss(0,2.5,s));let hb=mix(s+lift+(d-w)*.3,g,ss(w+2,w+42,d));if(d<w+3)hb=Math.max(hb,s+lift*.8);
+      const sm=rsMax(x,z);if(sm>-1e8)hb=Math.max(hb,sm+lift*.7-ss(w+12,w+26,d)*60);h=hb}}
   PR.h=h;
   if(PR.river)PR.w=Math.max(PR.s,tide);else if((m===2||m===1)&&h<tide)PR.w=tide;else PR.w=NaN;
   return PR}
@@ -549,11 +557,26 @@ function makeCod(s){const g=new THREE.Group();g.rotation.order='YXZ';const tex=n
   g.scale.setScalar(s*FS);scene.add(g);return{g,tail}}
 
 /* ================= Mat ================= */
-const larvaGeo=new THREE.CapsuleGeometry(.05,.22,2,5);larvaGeo.rotateX(Math.PI/2);
-const larvaMesh=new THREE.InstancedMesh(larvaGeo,new THREE.MeshLambertMaterial({color:0x7a5534,emissive:0x2a1408}),140);scene.add(larvaMesh);
+// døgnfluelarve: hode med antenner, bryst med vingeanlegg, leddet bakkropp, seks bein og tre haletråder
+const larvaGeo=(()=>{const b=GB(),A=0x6a5a32,Bc=0xb09a70;
+  for(let k=0;k<7;k++){const z=-.03-k*.05,r=.034-k*.0035;b.ell(0,0,z,r*1.35,r*.7,.03,k%2?0x5e4e2a:A,Bc,6,3)}
+  b.ell(0,.006,.075,.048,.028,.06,0x584826,0x9a8460,7,3);b.ell(-.03,.024,.05,.03,.009,.05,0x3a2e18,0x4a3a20,5,2);b.ell(.03,.024,.05,.03,.009,.05,0x3a2e18,0x4a3a20,5,2);
+  b.ell(0,0,.16,.038,.022,.036,0x4a3a1e,0x80704c,6,3);b.ell(-.026,.014,.175,.011,.011,.011,0x111111,0x111111,4,3);b.ell(.026,.014,.175,.011,.011,.011,0x111111,0x111111,4,3);
+  const an=CL(0x5a4a28),lg=CL(0x6e5e3a),tc=CL(0x8a7650);
+  for(const sd of[-1,1]){b.tri([sd*.012,.012,.19],[sd*.07,.035,.3],[sd*.017,.008,.196],an);
+    for(let l=0;l<3;l++){const z=.11-l*.035,ex=sd*(.1+l*.01),ez=z+.03-l*.035;b.tri([sd*.04,-.004,z],[ex,-.02,ez],[sd*.04,-.012,z-.014],lg);b.tri([ex,-.02,ez],[sd*(.135+l*.01),-.045,ez-.03],[ex,-.028,ez-.01],lg)}
+    for(let g_=0;g_<4;g_++){const z=-.06-g_*.05;b.tri([sd*.03,0,z],[sd*.058,.01,z-.012],[sd*.03,.004,z-.02],CL(0xc8b890))}}
+  for(const a of[-.35,0,.35])b.tri([0,.004,-.36],[Math.sin(a)*.09,.012,-.36-Math.cos(a)*.2],[.007,0,-.362],tc);
+  return b.build()})();
+const larvaMesh=new THREE.InstancedMesh(larvaGeo,VC({emissive:0x120a04}),140);scene.add(larvaMesh);
 const larvae=[];function placeLarva(l){const f=Math.random()<.6?rnd(START_I-90,START_I+140):rnd(4,MI-30),i=Math.round(clamp(f,4,MI-30)),v=riverPt(i,rnd(-.7,.7)*RW[i]);Object.assign(l,{x:v.x,z:v.z,y:Hh(v.x,v.z)+.07,a:rnd(0,6),ph:rnd(0,6),alive:true,rt:0})}
 for(let i=0;i<140;i++){const l={};placeLarva(l);larvae.push(l)}
-const flyMesh=new THREE.InstancedMesh(new THREE.SphereGeometry(.08,5,3),new THREE.MeshLambertMaterial({color:0x2a2522}),40);scene.add(flyMesh);
+// nyklekket døgnflue på overflaten: slank kropp, oppreiste vinger, lange haletråder
+const flyGeo=(()=>{const b=GB();b.ell(0,0,0,.022,.022,.09,0x4a3e28,0x8a7a58,6,3);b.ell(0,.004,.1,.022,.02,.025,0x3a3020,0x6a5a40,5,3);
+  const wg=CL(0xb8c0c4),wg2=CL(0x8a949a);for(const sd of[-1,1])b.tri([sd*.01,.02,.04],[sd*.025,.2,-.02],[sd*.01,.02,-.06],wg,wg2,wg);
+  const tc=CL(0x5a4a30);for(const a of[-.25,.25])b.tri([0,0,-.09],[Math.sin(a)*.05,.03,-.32],[.006,0,-.09],tc);
+  for(const sd of[-1,1])for(let l=0;l<3;l++)b.tri([sd*.015,-.01,.06-l*.04],[sd*.07,-.03,.07-l*.05],[sd*.015,-.012,.05-l*.04],tc);return b.build()})();
+const flyMesh=new THREE.InstancedMesh(flyGeo,VC(),40);scene.add(flyMesh);
 const flies=[];for(let i=0;i<40;i++)flies.push({f:rnd(0,MI-20),off:rnd(-.6,.6),alive:true});
 const WORMS=170,WSEG=5;
 const wormMesh=new THREE.InstancedMesh(new THREE.SphereGeometry(.1,6,4),new THREE.MeshLambertMaterial({color:0xd0505a,flatShading:true}),WORMS*WSEG);scene.add(wormMesh);
@@ -660,7 +683,26 @@ function makeGull(){const g=new THREE.Group();g.rotation.order='YXZ';const b=GB(
   const wl=wing(-1),wr=wing(1);g.scale.setScalar(2.4);scene.add(g);return{g,wl,wr}}
 const gulls=[...Array(4)].map(()=>({...makeGull(),st:'circle',t:0,ang:rnd(0,6.28),sp:rnd(.25,.45)*(Math.random()<.5?-1:1),rad:rnd(14,30),h:rnd(16,28),ox:rnd(-40,40),oz:rnd(-40,40),ph:rnd(0,6),pos:new THREE.Vector3(),from:new THREE.Vector3(),yaw:0,pitch:0}));
 const gullShadow=new THREE.Mesh(new THREE.CircleGeometry(1,20),new THREE.MeshBasicMaterial({color:0x101018,transparent:true,opacity:0,depthWrite:false}));gullShadow.rotation.x=-Math.PI/2;scene.add(gullShadow);
-let gullCd=rnd(10,18),gullNeed=rnd(2.5,6);
+let gullCd=rnd(10,18),gullNeed=rnd(2.5,6),GM=null;
+const poopGeo=(()=>{const b=GB();b.ell(0,0,0,.2,.09,.17,0xf4f4ee,0xdcdcd4,7,4);b.ell(.04,.05,.02,.08,.04,.07,0x9a9a80,0xd8d8c8,6,3);b.ell(-.06,.03,-.05,.06,.03,.05,0xffffff,0xe8e8e0,5,3);return b.build()})();
+const poops=[...Array(8)].map(()=>{const m=new THREE.Mesh(poopGeo,VC({emissive:0x222222}));m.visible=false;scene.add(m);return{m,on:false,st:'fall',vy:0,t:0,pos:m.position}});
+function dropPoop(p){const q=poops.find(x=>!x.on);if(!q)return;q.on=true;q.st='fall';q.vy=-1;q.t=0;q.pos.copy(p);q.pos.y-=.4;q.m.visible=true;q.m.scale.setScalar(1.3)}
+function updatePoops(dt){for(const q of poops){if(!q.on)continue;q.t+=dt;const pr=probe(q.pos.x,q.pos.z),w=pr.w===pr.w?pr.w:null;
+  if(q.st==='fall'){q.vy-=18*dt;q.pos.y+=q.vy*dt;if(w!==null&&q.pos.y<=w){q.pos.y=w;q.st='float';q.t=0;ring(tmp2.set(q.pos.x,w+.05,q.pos.z),0xffffff,1.6,.6);
+      if(state==='swim'&&q.pos.distanceTo(P.pos)<35)once('poop','Måkebæsj!','Spis den, så blir du måka i 30 sekunder …',4000)}else if(q.pos.y<=pr.h){q.on=false;q.m.visible=false}}
+  else if(q.st==='float'){if(w!==null)q.pos.y=w-.05+Math.sin(T*2+q.t)*.03;if(pr.river){q.pos.x+=pr.tx*pr.cur*.6*dt;q.pos.z+=pr.tz*pr.cur*.6*dt}if(q.t>2.5){q.st='sink';q.t=0}}
+  else{q.pos.y=Math.max(pr.h+.08,q.pos.y-.35*dt);if(pr.river){q.pos.x+=pr.tx*pr.cur*.3*dt;q.pos.z+=pr.tz*pr.cur*.3*dt}if(q.t>28){q.on=false;q.m.visible=false}}
+  q.m.rotation.y+=dt*.3}}
+function startGull(){if(state!=='swim'||GM)return;const gl=gulls[0];GM={gl,t:30,speed:13,yaw:gl.yaw,pitch:0};gl.st='ctrl';state='gull';keys.clear();
+  toast('Du er måka!','30 sekunder. W/S fart · A/D sving · mellomrom opp · C ned · F slipp bæsj · O tilbake',5000);noise(.3,.12,3200);tone(1700,.35,'sawtooth',.04,1000)}
+function endGull(){if(!GM)return;const gl=GM.gl;gl.st='rise';gl.t=0;gl.from.copy(gl.pos);GM=null;state='swim';toast('Tilbake i vannet','',1500)}
+function updateGullCtrl(dt){const g=GM,gl=g.gl;g.t-=dt;if(g.t<=0){endGull();return}
+  const turn=(k('KeyA','ArrowLeft')?1:0)-(k('KeyD','ArrowRight')?1:0),fw=(k('KeyW','ArrowUp')?1:0)-(k('KeyS','ArrowDown')?1:0),up=(k('Space','KeyE')?1:0)-(k('KeyC','KeyQ')?1:0);
+  g.yaw+=turn*1.5*dt;g.speed=clamp(g.speed+fw*10*dt,6,32);g.pitch+=(up*.55-g.pitch)*Math.min(1,dt*3);g.bank=mix(g.bank||0,-turn*.6,Math.min(1,dt*4));
+  gl.pos.x=clamp(gl.pos.x+Math.sin(g.yaw)*Math.cos(g.pitch)*g.speed*dt,XMIN+10,XMAX-10);gl.pos.z=clamp(gl.pos.z+Math.cos(g.yaw)*Math.cos(g.pitch)*g.speed*dt,ZMIN+10,ZMAX-10);gl.pos.y+=Math.sin(g.pitch)*g.speed*dt;
+  const q=probe(gl.pos.x,gl.pos.z),floor=Math.max(q.h,q.w===q.w?q.w:-99)+1.1;if(gl.pos.y<floor){gl.pos.y=floor;if(q.w===q.w&&Math.random()<dt*5)ring(tmp2.set(gl.pos.x,q.w+.05,gl.pos.z),0xffffff,1.5,.5)}gl.pos.y=Math.min(gl.pos.y,170);
+  gl.yaw=g.yaw;gl.pitch=-g.pitch;const fl=Math.sin(T*(fw>0||up>0?11:6))*(fw>0||up>0?.75:.3);gl.wl.rotation.z=fl;gl.wr.rotation.z=-fl;gl.g.position.copy(gl.pos);gl.g.rotation.set(gl.pitch,gl.yaw,g.bank);
+  if(pressedNow.has('KeyF'))dropPoop(gl.pos)}
 
 /* ================= Oppdrettsanlegg (bygges om vinteren) ================= */
 const farm={on:false,built:0,year:0,group:new THREE.Group(),pens:[],waste:[]};scene.add(farm.group);farm.group.visible=false;
@@ -689,10 +731,10 @@ function updateFarm(dt){farm.group.visible=farm.on;if(!farm.on)return;
   farm.waste.forEach((w,i)=>{if(!w.alive){w.rt-=dt;if(w.rt<=0)w.alive=true}dummy.position.set(w.x,w.y,w.z);dummy.rotation.set(0,i,0);dummy.scale.setScalar(w.alive&&farm.pens[w.pen].on?1:0);dummy.updateMatrix();wasteMesh.setMatrixAt(i,dummy.matrix)});
   wasteMesh.instanceMatrix.needsUpdate=true}
 function updateGulls(dt){const p=probe(P.pos.x,P.pos.z),surf=p.w===p.w?p.w:null;
-  const exposed=state==='swim'&&surf!==null&&!P.air&&P.pos.y>surf-.9&&!P.hidden&&!P.underIce&&cm()<45;P.expo=exposed?P.expo+dt:Math.max(0,P.expo-dt*2);gullCd-=dt;
+  const exposed=!GM&&state==='swim'&&surf!==null&&!P.air&&P.pos.y>surf-.9&&!P.hidden&&!P.underIce&&cm()<45;P.expo=exposed?P.expo+dt:Math.max(0,P.expo-dt*2);gullCd-=dt;
   let shadow=0;const base=(surf??TIDE);
-  for(const gl of gulls){gl.t+=dt;
-    if(gl.st==='circle'){gl.ang+=dt*gl.sp;gl.pos.set(P.pos.x+gl.ox+Math.cos(gl.ang)*gl.rad,Math.max(base,TIDE)+gl.h+Math.sin(T*.7+gl.ph)*2,P.pos.z+gl.oz+Math.sin(gl.ang)*gl.rad);gl.yaw=Math.atan2(-Math.sin(gl.ang)*gl.sp,Math.cos(gl.ang)*gl.sp);gl.pitch=0;
+  for(const gl of gulls){gl.t+=dt;if(gl.st==='ctrl')continue;
+    if(gl.st==='circle'){if(Math.random()<dt*.018&&probe(gl.pos.x,gl.pos.z).w===PR.w&&PR.w===PR.w)dropPoop(gl.pos);gl.ang+=dt*gl.sp;gl.pos.set(P.pos.x+gl.ox+Math.cos(gl.ang)*gl.rad,Math.max(base,TIDE)+gl.h+Math.sin(T*.7+gl.ph)*2,P.pos.z+gl.oz+Math.sin(gl.ang)*gl.rad);gl.yaw=Math.atan2(-Math.sin(gl.ang)*gl.sp,Math.cos(gl.ang)*gl.sp);gl.pitch=0;
       if(P.expo>gullNeed&&gullCd<=0&&Math.random()<dt*.45&&state==='swim'&&!gulls.some(q=>q.st==='dive')){gl.st='dive';gl.t=0;gl.from.copy(gl.pos);gullCd=rnd(14,32);gullNeed=rnd(2.5,6.5);noise(.3,.12,3200);tone(1800,.3,'sawtooth',.04,1000);once('gull','Måke!','Den har sett deg i overflaten – dykk ned, eller gjem deg i tareskogen!',3200)}}
     else if(gl.st==='dive'){const u=Math.min(1,gl.t/1.5),e=u*u,ty=base+.2;gl.pos.set(mix(gl.from.x,P.pos.x,e),mix(gl.from.y,ty,e),mix(gl.from.z,P.pos.z,e));gl.yaw=Math.atan2(P.pos.x-gl.from.x,P.pos.z-gl.from.z);gl.pitch=.8;shadow=u;
       if(u>=1){ring(tmp.set(P.pos.x,base+.05,P.pos.z),0xffffff,4,.7);noise(.35,.3,1400);
@@ -784,15 +826,19 @@ function spawnAutumnNPCs(){clearNPCs();
 function clearNPCs(){for(const f of females)scene.remove(f.g);for(const m of males){scene.remove(m.g);m.el.remove()}females=[];males=[]}
 
 /* ================= Andre smolt ================= */
-const smolts=[];for(let k_=0;k_<16;k_++){const f=makeTrout(STAGE_CV.smolt,FIN.smolt,false),s=rnd(.55,.72);f.g.scale.setScalar(s*FS);
+const smolts=[];for(let k_=0;k_<16;k_++){const f=makeTrout(STAGE_CV.smolt,FIN.smolt,false),s=rnd(.62,.8);f.g.scale.setScalar(s*FS);
   smolts.push({...f,s,i:rnd(START_I-60,START_I+320),off:rnd(-.6,.6),sp:rnd(.8,1.5),ph:rnd(0,6),sea:null,t:0,pos:new THREE.Vector3(),yaw:0})}
+function riverPtF(f,off=0,v=new THREE.Vector3()){f=clamp(f,0,RN-1.001);const i=Math.floor(f),t=f-i,j=Math.min(i+1,RN-1),k=Math.min(i,RN-2),dx=RX[k+1]-RX[k],dz=RZ[k+1]-RZ[k],l=Math.hypot(dx,dz);
+  return v.set(mix(RX[i],RX[j],t)-dz/l*off,0,mix(RZ[i],RZ[j],t)+dx/l*off)}
+const lerpArr=(A,f)=>{f=clamp(f,0,RN-1.001);const i=Math.floor(f);return mix(A[i],A[Math.min(i+1,RN-1)],f-i)};
 function updateSmolts(dt){const spring=seasonIdx()===0&&(P.smolt||P.smoltP>0||cm()>=8);
   for(const n of smolts){n.g.visible=spring;if(!spring)continue;
-    if(n.i<MI-3){const ii=Math.round(n.i);n.i+=dt*(n.sp*2.6+RC[ii]*.9)/2;const j=Math.round(n.i),v=riverPt(n.i,(n.off+Math.sin(T*.5+n.ph)*.2)*RW[j],tmp2);
-      n.pos.set(v.x,Math.max(RS[j],TIDE)-Math.min(1,RD[j]*.4)+Math.sin(T*1.3+n.ph)*.25,v.z);n.yaw=Math.atan2(RX[j+1]-RX[j],RZ[j+1]-RZ[j])+Math.sin(T*2+n.ph)*.15}
+    if(n.i<MI-3){n.i+=dt*(n.sp*2.6+lerpArr(RC,n.i)*.9)/2;const off=(n.off+Math.sin(T*.5+n.ph)*.2)*lerpArr(RW,n.i),v=riverPtF(n.i,off,tmp2),ty=Math.max(lerpArr(RS,n.i),TIDE)-Math.min(1,lerpArr(RD,n.i)*.4)+Math.sin(T*1.3+n.ph)*.25;
+      const vx=v.x,vz=v.z,a=riverPtF(n.i+1.5,off,tmp);const ty_=Math.atan2(a.x-vx,a.z-vz)+Math.sin(T*2+n.ph)*.12;
+      if(!n.init){n.pos.set(vx,ty,vz);n.yaw=ty_;n.init=true}else{n.pos.x+=(vx-n.pos.x)*Math.min(1,dt*6);n.pos.z+=(vz-n.pos.z)*Math.min(1,dt*6);n.pos.y+=(ty-n.pos.y)*Math.min(1,dt*3);n.yaw+=angDiff(n.yaw,ty_)*Math.min(1,dt*4)}}
     else{if(!n.sea){n.sea=seaPoint(h=>h<-3);n.t=0}const dx=n.sea.x-n.pos.x,dz=n.sea.z-n.pos.z,l=Math.hypot(dx,dz)||1;n.pos.x+=dx/l*3.2*dt;n.pos.z+=dz/l*3.2*dt;
-      n.pos.y=mix(n.pos.y,Math.min(TIDE-1.2,Hh(n.pos.x,n.pos.z)+1.5),dt);n.yaw=Math.atan2(dx,dz);n.t+=dt;if(n.t>40||l<3){n.i=rnd(START_I-100,START_I+60);n.sea=null}}
-    n.g.position.copy(n.pos);n.g.rotation.y=n.yaw;n.tail.rotation.y=Math.sin(T*9+n.ph)*.4}
+      n.pos.y=mix(n.pos.y,Math.min(TIDE-1.2,Hh(n.pos.x,n.pos.z)+1.5),dt);n.yaw=Math.atan2(dx,dz);n.t+=dt;if(n.t>40||l<3){n.i=rnd(START_I-100,START_I+60);n.sea=null;n.init=false}}
+    n.g.position.copy(n.pos);n.g.rotation.y=n.yaw;n.g.rotation.z=Math.sin(T*4.5+n.ph)*.05;n.tail.rotation.y=Math.sin(T*9+n.ph)*.42}
   if(spring&&P.smolt&&!P.fjord)once('flokk','Du er ikke alene','Flere smolt er på vei ned elva. Følg flokken mot fjorden.',4000)}
 
 /* ================= Partikler ================= */
@@ -889,6 +935,7 @@ function drawMap(){mctx.drawImage(mapBase,0,0);
   if(farm.on)for(const pn of farm.pens)if(pn.on){const[a,b]=mp(pn);mctx.strokeStyle='#1e1e22';mctx.lineWidth=1.5;mctx.beginPath();mctx.arc(a,b,1.6,0,7);mctx.stroke()}
   for(const f of females){const[a,b]=mp(f.pos);mctx.fillStyle=f.done?'#9a8a90':'#ff7aa8';mctx.beginPath();mctx.arc(a,b,3,0,7);mctx.fill()}
   {const[a,b]=mp(cruiser.pos);mctx.fillStyle='#fff';mctx.fillRect(a-2,b-1,4,2)}
+  if(GM){const[a,b]=mp(GM.gl.pos);mctx.strokeStyle='#ffe08a';mctx.lineWidth=1.5;mctx.beginPath();mctx.moveTo(a-4,b-1);mctx.lineTo(a,b+1);mctx.lineTo(a+4,b-1);mctx.stroke()}
   const[a,b]=mp(P.pos);mctx.save();mctx.translate(a,b);mctx.rotate(-P.yaw);mctx.beginPath();mctx.moveTo(0,5);mctx.lineTo(3.5,-3.5);mctx.lineTo(-3.5,-3.5);mctx.closePath();mctx.fillStyle='#fff';mctx.fill();mctx.restore()}
 
 /* ================= Deteksjonskart ================= */
@@ -1059,7 +1106,8 @@ function finishTag(){const g=TG;$('tagwrap').style.display='none';state='swim';s
 addEventListener('keydown',e=>{if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();
   if(!e.repeat){const dm=/^(Digit|Numpad)([1-7])$/.exec(e.code);if(dm&&state==='swim'){e.preventDefault();teleport(+dm[2])}
     if(e.code==='KeyM'&&state!=='pause'){state==='dmap'?closeDMap():openDMap()}
-    if(e.code==='Escape'){if(state==='dmap')closeDMap();else if(state==='pause')resume();else if(['swim','hooked','tagging'].includes(state))pauseGame()}
+    if(e.code==='Escape'){if(state==='dmap')closeDMap();else if(state==='pause')resume();else if(['swim','hooked','tagging','gull'].includes(state))pauseGame()}
+    if(e.code==='KeyO'){if(state==='swim')startGull();else if(state==='gull')endGull()}
     if(e.code==='KeyV'&&state!=='intro'){P.pov=!P.pov;toast(P.pov?'Fiskeblikk':'Tredjeperson','',1200)}}
   keys.add(e.code)});
 const pressedNow=new Set();addEventListener('keydown',e=>{if(!e.repeat)pressedNow.add(e.code)});
@@ -1147,6 +1195,7 @@ function updateSwim(dt){
   for(const f of flies)if(f.alive&&f.pos&&f.pos.distanceToSquared(mouth)<er2+.2){f.alive=false;eat(6,.02,true)}
   for(const wm of worms)if(wm.alive&&(wm.x-mouth.x)**2+(wm.z-mouth.z)**2+(wm.y-mouth.y)**2<er2+.2){wm.alive=false;wm.rt=40;eat(12,.05)}
   for(const s of shrimp)if(s.alive){tmp.copy(swarms[s.s].c).add(s.o);if(tmp.distanceToSquared(mouth)<(er+.55)**2){s.alive=false;s.rt=25;eat(7,.03)}}
+  for(const q of poops)if(q.on&&q.st!=='fall'&&q.pos.distanceToSquared(mouth)<(er+.35)**2){q.on=false;q.m.visible=false;tone(500,.2,'triangle',.08,300);startGull();return}
   for(const c of crabs)if(c.alive){const y=Hh(c.x,c.z)+.1;if((c.x-mouth.x)**2+(c.z-mouth.z)**2+(y-mouth.y)**2<(er+.35)**2){if(cm()>=CRAB_CM){c.alive=false;c.rt=45;eat(14,.05);noise(.12,.25,1200)}else once('krabbe','Krabben er for stor','Du må være minst 22 cm for å ta en krabbe.',3000)}}
   if(farm.on)for(const w of farm.waste)if(w.alive&&farm.pens[w.pen].on&&(w.x-mouth.x)**2+(w.z-mouth.z)**2+(w.y-mouth.y)**2<er2+.25){w.alive=false;w.rt=20;eat(8,.015);once('fôr','Fôrrester','Under merdene ligger det mat – men pass deg for lakselusa.',4000)}
   if(cm()>=PREY_CM)for(const f of prey)if(f.alive){tmp.copy(schools[f.s].c).add(f.o);if(tmp.distanceToSquared(mouth)<(er+.35)**2){f.alive=false;f.rt=30;eat(16,.07);noise(.1,.2,2200)}}
@@ -1244,10 +1293,10 @@ function updateWorld(dt){
     const a=f.line.geometry.attributes.position;a.setXYZ(1,end.x,end.y,end.z);a.needsUpdate=true;f.line.visible=(f.active&&show)||P.hooked===f}
   const near=(x,z,r)=>Math.abs(x-P.pos.x)<r&&Math.abs(z-P.pos.z)<r;
   larvae.forEach((l,i)=>{if(!l.alive){l.rt-=dt;if(l.rt<=0)placeLarva(l)}
-    if(l.alive&&near(l.x,l.z,90)){dummy.position.set(l.x,l.y,l.z);dummy.rotation.set(0,l.a+Math.sin(T*3+l.ph)*.4,0);dummy.scale.setScalar(1)}else dummy.scale.setScalar(0);dummy.updateMatrix();larvaMesh.setMatrixAt(i,dummy.matrix)});
+    if(l.alive&&near(l.x,l.z,90)){dummy.position.set(l.x,l.y+.02+Math.max(0,Math.sin(T*1.7+l.ph))*.03,l.z);dummy.rotation.set(Math.sin(T*6+l.ph)*.08,l.a+Math.sin(T*.8+l.ph)*.35,Math.sin(T*5+l.ph)*.05);dummy.scale.setScalar(1.25)}else dummy.scale.setScalar(0);dummy.updateMatrix();larvaMesh.setMatrixAt(i,dummy.matrix)});
   larvaMesh.instanceMatrix.needsUpdate=true;
   flies.forEach((f,i)=>{f.f+=dt*RC[Math.round(f.f)]*.5;if(f.f>MI-5||!f.alive){f.f=rnd(0,MI*.8);f.alive=true}const fi=Math.round(f.f),v=riverPt(f.f,f.off*RW[fi]);
-    f.pos=(f.pos||new THREE.Vector3()).set(v.x,Math.max(RS[fi],TIDE)-.12,v.z);dummy.position.copy(f.pos);dummy.scale.setScalar(near(v.x,v.z,90)?1:0);dummy.rotation.set(0,0,0);dummy.updateMatrix();flyMesh.setMatrixAt(i,dummy.matrix)});
+    f.pos=(f.pos||new THREE.Vector3()).set(v.x,Math.max(RS[fi],TIDE)-.12,v.z);dummy.position.copy(f.pos);dummy.position.y+=.1;dummy.scale.setScalar(near(v.x,v.z,90)?1.6:0);dummy.rotation.set(0,i*1.7+Math.sin(T*.7+i)*.3,Math.sin(T*3+i)*.08);dummy.updateMatrix();flyMesh.setMatrixAt(i,dummy.matrix)});
   flyMesh.instanceMatrix.needsUpdate=true;
   foamP.forEach((f,i)=>{f.f+=dt*f.sp*.5;if(f.f>f.b){f.f=f.a}const fi=Math.round(f.f),v=riverPt(f.f,f.off*RW[fi]);dummy.position.set(v.x,RS[fi]+.04,v.z);
     dummy.rotation.set(0,Math.atan2(RX[fi+1]-RX[fi],RZ[fi+1]-RZ[fi]),0);dummy.scale.setScalar(.7+Math.sin(T*5+i)*.3);dummy.updateMatrix();foam.setMatrixAt(i,dummy.matrix)});
@@ -1293,7 +1342,7 @@ function updateWorld(dt){
   // hunner
   for(const f of females){f.cool=(f.cool||0)-dt;const v=riverPt(f.i,mate&&mate.f===f?0:Math.sin(T*.4+f.i)*2,tmp2);f.pos.x+=(v.x-f.pos.x)*dt;f.pos.z+=(v.z-f.pos.z)*dt;f.pos.y=Hh(f.pos.x,f.pos.z)+.7;
     f.g.position.copy(f.pos);f.g.rotation.y=Math.atan2(RX[f.i]-RX[f.i+1],RZ[f.i]-RZ[f.i+1]);if(!(mate&&mate.f===f))f.g.rotation.z=0;f.tail.rotation.y=Math.sin(T*4+f.i)*.35}
-  updateMales(dt);updateSmolts(dt);updateMilt(dt);updateBoats(dt);updateFarm(dt);updateGulls(dt);kelpU.value=T;
+  updateMales(dt);updateSmolts(dt);updateMilt(dt);updateBoats(dt);updatePoops(dt);updateFarm(dt);updateGulls(dt);kelpU.value=T;
   for(let i=eggs.length-1;i>=0;i--){const e=eggs[i];if(!e.m){e.m=new THREE.Mesh(eggGeo,eggMat);e.m.position.copy(e.p);scene.add(e.m)}
     const g_=Hh(e.m.position.x,e.m.position.z)+.07;if(e.m.position.y>g_)e.m.position.y-=e.v*dt}
   while(eggs.length>160){scene.remove(eggs[0].m);eggs.shift()}
@@ -1307,7 +1356,7 @@ function lerpHex(out,a,b,t){return out.setHex(a).lerp(cB.setHex(b),t)}
 function updateSeason(dt){
   const si=seasonIdx(),frac=yearT/SEASON_LEN-Math.floor(yearT/SEASON_LEN);let hold=false;
   if(si===0&&frac>.97&&!(P.smolt&&P.fjord))hold=true;if(si===2&&frac>.97&&P.partners===0)hold=true;
-  if(state==='swim'&&!hold)yearT+=dt;
+  if((state==='swim'||state==='gull')&&!hold)yearT+=dt;
   if(si!==curSeason){const first=curSeason<0,prev=curSeason;curSeason=si;recolorTerrain(si);recolorTrees(si);
     if(!first){const S=SEASONS[si];if(si===0){year++;P.spawnP=0;P.partners=0;P.partnerNames=[];P.atSpawn=false;P.told={};toast(`Vår – år ${year}`,'Isen går. Følg elva ut i fjorden igjen og spis deg stor.',5000)}
       if(si===1)toast('Sommer','Vannet blir varmt – da tåler du mer salt. Spis deg stor ute i fjorden.',5000);
@@ -1352,7 +1401,7 @@ function frame(){requestAnimationFrame(frame);const dt=Math.min(clock.getDelta()
   T+=dt;
   if(state==='swim'&&keys.has('KeyP')){if(skipT>=0){skipT+=dt;if(skipT>1.2){skipT=-1;yearT=(Math.floor(yearT/SEASON_LEN)+1)*SEASON_LEN+.01}}}else skipT=0;
   if(!look.on){look.yaw*=Math.exp(-dt*2.5);look.pitch*=Math.exp(-dt*2.5)}
-  if(state==='swim')updateSwim(dt);else if(state==='hooked')updateHooked(dt);
+  if(state==='swim')updateSwim(dt);else if(state==='hooked')updateHooked(dt);else if(state==='gull')updateGullCtrl(dt);
   updateWorld(dt);updateSeason(dt);
   dir.set(Math.sin(P.yaw),0,Math.cos(P.yaw));const sed=P.sedate>0?ss(0,5,P.sedate):0,SZ=P.size*FS;
   const spawnLook=fishW.spawn;
@@ -1360,7 +1409,9 @@ function frame(){requestAnimationFrame(frame);const dt=Math.min(clock.getDelta()
   const pitch=-Math.atan2(P.vy,Math.max(2,Math.abs(P.speed)))*.8;trout.g.rotation.x=pitch;trout.g.rotation.z=Math.sin(T*1.1)*.9*sed+(state==='hooked'?Math.sin(T*16)*.6:0);
   trout.tail.rotation.y=Math.sin(T*(5+Math.abs(P.speed)*1.6))*.45;
   P.shake=Math.max(0,P.shake-dt);const shk=P.shake*.6;
-  if(P.pov&&state!=='hooked'){trout.g.visible=false;camera.fov=82;
+  if(state==='gull'&&GM){trout.g.visible=true;camera.fov=64;const gl=GM.gl,fx=Math.sin(GM.yaw),fz=Math.cos(GM.yaw);tmp.set(gl.pos.x-fx*8,gl.pos.y+2.6-Math.sin(GM.pitch)*3,gl.pos.z-fz*8);
+    const cq=probe(tmp.x,tmp.z);tmp.y=Math.max(tmp.y,cq.h+.8);camera.position.lerp(tmp,1-Math.exp(-dt*5));camera.lookAt(lookT.set(gl.pos.x+fx*5,gl.pos.y+Math.sin(GM.pitch)*3,gl.pos.z+fz*5))}
+  else if(P.pov&&state!=='hooked'){trout.g.visible=false;camera.fov=82;
     tmp.copy(P.pos).addScaledVector(dir,SZ*1.05);tmp.y+=SZ*.12+Math.sin(T*(5+Math.abs(P.speed)))*.03;camera.position.copy(tmp);
     const la=P.yaw+look.yaw;lookT.set(tmp.x+Math.sin(la)*10*Math.cos(look.pitch),tmp.y-pitch*7+Math.sin(look.pitch)*10+Math.sin(T*1.3)*sed*2,tmp.z+Math.cos(la)*10*Math.cos(look.pitch));camera.lookAt(lookT)}
   else{trout.g.visible=true;camera.fov=60;const dist=Math.max(1.3,.8+SZ*4.2)*zoom,ht=(.35+SZ*1.35)*zoom,la=P.yaw+look.yaw,cp_=Math.cos(look.pitch);
@@ -1387,8 +1438,9 @@ function frame(){requestAnimationFrame(frame);const dt=Math.min(clock.getDelta()
     $('hp').firstChild.style.width=P.hp+'%';$('en').firstChild.style.width=P.energy+'%';$('stam').firstChild.style.width=P.stamina+'%';
     $('salt').textContent=`Salt ${SAL.toFixed(0)} ‰ (tåler ${TOL.toFixed(0)})`;$('salt').className=SAL>TOL?'warn':'';$('temp').textContent=`${TEMP.toFixed(0)} °C`;
     const rising=Math.cos(T*2*Math.PI/150)>0;$('tide').textContent=`${rising?'Flo ↑':'Fjære ↓'} · vannstand ${TIDE>=0?'+':''}${(TIDE*1.4).toFixed(1)} m`;
-    const showDress=state==='swim'&&seasonIdx()===2&&P.smolt&&P.spawnP<1;const showSkip=skipT>0,showP=showSkip||showDress||(state==='swim'&&!P.smolt&&cm()>=SMOLT_CM);$('prompt').style.display=showP?'block':'none';if(!showSkip&&showDress&&(P.smolt)){$('prtxt').textContent=P.dressing?`Skifter til gytedrakt … ${Math.round(P.spawnP*100)} %`:`Hold G for å gå over i gytedrakt (${Math.round(P.spawnP*100)} %)`;$('prompt').lastChild.firstChild.style.width=(P.spawnP*100)+'%'}
-    else if(showSkip){$('prtxt').textContent=`Hopper til ${SEASONS[(seasonIdx()+1)%4].name.toLowerCase()} …`;$('prompt').lastChild.firstChild.style.width=Math.min(100,skipT/1.2*100)+'%'}else if(showP){$('prtxt').textContent=P.smolting?`Smoltifiserer … ${Math.round(P.smoltP*100)} %`:`Hold R for å smoltifisere (${Math.round(P.smoltP*100)} %)`;$('prompt').lastChild.firstChild.style.width=(P.smoltP*100)+'%'}
+    if(state==='gull'&&GM){$('prompt').style.display='block';$('prtxt').textContent=`Du er måka – ${Math.ceil(GM.t)} s igjen · O for å gå tilbake`;$('prompt').lastChild.firstChild.style.width=(GM.t/30*100)+'%'}
+    else{const showDress=state==='swim'&&seasonIdx()===2&&P.smolt&&P.spawnP<1;const showSkip=skipT>0,showP=showSkip||showDress||(state==='swim'&&!P.smolt&&cm()>=SMOLT_CM);$('prompt').style.display=showP?'block':'none';if(!showSkip&&showDress&&(P.smolt)){$('prtxt').textContent=P.dressing?`Skifter til gytedrakt … ${Math.round(P.spawnP*100)} %`:`Hold G for å gå over i gytedrakt (${Math.round(P.spawnP*100)} %)`;$('prompt').lastChild.firstChild.style.width=(P.spawnP*100)+'%'}
+    else if(showSkip){$('prtxt').textContent=`Hopper til ${SEASONS[(seasonIdx()+1)%4].name.toLowerCase()} …`;$('prompt').lastChild.firstChild.style.width=Math.min(100,skipT/1.2*100)+'%'}else if(showP){$('prtxt').textContent=P.smolting?`Smoltifiserer … ${Math.round(P.smoltP*100)} %`:`Hold R for å smoltifisere (${Math.round(P.smoltP*100)} %)`;$('prompt').lastChild.firstChild.style.width=(P.smoltP*100)+'%'}}
     $('extra').innerHTML='';if(P.hidden){const e=document.createElement('div');e.className='hid';e.textContent='Skjult i tareskogen';$('extra').appendChild(e)}if(P.lice>=1){const e=document.createElement('div');e.className='lus';e.textContent=`Lakselus: ${Math.floor(P.lice)}`;$('extra').appendChild(e)}
     $('tagline').textContent=P.tagged?`Sender ${P.tagId} · ${P.dets} deteksjoner`:'Ingen sender';$('tip').textContent=tipText(SAL,TOL);$('objh').textContent=`Mål – ${SEASONS[seasonIdx()].name.toLowerCase()}`;renderObj();drawMap()}}
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);if(state==='tagging')sizeTag();if(state==='dmap')drawDMap()});
