@@ -91,6 +91,7 @@ button.ghost{background:transparent;color:var(--ink);border:2px solid rgba(251,2
   <div class="row"><span>Helse</span></div><div class="bar" id="hp"><i></i></div>
   <div class="row"><span>Energi</span></div><div class="bar" id="en"><i></i></div>
   <div class="row"><span>Spurt</span></div><div class="bar" id="stam"><i></i></div>
+  <div id="fit" style="font-size:16px;margin-top:6px;color:#ffd27a">Fitness: 0 avkom</div>
   <div id="env"><span id="salt">Salt 0 ‰</span> · <span id="temp">6 °C</span></div>
   <div id="tagline">Ingen sender</div>
   <div id="extra"></div>
@@ -886,7 +887,7 @@ const START=(()=>{const v=riverPt(START_I);return new THREE.Vector3(v.x,RS[START
 const MOUTH=(()=>{const i=Math.min(RN-2,MI+20),v=riverPt(i);return new THREE.Vector3(v.x,-2,v.z)})();
 const SMIN=.22;
 const P={pos:START.clone(),yaw:0,speed:0,vy:0,size:SMIN,smoltP:0,hp:100,energy:100,stamina:100,air:false,sedate:0,tagged:false,tagId:'',smolt:false,larvae:0,fjord:false,
-  checkpoint:START.clone(),hooked:null,told:{},spawnP:0,lice:0,liceDrawn:0,expo:0,hidden:false,lastHurt:-99,partners:0,partnerNames:[],biteCd:0,ramCd:0,deaths:0,dets:0,hurtT:0,shake:0,pov:false,atSpawn:false};
+  checkpoint:START.clone(),hooked:null,told:{},spawnP:0,lice:0,liceDrawn:0,expo:0,hidden:false,lastHurt:-99,partners:0,partnerNames:[],fat:0,eggs:0,parr:0,parrEaten:0,biteCd:0,ramCd:0,deaths:0,dets:0,hurtT:0,shake:0,pov:false,atSpawn:false};
 {const dx=RX[START_I+1]-RX[START_I],dz=RZ[START_I+1]-RZ[START_I];P.yaw=Math.atan2(dx,dz)}
 let state='intro',T=0;const keys=new Set();
 const cm=()=>Math.max(1,Math.round(1+(P.size-SMIN)*27.7));
@@ -1188,11 +1189,10 @@ function updateSwim(dt){
   if(Math.floor(P.lice)!==P.liceDrawn){P.liceDrawn=Math.floor(P.lice);blendPlayer()}
   // spise
   const er=.5+SZ*.45,er2=er*er;
-  const eat=(e,g,larva)=>{P.energy=Math.min(100,P.energy+e);const was=cm();P.size=Math.min(2.6,P.size+g*(P.size<.62?1:.6*(1-.45*ss(.62,2.4,P.size))));tone(620,.12,'triangle',.08,940);
-    if(!P.smolt&&was<SMOLT_CM&&cm()>=SMOLT_CM)toast(`${SMOLT_CM} cm!`,'Nå er du stor nok til å smoltifisere. Hold R inne mens du er i elva.',5000);
-    if(was<PREY_CM&&cm()>=PREY_CM)toast(`${PREY_CM} cm!`,'Nå er du stor nok til å jakte småfisk. Se etter de glinsende tobis-stimene.',5000)};
+  const eat=(e,g,larva)=>{P.energy=Math.min(100,P.energy+e);P.fat+=g*(P.size<.62?1:.6*(1-.45*ss(.62,2.4,P.size)));tone(620,.12,'triangle',.08,940)};
   for(const l of larvae)if(l.alive&&(l.x-mouth.x)**2+(l.z-mouth.z)**2+(l.y-mouth.y)**2<er2+.1){l.alive=false;l.rt=30;eat(9,.028,true)}
   for(const f of flies)if(f.alive&&f.pos&&f.pos.distanceToSquared(mouth)<er2+.2){f.alive=false;eat(6,.02,true)}
+  if(cm()>=15)for(const q of parrFish)if(q.alive&&q.g.position.distanceToSquared(mouth)<(er+.3)**2)eatParr(q,eat);
   for(const wm of worms)if(wm.alive&&(wm.x-mouth.x)**2+(wm.z-mouth.z)**2+(wm.y-mouth.y)**2<er2+.2){wm.alive=false;wm.rt=40;eat(12,.05)}
   for(const s of shrimp)if(s.alive){tmp.copy(swarms[s.s].c).add(s.o);if(tmp.distanceToSquared(mouth)<(er+.55)**2){s.alive=false;s.rt=25;eat(7,.03)}}
   for(const q of poops)if(q.on&&q.st!=='fall'&&q.pos.distanceToSquared(mouth)<(er+.35)**2){q.on=false;q.m.visible=false;tone(500,.2,'triangle',.08,300);startGull();return}
@@ -1214,10 +1214,28 @@ function updateSwim(dt){
       else{f.near=(f.near||0)+dt;if(f.near>.6){f.near=0;startMate(f);return}}}else f.near=0}
   if(P.hp<=0)die(males.some(m=>m.hp>0&&m.pos.distanceTo(P.pos)<20)?'fight':'salt')}
 function defeat(m){m.hp=0;m.flee=4;m.el.style.display='none';toast(`${m.name} flykter!`,'',1800);tone(330,.3,'triangle',.1,660)}
-function spawnWith(f){f.done=true;P.partners++;P.partnerNames.push(`${f.name} (${f.cm} cm)`);tone(523,.3,'sine',.12);setTimeout(()=>tone(659,.3,'sine',.12),200);setTimeout(()=>tone(784,.5,'sine',.12),400);
+/* ================= Vekst, fitness og avkom ================= */
+function growStep(dt){if(P.fat<=0)return;const tr=Math.min(P.fat,P.fat*(1-Math.exp(-dt/3.5))+dt*.002);const was=cm();P.fat-=tr;P.size=Math.min(2.6,P.size+tr);
+  if(!P.smolt&&was<SMOLT_CM&&cm()>=SMOLT_CM)toast(`${SMOLT_CM} cm!`,'Nå er du stor nok til å smoltifisere. Hold R inne mens du er i elva.',5000);
+  if(was<PREY_CM&&cm()>=PREY_CM)toast(`${PREY_CM} cm!`,'Nå er du stor nok til å jakte småfisk. Se etter de glinsende tobis-stimene.',5000)}
+const fitness=()=>P.eggs+P.parr;
+function submitFit(){try{if(window.NLM&&NLM.user()&&fitness()>0)NLM.submitScore('sjoorret-fitness',fitness())}catch(e){}}
+const parrFish=[];
+function hatchEggs(){const n=P.eggs,sites=P.eggSites&&P.eggSites.length?P.eggSites:FEM_I;P.parr+=n;P.eggs=0;P.eggSites=[];
+  const vis=Math.min(24,Math.max(6,Math.round(n/80)));
+  for(let k=0;k<vis;k++){const fi=sites[k%sites.length]+rnd(-8,8),i=clamp(Math.round(fi),1,RN-3),v=riverPt(fi,rnd(-.6,.6)*RW[i]);
+    const t=makeTrout(STAGE_CV.parr,FIN.parr,false);t.g.scale.setScalar(.3*FS);const home=new THREE.Vector3(v.x,RS[i]-Math.min(1.2,RD[i]*.5+.3),v.z);t.g.position.copy(home);
+    parrFish.push({...t,home,ph:rnd(0,6.28),alive:true})}
+  while(parrFish.filter(q=>q.alive).length>40){const q=parrFish.find(q=>q.alive);q.alive=false;q.g.visible=false}
+  toast('Eggene har klekket!',`${n.toLocaleString('nb-NO')} parr svømmer nå i Moldelva. Fitness: ${fitness().toLocaleString('nb-NO')}`,6000);logLine(`${n} parr klekket`);submitFit()}
+function updateParr(dt){for(const q of parrFish){if(!q.alive)continue;q.ph+=dt;q.g.position.set(q.home.x+Math.sin(q.ph*.7)*1.2,q.home.y+Math.sin(q.ph*1.3)*.15,q.home.z+Math.cos(q.ph*.5)*1.2);
+  q.g.rotation.y=Math.atan2(Math.cos(q.ph*.7)*.84,-Math.sin(q.ph*.5)*.6);q.tail.rotation.y=Math.sin(q.ph*9)*.5}}
+function eatParr(q,eat){const alive=parrFish.filter(x=>x.alive).length,loss=Math.max(1,Math.round(P.parr/Math.max(1,alive)));q.alive=false;q.g.visible=false;
+  P.parr=Math.max(0,P.parr-loss);P.parrEaten+=loss;eat(10,.04);toast('Du spiste ditt eget avkom!',`Fitness −${loss.toLocaleString('nb-NO')} (nå ${fitness().toLocaleString('nb-NO')})`,3500)}
+function spawnWith(f){f.done=true;P.partners++;P.partnerNames.push(`${f.name} (${f.cm} cm)`);const nEgg=Math.round(f.cm*f.cm*.9);P.eggs+=nEgg;P.eggSites=(P.eggSites||[]).concat([f.i]);logLine(`${nEgg} egg i grusen med ${f.name}`);tone(523,.3,'sine',.12);setTimeout(()=>tone(659,.3,'sine',.12),200);setTimeout(()=>tone(784,.5,'sine',.12),400);
   if(P.partners>=3){yearT=Math.max(yearT,3*SEASON_LEN-.05);toast('Tre partnere!','Gytesesongen er over.',3000)}
   else toast(`Gyting med ${f.name}!`,`${P.partners}/3 partnere. Du kan lete etter flere hunner langs elva – eller la høsten gå.`,5500)}
-function showSummary(){state='win';$('winh').textContent='Gytingen lyktes';
+function showSummary(){state='win';submitFit();$('winh').textContent='Gytingen lyktes';
   $('winp').textContent=`Du gytte med ${P.partnerNames.join(', ')}. År ${year}: du ble ${cm()} cm, ble registrert ${P.dets} ganger${P.tagged?` med sender ${P.tagId}`:''}, og døde ${P.deaths} ganger underveis. Nå venter vinteren.`;
   $('win').style.display='grid'}
 function updateHooked(dt){const f=P.hooked;P.ht+=dt;tmp.copy(f.shore).sub(P.pos);const d=tmp.length();
@@ -1357,6 +1375,7 @@ function updateSeason(dt){
   const si=seasonIdx(),frac=yearT/SEASON_LEN-Math.floor(yearT/SEASON_LEN);let hold=false;
   if(si===0&&frac>.97&&!(P.smolt&&P.fjord))hold=true;if(si===2&&frac>.97&&P.partners===0)hold=true;
   if((state==='swim'||state==='gull')&&!hold)yearT+=dt;
+  if(si===0&&frac>.85&&P.eggs>0)hatchEggs();
   if(si!==curSeason){const first=curSeason<0,prev=curSeason;curSeason=si;recolorTerrain(si);recolorTrees(si);
     if(!first){const S=SEASONS[si];if(si===0){year++;P.spawnP=0;P.partners=0;P.partnerNames=[];P.atSpawn=false;P.told={};toast(`Vår – år ${year}`,'Isen går. Følg elva ut i fjorden igjen og spis deg stor.',5000)}
       if(si===1)toast('Sommer','Vannet blir varmt – da tåler du mer salt. Spis deg stor ute i fjorden.',5000);
@@ -1405,7 +1424,8 @@ function frame(){requestAnimationFrame(frame);const dt=Math.min(clock.getDelta()
   updateWorld(dt);updateSeason(dt);
   dir.set(Math.sin(P.yaw),0,Math.cos(P.yaw));const sed=P.sedate>0?ss(0,5,P.sedate):0,SZ=P.size*FS;
   const spawnLook=fishW.spawn;
-  trout.g.position.copy(P.pos);trout.g.scale.set(SZ,SZ*(1+.14*spawnLook),SZ);trout.g.rotation.y=P.yaw;
+  growStep(dt);const GW=1+Math.min(.45,P.fat/Math.max(.05,P.size)*.9);
+  trout.g.position.copy(P.pos);trout.g.scale.set(SZ*GW,SZ*(1+.14*spawnLook)*(1+(GW-1)*.7),SZ);updateParr(dt);trout.g.rotation.y=P.yaw;
   const pitch=-Math.atan2(P.vy,Math.max(2,Math.abs(P.speed)))*.8;trout.g.rotation.x=pitch;trout.g.rotation.z=Math.sin(T*1.1)*.9*sed+(state==='hooked'?Math.sin(T*16)*.6:0);
   trout.tail.rotation.y=Math.sin(T*(5+Math.abs(P.speed)*1.6))*.45;
   P.shake=Math.max(0,P.shake-dt);const shk=P.shake*.6;
@@ -1434,7 +1454,7 @@ function frame(){requestAnimationFrame(frame);const dt=Math.min(clock.getDelta()
   renderer.render(scene,camera);
   toastT-=dt;if(toastT<=0)$('toast').classList.remove('on');
   pressedNow.clear();
-  hudT-=dt;if(hudT<=0){hudT=.15;$('big').firstChild.nodeValue=cm()+' cm';$('big').lastChild.textContent=P.smolt?(fishW.spawn>.5?'gytedrakt':'smolt'):'parr';
+  hudT-=dt;if(hudT<=0){hudT=.15;$('big').firstChild.nodeValue=cm()+' cm';$('big').lastChild.textContent=P.smolt?(fishW.spawn>.5?'gytedrakt':'smolt'):'parr';$('fit').textContent=`Fitness: ${fitness().toLocaleString('nb-NO')} avkom`+(P.eggs?` (${P.eggs.toLocaleString('nb-NO')} egg i grusen)`:'');
     $('hp').firstChild.style.width=P.hp+'%';$('en').firstChild.style.width=P.energy+'%';$('stam').firstChild.style.width=P.stamina+'%';
     $('salt').textContent=`Salt ${SAL.toFixed(0)} ‰ (tåler ${TOL.toFixed(0)})`;$('salt').className=SAL>TOL?'warn':'';$('temp').textContent=`${TEMP.toFixed(0)} °C`;
     const rising=Math.cos(T*2*Math.PI/150)>0;$('tide').textContent=`${rising?'Flo ↑':'Fjære ↓'} · vannstand ${TIDE>=0?'+':''}${(TIDE*1.4).toFixed(1)} m`;
