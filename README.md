@@ -6,7 +6,7 @@ Statiske sider for GitHub Pages, med en gratis Supabase-database for brukere og 
 
 ```
 index.html           Forsiden med alle spillene og topplister
-spill/               Spillene (sambanditt, kallet-3d, fjordkamp)
+spill/               Spillene (sambanditt, fjordkamp, sjoorret)
 nlm/bar.js           Liten NLM-lapp i hjørnet av hvert spill
 nlm/config.js        Supabase-adresse og offentlig nøkkel (fylles inn)
 nlm/nlm.js           Felles innlogging og highscore for alle spill

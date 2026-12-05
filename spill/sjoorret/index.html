@@ -1,0 +1,1402 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sjøørret – Moldelva</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;800&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: stille, varm, litt melankolsk – et år i livet til en sjøørret
+   IDEA: Firewatch-plakat som man svømmer gjennom, med årstidene som fargeskifter
+   PICTURE: 3D-verden i flatskygge bygget på DTM10 rundt Hjellbotn
+   COLOUR and TYPE: oransje sol, rosa dis, plomme-skygger, teal vann; Barlow Condensed
+   LAYOUT: fullskjerm spill, HUD i hjørnene, plakat-startskjerm */
+:root{--sun:#f29e4c;--rose:#d9667a;--plum:#3b2350;--ink:#fbe9d6;--panel:rgba(38,22,48,.76);--bad:#ff6a5a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:#2a1838;color:var(--ink);font:15px/1.45 Barlow,system-ui,sans-serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+button{font:700 20px/1 'Barlow Condensed',sans-serif;letter-spacing:.03em;color:#2a1838;background:var(--sun);border:0;border-radius:3px;padding:14px 30px;min-height:48px;cursor:pointer}
+button:hover{background:#ffb468}button:focus-visible{outline:3px solid #fff;outline-offset:3px}button:disabled{opacity:.5;cursor:wait}
+button.ghost{background:transparent;color:var(--ink);border:2px solid rgba(251,233,214,.5)}
+</style>
+</head>
+<body>
+
+<style>
+#app{position:fixed;inset:0}#app canvas{display:block}
+.hud{position:fixed;pointer-events:none;font-family:'Barlow Condensed',sans-serif;z-index:5}
+.pnl{background:var(--panel);border-radius:4px}
+#obj{top:14px;left:14px;padding:12px 16px;width:310px}
+#obj h2{margin:0 0 6px;font-size:15px;font-weight:600;color:var(--sun)}
+#obj ul{margin:0;padding:0}
+#obj li{list-style:none;font-size:18px;line-height:1.25;padding:2px 0 2px 22px;position:relative}
+#obj li::before{content:'';position:absolute;left:2px;top:8px;width:9px;height:9px;border:2px solid var(--sun);border-radius:50%}
+#obj li.done{color:#bba0a6;text-decoration:line-through}#obj li.done::before{background:var(--sun)}
+#tip{margin-top:8px;font:14px/1.35 Barlow,sans-serif;color:#e8c9b4}
+#season{top:14px;left:50%;transform:translateX(-50%);padding:8px 16px;text-align:center;min-width:240px}
+#sname{font-size:24px;font-weight:800;line-height:1}#sname small{font-size:15px;font-weight:500;color:#e8c9b4;margin-left:6px}
+#sbar{height:5px;background:rgba(255,255,255,.15);border-radius:3px;margin:6px 0 4px;overflow:hidden}#sbar i{display:block;height:100%;background:var(--sun)}
+#tide{font-size:15px;color:#cfe8e4}
+#mapbox{top:14px;right:14px;padding:8px}
+#map{display:block;width:200px;height:124px;border-radius:2px}
+#maplbl{font-size:13px;color:#e8c9b4;margin-top:4px;text-align:center}
+#log{top:178px;right:14px;width:230px;padding:0;margin:0;list-style:none}
+#log li{background:var(--panel);border-left:3px solid var(--sun);padding:6px 10px;margin-bottom:5px;font-size:15px;border-radius:2px;animation:pop .4s}
+@keyframes pop{from{transform:translateX(20px);opacity:0}}
+#stats{left:14px;bottom:14px;padding:12px 16px;width:260px}
+.row{display:flex;justify-content:space-between;font-size:15px;margin-top:5px;gap:8px}
+.bar{height:7px;background:rgba(255,255,255,.14);border-radius:4px;overflow:hidden;margin-top:3px}
+.bar i{display:block;height:100%;width:100%;background:var(--sun);transition:width .2s}
+#hp i{background:#ff7a6a}#stam i{background:#8fd0c8}
+#big{font-size:30px;font-weight:800;line-height:1;color:#fff}#big small{font-size:16px;font-weight:500;color:#e8c9b4;margin-left:6px}
+#env{font-size:15px;margin-top:6px;color:#e8d8cc}#salt.warn{color:var(--bad);font-weight:700}
+#tagline{font-size:15px;color:#ffd27a;margin-top:4px}#extra{font-size:15px;margin-top:2px}#extra .lus{color:#ff9a7a}#extra .hid{color:#a8d88a}
+#help{left:50%;bottom:14px;transform:translateX(-50%);padding:8px 14px;font-size:15px;white-space:nowrap;transition:opacity 1s}
+#keys2{right:14px;bottom:14px;padding:6px 12px;font-size:15px;color:#e8c9b4}
+#prompt{left:50%;bottom:64px;transform:translateX(-50%);padding:10px 16px;font-size:20px;font-weight:600;display:none;min-width:280px;text-align:center}#prompt .bar{height:8px;margin-top:6px}#prompt .bar i{background:#cfe8ee}
+#duel,#mate{left:50%;bottom:70px;transform:translateX(-50%);width:min(92vw,460px);padding:12px 16px;display:none;text-align:center}
+.dh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:16px}.dh b{font-size:24px;font-weight:800;color:#fff}
+.dbars{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:6px 0 10px}#dph i{background:#8fd0c8}#dmh i{background:#ff6a5a}#dmh{direction:rtl}
+#dkey{font:800 64px/1 'Barlow Condensed',sans-serif;color:#fff;width:92px;height:92px;margin:0 auto;border:4px solid var(--sun);border-radius:50%;display:grid;place-items:center;transition:transform .1s}
+#dcue.ok #dkey{border-color:#5fbf6a;color:#c8f5c8}#dcue.bad #dkey{border-color:#ff5a4a;color:#ffb0a8;transform:scale(1.1)}#dcue.feint #dkey{border-color:#ffd27a}
+#dtxt{font-size:20px;font-weight:600;margin:6px 0}#dtime{max-width:240px;margin:0 auto}.dhint{font:13px Barlow,sans-serif;color:#e8c9b4;margin-top:8px}
+.mrow{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center;font-size:16px;margin:8px 0}#mint i{background:#ff8ab8}
+#mbar{position:relative;height:26px;background:rgba(0,0,0,.4);border-radius:13px;margin:10px 0 6px;overflow:hidden}#mzone{position:absolute;top:0;bottom:0;background:#5fbf6a;opacity:.85}
+#mmark{position:absolute;top:-2px;bottom:-2px;width:6px;margin-left:-3px;background:#fff;border-radius:3px}#mtxt{font-size:17px;font-weight:600}
+#toast{left:50%;top:24%;transform:translate(-50%,-10px);text-align:center;font-size:clamp(26px,4vw,44px);font-weight:800;color:#fff;text-shadow:0 2px 18px rgba(60,20,50,.8);opacity:0;transition:opacity .4s,transform .4s;width:min(90vw,800px);line-height:1.05}
+#toast small{display:block;font:600 18px/1.3 Barlow,sans-serif;color:#ffe0c0;margin-top:8px}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+#sed{position:fixed;inset:0;pointer-events:none;z-index:4;opacity:0;background:radial-gradient(ellipse at center,transparent 35%,rgba(70,30,80,.75) 100%)}
+#hurt{position:fixed;inset:0;pointer-events:none;z-index:4;opacity:0;background:radial-gradient(ellipse at center,transparent 45%,rgba(200,30,40,.6) 100%);transition:opacity .25s}
+#pov{position:fixed;inset:0;pointer-events:none;z-index:3;display:none;background:radial-gradient(ellipse 75% 70% at center,transparent 60%,rgba(10,20,25,.75) 100%)}
+#rb{position:fixed;inset:0;pointer-events:none;z-index:6;font-family:'Barlow Condensed',sans-serif}
+.rbar{position:absolute;transform:translate(-50%,-100%);text-align:center;width:120px}
+.rbar b{display:block;font-size:15px;color:#fff;text-shadow:0 1px 6px #000;white-space:nowrap}
+.rbar i{display:block;height:6px;background:rgba(0,0,0,.45);border-radius:3px;overflow:hidden}.rbar i s{display:block;height:100%;background:#ff6a5a;text-decoration:none}
+.rbar.tele b{color:#ffd27a}.rbar.stun b{color:#8fd0c8}
+.ft{position:absolute;transform:translate(-50%,-50%);font-weight:800;font-size:22px;text-shadow:0 2px 8px #000;animation:ft 1s forwards}
+@keyframes ft{to{transform:translate(-50%,-160%);opacity:0}}
+@media(max-width:760px){#help,#season,#keys2{display:none}#obj{width:220px}#obj li{font-size:15px}#map{width:150px;height:93px}#log{top:140px;width:180px}#stats{width:200px}}
+</style>
+<div id="app"></div>
+<div id="pov"></div><div id="sed"></div><div id="hurt"></div><div id="rb"></div>
+<div class="hud pnl" id="obj"><h2 id="objh">Mål</h2><ul id="objl"></ul><div id="tip"></div></div>
+<div class="hud pnl" id="season"><div id="sname">Vår<small>År 1</small></div><div id="sbar"><i></i></div><div id="tide">Tidevann</div></div>
+<div class="hud pnl" id="mapbox"><canvas id="map" width="200" height="124"></canvas><div id="maplbl">Hjellbotn og Moldelva</div></div>
+<ul class="hud" id="log"></ul>
+<div class="hud pnl" id="stats">
+  <div id="big">10 cm<small>parr</small></div>
+  <div class="row"><span>Helse</span></div><div class="bar" id="hp"><i></i></div>
+  <div class="row"><span>Energi</span></div><div class="bar" id="en"><i></i></div>
+  <div class="row"><span>Spurt</span></div><div class="bar" id="stam"><i></i></div>
+  <div id="env"><span id="salt">Salt 0 ‰</span> · <span id="temp">6 °C</span></div>
+  <div id="tagline">Ingen sender</div>
+  <div id="extra"></div>
+</div>
+<div class="hud pnl" id="help">W/S fram og bak · A/D sving · Mellomrom opp · C ned · Shift spurt · F bit · Full fart + mellomrom ved overflaten = hopp</div>
+<div class="hud pnl" id="keys2">1–7 teleport · Esc pause · V fiskeblikk · M kart · midtknapp: se deg rundt · hold P: neste årstid</div>
+<div class="hud" id="toast"></div>
+<div class="hud pnl" id="duel"><div class="dh"><span>Du</span><b id="dtitle">Duell!</b><span id="dmname">Rival</span></div>
+  <div class="dbars"><div class="bar" id="dph"><i></i></div><div class="bar" id="dmh"><i></i></div></div>
+  <div id="dcue"><div id="dkey">A</div><div id="dtxt">Gjør deg klar …</div><div class="bar" id="dtime"><i></i></div></div>
+  <div class="dhint">Vik unna med tasten som vises · bit med F når han bommer · hold S for å trekke deg unna</div></div>
+<div class="hud pnl" id="mate"><div class="dh"><b id="mtitle">Parringsdans</b></div>
+  <div class="mrow"><span>Interesse</span><div class="bar" id="mint"><i></i></div></div>
+  <div id="mbar"><i id="mzone"></i><i id="mmark"></i></div><div id="mtxt">Skjelv i takt: trykk MELLOMROM i det grønne feltet</div></div>
+<div class="hud pnl" id="prompt"><span id="prtxt"></span><div class="bar"><i></i></div></div>
+
+<style>
+.ov{position:fixed;inset:0;z-index:10;display:grid;place-items:center;overflow:auto}
+#start{background:linear-gradient(180deg,#3b2350 0%,#8e3f62 34%,#e0705a 58%,#f6a65a 74%,#f6a65a 100%)}
+#start svg{position:absolute;left:0;bottom:0;width:100%;height:62%}
+.card{position:relative;max-width:640px;padding:28px clamp(18px,4vw,36px);text-align:left}
+.card h1{font:800 clamp(64px,12vw,124px)/.88 'Barlow Condensed',sans-serif;margin:0;color:#fff4e6;text-shadow:0 4px 30px rgba(59,35,80,.5)}
+.card .sub{font:600 clamp(20px,3vw,28px)/1.1 'Barlow Condensed',sans-serif;color:#ffd9b0;margin:6px 0 18px}
+.card p{font-size:17px;max-width:540px;margin:0 0 12px;color:#fff1e2}
+.keys{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:15px;margin:6px 0 22px;color:#fbe3cf}
+.keys b{font:700 16px 'Barlow Condensed',sans-serif;color:#fff;background:rgba(40,20,50,.45);padding:1px 8px;border-radius:3px;justify-self:start}
+.note{font-size:13px;color:#ffe6cc;margin-top:12px;opacity:.85}
+.msg{background:rgba(40,16,36,.74);display:none}.msg .card{text-align:center}.msg h1{font-size:clamp(46px,8vw,86px)}.msg p{margin-inline:auto}
+.btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+#pause{background:rgba(22,12,30,.95)}#pause h1{font-size:clamp(44px,7vw,68px)}.pm{display:grid;gap:10px;max-width:340px;margin:14px auto}.pk{max-width:620px;margin:14px auto 0;text-align:left;grid-template-columns:auto 1fr auto 1fr;font-size:14px}@media(max-width:600px){.pk{grid-template-columns:auto 1fr}}.filebtn{border:2px solid rgba(251,233,214,.5);color:var(--ink);display:flex;align-items:center;justify-content:center;font:700 18px "Barlow Condensed",sans-serif;padding:12px;border-radius:3px;cursor:pointer;min-height:48px}.filebtn input{position:absolute;opacity:0;width:1px;height:1px}.filebtn:focus-within{outline:3px solid #fff}
+#tagwrap{display:none;background:#140c1a}#tagwrap canvas{position:absolute;inset:0;width:100%;height:100%}
+#dmap{display:none;background:#1a0e22;place-items:stretch;padding:clamp(12px,3vw,32px)}
+#dmap .in{display:grid;grid-template-columns:minmax(0,1fr) 300px;grid-template-rows:auto minmax(0,1fr);gap:14px 22px;height:100%;max-width:1400px;margin:auto;width:100%}
+#dmap h2{grid-column:1/-1;margin:0;font:800 clamp(30px,4vw,46px)/1 'Barlow Condensed',sans-serif;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+#dmap h2 small{font:500 17px Barlow,sans-serif;color:#e8c9b4;display:block;margin-top:6px}
+#dmcv{width:100%;height:100%;min-height:260px;border-radius:4px;background:#2a1838}
+#dml{overflow:auto;font-size:15px}
+#dml table{width:100%;border-collapse:collapse}#dml td,#dml th{padding:6px 4px;border-bottom:1px solid rgba(255,255,255,.12);text-align:left}
+#dml th{font:600 14px 'Barlow Condensed',sans-serif;color:var(--sun)}#dml td.n{text-align:right;white-space:nowrap}
+#dml .empty{color:#e8c9b4;font-size:16px}
+#dml .stat{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin-bottom:14px;font-size:16px}#dml .stat b{color:#ffd27a;font:700 22px 'Barlow Condensed',sans-serif}
+@media(max-width:800px){#dmap .in{grid-template-columns:1fr;grid-template-rows:auto 55vh auto}}
+</style>
+<div class="ov" id="start">
+  <svg viewBox="0 0 1200 500" preserveAspectRatio="none" aria-hidden="true">
+    <circle cx="820" cy="170" r="70" fill="#ffd79a" opacity=".9"/>
+    <polygon fill="#d06a6e" points="0,260 120,190 210,230 330,140 450,220 560,170 700,240 820,180 960,230 1080,160 1200,220 1200,500 0,500"/>
+    <polygon fill="#9a4565" points="0,320 90,260 200,300 300,240 420,310 520,270 640,330 760,280 880,320 1000,260 1120,310 1200,280 1200,500 0,500"/>
+    <polygon fill="#5e2e55" points="0,380 60,340 80,350 100,320 120,350 160,330 220,370 300,350 380,390 520,380 640,400 760,370 860,390 940,340 960,355 980,320 1000,350 1040,330 1120,370 1200,350 1200,500 0,500"/>
+    <rect y="410" width="1200" height="90" fill="#2f6f78"/><rect y="410" width="1200" height="6" fill="#f6a65a" opacity=".5"/>
+    <path d="M600 382 q40 -60 92 -20 q-30 6 -40 20 l16 18 l-24 -6 q-26 10 -44 -12z" fill="#2a1838"/>
+    <polygon fill="#2a1838" points="0,500 0,400 30,360 40,380 55,330 70,380 95,350 110,400 150,420 220,440 260,500"/>
+    <polygon fill="#2a1838" points="1200,500 1200,380 1170,350 1160,370 1140,320 1125,370 1100,345 1085,400 1040,430 980,450 950,500"/>
+  </svg>
+  <div class="card">
+    <h1>Sjøørret</h1>
+    <div class="sub">Et år mellom Moldelva og Hjellbotn</div>
+    <p>Det er vår, og du er en nyklekket parr på 1 cm midt i Moldelva. Spis insektlarver til du er 12 cm, hold inne R for å smoltifisere, og følg de andre smoltene ned til fjorden. Saltet svir hvis du kommer ut for tidlig, og jo lenger ut du svømmer, desto saltere blir det.</p>
+    <p>Om sommeren spiser du deg stor, og når du er lang nok, kan du jakte småfisk. Om høsten går du opp i elva igjen. Tre hunner venter på hver sin gyteplass bak storstryk som bare store fisker kommer opp, og rivalene deres gir seg ikke uten kamp.</p>
+    <div class="keys">
+      <b>W / S</b><span>svøm fram / bak</span>
+      <b>A / D</b><span>sving – også for å vike unna utfall</span>
+      <b>Mellomrom / C</b><span>opp / ned</span>
+      <b>Shift</b><span>spurt – i full fart mot overflaten kan du hoppe</span>
+      <b>F</b><span>bit i duell, når rivalen har bommet</span>
+      <b>R (hold)</b><span>smoltifiser når du er 12 cm</span>
+      <b>G (hold)</b><span>gytedrakt om høsten</span>
+      <b>V / M</b><span>fiskeblikk / kart over deteksjonene dine</span>
+    </div>
+    <button id="go" disabled>Laster …</button>
+    <div class="note" id="loadnote">Henter terreng fra DTM10 og kartdata fra N50 …</div>
+  </div>
+</div>
+<div class="ov msg" id="dead"><div class="card"><h1 id="deadh">Torsken tok deg</h1><p id="deadp"></p><div class="btns"><button id="again">Svøm igjen</button><button class="ghost" data-map>Deteksjonskart</button></div></div></div>
+<div class="ov msg" id="win"><div class="card"><h1 id="winh">Gytingen lyktes</h1><p id="winp"></p><div class="btns"><button id="cont">Fortsett inn i vinteren</button><button class="ghost" data-map>Deteksjonskart</button></div></div></div>
+<div class="ov msg" id="pause"><div class="card"><h1>Pause</h1>
+  <div class="pm"><button id="presume">Fortsett</button><button class="ghost" id="pmap">Deteksjonskart</button><button class="ghost" id="pmute">Lyd: på</button>
+  <label class="ghost filebtn">Velg musikk til merkingen<input type="file" id="pmusic" accept="audio/*"></label><span class="note" id="pmname">Ingen fil valgt – spillet bruker sitt eget lydspor.</span>
+  <button class="ghost" id="prestart">Start på nytt</button></div>
+  <div class="keys pk"><b>W / S</b><span>fram / bak</span><b>A / D</b><span>sving</span><b>Mellomrom / C</b><span>opp / ned</span><b>Shift</b><span>spurt</span><b>F</b><span>bit (i duell)</span><b>R (hold)</b><span>smoltifiser</span><b>G (hold)</b><span>gytedrakt</span><b>Midtknapp + mus</b><span>se deg rundt, hjulet zoomer</span><b>V</b><span>fiskeblikk</span><b>M</b><span>deteksjonskart</span><b>P (hold)</b><span>hopp til neste årstid</span></div>
+  <div class="keys pk"><b>1</b><span>øverst i Moldelva</span><b>2</b><span>midten av Moldelva</span><b>3</b><span>fjæra</span><b>4</b><span>midten av Hjellbotn</span><b>5</b><span>Hjellosen</span><b>6</b><span>Beitstadsundet</span><b>7</b><span>Tørret</span></div>
+</div></div>
+<div class="ov" id="tagwrap"><canvas id="tagcv"></canvas></div>
+<div class="ov" id="dmap"><div class="in">
+  <h2><span>Deteksjonskart<small id="dmsub">Lyttestasjonene som har fanget opp senderen din</small></span><button id="dmclose">Lukk (M)</button></h2>
+  <canvas id="dmcv"></canvas><div id="dml"></div>
+</div></div>
+
+<script src="world-data.js"></script>
+<script src="n50-data.js"></script>
+<script src="river2-data.js"></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const mix=(a,b,t)=>a+(b-a)*t;
+const ss=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function hash(x,z){const s=Math.sin(x*127.1+z*311.7)*43758.5453;return s-Math.floor(s)}
+function vnoise(x,z){const xi=Math.floor(x),zi=Math.floor(z),xf=x-xi,zf=z-zi,u=xf*xf*(3-2*xf),v=zf*zf*(3-2*zf);
+  return mix(mix(hash(xi,zi),hash(xi+1,zi),u),mix(hash(xi,zi+1),hash(xi+1,zi+1),u),v)}
+function fbm(x,z){let s=0,a=.5,f=1;for(let i=0;i<4;i++){s+=a*vnoise(x*f,z*f);a*=.5;f*=2.03}return s/.9375}
+function angDiff(a,b){let d=b-a;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;return d}
+const FS=.7; // fisken tegnes mindre enn før, så elva føles bredere
+
+/* ================= Data fra DTM10 ================= */
+const D=window.WORLD;
+const NX=D.nx,NZ=D.nz,CELL=D.cell,X0=D.x0,Z0=D.z0,NN=NX*NZ;
+const raw=Uint8Array.from(atob(D.blob),c=>c.charCodeAt(0));
+const buf=await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+const HG=new Int16Array(buf,0,NN),MK=new Uint8Array(buf,2*NN,NN),SL=new Uint8Array(buf,3*NN,NN),RI=new Uint16Array(buf,4*NN,NN);
+const XMIN=X0,XMAX=X0+(NX-1)*CELL,ZMIN=Z0,ZMAX=Z0+(NZ-1)*CELL;
+function bil(arr,x,z,sc){let fx=clamp((x-X0)/CELL,0,NX-1.001),fz=clamp((z-Z0)/CELL,0,NZ-1.001);const i=fx|0,j=fz|0,u=fx-i,v=fz-j,k=j*NX+i;
+  return mix(mix(arr[k],arr[k+1],u),mix(arr[k+NX],arr[k+NX+1],u),v)*sc}
+const cellOf=(x,z)=>clamp(Math.round((z-Z0)/CELL),0,NZ-1)*NX+clamp(Math.round((x-X0)/CELL),0,NX-1);
+const lcAt=(x,z)=>LC?LC[cellOf(x,z)]:255;
+function ground(x,z){let g=bil(HG,x,z,1/50);const ox=Math.max(XMIN-x,x-XMAX,0),oz=Math.max(ZMIN-z,z-ZMAX,0),o=Math.hypot(ox,oz);
+  if(o>0){if(g>0.3)g+=o*.35+fbm(x*.01,z*.01)*o*.3;else g=Math.min(g,-4)}return g}
+
+const RV=D.river,RN=RV.length,MI=D.mouth;
+const RX=new Float32Array(RN),RZ=new Float32Array(RN),RS=new Float32Array(RN),RW=new Float32Array(RN),RD=new Float32Array(RN),RC=new Float32Array(RN);
+RV.forEach((r,i)=>{RX[i]=r[0];RZ[i]=r[1];RS[i]=r[2];RW[i]=r[3]*1.5;RD[i]=r[4]*1.2;RC[i]=r[5]});
+for(let i=0;i<RN;i++){if(i>MI-60&&i<=MI)RS[i]=mix(RS[i],-1.6,ss(MI-60,MI,i));if(i>MI-30){RW[i]=Math.max(RW[i],12);RD[i]=3}if(i>MI){RS[i]=-1.6;RD[i]=1.4*(1-ss(MI,RN-1,i))+.05}}
+// ---- havbunnen: fjæra tørrlegges helt på fjære sjø, ei renne går fra elva ut i fjorden, og Hjellbotn er dypest (~20 m) ved brua
+const TIDE_A=1.3,DV=.45,BRIDGE=[-155,259];
+{const dist=new Float32Array(NN).fill(1e9);for(let k=0;k<NN;k++)if(MK[k]!==2)dist[k]=0;const a=CELL,b=CELL*1.4142;
+  for(let j=0;j<NZ;j++)for(let i=0;i<NX;i++){const k=j*NX+i;let d=dist[k];if(i>0)d=Math.min(d,dist[k-1]+a);if(j>0){d=Math.min(d,dist[k-NX]+a);if(i>0)d=Math.min(d,dist[k-NX-1]+b);if(i<NX-1)d=Math.min(d,dist[k-NX+1]+b)}dist[k]=d}
+  for(let j=NZ-1;j>=0;j--)for(let i=NX-1;i>=0;i--){const k=j*NX+i;let d=dist[k];if(i<NX-1)d=Math.min(d,dist[k+1]+a);if(j<NZ-1){d=Math.min(d,dist[k+NX]+a);if(i<NX-1)d=Math.min(d,dist[k+NX+1]+b);if(i>0)d=Math.min(d,dist[k+NX-1]+b)}dist[k]=d}
+  const bedN=(x,z,ds)=>{const dB=Math.hypot(x-BRIDGE[0],z-BRIDGE[1]),side=(x-BRIDGE[0])*-.91+(z-BRIDGE[1])*.41,Dm=side>0?20+2*ss(0,400,side):20*(1-.62*ss(60,650,dB));return -Math.min(Dm*DV,.2+ds*.075)*2+(fbm(x*.02,z*.02)-.5)*.8}; // dobbel dybde
+  const CH=[];for(let i=Math.max(0,MI-4);i<RN;i++)CH.push([RX[i],RZ[i]]);
+  {let [x,z]=CH[CH.length-1];const [px,pz]=CH[CH.length-5];let dx=x-px,dz=z-pz;const l=Math.hypot(dx,dz);dx/=l;dz/=l;
+   for(let s_=0;s_<360;s_+=2){x+=dx*2;z+=dz*2;CH.push([x,z]);const k=cellOf(x,z);if(MK[k]===2&&bedN(x,z,dist[k])<-4.5)break}}
+  let cx0=1e9,cx1=-1e9,cz0=1e9,cz1=-1e9;for(const [x,z] of CH){cx0=Math.min(cx0,x-14);cx1=Math.max(cx1,x+14);cz0=Math.min(cz0,z-14);cz1=Math.max(cz1,z+14)}
+  const chD=(x,z)=>{let best=1e9;for(let i=0;i<CH.length-1;i++){const [ax,az]=CH[i],[bx,bz]=CH[i+1],ex=bx-ax,ez=bz-az,l2=ex*ex+ez*ez||1;let t=((x-ax)*ex+(z-az)*ez)/l2;t=t<0?0:t>1?1:t;const d=Math.hypot(ax+ex*t-x,az+ez*t-z);if(d<best)best=d}return best};
+  const mx=RX[MI],mz=RZ[MI];
+  for(let k=0;k<NN;k++){const m=MK[k];if(m!==2&&m!==1)continue;const x=X0+(k%NX)*CELL,z=Z0+Math.floor(k/NX)*CELL;let bed=m===2?bedN(x,z,dist[k]):HG[k]/50;
+    if(m===2){const f=1-ss(230,330,Math.hypot(x-mx,z-mz));if(f>0){const fb=-1.1+(fbm(x*.05+3,z*.05)-.5)*.28;bed=mix(bed,Math.max(bed,fb),f)}}
+    if(x>cx0&&x<cx1&&z>cz0&&z<cz1){const d=chD(x,z);if(d<11)bed=Math.min(bed,mix(-3.1,bed,ss(3.5,10,d)))}
+    HG[k]=Math.round(bed*50)}
+  // lavland som oversvømmes på flo, koblet til sjøen
+  const q=[];for(let k=0;k<NN;k++)if(MK[k])q.push(k);while(q.length){const k=q.pop(),i=k%NX,j=(k/NX)|0;
+    for(const [di,dj] of[[1,0],[-1,0],[0,1],[0,-1]]){const ii=i+di,jj=j+dj;if(ii<0||jj<0||ii>=NX||jj>=NZ)continue;const kk=jj*NX+ii;if(!MK[kk]&&HG[kk]/50<TIDE_A+.05){MK[kk]=1;q.push(kk)}}}}
+// storstryk: krever en viss lengde for å komme opp
+const BIG_CM={0:48,1:40,2:30},BIG_EXTRA={0:1.4,1:1.2,2:1},JUMP_H={3:1.5,4:1.3};
+const BIG_R=D.rapids.map(([a,b],k)=>BIG_CM[k]?{a,b,cm:BIG_CM[k],k}:null).filter(Boolean);
+const JUMPS=D.rapids.map(([a,b],k)=>JUMP_H[k]?{k,a,b,i:Math.round((a+b)/2),h:JUMP_H[k]}:null).filter(Boolean);
+{const add=new Float32Array(RN);
+  for(const r of BIG_R){const e=BIG_EXTRA[r.k];for(let i=0;i<=r.b;i++)add[i]+=i<r.a?e*i/r.a:e*(1-ss(r.a,r.b,i));for(let i=r.a;i<=r.b;i++){RC[i]=6.5;RD[i]=1.7}}
+  for(const j of JUMPS){for(let i=0;i<=j.i;i++)add[i]+=j.h*i/j.i;for(let i=j.a;i<=j.b;i++)RC[i]=Math.max(RC[i],3.5)}
+  for(let i=0;i<RN;i++)RS[i]+=add[i];for(let i=RN-2;i>=0;i--)if(RS[i]<RS[i+1])RS[i]=RS[i+1]}
+const N5=window.N50;
+const LC=new Uint8Array(await new Response(new Blob([Uint8Array.from(atob(N5.lc),c=>c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+// elv nr. 2: elva som renner ut i Hjellosen
+const RV2=window.RIVER2.river,RN2=RV2.length,MI2=window.RIVER2.mouth;
+const R2X=new Float32Array(RN2),R2Z=new Float32Array(RN2),R2S=new Float32Array(RN2),R2W=new Float32Array(RN2),R2D=new Float32Array(RN2),R2C=new Float32Array(RN2);
+RV2.forEach((r,i)=>{R2X[i]=r[0];R2Z[i]=r[1];R2S[i]=r[2];R2W[i]=r[3]*1.4;R2D[i]=r[4];R2C[i]=r[5]});
+for(let i=0;i<RN2;i++){if(i>MI2-22&&i<=MI2)R2S[i]=mix(R2S[i],-1.6,ss(MI2-22,MI2,i));if(i>MI2){R2S[i]=-1.6;R2D[i]=1.2*(1-ss(MI2,RN2-1,i))+.05;R2W[i]=Math.max(R2W[i],9)}}
+const RI2=new Uint16Array(NN).fill(65535);
+{let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(let i=0;i<RN2;i++){x0=Math.min(x0,R2X[i]);x1=Math.max(x1,R2X[i]);z0=Math.min(z0,R2Z[i]);z1=Math.max(z1,R2Z[i])}
+  for(let j=0;j<NZ;j++){const z=Z0+j*CELL;if(z<z0-66||z>z1+66)continue;for(let i=0;i<NX;i++){const x=X0+i*CELL;if(x<x0-66||x>x1+66)continue;let bd=4096,bi=-1;for(let q=0;q<RN2;q++){const d=(R2X[q]-x)**2+(R2Z[q]-z)**2;if(d<bd){bd=d;bi=q}}if(bi>=0)RI2[j*NX+i]=bi}}}
+const RIV=[{X:RX,Z:RZ,S:RS,W:RW,D:RD,C:RC,N:RN,M:MI,I:RI,id:1},{X:R2X,Z:R2Z,S:R2S,W:R2W,D:R2D,C:R2C,N:RN2,M:MI2,I:RI2,id:2}];
+// Hjellosen utvides
+{const hx=-418,hz=-106;for(let k=0;k<NN;k++){const x=X0+(k%NX)*CELL,z=Z0+Math.floor(k/NX)*CELL,d=Math.hypot((x-hx)/1.25,z-hz);if(d<40&&MK[k]!==2&&HG[k]/50<4.5+d*.05)MK[k]=2}}
+const RQ={ok:false,d:0,f:0,s:0,w:0,dep:0,cur:0,tx:0,tz:1,r:1,mouth:0};
+function riverQ(x,z){const c=cellOf(x,z);let found=false,score=1e9;
+  for(const rv of RIV){const k=rv.I[c];if(k===65535)continue;const X=rv.X,Z=rv.Z;let best=1e9,bj=0,bt=0;const a=Math.max(0,k-10),b=Math.min(rv.N-2,k+10);
+    for(let j=a;j<=b;j++){const ax=X[j],az=Z[j],dx=X[j+1]-ax,dz=Z[j+1]-az,l2=dx*dx+dz*dz;let t=((x-ax)*dx+(z-az)*dz)/l2;t=t<0?0:t>1?1:t;const px=ax+dx*t-x,pz=az+dz*t-z,d2=px*px+pz*pz;if(d2<best){best=d2;bj=j;bt=t}}
+    const d=Math.sqrt(best),w=mix(rv.W[bj],rv.W[bj+1],bt);if(d-w>=score)continue;score=d-w;found=true;const j=bj,t=bt;
+    RQ.d=d;RQ.f=j+t;RQ.s=mix(rv.S[j],rv.S[j+1],t);RQ.w=w;RQ.dep=mix(rv.D[j],rv.D[j+1],t);RQ.cur=mix(rv.C[j],rv.C[j+1],t);RQ.r=rv.id;RQ.mouth=rv.M;
+    const dx=X[j+1]-X[j],dz=Z[j+1]-Z[j],l=Math.hypot(dx,dz);RQ.tx=dx/l;RQ.tz=dz/l}
+  RQ.ok=found;return RQ}
+
+let TIDE=0;
+const PR={h:0,w:NaN,river:false,f:0,cur:0,tx:0,tz:0,mask:0,s:0,rd:999,r:0,mouth:0};
+function probe(x,z,tide=TIDE){const g=ground(x,z),m=MK[cellOf(x,z)],r=riverQ(x,z);let h=g;PR.river=false;PR.mask=m;PR.rd=r.ok?r.d-r.w:999;PR.f=r.ok?r.f:-1;PR.r=r.ok?r.r:0;PR.mouth=r.ok?r.mouth:0;
+  if(r.ok){const d=r.d,s=r.s,w=r.w;
+    if(d<w){const t=d/w,bed=s-r.dep*(1-t*t)+(fbm(x*.25,z*.25)-.5)*.5;h=g<0?Math.min(g,bed):bed;
+      if(r.f<r.mouth+1){PR.river=true;PR.cur=r.cur;PR.tx=r.tx;PR.tz=r.tz;PR.s=s}}
+    else if(g>=0){const lift=mix(.4,1.3,ss(0,2.5,s));let hb=mix(s+lift+(d-w)*.3,g,ss(w+2,w+42,d));if(d<w+3)hb=Math.max(hb,s+lift*.8);h=hb}}
+  PR.h=h;
+  if(PR.river)PR.w=Math.max(PR.s,tide);else if((m===2||m===1)&&h<tide)PR.w=tide;else PR.w=NaN;
+  return PR}
+const Hh=(x,z)=>probe(x,z).h;
+function swimOK(x,z,m=.35){if(x<XMIN+8||x>XMAX-8||z<ZMIN+8||z>ZMAX-8)return false;const p=probe(x,z);return p.w===p.w&&p.h<p.w-m}
+function riverPt(i,off=0,v=new THREE.Vector3()){i=clamp(Math.round(i),0,RN-2);const dx=RX[i+1]-RX[i],dz=RZ[i+1]-RZ[i],l=Math.hypot(dx,dz);
+  return v.set(RX[i]-dz/l*off,0,RZ[i]+dx/l*off)}
+const inRapid=i=>D.rapids.some(([a,b])=>i>a-12&&i<b+12);
+const START_I=(()=>{let i=Math.round(MI*.42);while(inRapid(i))i++;return i})();
+const FEM_I=[26,Math.round(MI*.16),Math.round(MI*.29)];
+
+/* ================= Årstider ================= */
+const SEASON_LEN=200;
+const SEASONS=[
+ {name:'Vår',temp:6,hor:0xf6c3a0,mid:0xb9a3c9,top:0x4a5d8a,fog:0xe9c2a6,sun:0xffd8b0,hemi:0xffe4cc,gnd:0x5a5068,sea:0x2c6a6c,riv:0x587d5c,water:0x4f9a9a,rwater:0x6fa58e,
+  pal:[0xc8ab74,0x8f7552,0x7d6c58,0xb4a084,0x55705a,0x2f5560,0xd4b882,0x9fb04e,0x7e9a3e,0xb7b058,0x8a6a70,0xf4eef0,0x8fae4a,0xa9875a,0x9a8a5a,0x8fa860],decid:[0x9cc463,0xb8d27a],conif:[0x2f5a4a,0x284c42]},
+ {name:'Sommer',temp:14,hor:0xffd08a,mid:0xef9a6a,top:0x3f4f86,fog:0xf2c08a,sun:0xffd9a0,hemi:0xffe0b0,gnd:0x4c4a3a,sea:0x2a7070,riv:0x4f7a55,water:0x3f9a96,rwater:0x5f9e80,
+  pal:[0xc9a970,0x8a6e48,0x7a6a55,0xb09a7c,0x4f7a52,0x2c5a60,0xd8bc80,0x76a040,0x5a8834,0x93ae4a,0x846068,0xe8d0c4,0xc9b04a,0x7fa83e,0x8a8a4a,0x6f9a44],decid:[0x4f8f3c,0x67a046],conif:[0x2a5444,0x22463c]},
+ {name:'Høst',temp:9,hor:0xfba35c,mid:0xd9667a,top:0x36214c,fog:0xeb9a5e,sun:0xffa860,hemi:0xffc89a,gnd:0x4a2c55,sea:0x245d66,riv:0x4a7058,water:0x3f8f95,rwater:0x6a9e86,
+  pal:[0xc6a36a,0x86663f,0x6c5c4c,0xa89070,0x4f6e5c,0x2c4f57,0xcfae72,0xb39340,0x7b7f3a,0xc4742f,0x7d4b62,0xf0c4a0,0xd4a85a,0xa8763e,0xb08a50,0x9a8a4a],decid:[0xd0742f,0xe0a03c],conif:[0x24463f,0x2f5a4a]},
+ {name:'Vinter',temp:3,hor:0xf0b8b8,mid:0x8f86b8,top:0x2a2a52,fog:0xc9b6c8,sun:0xffc0b0,hemi:0xdcd8f0,gnd:0x3a3a5a,sea:0x1f4a5c,riv:0x3e5d5a,water:0x4a7f92,rwater:0x6a8f98,
+  pal:[0xb8ab90,0x7c6f63,0x6a6060,0x9a9090,0x46605c,0x244656,0xdcdde8,0xe8eaf2,0xdadeea,0xcdd0de,0x6a5a78,0xf8f8fc,0xeef0f6,0xe4e6ee,0xdfe0ea,0xe8eaf2],decid:[0xd8d4dc,0xc8c0c8],conif:[0x3a5a56,0x5a7a76]}];
+let yearT=0,year=1,curSeason=-1;
+const seasonIdx=()=>Math.floor(yearT/SEASON_LEN)%4;
+function seasonTemp(){const f=yearT/SEASON_LEN,i=Math.floor(f)%4,u=ss(.75,1,f-Math.floor(f));return mix(SEASONS[i].temp,SEASONS[(i+1)%4].temp,u)}
+
+/* ================= Renderer ================= */
+$('loadnote').textContent='Bygger landskapet …';
+await new Promise(r=>setTimeout(r,30));
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);$('app').appendChild(renderer.domElement);
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.05,5000);
+const AIR_FOG=new THREE.Fog(0xeb9a5e,120,1100),RIVER_FOG=new THREE.Fog(0x4a7058,.5,34),SEA_FOG=new THREE.Fog(0x245d66,.5,56);
+const AIR_BG=new THREE.Color(),RIVER_BG=new THREE.Color(),SEA_BG=new THREE.Color();
+scene.fog=AIR_FOG;scene.background=AIR_BG;
+const hemi=new THREE.HemisphereLight(0xffc89a,0x4a2c55,1.5);scene.add(hemi);
+const SUN_DIR=new THREE.Vector3(-1,.16,.75).normalize();
+const sunL=new THREE.DirectionalLight(0xffa860,2.2);sunL.position.copy(SUN_DIR).multiplyScalar(800);scene.add(sunL);
+const skyU={hor:{value:new THREE.Color()},mid:{value:new THREE.Color()},top:{value:new THREE.Color()},sd:{value:SUN_DIR}};
+const sky=new THREE.Mesh(new THREE.SphereGeometry(3000,32,16),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,uniforms:skyU,
+  vertexShader:`varying vec3 vP;void main(){vP=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+  fragmentShader:`uniform vec3 hor,mid,top,sd;varying vec3 vP;void main(){float h=vP.y;
+  vec3 c=h<0.?hor:(h<.22?mix(hor,mid,h/.22):mix(mid,top,clamp((h-.22)/.55,0.,1.)));
+  float s=max(dot(vP,sd),0.);c+=vec3(1.,.8,.55)*pow(s,40.)*.35;gl_FragColor=vec4(c,1.);}`}));
+sky.renderOrder=-2;scene.add(sky);
+const sunDisc=new THREE.Mesh(new THREE.CircleGeometry(90,40),new THREE.MeshBasicMaterial({color:0xffe6b0,fog:false}));scene.add(sunDisc);
+function ridge(radius,minH,maxH,seed){const N=240,pos=[],idx=[];
+  for(let i=0;i<=N;i++){const a=i/N*Math.PI*2,x=Math.sin(a)*radius,z=Math.cos(a)*radius;const n=fbm(i*.09+seed,seed*1.7),top=minH+(maxH-minH)*n*n;pos.push(x,-60,z,x,top,z)}
+  for(let i=0;i<N;i++){const b=i*2;idx.push(b,b+1,b+2,b+1,b+3,b+2)}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);
+  const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0xffffff,fog:false,side:THREE.DoubleSide}));scene.add(m);return m}
+const ridges=[ridge(2500,160,520,3),ridge(2050,80,380,9)];
+
+/* ================= Terreng ================= */
+const C_SAND=0,C_MUD=1,C_RIV=2,C_GRAV=3,C_WEED=4,C_DEEP=5,C_SHORE=6,C_GRASS=7,C_GRASS2=8,C_PATCH=9,C_ROCK=10,C_PEAK=11,C_FIELD=12,C_FIELD2=13,C_BOG=14,C_TOWN=15;
+function catAt(x,h,z,slope){const p=probe(x,z,0),n=fbm(x*.05,z*.05);
+  if(p.river&&h<p.s-.05)return p.r===1&&FEM_I.some(i=>Math.abs(p.f-i)<22)?C_GRAV:C_RIV;
+  if((p.mask===2||p.mask===1)&&h<.3)return h>-1.2?(n>.5?C_SAND:C_MUD):h>-6?C_WEED:C_DEEP;
+  if(p.rd<4&&h<p.s+1.8)return C_SHORE;
+  if(h>95)return C_PEAK;if(slope>1.3||h>70)return C_ROCK;const lc=lcAt(x,z);
+  if(lc===2)return hash(Math.floor(x/14),Math.floor(z/14))>.5?C_FIELD:C_FIELD2;if(lc===3)return C_BOG;if(lc===4)return C_TOWN;if(lc===1)return n>.7?C_PATCH:C_GRASS2;
+  if(h<1.4)return C_SHORE;return n>.62?C_PATCH:n>.42?C_GRASS:C_GRASS2}
+const terrains=[];
+function makeTerrain(tris){const nT=tris.length/9,pos=new Float32Array(tris),cat=new Uint8Array(nT),shade=new Float32Array(nT);
+  for(let t=0;t<nT;t++){const s=t*9,mx=(pos[s]+pos[s+3]+pos[s+6])/3,my=(pos[s+1]+pos[s+4]+pos[s+7])/3,mz=(pos[s+2]+pos[s+5]+pos[s+8])/3;
+    const sl=(Math.max(pos[s+1],pos[s+4],pos[s+7])-Math.min(pos[s+1],pos[s+4],pos[s+7]))/Math.max(1,Math.hypot(pos[s]-pos[s+3],pos[s+2]-pos[s+5]));
+    cat[t]=catAt(mx,my,mz,sl);shade[t]=(hash(mx*.7,mz*.7)-.5)*.06}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('color',new THREE.BufferAttribute(new Float32Array(pos.length),3));
+  g.computeVertexNormals();const m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({vertexColors:true,flatShading:true}));scene.add(m);terrains.push({g,cat,shade});return m}
+function recolorTerrain(si){const pal=SEASONS[si].pal.map(h=>new THREE.Color(h)),c=new THREE.Color();
+  for(const t of terrains){const col=t.g.attributes.color.array;for(let i=0;i<t.cat.length;i++){c.copy(pal[t.cat[i]]);c.offsetHSL(0,0,t.shade[i]);
+    for(let k=0;k<3;k++){col[i*9+k*3]=c.r;col[i*9+k*3+1]=c.g;col[i*9+k*3+2]=c.b}}t.g.attributes.color.needsUpdate=true}}
+function quad(out,x0,z0,x1,z1,hf){const a=hf(x0,z0),b=hf(x0,z1),c=hf(x1,z0),d=hf(x1,z1);out.push(x0,a,z0,x0,b,z1,x1,c,z0, x0,b,z1,x1,d,z1,x1,c,z0)}
+{const S=9,tris=[];const cache=new Map();
+  const hf=(x,z)=>{const k=x*100003+z;let v=cache.get(k);if(v!==undefined)return v;v=probe(x,z,0).h;const r=riverQ(x,z);if(r.ok&&r.d<r.w+40)v-=8*ss(r.w+40,r.w+26,r.d);cache.set(k,v);return v};
+  for(let z=-950;z<950;z+=S)for(let x=-1350;x<1350;x+=S)quad(tris,x,z,x+S,z+S,hf);makeTerrain(tris)}
+{const tris=[],cache=new Map();const hf=(x,z)=>{const k=x*100003+z;let v=cache.get(k);if(v===undefined){v=probe(x,z,0).h;cache.set(k,v)}return v};
+  for(let j=0;j<NZ-1;j++)for(let i=0;i<NX-1;i++){const k=j*NX+i;if(RI[k]===65535&&RI2[k]===65535)continue;const x=X0+i*CELL,z=Z0+j*CELL,r=riverQ(x+2,z+2);if(!r.ok||r.d>r.w+54)continue;
+    for(let a=0;a<2;a++)for(let b=0;b<2;b++)quad(tris,x+a*2,z+b*2,x+a*2+2,z+b*2+2,hf)}
+  makeTerrain(tris)}
+
+/* ================= Vann ================= */
+// sjøflaten tegnes bare der masken sier sjø/fjæresone – ikke oppe i elva (fjerner det doble vannlaget)
+const smData=new Uint8Array(NN);for(let k=0;k<NN;k++)if(MK[k])smData[k]=255;
+const smDil=smData.slice();for(let j=1;j<NZ-1;j++)for(let i=1;i<NX-1;i++){const k=j*NX+i;if(!smData[k]&&(smData[k-1]||smData[k+1]||smData[k-NX]||smData[k+NX]))smDil[k]=255}
+for(let k=0;k<NN;k++){if(RI[k]===65535&&RI2[k]===65535)continue;const r=riverQ(X0+(k%NX)*CELL,Z0+Math.floor(k/NX)*CELL);if(r.ok&&r.d<r.w+3&&r.f<r.mouth-2)smDil[k]=0}
+const seaTex=new THREE.DataTexture(smDil,NX,NZ,THREE.RedFormat,THREE.UnsignedByteType);seaTex.magFilter=seaTex.minFilter=THREE.LinearFilter;seaTex.needsUpdate=true;
+const seaMat=new THREE.MeshLambertMaterial({color:0x3f8f95,transparent:true,opacity:.8,side:THREE.DoubleSide,flatShading:true,depthWrite:false});
+seaMat.onBeforeCompile=sh=>{sh.uniforms.seaMask={value:seaTex};sh.uniforms.gridO={value:new THREE.Vector4(X0,Z0,NX*CELL,NZ*CELL)};
+  sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 vSeaXZ;').replace('#include <begin_vertex>','#include <begin_vertex>\nvSeaXZ=(modelMatrix*vec4(transformed,1.)).xz;');
+  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vSeaXZ;uniform sampler2D seaMask;uniform vec4 gridO;')
+    .replace('void main() {','void main() {\n vec2 suv=(vSeaXZ-gridO.xy+2.)/gridO.zw; if(texture2D(seaMask,clamp(suv,0.,1.)).r<.5) discard;')};
+const seaGeo=new THREE.PlaneGeometry(3000,2200,120,88);seaGeo.rotateX(-Math.PI/2);const seaBase=seaGeo.attributes.position.array.slice();scene.add(new THREE.Mesh(seaGeo,seaMat));
+// elveflaten bygges på et rutenett (ingen overlappende trekanter i svingene)
+const rivMat=new THREE.MeshLambertMaterial({color:0x6a9e86,transparent:true,opacity:.74,side:THREE.DoubleSide,depthWrite:false});
+const rivGeo=new THREE.BufferGeometry(),rivS=[],rivLow=[];
+{const vmap=new Map(),pos=[],idx=[];
+  const vid=(x,z)=>{const key=x*100003+z;let id=vmap.get(key);if(id!==undefined)return id;const r=riverQ(x,z),s=r.ok?r.s:0;id=pos.length/3;pos.push(x,s,z);rivS.push(s);vmap.set(key,id);return id};
+  for(let j=0;j<NZ-1;j++)for(let i=0;i<NX-1;i++){const k=j*NX+i;if(RI[k]===65535&&RI2[k]===65535)continue;const x=X0+i*CELL,z=Z0+j*CELL,r=riverQ(x+2,z+2);if(!r.ok||r.d>r.w+8||r.f>r.mouth)continue;
+    for(let a=0;a<2;a++)for(let b=0;b<2;b++){const x0=x+a*2,z0=z+b*2,q=riverQ(x0+1,z0+1);if(!(q.ok&&q.d<q.w+2.5&&q.f<q.mouth-2))continue;
+      const A=vid(x0,z0),B=vid(x0,z0+2),C=vid(x0+2,z0),E=vid(x0+2,z0+2);idx.push(A,B,C,B,E,C)}}
+  rivGeo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));rivGeo.setIndex(idx);rivGeo.computeVertexNormals();
+  rivS.forEach((s,i)=>{if(s<1.4)rivLow.push(i)});scene.add(new THREE.Mesh(rivGeo,rivMat))}
+// fossen øverst
+{const dx=RX[1]-RX[0],dz=RZ[1]-RZ[0],l=Math.hypot(dx,dz),tx=dx/l,tz=dz/l,w=RW[0],s=RS[0];
+  const cliff=new THREE.Mesh(new THREE.BoxGeometry(2*w+14,12,8),new THREE.MeshLambertMaterial({color:0x6a4a5e,flatShading:true}));
+  cliff.position.set(RX[0]-tx*(w+4),s+3,RZ[0]-tz*(w+4));cliff.rotation.y=Math.atan2(tx,tz);scene.add(cliff);
+  const fall=new THREE.Mesh(new THREE.PlaneGeometry(w*1.2,9),new THREE.MeshBasicMaterial({color:0xf4f0e8,transparent:true,opacity:.75,side:THREE.DoubleSide}));
+  fall.position.set(RX[0]-tx*(w-.2),s+3.6,RZ[0]-tz*(w-.2));fall.rotation.y=Math.atan2(tx,tz);scene.add(fall)}
+
+for(const j of JUMPS){const i=j.i,dx=RX[i+1]-RX[i],dz=RZ[i+1]-RZ[i],h=RS[i]-RS[i+1]+.6,w=RW[i]*2.2;
+  const fall=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:0xf4f0e8,transparent:true,opacity:.78,side:THREE.DoubleSide}));
+  fall.position.set((RX[i]+RX[i+1])/2,(RS[i]+RS[i+1])/2-.2,(RZ[i]+RZ[i+1])/2);fall.rotation.y=Math.atan2(dx,dz);scene.add(fall)}
+/* ================= Bebyggelse og bruer ================= */
+const dummy=new THREE.Object3D(),tmpC=new THREE.Color();
+const M2=c=>new THREE.MeshLambertMaterial({color:c,flatShading:true});
+function GB(){const P_=[],C_=[];const o={
+  tri(a,b,c,ca,cb,cc){P_.push(...a,...b,...c);for(const q of[ca,cb||ca,cc||ca])C_.push(q.r,q.g,q.b);return o},
+  quad(a,b,c,d,ca,cb){o.tri(a,b,c,ca,ca,cb||ca);o.tri(a,c,d,ca,cb||ca,cb||ca);return o},
+  ell(cx,cy,cz,rx,ry,rz,top,bot,seg=8,ring=5){const T_=new THREE.Color(top),B_=new THREE.Color(bot);
+    const pt=(i,j)=>{const th=i/ring*Math.PI,ph=j/seg*Math.PI*2;return[cx+Math.sin(th)*Math.cos(ph)*rx,cy+Math.cos(th)*ry,cz+Math.sin(th)*Math.sin(ph)*rz]};
+    const col=i=>new THREE.Color().copy(B_).lerp(T_,ss(.25,.75,1-i/ring));
+    for(let i=0;i<ring;i++)for(let j=0;j<seg;j++){const a=pt(i,j),b=pt(i+1,j),c=pt(i+1,j+1),d=pt(i,j+1),ca=col(i),cb=col(i+1);o.tri(a,b,c,ca,cb,cb);o.tri(a,c,d,ca,cb,ca)}return o},
+  build(){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P_,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C_,3));g.computeVertexNormals();return g}};return o}
+const VC=(o={})=>new THREE.MeshLambertMaterial({vertexColors:true,flatShading:true,side:THREE.DoubleSide,...o});
+const CL=h=>new THREE.Color(h);
+function inst(geo,count,mat){const m=new THREE.InstancedMesh(geo,mat||new THREE.MeshLambertMaterial({color:0xffffff,flatShading:true}),count);m.count=0;scene.add(m);return m}
+function addInst(m,set){set(dummy);dummy.updateMatrix();m.setMatrixAt(m.count,dummy.matrix);m.count++}
+const roofG=new THREE.CylinderGeometry(1,1,1,3);roofG.rotateX(-Math.PI/2);
+const hBody=inst(new THREE.BoxGeometry(1,1,1),420),hRoof=inst(roofG,420);const houses=[];
+function addHouse(x,z,yaw,w,d,hg,wall,roof){const hs=[Hh(x,z),Hh(x+w*.5,z),Hh(x-w*.5,z),Hh(x,z+d*.5),Hh(x,z-d*.5)],h=Math.max(...hs)-.2,bot=Math.min(...hs)-.8;
+  addInst(hBody,o=>{o.position.set(x,(h+hg+bot)/2,z);o.scale.set(w,h+hg-bot,d);o.rotation.set(0,yaw,0)});hBody.setColorAt(hBody.count-1,tmpC.setHex(wall));
+  const rh=w*.42;addInst(hRoof,o=>{o.position.set(x,h+hg+.5*rh/1.5,z);o.scale.set((w+.7)/1.732,rh/1.5,d+.7);o.rotation.set(0,yaw,0)});hRoof.setColorAt(hRoof.count-1,tmpC.setHex(roof));houses.push([x,z])}
+const bridgeZones=[];
+// veger fra N50 (tunneler hoppes over)
+const roadCells=new Set(),rk=(x,z)=>Math.round(x/4)+','+Math.round(z/4);
+const roadMat=c=>new THREE.MeshLambertMaterial({color:c,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4});
+const RG={asf:{pos:[],idx:[],c:0x4a4550},grus:{pos:[],idx:[],c:0x8a7a64}};
+function strip(G,pts,width){const R_=[];for(let i=0;i<pts.length-1;i++){const [ax,az]=pts[i],[bx,bz]=pts[i+1],l=Math.hypot(bx-ax,bz-az),n=Math.max(1,Math.ceil(l/3));for(let s_=0;s_<n;s_++)R_.push([mix(ax,bx,s_/n),mix(az,bz,s_/n)])}R_.push(pts[pts.length-1]);
+  let run=[];const flush=()=>{if(run.length>1){const base=G.pos.length/3;run.forEach((v,i)=>{G.pos.push(...v.L,...v.R,v.L[0],v.low,v.L[2],v.R[0],v.low,v.R[2]);
+      if(i>0){const q=base+(i-1)*4,n_=q+4;G.idx.push(q,q+1,n_,q+1,n_+1,n_, q,n_,q+2,n_,n_+2,q+2, q+1,q+3,n_+1,q+3,n_+3,n_+1)}})}run=[]};
+  R_.forEach(([x,z],i)=>{const p=probe(x,z,0);if(p.river||(p.rd<1&&p.f>=0&&p.f<p.mouth)){flush();return}
+    const a=R_[Math.max(0,i-1)],b=R_[Math.min(R_.length-1,i+1)],dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz)||1,nx=-dz/l*width/2,nz=dx/l*width/2;
+    const coastal=p.mask===2||p.mask===1,y=(coastal?Math.max(p.h,1.25):p.h)+.4,low=Math.min(y-1.4,p.h-.6);
+    run.push({L:[x+nx,y,z+nz],R:[x-nx,y,z-nz],low});roadCells.add(rk(x,z))});flush()}
+const RW_={F:2.6,R:2.8,E:3,K:2,P:1.4};
+for(const r of N5.roads){if(r.m!=='T')continue;strip(r.k==='P'?RG.grus:RG.asf,r.p,RW_[r.k]||1.6)}
+// bruer (medium L) – forlenges slik at de spenner over den bredere elva i spillet
+function bridgeN50(r){let a=r.p[0],b=r.p[r.p.length-1];const dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz),ux=dx/len,uz=dz/len,yaw=Math.atan2(ux,uz);
+  const mq=riverQ((a[0]+b[0])/2,(a[1]+b[1])/2);let ext=8;if(mq.ok&&mq.d<mq.w+6)ext=Math.max(8,mq.w+8-len/2);
+  a=[a[0]-ux*ext,a[1]-uz*ext];b=[b[0]+ux*ext,b[1]+uz*ext];const L=len+2*ext,hA=Hh(a[0],a[1])+.45,hB=Hh(b[0],b[1])+.45,long=L>60;
+  const yAt=t=>{const base=mix(hA,hB,t);const x=mix(a[0],b[0],t),z=mix(a[1],b[1],t),p=probe(x,z,0),wl=p.w===p.w?p.w:p.h;return Math.max(base,wl+(long?7:2.4)*Math.sin(Math.PI*t)**.5+(long?1:.6))};
+  const W_=RW_[r.k]+1.2,col=long?0x5b5866:0xb0a8a0,n=Math.max(2,Math.ceil(L/6));
+  for(let i=0;i<n;i++){const t1=i/n,t2=(i+1)/n,x1=mix(a[0],b[0],t1),z1=mix(a[1],b[1],t1),x2=mix(a[0],b[0],t2),z2=mix(a[1],b[1],t2),y1=yAt(t1),y2=yAt(t2),l=Math.hypot(x2-x1,z2-z1);
+    const seg=new THREE.Mesh(new THREE.BoxGeometry(W_,1.1,l+.3),M2(col));seg.position.set((x1+x2)/2,(y1+y2)/2,(z1+z2)/2);seg.rotation.order='YXZ';seg.rotation.y=yaw;seg.rotation.x=-Math.atan2(y2-y1,l);scene.add(seg);
+    for(const sd of[-1,1]){const rl=new THREE.Mesh(new THREE.BoxGeometry(.25,.8,l+.3),M2(long?0xd9822b:0x8a8590));rl.position.set((x1+x2)/2+uz*sd*W_/2,(y1+y2)/2+.9,(z1+z2)/2-ux*sd*W_/2);rl.rotation.order='YXZ';rl.rotation.y=yaw;rl.rotation.x=seg.rotation.x;scene.add(rl)}
+    if(i>0&&i%(long?3:2)===0){const hg=Hh(x1,z1)-3;if(hg<y1-4){const pl=new THREE.Mesh(new THREE.CylinderGeometry(long?1:.6,long?1.2:.7,y1-hg,8),M2(0x8a8590));pl.position.set(x1,(y1+hg)/2,z1);scene.add(pl)}}}
+  bridgeZones.push([(a[0]+b[0])/2,(a[1]+b[1])/2,L/2+20])}
+for(const r of N5.roads)if(r.m==='L')bridgeN50(r);
+for(const G of Object.values(RG)){if(!G.idx.length)continue;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(G.pos,3));g.setIndex(G.idx);g.computeVertexNormals();scene.add(new THREE.Mesh(g,roadMat(G.c)))}
+// bygninger fra N50, plassert og orientert der de står
+const BT=t=>{const n=+t;if(n>=241&&n<=249)return'barn';if(n>=161&&n<=172)return'cabin';if(n>=181&&n<=183)return'garage';if(n>=600)return'public';if(n>=200)return'industry';return'house'};
+for(const [x,z,t,w0,d0,yaw0] of N5.bygg){const ty=BT(t),p=probe(x,z,0);if(p.h<1.3||p.rd<4||p.mask===2)continue;let w,d,hg,wall,roof;
+  if(ty==='barn'){w=Math.max(w0*1.6,6);d=Math.max(d0*1.6,10);hg=rnd(4,5);wall=0x9a3328;roof=0x3a2e38}
+  else if(ty==='cabin'){w=3.4;d=4.4;hg=2.6;wall=pick([0x6a4a34,0x9a3328,0x4a3a30]);roof=0x2f3a3a}
+  else if(ty==='garage'){w=3;d=3.6;hg=2.2;wall=pick([0xe8e2d6,0x9a3328]);roof=0x3a3a3e}
+  else if(ty==='public'||ty==='industry'){w=Math.max(w0*1.6,8);d=Math.max(d0*1.6,12);hg=rnd(4.5,6);wall=ty==='public'?pick([0xe0b54a,0xe8e2d6]):0x9a9aa2;roof=0x4a4a52}
+  else{w=Math.max(w0*1.6,4.2);d=Math.max(d0*1.6,5.6);hg=rnd(3,3.8);wall=pick([0xe8e2d6,0xe8e2d6,0xa8392f,0xe0b54a,0xc98a3a,0x6f8a8a]);roof=pick([0x3a2e38,0x2f3a3a,0x4a3030])}
+  addHouse(x,z,yaw0??rnd(0,3.14),w,d,hg,wall,roof)}
+// N50 generaliserer bort hus i tettbebyggelse – fyll inn der
+const inPoly=(x,z,P_)=>{let c=false;for(let i=0,j=P_.length-1;i<P_.length;j=i++){const [xi,zi]=P_[i],[xj,zj]=P_[j];if((zi>z)!==(zj>z)&&x<(xj-xi)*(z-zi)/(zj-zi)+xi)c=!c}return c};
+for(const P_ of N5.town){let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const [x,z] of P_){x0=Math.min(x0,x);x1=Math.max(x1,x);z0=Math.min(z0,z);z1=Math.max(z1,z)}let n=0;
+  for(let t=0;t<600&&n<45&&hBody.count<410;t++){const x=rnd(x0,x1),z=rnd(z0,z1);if(!inPoly(x,z,P_))continue;const p=probe(x,z,0);if(p.w===p.w||p.rd<6||p.h<1.5||p.mask===2)continue;
+    if(roadCells.has(rk(x,z))||houses.some(q=>Math.abs(q[0]-x)<8&&Math.abs(q[1]-z)<8))continue;addHouse(x,z,rnd(0,3.14),rnd(4.2,5.6),rnd(5.6,7.5),rnd(3,3.6),pick([0xe8e2d6,0xa8392f,0xe0b54a,0xc98a3a,0x6f8a8a]),pick([0x3a2e38,0x2f3a3a]));n++}}
+hBody.instanceMatrix.needsUpdate=hRoof.instanceMatrix.needsUpdate=true;if(hBody.instanceColor)hBody.instanceColor.needsUpdate=true;if(hRoof.instanceColor)hRoof.instanceColor.needsUpdate=true;
+
+/* ================= Pynt ================= */
+const conGeo=new THREE.ConeGeometry(1.4,5,5);conGeo.translate(0,2.6,0);
+const decGeo=new THREE.IcosahedronGeometry(1.8,0);decGeo.scale(1,1.25,1);decGeo.translate(0,3.2,0);
+const conif=inst(conGeo,3200),decid=inst(decGeo,2000);conif.userData.v=[];decid.userData.v=[];
+for(let t=0;t<60000&&(conif.count<3200||decid.count<2000);t++){const x=rnd(-1100,1100),z=rnd(-700,700),p=probe(x,z,0);if(p.w===p.w||p.mask)continue;
+  const h=p.h;if(h<1.8||h>80||p.rd<5)continue;if(Math.abs(Hh(x+3,z)-Hh(x-3,z))>5||Math.abs(Hh(x,z+3)-Hh(x,z-3))>5)continue;
+  const lc=lcAt(x,z);if(lc===255){const cl=fbm(x*.012+11,z*.012);if(cl<.45&&Math.random()<.85)continue}else if(lc===2||lc===4)continue;else if(lc!==1&&Math.random()>(lc===3?.08:.06))continue;if(roadCells.has(rk(x,z)))continue;if(houses.some(q=>Math.abs(q[0]-x)<7&&Math.abs(q[1]-z)<7))continue;if(bridgeZones.some(b=>Math.hypot(b[0]-x,b[1]-z)<b[2]*.6))continue;
+  const isDec=h<30&&fbm(x*.03,z*.03+5)>.5;const m=isDec?decid:conif;if(m.count>=(isDec?2000:3200))continue;
+  const s=rnd(.8,2);m.userData.v.push(Math.random()<.5?0:1);addInst(m,d=>{d.position.set(x,h-.9,z);d.scale.set(s,s*rnd(.9,1.4),s);d.rotation.set(0,rnd(0,6),0)})}
+conif.instanceMatrix.needsUpdate=decid.instanceMatrix.needsUpdate=true;
+function recolorTrees(si){const S=SEASONS[si];for(const [m,c] of [[conif,S.conif],[decid,S.decid]]){m.userData.v.forEach((v,i)=>m.setColorAt(i,tmpC.setHex(c[v])));if(m.instanceColor)m.instanceColor.needsUpdate=true}}
+const rocks=inst(new THREE.DodecahedronGeometry(1,0),340);
+const foamG=new THREE.DodecahedronGeometry(.35,0);foamG.scale(1,.25,1.6);const foamP=[];D.rapids.forEach(([a,b],k)=>{const n=BIG_CM[k]||JUMP_H[k]?90:44;for(let j=0;j<n;j++)foamP.push({a,b,f:rnd(a,b),off:rnd(-.9,.9),sp:rnd(3,7)})});
+const foam=new THREE.InstancedMesh(foamG,new THREE.MeshBasicMaterial({color:0xf6f2ea,transparent:true,opacity:.85}),foamP.length);scene.add(foam);foam.frustumCulled=false;
+for(const [a,b] of D.rapids)for(let k=0;k<28;k++){const f=rnd(a,b),off=rnd(-.9,.9),i=Math.round(f),v=riverPt(f,off*RW[i]);const big=Math.random()<.35;
+  addInst(rocks,d=>{const s=big?rnd(1.1,1.8):rnd(.5,1);d.position.set(v.x,RS[i]-RD[i]*.6+(big?1.1:0),v.z);d.scale.set(s,s*.8,s);d.rotation.set(rnd(0,3),rnd(0,3),0)})}
+for(const r of BIG_R)for(let k=0;k<20;k++){const f=rnd(r.a,r.b),i=Math.round(f),v=riverPt(f,rnd(-1,1)*RW[i]);addInst(rocks,d=>{const s=rnd(1.3,2.2);d.position.set(v.x,RS[i]-.2,v.z);d.scale.set(s,s*.9,s);d.rotation.set(rnd(0,3),rnd(0,3),0)})}
+for(let k=0;k<100;k++){const f=rnd(2,MI-40),i=Math.round(f),v=riverPt(f,rnd(-1.1,1.1)*RW[i]);addInst(rocks,d=>{const s=rnd(.5,1.3);d.position.set(v.x,Hh(v.x,v.z),v.z);d.scale.set(s,s*.7,s);d.rotation.set(rnd(0,3),rnd(0,3),0)})}
+for(let i=0;i<rocks.count;i++)rocks.setColorAt(i,tmpC.setHex(Math.random()<.5?0x6d5a66:0x84706a));rocks.instanceMatrix.needsUpdate=true;
+const kg=new THREE.ConeGeometry(.16,1,4);kg.translate(0,.5,0);const kelp=inst(kg,1100);
+for(let t=0;t<30000&&kelp.count<1100;t++){const x=rnd(-900,500),z=rnd(-300,600),p=probe(x,z,0);if(p.mask!==2||p.h>-1.5||p.h<-7)continue;const h=p.h;
+  addInst(kelp,d=>{d.position.set(x,h,z);d.scale.set(1,rnd(1.2,Math.min(4,-h-.5)),1);d.rotation.set(rnd(-.2,.2),rnd(0,6),rnd(-.2,.2))})}
+for(let i=0;i<kelp.count;i++)kelp.setColorAt(i,tmpC.setHex(Math.random()<.5?0x7d7a2e:0x5e6a2c));kelp.instanceMatrix.needsUpdate=true;
+
+/* ================= Sjøørret: kropp og drakter ================= */
+function bodyGeo(M=22,N=14,prof0=null,HH=.32,WW=.25){const pos=[],uv=[],idx=[];
+  const prof=prof0||(t=>t<.6?.08+.92*Math.pow(Math.sin(t/.6*Math.PI/2),1.2):Math.pow(Math.cos((t-.6)/.4*Math.PI/2),.7)*.97+.03);
+  for(let m=0;m<=M;m++){const t=m/M,z=t*2-1,p=prof(t),hh=HH*p,ww=WW*p*(t>.82?1-.3*(t-.82)/.18:1)*(t<.25?.5+.5*t/.25:1);
+    for(let n=0;n<=N;n++){const a=n/N*Math.PI*2;let y=Math.cos(a)*hh;if(y<0)y*=.9;pos.push(Math.sin(a)*ww,y,z);uv.push(t,n/N)}}
+  for(let m=0;m<M;m++)for(let n=0;n<N;n++){const a=m*(N+1)+n,b=a+N+1;idx.push(a,b,a+1,b,b+1,a+1)}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();return g}
+const BODY=bodyGeo();
+const STAGES={
+  parr:{back:[86,84,46],side:[196,168,92],belly:[240,228,188],parr:true,spots:46,red:16,halo:'rgba(246,232,200,.9)',sheen:0,head:.25},
+  smolt:{back:[52,80,84],side:[214,224,226],belly:[248,249,246],parr:false,spots:14,red:0,halo:null,sheen:.45,head:.15,xspot:true},
+  spawn:{back:[40,30,22],side:[132,76,38],belly:[200,110,46],parr:false,spots:74,red:24,halo:'rgba(236,206,160,.85)',sheen:0,head:.35},
+  female:{back:[78,74,52],side:[176,150,100],belly:[236,222,186],parr:false,spots:52,red:6,halo:'rgba(236,222,190,.6)',sheen:.15,head:.2}};
+const FIN={parr:0xc9a24a,smolt:0x4a4f55,spawn:0x3a2618,female:0x7a6a48};
+function seeded(s){let x=s*9973+7;return()=>{x=(x*16807)%2147483647;return x/2147483647}}
+function paintStage(name,seed=1){const S=STAGES[name],W=256,H=128,cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d'),r=seeded(seed);
+  for(let y=0;y<H;y++){const up=Math.cos(y/H*Math.PI*2),t=ss(-.6,.8,up),side=1-Math.abs(up);
+    let col=S.belly.map((b,i)=>mix(b,S.back[i],t));col=col.map((v,i)=>mix(v,S.side[i],side*side*.6));c.fillStyle=`rgb(${col.map(v=>v|0).join(',')})`;c.fillRect(0,y,W,1)}
+  if(S.sheen){for(const yl of[.25,.75]){const g=c.createLinearGradient(0,(yl-.09)*H,0,(yl+.09)*H);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.5,`rgba(255,255,255,${S.sheen})`);g.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=g;c.fillRect(0,(yl-.09)*H,W,.18*H)}}
+  if(S.parr){c.fillStyle='rgba(50,48,26,.55)';for(let k=0;k<9;k++){const u=.18+k*.075;for(const yl of[.25,.75]){c.beginPath();c.ellipse(u*W,yl*H,W*.022,H*.085,0,0,7);c.fill()}}}
+  const side=()=>{const s=r()<.5?0:.5,v=s+.04+r()*.42;return v};
+  for(let k=0;k<S.spots;k++){const u=.1+r()*.82,v=side(),up=Math.cos(v*Math.PI*2);if(up<-.15&&r()<.8)continue;const x=u*W,y=v*H,rad=1.2+r()*(name==='smolt'?1:2.2);
+    if(S.halo){c.fillStyle=S.halo;c.beginPath();c.arc(x,y,rad+1.6,0,7);c.fill()}
+    c.fillStyle=name==='spawn'?'#120c08':'#1e1c16';if(S.xspot){c.strokeStyle='#26302e';c.lineWidth=1.2;c.beginPath();c.moveTo(x-rad,y-rad);c.lineTo(x+rad,y+rad);c.moveTo(x+rad,y-rad);c.lineTo(x-rad,y+rad);c.stroke()}
+    else{c.beginPath();c.arc(x,y,rad,0,7);c.fill()}}
+  for(let k=0;k<S.red;k++){const u=.2+r()*.65,v=(r()<.5?.25:.75)+(r()-.5)*.12,x=u*W,y=v*H;c.fillStyle='rgba(250,240,230,.85)';c.beginPath();c.arc(x,y,3.4,0,7);c.fill();c.fillStyle='#c8301e';c.beginPath();c.arc(x,y,2.1,0,7);c.fill()}
+  const hg=c.createLinearGradient(.82*W,0,W,0);hg.addColorStop(0,'rgba(0,0,0,0)');hg.addColorStop(1,`rgba(20,16,10,${S.head})`);c.fillStyle=hg;c.fillRect(.82*W,0,.18*W,H);
+  c.strokeStyle='rgba(30,24,16,.5)';c.lineWidth=2;for(const yl of[.25,.75]){c.beginPath();c.arc(.88*W,yl*H,H*.16,Math.PI*.6,Math.PI*1.4);c.stroke()}
+  c.strokeStyle='rgba(255,255,255,.25)';c.lineWidth=1;for(const yl of[.25,.75]){c.beginPath();c.moveTo(.08*W,yl*H);c.lineTo(.84*W,yl*H);c.stroke()}
+  return cv}
+const STAGE_CV={parr:paintStage('parr',3),smolt:paintStage('smolt',5),spawn:paintStage('spawn',7),female:paintStage('female',11)};
+function fin(pts,mat){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));g.computeVertexNormals();return new THREE.Mesh(g,mat)}
+function makeTrout(canvas,finCol,kype){const g=new THREE.Group();g.rotation.order='YXZ';
+  const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;
+  const body=new THREE.Mesh(BODY,new THREE.MeshLambertMaterial({map:tex,flatShading:true,side:THREE.DoubleSide}));g.add(body);
+  const fm=new THREE.MeshLambertMaterial({color:finCol,side:THREE.DoubleSide,flatShading:true}),am=new THREE.MeshLambertMaterial({color:0xd0603a,side:THREE.DoubleSide});
+  const tail=new THREE.Group();tail.position.z=-.95;g.add(tail);
+  tail.add(fin([0,0,0,0,.38,-.58,0,.07,-.36, 0,0,0,0,-.07,-.36,0,-.38,-.58, 0,0,0,0,.07,-.36,0,-.07,-.36],fm));
+  g.add(fin([0,.31,.22,0,.55,0,0,.3,-.2, 0,.55,0,0,.42,-.22,0,.3,-.2],fm));
+  g.add(fin([0,.19,-.6,0,.29,-.67,0,.16,-.75],am));
+  g.add(fin([0,-.2,-.42,0,-.38,-.52,0,-.18,-.64],fm));
+  for(const s of[-1,1]){g.add(fin([s*.1,-.24,-.02,s*.24,-.36,-.16,s*.08,-.25,-.18],fm));g.add(fin([s*.18,-.17,.5,s*.42,-.3,.28,s*.16,-.21,.3],fm));
+    const eg=new THREE.Mesh(new THREE.SphereGeometry(.058,8,6),new THREE.MeshLambertMaterial({color:0xc9a24a}));eg.position.set(s*.115,.075,.74);g.add(eg);
+    const ep=new THREE.Mesh(new THREE.SphereGeometry(.04,8,6),new THREE.MeshBasicMaterial({color:0x0a0a0a}));ep.position.set(s*.14,.075,.75);g.add(ep)}
+  let kp=null;if(kype){kp=new THREE.Mesh(new THREE.ConeGeometry(.07,.2,4),fm);kp.rotation.x=-Math.PI/2-.9;kp.position.set(0,-.06,1.02);g.add(kp)}
+  scene.add(g);return{g,tail,tex,fm,body,kype:kp}}
+// spillerens tekstur blandes mellom drakter
+const pCv=document.createElement('canvas');pCv.width=256;pCv.height=128;const pCtx=pCv.getContext('2d');
+const trout=makeTrout(pCv,FIN.parr,true);const fishW={parr:1,smolt:0,spawn:0};
+function blendPlayer(){const order=['parr','smolt','spawn'];let acc=0;pCtx.clearRect(0,0,256,128);
+  for(const k of order){const w=fishW[k];if(w<.003)continue;acc+=w;pCtx.globalAlpha=w/acc;pCtx.drawImage(STAGE_CV[k],0,0)}pCtx.globalAlpha=1;trout.tex.needsUpdate=true;
+  const n=Math.min(120,Math.floor((P.lice||0)*1.5));if(n){const r=seeded(99);for(let i=0;i<n;i++){const u=.45+r()*.45,v=(r()<.5?.08:.58)+r()*.34;pCtx.fillStyle='#5a3a1e';pCtx.beginPath();pCtx.ellipse(u*256,v*128,3.2,2.2,r()*3,0,7);pCtx.fill();pCtx.fillStyle='rgba(220,170,110,.8)';pCtx.beginPath();pCtx.arc(u*256+1,v*128,1.1,0,7);pCtx.fill()}trout.tex.needsUpdate=true}
+  const c=new THREE.Color(0,0,0);for(const k of order)c.add(tmpC.setHex(FIN[k]).multiplyScalar(fishW[k]));trout.fm.color.copy(c)}
+
+/* ================= Torsk (enklere modell) ================= */
+function paintCod(){const W=256,H=128,cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d'),r=seeded(21),back=[92,82,44],side=[172,152,98],belly=[242,236,220];
+  for(let y=0;y<H;y++){const up=Math.cos(y/H*Math.PI*2),t=ss(-.5,.7,up),sd=1-Math.abs(up);let col=belly.map((b_,i)=>mix(b_,back[i],t));col=col.map((v,i)=>mix(v,side[i],sd*sd*.5));c.fillStyle=`rgb(${col.map(v=>v|0).join(',')})`;c.fillRect(0,y,W,1)}
+  for(let k=0;k<300;k++){const u=r(),v=(r()<.5?0:.5)+r()*.5,up=Math.cos(v*Math.PI*2);if(up<-.25)continue;c.fillStyle=r()<.6?'rgba(60,48,22,.45)':'rgba(214,194,134,.38)';c.beginPath();c.ellipse(u*W,v*H,2+r()*4,1.5+r()*3,0,0,7);c.fill()}
+  c.strokeStyle='rgba(246,240,218,.9)';c.lineWidth=2.4;for(const yl of[.25,.75]){c.beginPath();for(let x=0;x<=W;x+=4){const u=x/W,y=(yl+(yl<.5?-1:1)*.08*Math.sin(Math.min(1,u/.75)*Math.PI*.85))*H;x?c.lineTo(x,y):c.moveTo(x,y)}c.stroke()}
+  const hg=c.createLinearGradient(.8*W,0,W,0);hg.addColorStop(0,'rgba(0,0,0,0)');hg.addColorStop(1,'rgba(40,30,14,.35)');c.fillStyle=hg;c.fillRect(.8*W,0,.2*W,H);
+  c.strokeStyle='rgba(40,30,16,.55)';c.lineWidth=2;for(const yl of[.25,.75]){c.beginPath();c.arc(.85*W,yl*H,H*.2,Math.PI*.6,Math.PI*1.4);c.stroke()}return cv}
+const COD_CV=paintCod(),COD_BODY=bodyGeo(22,14,t=>t<.68?.09+.91*Math.pow(Math.sin(t/.68*Math.PI/2),1.15):Math.pow(Math.cos((t-.68)/.32*Math.PI/2),.5)*.9+.1,.36,.3);
+function makeCod(s){const g=new THREE.Group();g.rotation.order='YXZ';const tex=new THREE.CanvasTexture(COD_CV);tex.colorSpace=THREE.SRGBColorSpace;
+  g.add(new THREE.Mesh(COD_BODY,new THREE.MeshLambertMaterial({map:tex,flatShading:true,side:THREE.DoubleSide})));
+  const fm=new THREE.MeshLambertMaterial({color:0x6a5a36,side:THREE.DoubleSide,flatShading:true});
+  const tail=new THREE.Group();tail.position.z=-.95;g.add(tail);tail.add(fin([0,.08,0,0,.36,-.34,0,-.36,-.34, 0,.08,0,0,-.36,-.34,0,-.08,0],fm));
+  for(const [z,l,h] of[[.45,.3,.22],[.05,.36,.2],[-.38,.3,.16]])g.add(fin([0,.34,z,0,.34+h,z-l*.35,0,.32,z-l, 0,.34+h,z-l*.35,0,.32+h*.6,z-l*.8,0,.32,z-l],fm));
+  for(const [z,l,h] of[[.05,.36,.17],[-.38,.3,.14]])g.add(fin([0,-.3,z,0,-.3-h,z-l*.35,0,-.28,z-l, 0,-.3-h,z-l*.35,0,-.28-h*.6,z-l*.8,0,-.28,z-l],fm));
+  for(const sd of[-1,1]){g.add(fin([sd*.22,-.08,.5,sd*.5,-.2,.28,sd*.22,-.15,.28],fm));g.add(fin([sd*.06,-.3,.64,sd*.15,-.45,.5,sd*.05,-.3,.5],fm));
+    const eg=new THREE.Mesh(new THREE.SphereGeometry(.065,8,6),new THREE.MeshLambertMaterial({color:0xb8a060}));eg.position.set(sd*.16,.13,.76);g.add(eg);
+    const ep=new THREE.Mesh(new THREE.SphereGeometry(.045,8,6),new THREE.MeshBasicMaterial({color:0x0a0a0a}));ep.position.set(sd*.19,.13,.77);g.add(ep)}
+  const b=new THREE.Mesh(new THREE.CylinderGeometry(.016,.006,.22,4),fm);b.position.set(0,-.25,.9);b.rotation.x=.5;g.add(b);
+  g.scale.setScalar(s*FS);scene.add(g);return{g,tail}}
+
+/* ================= Mat ================= */
+const larvaGeo=new THREE.CapsuleGeometry(.05,.22,2,5);larvaGeo.rotateX(Math.PI/2);
+const larvaMesh=new THREE.InstancedMesh(larvaGeo,new THREE.MeshLambertMaterial({color:0x7a5534,emissive:0x2a1408}),140);scene.add(larvaMesh);
+const larvae=[];function placeLarva(l){const f=Math.random()<.6?rnd(START_I-90,START_I+140):rnd(4,MI-30),i=Math.round(clamp(f,4,MI-30)),v=riverPt(i,rnd(-.7,.7)*RW[i]);Object.assign(l,{x:v.x,z:v.z,y:Hh(v.x,v.z)+.07,a:rnd(0,6),ph:rnd(0,6),alive:true,rt:0})}
+for(let i=0;i<140;i++){const l={};placeLarva(l);larvae.push(l)}
+const flyMesh=new THREE.InstancedMesh(new THREE.SphereGeometry(.08,5,3),new THREE.MeshLambertMaterial({color:0x2a2522}),40);scene.add(flyMesh);
+const flies=[];for(let i=0;i<40;i++)flies.push({f:rnd(0,MI-20),off:rnd(-.6,.6),alive:true});
+const WORMS=170,WSEG=5;
+const wormMesh=new THREE.InstancedMesh(new THREE.SphereGeometry(.1,6,4),new THREE.MeshLambertMaterial({color:0xd0505a,flatShading:true}),WORMS*WSEG);scene.add(wormMesh);
+function seaPoint(test,box=[-950,520,-320,600]){for(let t=0;t<800;t++){const x=rnd(box[0],box[1]),z=rnd(box[2],box[3]),p=probe(x,z,0);if(p.mask===2&&!p.river&&test(p.h,x,z))return{x,z,h:p.h}}return{x:0,z:0,h:-3}}
+const worms=[];function placeWorm(w){const p=seaPoint(h=>h<-.4&&h>-5);Object.assign(w,{x:p.x,z:p.z,y:p.h+.08,a:rnd(0,6.28),ph:rnd(0,6),alive:true,rt:0})}
+for(let i=0;i<WORMS;i++){const w={};placeWorm(w);worms.push(w)}
+const SW=16,SN=14;
+const shrimpGeo=(()=>{const b=GB(),A=0xf0a080,Bc=0xf9dcc6;
+  for(let k=0;k<6;k++){const t=k/5,z=.22-t*.42,y=Math.sin(t*Math.PI*.9)*.06-.03*t,r=k===0?.085:.07-k*.007;b.ell(0,y,z,r*.8,r,k===0?.11:.05,A,Bc,6,4)}
+  const fc=CL(0xf6c2a8),an=CL(0xe48a6a);b.tri([0,-.03,-.2],[.08,-.05,-.31],[-.08,-.05,-.31],fc);b.tri([0,-.03,-.2],[0,.0,-.33],[.08,-.05,-.31],fc);b.tri([0,-.03,-.2],[-.08,-.05,-.31],[0,0,-.33],fc);
+  for(const sd of[-1,1]){b.tri([sd*.02,.04,.3],[sd*.14,.12,.78],[sd*.03,.035,.33],an);b.tri([sd*.03,.02,.3],[sd*.1,-.02,.55],[sd*.035,.015,.32],an);
+    for(let l=0;l<5;l++){const z=.2-l*.07;b.tri([sd*.03,-.06,z],[sd*.08,-.17,z-.03],[sd*.035,-.06,z-.02],an)}b.ell(sd*.045,.06,.27,.022,.022,.022,0x101010,0x101010,4,3)}
+  b.tri([0,.06,.28],[0,.08,.44],[0,.03,.3],an);return b.build()})();
+const shrimpMesh=new THREE.InstancedMesh(shrimpGeo,VC({transparent:true,opacity:.86,emissive:0x3a1208}),SW*SN);scene.add(shrimpMesh);
+const swarms=[],shrimp=[];
+for(let i=0;i<SW;i++){const p=seaPoint(h=>h<-3);swarms.push({c:new THREE.Vector3(p.x,mix(p.h,-1.2,.5),p.z),v:new THREE.Vector3(rnd(-1,1),0,rnd(-1,1)).normalize().multiplyScalar(1.1)})}
+for(let i=0;i<SW*SN;i++)shrimp.push({s:i%SW,o:new THREE.Vector3(rnd(-2.5,2.5),rnd(-1,1),rnd(-2.5,2.5)),ph:rnd(0,6),alive:true,rt:0});
+// småfisk (tobis) – kan spises fra 28 cm
+const PREY_CM=28,PS=12,PN=16;
+const preyGeo=(()=>{const b=GB();b.ell(0,0,0,.05,.065,.48,0x3e6a5e,0xeaf2f4,7,5);b.ell(0,-.005,.44,.04,.048,.15,0x355a50,0xe2eaec,6,4);b.ell(0,-.03,.56,.02,.02,.05,0xd8e0e2,0xd8e0e2,4,3);
+  b.ell(.035,.02,.5,.014,.014,.014,0x101010,0x101010,4,3);b.ell(-.035,.02,.5,.014,.014,.014,0x101010,0x101010,4,3);
+  const fc=CL(0x7a9a90);b.tri([0,0,-.44],[0,.12,-.64],[0,.02,-.54],fc);b.tri([0,0,-.44],[0,-.02,-.54],[0,-.12,-.64],fc);b.tri([0,.06,-.05],[0,.1,-.32],[0,.06,-.36],fc);b.tri([0,-.06,-.12],[0,-.09,-.3],[0,-.06,-.34],fc);
+  return b.build()})();
+const preyMesh=new THREE.InstancedMesh(preyGeo,VC({emissive:0x101a1e}),PS*PN);scene.add(preyMesh);
+const schools=[],prey=[];
+for(let i=0;i<PS;i++){const p=seaPoint(h=>h<-2.6);schools.push({c:new THREE.Vector3(p.x,mix(p.h,-1.2,.45),p.z),v:new THREE.Vector3(rnd(-1,1),0,rnd(-1,1)).normalize().multiplyScalar(2.2),scare:0})}
+for(let i=0;i<PS*PN;i++)prey.push({s:i%PS,o:new THREE.Vector3(rnd(-3,3),rnd(-1.2,1.2),rnd(-3,3)),ph:rnd(0,6),alive:true,rt:0});
+
+// krabber på havbunnen (kan spises fra 22 cm)
+const CRAB_CM=22,crabGeo=(()=>{const b=GB(),leg=CL(0x5a4a22),cl=CL(0x7a5a2a);b.ell(0,0,0,.32,.11,.26,0x6a5a2a,0xb08a4a,8,4);
+  for(const sd of[-1,1]){for(let l=0;l<4;l++){const z=.12-l*.09,x0=sd*.26,x1=sd*.48,x2=sd*.6;b.tri([x0,0,z],[x1,.09,z-.02],[x0,0,z-.05],leg);b.tri([x1,.09,z-.02],[x2,-.12,z-.06],[x1,.06,z-.05],leg)}
+    b.tri([sd*.16,.02,.2],[sd*.32,.07,.4],[sd*.22,0,.25],cl);b.ell(sd*.36,.05,.46,.09,.055,.11,0x7a5a2a,0xa8803c,6,3);b.ell(sd*.08,.11,.24,.026,.026,.026,0x101010,0x101010,4,3)}
+  return b.build()})();
+const CRABS=120,crabMesh=new THREE.InstancedMesh(crabGeo,VC(),CRABS);scene.add(crabMesh);
+const crabs=[];function placeCrab(c){const p=seaPoint(h=>h<-1.4&&h>-14);Object.assign(c,{x:p.x,z:p.z,yaw:rnd(0,6.28),ph:rnd(0,6),alive:true,rt:0,run:0})}
+for(let i=0;i<CRABS;i++){const c={};placeCrab(c);crabs.push(c)}
+for(const m of[larvaMesh,flyMesh,wormMesh,shrimpMesh,preyMesh,crabMesh])m.frustumCulled=false;
+/* ================= Torsk ================= */
+const deepPts=[];for(let i=0;i<20000&&deepPts.length<400;i++){const p=seaPoint(h=>h<-4.5);deepPts.push(new THREE.Vector3(p.x,0,p.z))}
+const cods=[];
+for(let i=0;i<10;i++){const s=1.8+i*.15,f=makeCod(s),p=deepPts[(i*37)%deepPts.length].clone();p.y=Hh(p.x,p.z)+2;f.g.position.copy(p);
+  cods.push({...f,s,pos:p,yaw:rnd(0,6),target:deepPts[(i*91)%deepPts.length],chase:false,ct:0,cool:0})}
+
+/* ================= Lyttestasjoner ================= */
+const ST_LIST=[...D.stations,(()=>{const v=riverPt(Math.min(RN-2,MI+9));return[v.x,v.z]})()];
+const stations=ST_LIST.map(([x0,z0],i)=>{let x=x0,z=z0;if(i<D.stations.length&&Hh(x,z)>-2.8)for(let t=0;t<3000;t++){const xx=x0+rnd(-130,130),zz=z0+rnd(-130,130),p=probe(xx,zz,0);if(p.mask===2&&!p.river&&p.h<-3.2){x=xx;z=zz;break}}
+  const h=Hh(x,z),avail=-h-2,g=new THREE.Group();g.position.set(x,h,z);
+  const blk=new THREE.Mesh(new THREE.BoxGeometry(1.2,.6,1.2),M2(0x8b8580));blk.position.y=.3;g.add(blk);
+  const ry=Math.min(2.6,avail*.55),fy=Math.min(4.6,avail*.92);
+  const rope=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,fy),M2(0xd8c9a0));rope.position.y=fy/2;g.add(rope);
+  const rec=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,.9,8),M2(0x1d1d22));rec.position.y=ry;g.add(rec);
+  const fl=new THREE.Mesh(new THREE.SphereGeometry(.42,8,6),M2(0xf07a2a));fl.position.y=fy;g.add(fl);scene.add(g);
+  return{i,g,pos:new THREE.Vector3(x,h+ry,z),last:-99,hit:false,n:0}});
+
+/* ================= Fiskere og merkestasjon ================= */
+const fishers=D.fishers.map(([lx,lz,dx,dz,bx,bz],i)=>{bx=+bx;bz=+bz;const type=i%2?'reke':'mark',fh0=Hh(lx,lz),fh=Math.max(fh0,1.7),g=new THREE.Group();if(fh>fh0+.2){const rk_=new THREE.Mesh(new THREE.DodecahedronGeometry(1.6,0),M2(0x6d5a66));rk_.position.set(lx,fh-1,lz);rk_.scale.y=(fh-fh0+1.2)/1.6;scene.add(rk_)}g.position.set(lx,fh,lz);g.rotation.y=Math.atan2(dx,dz);
+  const legs=new THREE.Mesh(new THREE.CylinderGeometry(.35,.4,1.1,6),M2(0x2b2236));legs.position.y=.55;g.add(legs);
+  const body=new THREE.Mesh(new THREE.CylinderGeometry(.42,.5,1.1,6),M2(i%2?0xd9822b:0x3c5a46));body.position.y=1.6;g.add(body);
+  const head=new THREE.Mesh(new THREE.SphereGeometry(.3,8,6),M2(0xe2b089));head.position.y=2.4;g.add(head);
+  const hat=new THREE.Mesh(new THREE.CylinderGeometry(.33,.36,.25,8),M2(0x2b2236));hat.position.y=2.62;g.add(hat);scene.add(g);
+  const tip=new THREE.Vector3(lx+dx*3.2,fh+4.2,lz+dz*3.2);
+  const rod=new THREE.Mesh(new THREE.CylinderGeometry(.03,.05,4.2,4),M2(0x2a1d1a));rod.position.set((lx+tip.x)/2,fh+3.1,(lz+tip.z)/2);rod.lookAt(tip);rod.rotateX(Math.PI/2);scene.add(rod);
+  for(let s_=0;s_<80&&Hh(bx,bz)>-2.4;s_+=2){bx+=dx*2;bz+=dz*2}
+  const bh=Hh(bx,bz),by=type==='mark'?bh+.35:Math.min(-1.7,mix(bh,-1.5,.5));
+  const bait=new THREE.Group();bait.position.set(bx,by,bz);
+  if(type==='mark'){for(let k=0;k<4;k++){const s=new THREE.Mesh(new THREE.SphereGeometry(.11,6,4),new THREE.MeshLambertMaterial({color:0xff6a2a,emissive:0x601800}));s.position.set(0,-k*.09,k*.12);bait.add(s)}}
+  else{const s=new THREE.Mesh(shrimpGeo,new THREE.MeshLambertMaterial({color:0xffc0b0,emissive:0x703030}));s.scale.setScalar(1.3);bait.add(s);
+    const sp=new THREE.Mesh(new THREE.PlaneGeometry(.18,.3),new THREE.MeshBasicMaterial({color:0xf4f4f0,side:THREE.DoubleSide}));sp.position.set(0,.05,.32);sp.name='spin';bait.add(sp)}
+  const hook=new THREE.Mesh(new THREE.TorusGeometry(.13,.018,4,10,Math.PI*1.4),new THREE.MeshBasicMaterial({color:0xe8e8e8}));hook.position.set(0,-.12,-.05);bait.add(hook);scene.add(bait);
+  const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints([tip,bait.position.clone()]),new THREE.LineBasicMaterial({color:0xf0e6d6,transparent:true,opacity:.55}));scene.add(line);
+  return{i,tip,bait,line,home:bait.position.clone(),shore:new THREE.Vector3(lx+dx*4,.6,lz+dz*4),active:true,rt:0}});
+{const [lx,lz,dx,dz]=D.fishers[0],x=lx-dx*7+dz*6,z=lz-dz*7-dx*6,h=Hh(x,z),g=new THREE.Group();g.position.set(x,h,z);g.rotation.y=Math.atan2(dx,dz);
+  const tent=new THREE.Mesh(new THREE.ConeGeometry(3.2,3.6,4),M2(0xc4612e));tent.position.set(3,1.8,-3);g.add(tent);
+  const tbl=new THREE.Mesh(new THREE.BoxGeometry(2.6,.2,1.2),M2(0x8a5a36));tbl.position.y=1.1;g.add(tbl);
+  const tub=new THREE.Mesh(new THREE.CylinderGeometry(.5,.45,.5,10),M2(0x3d7f9a));tub.position.set(-.7,1.45,0);g.add(tub);
+  const man=new THREE.Group();man.position.set(0,0,-1.2);g.add(man);
+  const legs=new THREE.Mesh(new THREE.CylinderGeometry(.33,.38,1,6),M2(0x2b2236));legs.position.y=.5;man.add(legs);
+  const vest=new THREE.Mesh(new THREE.CylinderGeometry(.45,.52,1.1,6),M2(0xe0782c));vest.position.y=1.55;man.add(vest);
+  const head=new THREE.Mesh(new THREE.SphereGeometry(.32,10,8),new THREE.MeshLambertMaterial({color:0xe8b48c,emissive:0x3a2010}));head.position.y=2.38;man.add(head);
+  scene.add(g)}
+
+/* ================= Tareskog ================= */
+const kelpU={value:0};
+const kelpG=(()=>{const b=GB(),st=CL(0x4e4020),b1=CL(0x8a7a34),b2=CL(0x6b6a2a),b3=CL(0x9a8a40);
+  b.quad([-.025,0,0],[.025,0,0],[.02,.7,0],[-.02,.7,0],st,st);b.quad([0,0,-.025],[0,0,.025],[0,.7,.02],[0,.7,-.02],st,st);
+  for(let k=0;k<7;k++){const a=k/7*Math.PI*2,dx=Math.cos(a),dz=Math.sin(a),y0=.6+k*.015,p0=[0,y0,0],p1=[dx*.08-dz*.07,y0+.18,dz*.08+dx*.07],p2=[dx*.2,1,dz*.2],p3=[dx*.08+dz*.07,y0+.18,dz*.08-dx*.07];b.tri(p0,p1,p2,b2,b1,b3);b.tri(p0,p2,p3,b2,b3,b1)}
+  return b.build()})();
+const kelpMat=VC();kelpMat.onBeforeCompile=sh=>{sh.uniforms.uT=kelpU;sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nuniform float uT;').replace('#include <begin_vertex>',
+  '#include <begin_vertex>\n#ifdef USE_INSTANCING\nfloat ph=instanceMatrix[3].x*.21+instanceMatrix[3].z*.13;\n#else\nfloat ph=0.;\n#endif\ntransformed.x+=sin(uT*1.1+ph)*position.y*position.y*.2;transformed.z+=cos(uT*.8+ph*1.3)*position.y*position.y*.14;')};
+const kelpPatches=[];for(let t=0;t<3000&&kelpPatches.length<8;t++){const p=seaPoint(h=>h<-2.4&&h>-8.5);if(kelpPatches.some(q=>Math.hypot(q.x-p.x,q.z-p.z)<110))continue;if(fishers.some(f=>Math.hypot(f.home.x-p.x,f.home.z-p.z)<40))continue;kelpPatches.push({x:p.x,z:p.z,r:rnd(16,26)})}
+const kelpF=new THREE.InstancedMesh(kelpG,kelpMat,1700);kelpF.count=0;scene.add(kelpF);kelpF.frustumCulled=false;
+for(const kp of kelpPatches)for(let n=0;n<220&&kelpF.count<1700;n++){const a=rnd(0,6.28),r=Math.sqrt(Math.random())*kp.r,x=kp.x+Math.cos(a)*r,z=kp.z+Math.sin(a)*r,p=probe(x,z,0);if(p.mask!==2||p.river||p.h>-1.8||p.h<-11)continue;
+  const h=p.h,ht=Math.min(rnd(3.5,6.5),-h-.3),wd=rnd(2.2,3.4);kp.top=Math.max(kp.top||-99,h+ht);addInst(kelpF,d=>{d.position.set(x,h-.1,z);d.scale.set(wd,ht,wd);d.rotation.set(0,rnd(0,6.28),0)})}
+kelpF.instanceMatrix.needsUpdate=true;
+function inKelp(){for(const kp of kelpPatches)if(Math.hypot(P.pos.x-kp.x,P.pos.z-kp.z)<kp.r*.85){const h=Hh(P.pos.x,P.pos.z);return P.pos.y<h+Math.min(6,-h-.3)}return false}
+
+/* ================= Måker ================= */
+const gullMat=VC();
+function makeGull(){const g=new THREE.Group();g.rotation.order='YXZ';const b=GB();b.ell(0,0,0,.18,.18,.5,0xffffff,0xe4e4ea,7,5);b.ell(0,.1,.48,.12,.12,.14,0xffffff,0xf2f2f2,6,4);
+  const by=CL(0xf2c03a),tc=CL(0xdadae2);b.tri([-.03,.08,.6],[.03,.08,.6],[0,.05,.78],by);b.tri([0,.12,.6],[0,.05,.78],[0,.03,.6],by);b.tri([0,.02,-.45],[.16,0,-.76],[-.16,0,-.76],tc);
+  b.ell(.07,.14,.56,.02,.02,.02,0x101010,0x101010,4,3);b.ell(-.07,.14,.56,.02,.02,.02,0x101010,0x101010,4,3);g.add(new THREE.Mesh(b.build(),gullMat));
+  const wing=sd=>{const w=GB(),gr=CL(0x9aa0aa),bk=CL(0x202024);w.quad([0,0,.2],[sd*.75,0,.12],[sd*.75,0,-.12],[0,0,-.2],gr,gr);w.tri([sd*.75,0,.12],[sd*1.2,0,0],[sd*.75,0,-.12],bk);
+    const m=new THREE.Mesh(w.build(),gullMat);m.position.y=.08;g.add(m);return m};
+  const wl=wing(-1),wr=wing(1);g.scale.setScalar(2.4);scene.add(g);return{g,wl,wr}}
+const gulls=[...Array(4)].map(()=>({...makeGull(),st:'circle',t:0,ang:rnd(0,6.28),sp:rnd(.25,.45)*(Math.random()<.5?-1:1),rad:rnd(14,30),h:rnd(16,28),ox:rnd(-40,40),oz:rnd(-40,40),ph:rnd(0,6),pos:new THREE.Vector3(),from:new THREE.Vector3(),yaw:0,pitch:0}));
+const gullShadow=new THREE.Mesh(new THREE.CircleGeometry(1,20),new THREE.MeshBasicMaterial({color:0x101018,transparent:true,opacity:0,depthWrite:false}));gullShadow.rotation.x=-Math.PI/2;scene.add(gullShadow);
+let gullCd=rnd(10,18),gullNeed=rnd(2.5,6);
+
+/* ================= Oppdrettsanlegg (bygges om vinteren) ================= */
+const farm={on:false,built:0,year:0,group:new THREE.Group(),pens:[],waste:[]};scene.add(farm.group);farm.group.visible=false;
+{let c=null;for(let t=0;t<4000&&!c;t++){const p=seaPoint(h=>h<-5.5);let ok=true;for(let a=0;a<12&&ok;a++){const q=probe(p.x+Math.cos(a/12*6.28)*42,p.z+Math.sin(a/12*6.28)*42,0);if(q.mask!==2||q.h>-3.5)ok=false}
+    if(ok&&!stations.some(s_=>Math.hypot(s_.pos.x-p.x,s_.pos.z-p.z)<60)&&!kelpPatches.some(k_=>Math.hypot(k_.x-p.x,k_.z-p.z)<60))c=p}
+  if(!c)c=seaPoint(h=>h<-5);farm.c=c;const ang=rnd(0,3.14),ux=Math.cos(ang),uz=Math.sin(ang);
+  const ringM=M2(0x1e1e22),netM=new THREE.MeshLambertMaterial({color:0x2a3a3a,transparent:true,opacity:.32,side:THREE.DoubleSide,depthWrite:false});
+  for(let i=0;i<3;i++)for(let j=0;j<2;j++){const ox=(i-1)*15,oz=(j-.5)*15,x=c.x+ux*ox-uz*oz,z=c.z+uz*ox+ux*oz,g=new THREE.Group();g.position.set(x,0,z);
+    const r1=new THREE.Mesh(new THREE.TorusGeometry(6,.32,6,36),ringM);r1.rotation.x=Math.PI/2;g.add(r1);const r2=new THREE.Mesh(new THREE.TorusGeometry(6,.08,4,36),ringM);r2.rotation.x=Math.PI/2;r2.position.y=.9;g.add(r2);
+    for(let k=0;k<12;k++){const a=k/12*6.28,pst=new THREE.Mesh(new THREE.BoxGeometry(.1,.9,.1),ringM);pst.position.set(Math.cos(a)*6,.45,Math.sin(a)*6);g.add(pst)}
+    const nd=clamp(-Hh(x,z)-3,2.5,6);const net=new THREE.Mesh(new THREE.CylinderGeometry(6,6,nd,24,1,true),netM);net.position.y=-nd/2;g.add(net);const cone=new THREE.Mesh(new THREE.ConeGeometry(6,1.6,24,1,true),netM);cone.rotation.x=Math.PI;cone.position.y=-nd-.8;g.add(cone);
+    farm.group.add(g);farm.pens.push({g,x,z})}
+  const barge=new THREE.Group();const bx_=c.x+ux*30,bz_=c.z+uz*30;barge.position.set(bx_,0,bz_);barge.rotation.y=-ang;const hull=new THREE.Mesh(new THREE.BoxGeometry(12,2.4,7),M2(0x6a6a72));barge.add(hull);
+  const cab=new THREE.Mesh(new THREE.BoxGeometry(6,3,5),M2(0xe8e2d6));cab.position.set(-1,2.6,0);barge.add(cab);const silo=new THREE.Mesh(new THREE.CylinderGeometry(1.4,1.4,4,10),M2(0xd9822b));silo.position.set(3.5,3,0);barge.add(silo);
+  farm.group.add(barge);farm.barge=barge}
+const salmonG=(()=>{const b=GB();b.ell(0,0,0,.2,.26,1,0x4a6478,0xeef0f2,8,5);const fc=CL(0x4a5a66);b.tri([0,0,-.9],[0,.36,-1.3],[0,-.36,-1.3],fc);b.tri([0,.24,.1],[0,.46,-.1],[0,.24,-.3],fc);return b.build()})();
+const salmonMesh=new THREE.InstancedMesh(salmonG,VC(),farm.pens.length*12);farm.group.add(salmonMesh);
+const wasteGeo=new THREE.DodecahedronGeometry(.22,0);wasteGeo.scale(1,.4,1);const wasteMesh=new THREE.InstancedMesh(wasteGeo,new THREE.MeshLambertMaterial({color:0x5a4a30,flatShading:true}),farm.pens.length*22);farm.group.add(wasteMesh);
+salmonMesh.frustumCulled=wasteMesh.frustumCulled=false;
+farm.pens.forEach((pn,k)=>{for(let n=0;n<22;n++){const a=rnd(0,6.28),r=Math.sqrt(Math.random())*7,x=pn.x+Math.cos(a)*r,z=pn.z+Math.sin(a)*r;farm.waste.push({x,z,y:Hh(x,z)+.06,pen:k,alive:true,rt:0})}});
+function updateFarm(dt){farm.group.visible=farm.on;if(!farm.on)return;
+  if(seasonIdx()===3&&year===farm.year)farm.built=Math.min(1,farm.built+dt/(SEASON_LEN*.6));else farm.built=1;
+  const np=farm.pens.length;farm.pens.forEach((pn,k)=>{pn.on=farm.built>(k+.5)/np;pn.g.visible=pn.on;pn.g.position.y=TIDE});farm.barge.position.y=TIDE+.6;
+  let n=0;farm.pens.forEach((pn,k)=>{for(let i=0;i<12;i++){const a=T*.35*(k%2?1:-1)+i*.52,r=2+(i%4)*.9;dummy.position.set(pn.x+Math.cos(a)*r,TIDE-1.3-(i%5)*.8,pn.z+Math.sin(a)*r);
+    dummy.rotation.set(0,a+(k%2?0:Math.PI),0);dummy.scale.setScalar(pn.on?.7:0);dummy.updateMatrix();salmonMesh.setMatrixAt(n++,dummy.matrix)}});salmonMesh.instanceMatrix.needsUpdate=true;
+  farm.waste.forEach((w,i)=>{if(!w.alive){w.rt-=dt;if(w.rt<=0)w.alive=true}dummy.position.set(w.x,w.y,w.z);dummy.rotation.set(0,i,0);dummy.scale.setScalar(w.alive&&farm.pens[w.pen].on?1:0);dummy.updateMatrix();wasteMesh.setMatrixAt(i,dummy.matrix)});
+  wasteMesh.instanceMatrix.needsUpdate=true}
+function updateGulls(dt){const p=probe(P.pos.x,P.pos.z),surf=p.w===p.w?p.w:null;
+  const exposed=state==='swim'&&surf!==null&&!P.air&&P.pos.y>surf-.9&&!P.hidden&&!P.underIce&&cm()<45;P.expo=exposed?P.expo+dt:Math.max(0,P.expo-dt*2);gullCd-=dt;
+  let shadow=0;const base=(surf??TIDE);
+  for(const gl of gulls){gl.t+=dt;
+    if(gl.st==='circle'){gl.ang+=dt*gl.sp;gl.pos.set(P.pos.x+gl.ox+Math.cos(gl.ang)*gl.rad,Math.max(base,TIDE)+gl.h+Math.sin(T*.7+gl.ph)*2,P.pos.z+gl.oz+Math.sin(gl.ang)*gl.rad);gl.yaw=Math.atan2(-Math.sin(gl.ang)*gl.sp,Math.cos(gl.ang)*gl.sp);gl.pitch=0;
+      if(P.expo>gullNeed&&gullCd<=0&&Math.random()<dt*.45&&state==='swim'&&!gulls.some(q=>q.st==='dive')){gl.st='dive';gl.t=0;gl.from.copy(gl.pos);gullCd=rnd(14,32);gullNeed=rnd(2.5,6.5);noise(.3,.12,3200);tone(1800,.3,'sawtooth',.04,1000);once('gull','Måke!','Den har sett deg i overflaten – dykk ned, eller gjem deg i tareskogen!',3200)}}
+    else if(gl.st==='dive'){const u=Math.min(1,gl.t/1.5),e=u*u,ty=base+.2;gl.pos.set(mix(gl.from.x,P.pos.x,e),mix(gl.from.y,ty,e),mix(gl.from.z,P.pos.z,e));gl.yaw=Math.atan2(P.pos.x-gl.from.x,P.pos.z-gl.from.z);gl.pitch=.8;shadow=u;
+      if(u>=1){ring(tmp.set(P.pos.x,base+.05,P.pos.z),0xffffff,4,.7);noise(.35,.3,1400);
+        if(state==='swim'&&surf!==null&&P.pos.y>surf-1.3&&!P.hidden){const dmg=10+16*Math.max(0,1-cm()/45);hurt(dmg);P.shake=.5;P.vy=-3;floatText(P.pos,`Måke! −${dmg|0}`,'#ff6a5a');if(P.hp<=0)die('gull')}
+        else floatText(P.pos,'Bommet!','#cfe8e4');gl.st='rise';gl.t=0;gl.from.copy(gl.pos)}}
+    else if(gl.st==='rise'){const u=Math.min(1,gl.t/1.8);gl.pos.y=mix(gl.from.y,base+gl.h,u);gl.pos.x+=Math.sin(gl.yaw)*6*dt;gl.pos.z+=Math.cos(gl.yaw)*6*dt;gl.pitch=-.5*(1-u);if(u>=1){gl.st='circle';gl.ang=Math.atan2(gl.pos.z-P.pos.z-gl.oz,gl.pos.x-P.pos.x-gl.ox)}}
+    const fl=gl.st==='dive'?.15:Math.sin(T*7+gl.ph)*(gl.st==='rise'?.7:.35);gl.wl.rotation.z=fl;gl.wr.rotation.z=-fl;gl.g.position.copy(gl.pos);gl.g.rotation.set(gl.pitch,gl.yaw,0)}
+  gullShadow.visible=shadow>0;if(shadow>0){gullShadow.position.set(P.pos.x,base+.06,P.pos.z);gullShadow.scale.setScalar(.6+shadow*2.2);gullShadow.material.opacity=.45*shadow}}
+
+/* ================= Båter og småbåtkai ved Tørret ================= */
+function boatGeo(hull){const b=GB(),H=CL(hull),Wd=CL(0x9a7a5a),Tr=CL(0x4a3a2a),K=CL(0x2a2a30);
+  const Z=[2.1,1.3,0,-1.3,-2],HB=[0,.6,.82,.8,.72],KB=[0,.12,.26,.26,.3],YD=.45,YK=[0,-.22,-.3,-.28,-.2],n=Z.length-1;
+  for(let i=0;i<n;i++){for(const sd of[-1,1])b.quad([sd*HB[i],YD,Z[i]],[sd*HB[i+1],YD,Z[i+1]],[sd*KB[i+1],YK[i+1],Z[i+1]],[sd*KB[i],YK[i],Z[i]],H,H);
+    b.quad([-KB[i],YK[i],Z[i]],[KB[i],YK[i],Z[i]],[KB[i+1],YK[i+1],Z[i+1]],[-KB[i+1],YK[i+1],Z[i+1]],K,K);
+    b.quad([-HB[i]*.9,.15,Z[i]],[HB[i]*.9,.15,Z[i]],[HB[i+1]*.9,.15,Z[i+1]],[-HB[i+1]*.9,.15,Z[i+1]],Wd,Wd);
+    for(const sd of[-1,1])b.quad([sd*HB[i],YD,Z[i]],[sd*HB[i+1],YD,Z[i+1]],[sd*HB[i+1]*.86,YD+.04,Z[i+1]],[sd*HB[i]*.86,YD+.04,Z[i]],Tr,Tr)}
+  b.quad([-HB[n],YD,Z[n]],[HB[n],YD,Z[n]],[KB[n],YK[n],Z[n]],[-KB[n],YK[n],Z[n]],H,H);
+  for(const z of[.7,-.6])b.quad([-.74,.3,z+.15],[.74,.3,z+.15],[.74,.3,z-.15],[-.74,.3,z-.15],Wd,Wd);return b.build()}
+function person(jacket){const g=new THREE.Group();const t=new THREE.Mesh(new THREE.CylinderGeometry(.2,.24,.55,6),M2(jacket));t.position.y=.55;g.add(t);
+  const h=new THREE.Mesh(new THREE.SphereGeometry(.15,8,6),M2(0xe2b089));h.position.y=.98;g.add(h);const c=new THREE.Mesh(new THREE.CylinderGeometry(.15,.16,.1,8),M2(pick([0x2b2236,0x3c5a46,0xd9822b])));c.position.y=1.1;g.add(c);return g}
+function makeBoat(hull,motor,crew){const g=new THREE.Group();g.rotation.order='YXZ';g.add(new THREE.Mesh(boatGeo(hull),VC()));
+  if(motor){const m=new THREE.Mesh(new THREE.BoxGeometry(.38,.5,.45),M2(0x1e1e22));m.position.set(0,.7,-2.2);g.add(m);const sh=new THREE.Mesh(new THREE.BoxGeometry(.09,.9,.12),M2(0x2a2a30));sh.position.set(0,.05,-2.25);g.add(sh)}
+  const seats=[[0,.2,-1.55],[0,.2,-.45],[0,.2,.75]];for(let i=0;i<crew;i++){const p_=person(pick([0xf07a2a,0xe0402a,0xf2c03a]));p_.position.set(...seats[i]);g.add(p_)}scene.add(g);return g}
+const kai=(()=>{const T0=[188.6,165.7];let S=null,bd=1e9;for(let t=0;t<8000;t++){const x=T0[0]+rnd(-150,150),z=T0[1]+rnd(-150,150),p=probe(x,z,0);if(p.mask===2&&!p.river&&p.h<-3){const d=Math.hypot(x-T0[0],z-T0[1]);if(d<bd){bd=d;S=[x,z]}}}
+  if(!S)return null;let dx=T0[0]-S[0],dz=T0[1]-S[1];const l=Math.hypot(dx,dz);dx/=l;dz/=l;let L=null;for(let s_=0;s_<l+60;s_++){const x=S[0]+dx*s_,z=S[1]+dz*s_;if(Hh(x,z)>1.6){L=[x,z];break}}if(!L)return null;
+  const ux=-dx,uz=-dz,yaw=Math.atan2(ux,uz),wood=M2(0x8a6a4a),dark=M2(0x4a3a2a),fy=Math.max(Hh(L[0],L[1])+.4,TIDE_A+.9),fl=5;
+  const fp=new THREE.Mesh(new THREE.BoxGeometry(2.2,.3,fl),wood);fp.position.set(L[0]+ux*(fl/2-1.5),fy,L[1]+uz*(fl/2-1.5));fp.rotation.y=yaw;scene.add(fp);
+  for(const s_ of[-1.4,fl-1.6])for(const sd of[-1,1]){const px=L[0]+ux*s_+uz*sd,pz=L[1]+uz*s_-ux*sd,h=Hh(px,pz)-1.5;const po=new THREE.Mesh(new THREE.BoxGeometry(.25,fy-h,.25),dark);po.position.set(px,(fy+h)/2,pz);scene.add(po)}
+  const A=new THREE.Vector3(L[0]+ux*(fl-1.5),fy,L[1]+uz*(fl-1.5)),gw=2.8,ox=A.x+ux*gw,oz=A.z+uz*gw,flen=Math.min(30,Math.max(16,Math.hypot(S[0]-ox,S[1]-oz)+6));
+  const gway=new THREE.Mesh(new THREE.BoxGeometry(1.2,.15,gw+.3),wood);gway.rotation.order='YXZ';scene.add(gway);
+  const g=new THREE.Group();g.position.set(ox,0,oz);g.rotation.y=yaw;scene.add(g);
+  const main=new THREE.Mesh(new THREE.BoxGeometry(2,.3,flen),wood);main.position.set(0,0,flen/2);g.add(main);const pont=new THREE.Mesh(new THREE.BoxGeometry(1.8,.5,flen-.4),dark);pont.position.set(0,-.4,flen/2);g.add(pont);
+  const boats=[];for(let k=0;k<3;k++){const zf=flen*(.3+k*.27);for(const sd of[-1,1]){const f=new THREE.Mesh(new THREE.BoxGeometry(5,.25,.9),wood);f.position.set(sd*3.5,0,zf);g.add(f);
+      if(boats.length<5&&Math.random()<.85){const bt=makeBoat(pick([0xe8e2d6,0xa8392f,0x3d6f9a,0xe8e2d6]),Math.random()<.7,0);g.add(bt);bt.position.set(sd*3.6,-.25,zf+1.4);bt.rotation.y=Math.PI/2*sd;bt.scale.setScalar(1.1);boats.push(bt)}}}
+  const nh=Hh(L[0]-ux*7,L[1]-uz*7);if(nh>1.6){addHouse(L[0]-ux*7,L[1]-uz*7,yaw,4,6.5,2.8,0x9a3328,0x3a2e38);hBody.instanceMatrix.needsUpdate=hRoof.instanceMatrix.needsUpdate=true;if(hBody.instanceColor)hBody.instanceColor.needsUpdate=true;if(hRoof.instanceColor)hRoof.instanceColor.needsUpdate=true}
+  return{g,gway,A,ox,oz,yaw,S,boats,end:new THREE.Vector3(ox+ux*(flen+5),0,oz+uz*(flen+5))}})();
+// båten som kjører rundt i Hjellbotn
+const cruiser={g:makeBoat(0xe8e2d6,true,3),pos:new THREE.Vector3(),yaw:0,wp:0,pause:4,way:[],sp:0,hitCd:0,wakeT:0};cruiser.g.scale.setScalar(1.35);
+{const inner=[];for(let t=0;t<9000&&inner.length<500;t++){const p=seaPoint(h=>h<-3);if((p.x-BRIDGE[0])*-.91+(p.z-BRIDGE[1])*.41<0)inner.push(p)}
+  const cx=inner.reduce((a,p)=>a+p.x,0)/inner.length,cz=inner.reduce((a,p)=>a+p.z,0)/inner.length,wps=[];
+  for(let k=0;k<10;k++){const a=k/10*6.283;let last=0;for(let r=0;r<420;r+=6){const x=cx+Math.cos(a)*r*1.5,z=cz+Math.sin(a)*r,p=probe(x,z,0);if(p.mask===2&&!p.river&&p.h<-3.2&&Math.hypot(x-farm.c.x,z-farm.c.z)>45)last=r;else if(r>last+30)break}
+    if(last>30)wps.push(new THREE.Vector3(cx+Math.cos(a)*last*.75*1.5,0,cz+Math.sin(a)*last*.75))}
+  const home=kai?kai.end.clone():wps[0];cruiser.way=[home,...wps,home];cruiser.pos.copy(home);cruiser.home=home}
+// is på Hjellbotn om vinteren
+const ICE=new Uint8Array(NN).fill(255);
+for(let k=0;k<NN;k++){if(MK[k]!==2&&MK[k]!==1)continue;const x=X0+(k%NX)*CELL,z=Z0+Math.floor(k/NX)*CELL,side=(x-BRIDGE[0])*-.91+(z-BRIDGE[1])*.41;
+  if(side>-20||Math.hypot(x-BRIDGE[0],z-BRIDGE[1])<200||Math.hypot(x-farm.c.x,z-farm.c.z)<70)continue;const h=HG[k]/50;ICE[k]=clamp(Math.round(clamp(-h/9,0,1)*190+fbm(x*.03,z*.03)*60),0,254)}
+for(let k=0;k<NN;k++){if(RI[k]===65535&&RI2[k]===65535)continue;const r=riverQ(X0+(k%NX)*CELL,Z0+Math.floor(k/NX)*CELL);if(r.ok&&r.d<r.w+3&&r.f<r.mouth-2)ICE[k]=255}
+const iceTex=new THREE.DataTexture(ICE,NX,NZ,THREE.RedFormat,THREE.UnsignedByteType);iceTex.magFilter=iceTex.minFilter=THREE.LinearFilter;iceTex.needsUpdate=true;
+const iceU={value:0};
+const iceCv=(()=>{const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.fillStyle='#e9f1f6';g.fillRect(0,0,256,256);const r=seeded(4);
+  for(let i=0;i<60;i++){g.fillStyle=`rgba(${r()<.5?'190,215,230':'255,255,255'},${.25+r()*.4})`;g.beginPath();g.ellipse(r()*256,r()*256,10+r()*40,6+r()*20,r()*3,0,7);g.fill()}
+  g.strokeStyle='rgba(150,180,200,.55)';g.lineWidth=1.2;for(let i=0;i<14;i++){let x=r()*256,y=r()*256;g.beginPath();g.moveTo(x,y);for(let j=0;j<5;j++){x+=(r()-.5)*70;y+=(r()-.5)*70;g.lineTo(x,y)}g.stroke()}
+  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(70,52);t.colorSpace=THREE.SRGBColorSpace;return t})();
+const iceMat=new THREE.MeshLambertMaterial({map:iceCv,transparent:true,opacity:.94,side:THREE.DoubleSide});
+iceMat.onBeforeCompile=sh=>{sh.uniforms.iceM={value:iceTex};sh.uniforms.uIce=iceU;sh.uniforms.gridO={value:new THREE.Vector4(X0,Z0,NX*CELL,NZ*CELL)};
+  sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 vIceXZ;').replace('#include <begin_vertex>','#include <begin_vertex>\nvIceXZ=(modelMatrix*vec4(transformed,1.)).xz;');
+  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vIceXZ;uniform sampler2D iceM;uniform float uIce;uniform vec4 gridO;')
+    .replace('void main() {','void main() {\n vec2 iuv=(vIceXZ-gridO.xy+2.)/gridO.zw; if(texture2D(iceM,clamp(iuv,0.,1.)).r*255.>=uIce) discard;')};
+const iceGeo=new THREE.PlaneGeometry(3000,2200,1,1);iceGeo.rotateX(-Math.PI/2);const iceMesh=new THREE.Mesh(iceGeo,iceMat);iceMesh.visible=false;scene.add(iceMesh);
+let iceLevel=0;const iceAt=(x,z)=>iceLevel>0&&ICE[cellOf(x,z)]<iceLevel;
+function updateBoats(dt){
+  const si=seasonIdx(),frac=yearT/SEASON_LEN-Math.floor(yearT/SEASON_LEN);
+  iceLevel=si===3?ss(0,.3,frac)*(1-ss(.82,.98,frac))*255:0;iceU.value=iceLevel;iceMesh.visible=iceLevel>1;iceMesh.position.y=TIDE+.12;
+  if(kai){kai.g.position.y=TIDE+.35+Math.sin(T*1.1)*.04;kai.boats.forEach((b,i)=>{b.rotation.z=Math.sin(T*1.3+i)*.05});
+    const B=tmp2.set(kai.ox,kai.g.position.y,kai.oz),l=Math.hypot(B.x-kai.A.x,B.z-kai.A.z);kai.gway.position.set((kai.A.x+B.x)/2,(kai.A.y+B.y)/2,(kai.A.z+B.z)/2);kai.gway.rotation.y=kai.yaw;kai.gway.rotation.x=-Math.atan2(B.y-kai.A.y,l)}
+  const c=cruiser,active=si!==3;
+  if(!active){c.sp=0;c.pos.lerp(c.home,Math.min(1,dt*.5))}
+  else if(c.pause>0){c.pause-=dt;c.sp=Math.max(0,c.sp-dt*4)}
+  else{const tg=c.way[c.wp],dx=tg.x-c.pos.x,dz=tg.z-c.pos.z,d=Math.hypot(dx,dz);c.yaw+=angDiff(c.yaw,Math.atan2(dx,dz))*Math.min(1,dt*.9);
+    const want=c.wp===c.way.length-1&&d<40?3:9;c.sp+=(want-c.sp)*Math.min(1,dt*.8);c.pos.x+=Math.sin(c.yaw)*c.sp*dt;c.pos.z+=Math.cos(c.yaw)*c.sp*dt;
+    if(d<7){c.wp++;if(c.wp>=c.way.length){c.wp=1;c.pause=rnd(6,14)}}}
+  c.g.position.set(c.pos.x,TIDE+.05+Math.sin(T*2.3)*.05,c.pos.z);c.g.rotation.y=c.yaw;c.g.rotation.x=-.07*c.sp/9;c.g.rotation.z=Math.sin(T*1.7)*.03;
+  c.wakeT-=dt;if(c.sp>2&&c.wakeT<=0){c.wakeT=.12;const sx=c.pos.x-Math.sin(c.yaw)*3,sz=c.pos.z-Math.cos(c.yaw)*3;emitWake(tmp2.set(sx+rnd(-.6,.6),TIDE+.08,sz+rnd(-.6,.6)))}
+  // propellen
+  c.hitCd-=dt;const px=c.pos.x-Math.sin(c.yaw)*3.1,pz=c.pos.z-Math.cos(c.yaw)*3.1,dp=Math.hypot(P.pos.x-px,P.pos.z-pz);
+  if(state==='swim'&&c.sp>2&&c.hitCd<=0&&dp<1.8+P.size*FS*.5&&P.pos.y>TIDE-2){c.hitCd=2;hurt(18);P.shake=.6;floatText(P.pos,'Propellen! −18','#ff6a5a');noise(.4,.4,800);if(P.hp<=0)die('prop')}
+  if(boatGain&&ac){const d=Math.hypot(P.pos.x-c.pos.x,P.pos.z-c.pos.z),v=c.sp>.5?.1*(1-ss(8,110,d)):0;boatGain.gain.setTargetAtTime(v,ac.currentTime,.2);boatOsc.frequency.setTargetAtTime(48+c.sp*4,ac.currentTime,.3)}}
+
+/* ================= Gyting: hunner og rivaler ================= */
+const FEM_NAMES=['Sølvi','Rognhild','Kobberstrupa'],MALE_NAMES=['Kroknebb','Gamlingen','Bronsen','Rødprikk','Storkjeften','Arret'];
+let females=[],males=[];
+function spawnAutumnNPCs(){clearNPCs();
+  FEM_I.forEach((fi,k)=>{const fp=riverPt(fi),s=1.5+k*.18;const f={...makeTrout(STAGE_CV.female,FIN.female,false),s,i:fi,name:FEM_NAMES[k],cm:Math.round(1+(s-SMIN)*27.7),pos:new THREE.Vector3(fp.x,RS[fi]-1.2,fp.z),prog:0,done:false};
+    f.g.scale.setScalar(s*FS);females.push(f);
+    for(let j=0;j<2;j++){const i=fi+8+j*9,v=riverPt(i,rnd(-3,3)),ms=1.45+k*.25+j*.12,hp=70+k*25+j*10;
+      const m={...makeTrout(STAGE_CV.spawn,FIN.spawn,true),s:ms,pos:new THREE.Vector3(v.x,RS[i]-1.2,v.z),yaw:0,hp,max:hp,st:'patrol',t:0,home:i,fem:f,ph:rnd(0,6),ang:rnd(0,6),dirS:Math.random()<.5?-1:1,lock:new THREE.Vector3(),hitDone:false,name:MALE_NAMES[k*2+j],flee:0,hitT:0};
+      m.g.scale.set(ms*FS,ms*FS*1.15,ms*FS);const el=document.createElement('div');el.className='rbar';el.innerHTML='<b></b><i><s></s></i>';el.firstChild.textContent=m.name;el.style.display='none';$('rb').appendChild(el);m.el=el;males.push(m)}})}
+function clearNPCs(){for(const f of females)scene.remove(f.g);for(const m of males){scene.remove(m.g);m.el.remove()}females=[];males=[]}
+
+/* ================= Andre smolt ================= */
+const smolts=[];for(let k_=0;k_<16;k_++){const f=makeTrout(STAGE_CV.smolt,FIN.smolt,false),s=rnd(.55,.72);f.g.scale.setScalar(s*FS);
+  smolts.push({...f,s,i:rnd(START_I-60,START_I+320),off:rnd(-.6,.6),sp:rnd(.8,1.5),ph:rnd(0,6),sea:null,t:0,pos:new THREE.Vector3(),yaw:0})}
+function updateSmolts(dt){const spring=seasonIdx()===0&&(P.smolt||P.smoltP>0||cm()>=8);
+  for(const n of smolts){n.g.visible=spring;if(!spring)continue;
+    if(n.i<MI-3){const ii=Math.round(n.i);n.i+=dt*(n.sp*2.6+RC[ii]*.9)/2;const j=Math.round(n.i),v=riverPt(n.i,(n.off+Math.sin(T*.5+n.ph)*.2)*RW[j],tmp2);
+      n.pos.set(v.x,Math.max(RS[j],TIDE)-Math.min(1,RD[j]*.4)+Math.sin(T*1.3+n.ph)*.25,v.z);n.yaw=Math.atan2(RX[j+1]-RX[j],RZ[j+1]-RZ[j])+Math.sin(T*2+n.ph)*.15}
+    else{if(!n.sea){n.sea=seaPoint(h=>h<-3);n.t=0}const dx=n.sea.x-n.pos.x,dz=n.sea.z-n.pos.z,l=Math.hypot(dx,dz)||1;n.pos.x+=dx/l*3.2*dt;n.pos.z+=dz/l*3.2*dt;
+      n.pos.y=mix(n.pos.y,Math.min(TIDE-1.2,Hh(n.pos.x,n.pos.z)+1.5),dt);n.yaw=Math.atan2(dx,dz);n.t+=dt;if(n.t>40||l<3){n.i=rnd(START_I-100,START_I+60);n.sea=null}}
+    n.g.position.copy(n.pos);n.g.rotation.y=n.yaw;n.tail.rotation.y=Math.sin(T*9+n.ph)*.4}
+  if(spring&&P.smolt&&!P.fjord)once('flokk','Du er ikke alene','Flere smolt er på vei ned elva. Følg flokken mot fjorden.',4000)}
+
+/* ================= Partikler ================= */
+const SNOW=500,snowPos=new Float32Array(SNOW*3);for(let i=0;i<SNOW*3;i++)snowPos[i]=rnd(-20,20);
+const snowGeo=new THREE.BufferGeometry();snowGeo.setAttribute('position',new THREE.BufferAttribute(snowPos,3));
+const snow=new THREE.Points(snowGeo,new THREE.PointsMaterial({color:0xe6efd8,size:.09,transparent:true,opacity:.55}));scene.add(snow);
+const FLAKES=900,flPos=new Float32Array(FLAKES*3);for(let i=0;i<FLAKES*3;i++)flPos[i]=rnd(-60,60);
+const flGeo=new THREE.BufferGeometry();flGeo.setAttribute('position',new THREE.BufferAttribute(flPos,3));
+const flakes=new THREE.Points(flGeo,new THREE.PointsMaterial({color:0xffffff,size:.35,transparent:true,opacity:.85}));scene.add(flakes);
+const rings=[];function ring(p,color,max,dur){const m=new THREE.Mesh(new THREE.TorusGeometry(1,.07,6,48),new THREE.MeshBasicMaterial({color,transparent:true,fog:false}));
+  m.rotation.x=Math.PI/2;m.position.copy(p);scene.add(m);rings.push({m,t:0,max,dur})}
+const eggs=[];
+// melke: hvite skyer som driver og sprer seg
+const miltTex=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),gr=g.createRadialGradient(32,32,2,32,32,31);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.45,'rgba(250,250,246,.55)');gr.addColorStop(1,'rgba(250,250,246,0)');g.fillStyle=gr;g.fillRect(0,0,64,64);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t})();
+const milt=[];for(let i=0;i<140;i++){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:miltTex,color:0xf6f6f0,transparent:true,opacity:0,depthWrite:false}));sp.visible=false;scene.add(sp);milt.push({sp,life:0,max:1,v:new THREE.Vector3(),s0:.3,s1:2})}
+let miltI=0;
+function emitMilt(p,dirx,dirz,big){const m=milt[miltI++%milt.length];m.sp.visible=true;m.sp.position.copy(p);m.life=0;m.max=rnd(2.2,3.6);m.s0=rnd(.15,.35)*big;m.s1=rnd(1.6,2.8)*big;
+  m.v.set(-dirx*rnd(.2,.8)+rnd(-.5,.5),rnd(-.15,.35),-dirz*rnd(.2,.8)+rnd(-.5,.5))}
+function emitWake(p){const m=milt[miltI++%milt.length];m.sp.visible=true;m.sp.position.copy(p);m.life=0;m.max=rnd(2.5,4);m.s0=rnd(.6,1);m.s1=rnd(2.5,4);m.v.set(rnd(-.4,.4),0,rnd(-.4,.4))}
+function updateMilt(dt){for(const m of milt){if(!m.sp.visible)continue;m.life+=dt;const u=m.life/m.max;if(u>=1){m.sp.visible=false;continue}
+  m.v.multiplyScalar(Math.exp(-dt*1.2));m.sp.position.addScaledVector(m.v,dt);m.sp.position.y+=Math.sin(T*2+m.max)*dt*.08;
+  const s_=mix(m.s0,m.s1,1-(1-u)**2);m.sp.scale.set(s_,s_*.8,1);m.sp.material.opacity=(u<.12?u/.12:1-ss(.35,1,u))*.6}}const eggGeo=new THREE.SphereGeometry(.07,5,3),eggMat=new THREE.MeshLambertMaterial({color:0xff9a3a,emissive:0x602000});
+const projV=new THREE.Vector3();
+function screenOf(p,dy=0){projV.set(p.x,p.y+dy,p.z).project(camera);if(projV.z>1||projV.z<-1)return null;return[(projV.x+1)/2*innerWidth,(1-projV.y)/2*innerHeight]}
+function floatText(p,txt,color){const s=screenOf(p,1);if(!s)return;const d=document.createElement('div');d.className='ft';d.textContent=txt;d.style.color=color;d.style.left=s[0]+'px';d.style.top=s[1]+'px';$('rb').appendChild(d);setTimeout(()=>d.remove(),1000)}
+
+/* ================= Lyd ================= */
+let boatOsc=null,boatGain=null,ac=null,ambF=null,master=null,muted=false,musicURL=null,musicEl=null,scoreT=null;
+function initAudio(){try{ac=new (window.AudioContext||window.webkitAudioContext)();const b=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),d=b.getChannelData(0);let l=0;
+  for(let i=0;i<d.length;i++){l=(l+.02*(Math.random()*2-1))/1.02;d[i]=l*3.5}
+  const s=ac.createBufferSource();s.buffer=b;s.loop=true;ambF=ac.createBiquadFilter();ambF.type='lowpass';ambF.frequency.value=500;const g=ac.createGain();g.gain.value=.22;
+  master=ac.createGain();master.connect(ac.destination);boatOsc=ac.createOscillator();boatOsc.type='sawtooth';boatOsc.frequency.value=55;const blp=ac.createBiquadFilter();blp.type='lowpass';blp.frequency.value=320;boatGain=ac.createGain();boatGain.gain.value=0;boatOsc.connect(blp).connect(boatGain).connect(master);boatOsc.start();s.connect(ambF).connect(g).connect(master);s.start()}catch(e){ac=null}}
+function tone(f,dur,type='sine',vol=.15,f2){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,ac.currentTime);
+  if(f2)o.frequency.exponentialRampToValueAtTime(f2,ac.currentTime+dur);g.gain.setValueAtTime(vol,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+dur);o.connect(g).connect(master);o.start();o.stop(ac.currentTime+dur)}
+function noise(dur,vol=.2,freq=1500){if(!ac)return;const b=ac.createBuffer(1,Math.max(1,ac.sampleRate*dur|0),ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length);
+  const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;f.type='bandpass';f.frequency.value=freq;g.gain.value=vol;s.connect(f).connect(g).connect(master);s.start()}
+const SCORE=[57,60,64,69,64,60, 55,59,62,67,62,59, 53,57,60,65,60,57, 52,56,59,64,59,56];
+function startTagMusic(){stopTagMusic();if(musicURL){try{musicEl=new Audio(musicURL);musicEl.loop=true;musicEl.volume=muted?0:.75;musicEl.play().catch(()=>{})}catch(e){}return}
+  if(!ac)return;let i=0;scoreT=setInterval(()=>{if(state!=='tagging')return;const n=SCORE[i++%SCORE.length],f=440*2**((n-69)/12);tone(f,1.1,'triangle',.045);tone(f/2,1.4,'sine',.03);if(i%6===1)tone(f/4,2.4,'sine',.035)},420)}
+function stopTagMusic(){if(musicEl){musicEl.pause();musicEl=null}if(scoreT){clearInterval(scoreT);scoreT=null}}
+function thump(v=.3){tone(58,.16,'sine',v,40);setTimeout(()=>tone(52,.14,'sine',v*.7,38),140)}
+
+/* ================= Spillerstatus ================= */
+const START=(()=>{const v=riverPt(START_I);return new THREE.Vector3(v.x,RS[START_I]-1.5,v.z)})();
+const MOUTH=(()=>{const i=Math.min(RN-2,MI+20),v=riverPt(i);return new THREE.Vector3(v.x,-2,v.z)})();
+const SMIN=.22;
+const P={pos:START.clone(),yaw:0,speed:0,vy:0,size:SMIN,smoltP:0,hp:100,energy:100,stamina:100,air:false,sedate:0,tagged:false,tagId:'',smolt:false,larvae:0,fjord:false,
+  checkpoint:START.clone(),hooked:null,told:{},spawnP:0,lice:0,liceDrawn:0,expo:0,hidden:false,lastHurt:-99,partners:0,partnerNames:[],biteCd:0,ramCd:0,deaths:0,dets:0,hurtT:0,shake:0,pov:false,atSpawn:false};
+{const dx=RX[START_I+1]-RX[START_I],dz=RZ[START_I+1]-RZ[START_I];P.yaw=Math.atan2(dx,dz)}
+let state='intro',T=0;const keys=new Set();
+const cm=()=>Math.max(1,Math.round(1+(P.size-SMIN)*27.7));
+const SMOLT_CM=12;
+const DET=[],TRACK=[];let trackT=0;
+
+/* ================= HUD ================= */
+let toastT=0;function toast(h,s='',ms=3400){$('toast').textContent='';const d=document.createElement('div');d.textContent=h;$('toast').appendChild(d);
+  if(s){const e=document.createElement('small');e.textContent=s;$('toast').appendChild(e)}$('toast').classList.add('on');toastT=ms/1000}
+const once=(k,h,s,ms)=>{if(P.told[k])return;P.told[k]=1;toast(h,s,ms)};
+function logLine(txt){const li=document.createElement('li');li.textContent=txt;$('log').prepend(li);while($('log').children.length>6)$('log').lastChild.remove()}
+let objKey='';
+function objectives(){const si=seasonIdx(),n=stations.filter(s=>s.hit).length;
+  if(si===0)return[[cm()>=SMOLT_CM||P.smolt,`Spis insektlarver til du er ${SMOLT_CM} cm (nå ${cm()} cm)`],[P.smolt,'Hold R inne for å smoltifisere'],[P.fjord,'Følg de andre smoltene ned til Hjellbotn']];
+  if(si===1)return[[cm()>=PREY_CM,`Bli ${PREY_CM} cm, så du kan jakte småfisk`],[P.tagged,'Bli fanget og merket med sender'],[n===stations.length,`Registrert på lyttestasjoner ${n}/${stations.length}`]];
+  if(si===2)return[[P.atSpawn,'Svøm opp Moldelva til gyteplassene'],[P.partners>0,'Jag bort rivalene og gyt med en hunn'],[P.partners>=3,`Flere partnere (${P.partners}/3) – valgfritt før høsten er over`]];
+  return[[false,'Overlev vinteren – svøm ut i fjorden igjen til våren']]}
+function renderObj(){const it=objectives(),k=seasonIdx()+it.map(i=>+i[0]+i[1]).join('');if(k===objKey)return;objKey=k;
+  $('objl').textContent='';for(const [d,t] of it){const li=document.createElement('li');li.textContent=t;if(d)li.className='done';$('objl').appendChild(li)}}
+function tipText(sal,tol){const si=seasonIdx();if(P.energy<=0)return'Du er utsultet og treg – finn mat!';
+  if(sal>tol)return`Saltet svir! Du tåler ${tol.toFixed(0)} ‰. Svøm innover mot elva, bli større eller vent på varmere vann.`;
+  if(si===0&&!P.smolt)return cm()>=SMOLT_CM?'Hold R inne for å smoltifisere. Det tar litt tid, og du må være i elva.':'Insektlarvene ligger på elvebunnen, og fluer driver i overflaten. Du må smoltifisere før du går ut i saltvann.';
+  if(si===0)return'Følg strømmen nedover. I strykene går det fort – pass på steinene.';
+  if(si===1)return P.tagged?'Svøm forbi lyttestasjonene på fjordbunnen. Trykk M for å se hvor du er registrert.':cm()>=PREY_CM?'Jakt tobis-stimene ute i vannmassene – de er raske! Agnet langs land glinser litt for mye …':'Børstemark på grunna, reker i vannmassene. Torsken holder seg i dypet.';
+  if(si===2&&!P.atSpawn&&cm()<30)return'Storstrykene oppover elva krever størrelse: 30, 40 og 48 cm. Spis deg større i fjorden først!';
+  if(si===2)return P.atSpawn?'Rivalene utfordrer deg til duell: trykk tasten som vises for å vike unna, og bit med F når de bommer. Nær en ledig hunn starter parringsdansen.':'Følg kartet tilbake til elveosen og opp gjennom strykene. De rosa prikkene på kartet er hunnene.';
+  return'Vannet er kaldt og saltet tåler du dårligere nå. Hold deg innerst i fjorden.'}
+
+/* ================= Minikart ================= */
+const MAPW=200,MAPH=124,MK_=MAPW/(XMAX-XMIN);
+function drawBase(c,W,H,k){const img=c.createImageData(W,H);for(let py=0;py<H;py++)for(let px=0;px<W;px++){const x=XMIN+px/k,z=ZMIN+py/k,kk=cellOf(x,z),h=HG[kk]/50,m=MK[kk];
+    const col=m===2?(h>-1?[150,140,100]:h>-6?[70,150,150]:[44,100,116]):m===1?[110,130,95]:[Math.min(255,90+h*.9),Math.min(255,52+h*.9),Math.min(255,80+h*.9)];
+    img.data.set([...col,255],(py*W+px)*4)}c.putImageData(img,0,0);
+  c.strokeStyle='#8fd8e0';c.lineWidth=Math.max(1.6,k*RW[200]*1.6);c.lineJoin='round';c.beginPath();for(let i=0;i<=MI;i+=2){const x=(RX[i]-XMIN)*k,y=(RZ[i]-ZMIN)*k;i?c.lineTo(x,y):c.moveTo(x,y)}c.stroke();
+  c.beginPath();for(let i=0;i<=MI2;i+=2){const x=(R2X[i]-XMIN)*k,y=(R2Z[i]-ZMIN)*k;i?c.lineTo(x,y):c.moveTo(x,y)}c.stroke();
+  c.fillStyle='#fff';c.fillRect((RX[0]-XMIN)*k-2,(RZ[0]-ZMIN)*k-2,4,4);
+  for(const kp of kelpPatches){c.fillStyle='rgba(70,90,40,.9)';c.beginPath();c.arc((kp.x-XMIN)*k,(kp.z-ZMIN)*k,Math.max(2,kp.r*k*.85),0,7);c.fill()}
+  for(const j of JUMPS){const v=riverPt(j.i),x=(v.x-XMIN)*k,y=(v.z-ZMIN)*k;c.fillStyle='#bfe6ff';c.fillRect(x-Math.max(1.5,k*5),y-Math.max(1.5,k*5),Math.max(3,k*10),Math.max(3,k*10));if(k>.3){c.font=`700 ${Math.round(k*22)}px "Barlow Condensed",sans-serif`;c.fillText('hopp',x+k*10,y-k*8)}}
+  for(const r of BIG_R){const v=riverPt((r.a+r.b)/2),x=(v.x-XMIN)*k,y=(v.z-ZMIN)*k;c.fillStyle='#fff';c.beginPath();c.arc(x,y,Math.max(2,k*6),0,7);c.fill();if(k>.3){c.font=`700 ${Math.round(k*22)}px "Barlow Condensed",sans-serif`;c.fillText(`${r.cm} cm`,x+k*10,y-k*8)}}
+  for(const h of houses){c.fillStyle='rgba(255,236,210,.85)';c.fillRect((h[0]-XMIN)*k-1,(h[1]-ZMIN)*k-1,2,2)}}
+const mapBase=document.createElement('canvas');mapBase.width=MAPW;mapBase.height=MAPH;drawBase(mapBase.getContext('2d'),MAPW,MAPH,MK_);
+const mctx=$('map').getContext('2d');const mp=v=>[(v.x-XMIN)*MK_,(v.z-ZMIN)*MK_];
+function drawMap(){mctx.drawImage(mapBase,0,0);
+  for(const f of fishers){const[a,b]=mp(f.tip);mctx.fillStyle='#f29e4c';mctx.fillRect(a-1.5,b-1.5,3,3)}
+  for(const s of stations){const[a,b]=mp(s.pos);mctx.beginPath();mctx.arc(a,b,2.6,0,7);mctx.strokeStyle='#ffd27a';mctx.lineWidth=1.2;mctx.stroke();if(s.hit){mctx.fillStyle='#ffd27a';mctx.fill()}}
+  if(farm.on)for(const pn of farm.pens)if(pn.on){const[a,b]=mp(pn);mctx.strokeStyle='#1e1e22';mctx.lineWidth=1.5;mctx.beginPath();mctx.arc(a,b,1.6,0,7);mctx.stroke()}
+  for(const f of females){const[a,b]=mp(f.pos);mctx.fillStyle=f.done?'#9a8a90':'#ff7aa8';mctx.beginPath();mctx.arc(a,b,3,0,7);mctx.fill()}
+  {const[a,b]=mp(cruiser.pos);mctx.fillStyle='#fff';mctx.fillRect(a-2,b-1,4,2)}
+  const[a,b]=mp(P.pos);mctx.save();mctx.translate(a,b);mctx.rotate(-P.yaw);mctx.beginPath();mctx.moveTo(0,5);mctx.lineTo(3.5,-3.5);mctx.lineTo(-3.5,-3.5);mctx.closePath();mctx.fillStyle='#fff';mctx.fill();mctx.restore()}
+
+/* ================= Deteksjonskart ================= */
+let bigBase=null,prevState='swim';
+function openDMap(){if(state==='tagging'||state==='intro')return;if(state!=='dmap'){prevState=state;state='dmap'}$('dmap').style.display='grid';drawDMap()}
+function closeDMap(){$('dmap').style.display='none';if(state==='dmap')state=prevState}
+function drawDMap(){const cv=$('dmcv'),r=cv.getBoundingClientRect(),dpr=Math.min(devicePixelRatio,2);cv.width=r.width*dpr;cv.height=r.height*dpr;const c=cv.getContext('2d');
+  const k=Math.min(cv.width/(XMAX-XMIN),cv.height/(ZMAX-ZMIN)),W=(XMAX-XMIN)*k,H=(ZMAX-ZMIN)*k,ox=(cv.width-W)/2,oy=(cv.height-H)/2;
+  if(!bigBase){bigBase=document.createElement('canvas');bigBase.width=NX*2;bigBase.height=NZ*2;drawBase(bigBase.getContext('2d'),NX*2,NZ*2,2/CELL)}
+  c.fillStyle='#2a1838';c.fillRect(0,0,cv.width,cv.height);c.imageSmoothingEnabled=true;c.drawImage(bigBase,ox,oy,W,H);
+  const P2=(x,z)=>[ox+(x-XMIN)*k,oy+(z-ZMIN)*k];
+  if(TRACK.length>1){c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=1.5*dpr;c.beginPath();let pen=false;TRACK.forEach(pt=>{if(!pt){pen=false;return}const[a,b]=P2(pt[0],pt[1]);pen?c.lineTo(a,b):c.moveTo(a,b);pen=true});c.stroke()}
+  if(DET.length>1){c.strokeStyle='#f29e4c';c.lineWidth=2.5*dpr;c.setLineDash([6*dpr,4*dpr]);c.beginPath();DET.forEach((d,i)=>{const s=stations[d.st].pos,[a,b]=P2(s.x,s.z);i?c.lineTo(a,b):c.moveTo(a,b)});c.stroke();c.setLineDash([])}
+  c.font=`700 ${14*dpr}px "Barlow Condensed",sans-serif`;c.textAlign='center';c.textBaseline='middle';
+  for(const s of stations){const[a,b]=P2(s.pos.x,s.pos.z),rad=(7+Math.sqrt(s.n)*4)*dpr;c.beginPath();c.arc(a,b,rad,0,7);
+    if(s.n){c.fillStyle='rgba(255,210,122,.85)';c.fill()}c.lineWidth=2*dpr;c.strokeStyle='#ffd27a';c.stroke();c.fillStyle=s.n?'#2a1838':'#ffd27a';c.fillText(String(s.i+1),a,b)}
+  const[a,b]=P2(P.pos.x,P.pos.z);c.fillStyle='#fff';c.beginPath();c.arc(a,b,4*dpr,0,7);c.fill();
+  // liste
+  const L=$('dml');L.textContent='';const st=document.createElement('div');st.className='stat';
+  const add=(v,t)=>{const b=document.createElement('b');b.textContent=v;const s=document.createElement('span');s.textContent=t;st.append(b,s)};
+  add(String(DET.length),'deteksjoner');add(`${stations.filter(s=>s.n).length}/${stations.length}`,'stasjoner');add(P.tagged?P.tagId:'–','sender-ID');L.appendChild(st);
+  if(!DET.length){const p=document.createElement('p');p.className='empty';p.textContent=P.tagged?'Ingen stasjoner har fanget deg opp ennå. Svøm forbi de oransje bøyene ute i fjorden.':'Du har ingen sender ennå. Du må bli fanget og merket før lyttestasjonene kan høre deg.';L.appendChild(p);return}
+  const tb=document.createElement('table');tb.innerHTML='<thead><tr><th>Stasjon</th><th>Når</th><th class="n">Klokke</th></tr></thead>';const body=document.createElement('tbody');
+  [...DET].reverse().forEach(d=>{const tr=document.createElement('tr');for(const [v,cls] of [[`Stasjon ${d.st+1}`,''],[d.when,''],[d.clock,'n']]){const td=document.createElement('td');td.textContent=v;if(cls)td.className=cls;tr.appendChild(td)}body.appendChild(tr)});
+  tb.appendChild(body);L.appendChild(tb)}
+$('dmclose').onclick=closeDMap;
+let pausedFrom='swim';
+function pauseGame(){pausedFrom=state;state='pause';$('pause').style.display='grid';keys.clear();if(musicEl)musicEl.pause();if(ac)ac.suspend().catch(()=>{});$('presume').focus()}
+function resume(){$('pause').style.display='none';state=pausedFrom;clock.getDelta();if(ac)ac.resume().catch(()=>{});if(musicEl&&state==='tagging')musicEl.play().catch(()=>{})}
+$('presume').onclick=resume;$('pmap').onclick=openDMap;$('prestart').onclick=()=>location.reload();
+$('pmute').onclick=()=>{muted=!muted;if(master)master.gain.value=muted?0:1;if(musicEl)musicEl.volume=muted?0:.75;$('pmute').textContent=muted?'Lyd: av':'Lyd: på'};
+$('pmusic').onchange=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;if(musicURL)URL.revokeObjectURL(musicURL);musicURL=URL.createObjectURL(f);$('pmname').textContent=`Spilles under merkingen: ${f.name}`};
+const look={yaw:0,pitch:0,on:false};let zoom=1,skipT=0;
+addEventListener('mousedown',e=>{if(e.button===1&&!['intro','pause','dmap'].includes(state)){e.preventDefault();look.on=true}});
+addEventListener('mouseup',e=>{if(e.button===1)look.on=false});addEventListener('auxclick',e=>{if(e.button===1)e.preventDefault()});
+addEventListener('mousemove',e=>{if(look.on){look.yaw-=e.movementX*.006;look.pitch=clamp(look.pitch-e.movementY*.005,-1,1.2)}});
+addEventListener('wheel',e=>{if(state==='swim'||state==='hooked')zoom=clamp(zoom*(e.deltaY>0?1.1:.9),.5,3)},{passive:true});document.querySelectorAll('[data-map]').forEach(b=>b.onclick=openDMap);
+
+/* ================= Merking – han vil deg egentlig vel ================= */
+const tagCv=$('tagcv'),tctx=tagCv.getContext('2d');let TG=null,prevSpace=false;
+function sizeTag(){const d=Math.min(devicePixelRatio,2);tagCv.width=innerWidth*d;tagCv.height=innerHeight*d}
+const LINES={start:['Hei, kompis. Dette går fort, jeg lover.','Rolig nå … ingen fare.','Ned i badet, så sovner du litt.'],miss:['Rolig, rolig – jeg skal ikke skade deg.','Ligg stille, vennen.','Shh … jeg vet det er skummelt.','Nesten! Bare ligg i ro.'],
+  hit:['Unnskyld! Unnskyld …','Au, beklager.','Det der var ikke meningen.','Sånn … vi fikser det.'],insert:['Bare en liten sender, så vet vi hvor du drar.','Den veier nesten ingenting.'],
+  stitch:['Fine, små sting. Du klarer deg.','Snart ferdig, kompis.'],faint:['Kom igjen, pust … ikke gi opp nå.','Fort, tilbake i vannet med deg!'],release:['Lykke til der ute!','Vi følger med på deg, du.','Ta vare på deg selv.']};
+function say(k){TG.say=pick(LINES[k]);TG.sayT=2.2}
+function startTagging(){state='tagging';$('tagwrap').style.display='grid';sizeTag();
+  TG={phase:P.tagged?'already':'haul',t:0,fx:0,fy:0,vx:0,vy:0,hits:0,dodge:0,flash:0,shake:0,O:100,faint:false,blood:[],say:'',sayT:0,atk:null,cool:1.2,
+    k:{x:0,y:-60},qte:{n:0,pos:0,dir:1,zc:.5,wait:.4,bt:0,res:[]},spasm:20,beat:0,pricks:0};
+  if(ambF)ambF.frequency.value=2500;noise(.6,.4,700);startTagMusic()}
+function tagHit(u,x,y,o2=7){const g=TG;g.hits++;g.flash=1;g.shake=u*3.5;g.O=Math.max(0,g.O-o2);g.blood.push({x,y,r:u*rnd(1,2.4),d:[...Array(5)].map(()=>[rnd(-4,4)*u,rnd(-3,3)*u,rnd(.3,1)*u])});
+  tone(110,.25,'square',.12);noise(.25,.25,500);if(Math.random()<.6)say('hit')}
+function updateTag(dt){const g=TG;g.t+=dt;g.flash=Math.max(0,g.flash-dt*2.2);g.shake*=Math.exp(-dt*6);g.sayT-=dt;
+  const cw=tagCv.width,ch=tagCv.height,u=Math.min(cw,ch)/115,bw=Math.min(cw*.84,u*160),bh=u*50,L=u*34;
+  const sp=keys.has('Space'),press=sp&&!prevSpace;prevSpace=sp;
+  const live=['sedate','knife','insert','stitch'].includes(g.phase);
+  if(live){g.O=Math.max(0,g.O-dt*1.6);if(g.O<=0&&!g.faint){g.faint=true;say('faint')}}
+  const bpm=72+g.hits*11+(100-g.O)*.8+(g.phase==='knife'?20:0),pb=Math.floor(g.beat);g.beat+=dt*bpm/60;if(Math.floor(g.beat)>pb&&g.phase!=='release')thump(.22+Math.min(.25,g.hits*.03));
+  if(!g.faint&&g.phase==='knife'){const ax=(keys.has('KeyD')||keys.has('ArrowRight')?1:0)-(keys.has('KeyA')||keys.has('ArrowLeft')?1:0),ay=(keys.has('KeyS')||keys.has('ArrowDown')?1:0)-(keys.has('KeyW')||keys.has('ArrowUp')?1:0);
+    g.vx+=ax*u*230*dt;g.vy+=ay*u*230*dt}
+  g.vx+=Math.sin(g.t*1.7)*u*25*dt;g.vy+=Math.cos(g.t*1.3)*u*18*dt;g.vx*=Math.exp(-dt*3);g.vy*=Math.exp(-dt*3);
+  g.fx=clamp(g.fx+g.vx*dt,-bw*.3,bw*.3);g.fy=clamp(g.fy+g.vy*dt,-bh*.28,bh*.28);
+  if(g.phase==='haul'){if(g.t<1.6)g.shake=u*2.5*(1-g.t/1.6);if(g.t>2){g.phase='sedate';g.t=0;say('start')}}
+  else if(g.phase==='sedate'){if(g.t>2.6){g.phase='knife';g.t=0;g.k.x=g.fx;g.k.y=g.fy-u*20}}
+  else if(g.phase==='knife'){const p=g.t/16,k=g.k;
+    if(!g.atk){const r=Math.min(1,dt*(1.8+2.6*p));k.x+=(g.fx-k.x)*r;k.y+=(g.fy-k.y)*r;g.cool-=dt;
+      if(g.cool<=0){const q=Math.random();const type=p>.2&&q<.22?'feint':p>.4&&q<.44?'double':p>.12&&q<.64?'slash':'stab';g.atk={type,t:0,st:'aim',ax:k.x,ay:type==='slash'?g.fy:k.y,n:0}}}
+    else{const a=g.atk;a.t+=dt;const aimT=(a.type==='slash'?.75:.55)-.22*p;
+      if(a.st==='aim'&&a.t>aimT){a.t=0;if(a.type==='feint'&&!a.n){a.st='re';a.n=1}else a.st='strike';if(a.type==='slash'){a.sx=-bw*.45}}
+      else if(a.st==='re'){a.ax+=(g.fx-a.ax)*Math.min(1,dt*14);a.ay+=(g.fy-a.ay)*Math.min(1,dt*14);if(a.t>.22){a.st='strike';a.t=0}}
+      else if(a.st==='strike'){
+        if(a.type==='slash'){a.sx=mix(-bw*.45,bw*.45,a.t/.28);k.x=a.sx;k.y=a.ay;if(!a.done&&Math.abs(a.sx-g.fx)<L*.5){a.done=true;if(Math.abs(g.fy-a.ay)<L*.2)tagHit(u,cw/2+g.fx,ch*.66+g.fy);else{g.dodge++;g.shake=u;if(Math.random()<.5)say('miss')}}
+          if(a.t>.28){a.st='lift';a.t=0}}
+        else if(a.t>.08){k.x=a.ax;k.y=a.ay;const dx=(a.ax-g.fx)/(L/2),dy=(a.ay-g.fy)/(L*.17);noise(.12,.2,2500);
+          if(dx*dx+dy*dy<1)tagHit(u,cw/2+a.ax,ch*.66+a.ay);else{g.dodge++;g.shake=u*1.2;tone(520,.07,'triangle',.06);if(Math.random()<.4)say('miss')}
+          if(a.type==='double'&&a.n<2){a.n=2;a.st='aim';a.t=.5;a.ax=g.fx+g.vx*.25;a.ay=g.fy+g.vy*.25}else{a.st='lift';a.t=0}}}
+      else if(a.st==='lift'&&a.t>.3){g.atk=null;g.cool=Math.max(.35,1-.55*p)}}
+    if(g.t>16&&!g.atk){g.phase='insert';g.t=0;say('insert');tone(300,.3,'sine',.1,600)}}
+  else if(g.phase==='insert'){const q=g.qte;
+    if(q.wait>0){q.wait-=dt;if(q.wait<=0){q.zc=rnd(.22,.78);q.bt=0;q.pos=Math.random()<.5?0:1;q.dir=q.pos?-1:1}}
+    else{q.bt+=dt;q.pos+=q.dir*dt*(1.3+q.n*.55);if(q.pos>1){q.pos=1;q.dir=-1}if(q.pos<0){q.pos=0;q.dir=1}
+      const hw=.12-q.n*.025;
+      if(press||q.bt>2.4||g.faint){const ok=!g.faint&&press&&Math.abs(q.pos-q.zc)<hw;q.res.push(ok);q.n++;q.wait=.45;
+        if(ok){tone(880,.12,'sine',.1);g.shake=u*.6}else tagHit(u,cw/2+g.fx,ch*.66+g.fy+L*.08,7);
+        if(q.n>=3){g.phase='stitch';g.t=0;say('stitch')}}}}
+  else if(g.phase==='stitch'){const rise=g.faint?0:(20+30*Math.sin(g.t*2.3)**2+(Math.random()<dt*1.5?35:0));g.spasm+=rise*dt-(sp?55:0)*dt;g.spasm=clamp(g.spasm,0,120);
+    if(g.spasm>=100){g.spasm=35;g.pricks++;tagHit(u,cw/2+g.fx+rnd(-1,1)*L*.15,ch*.66+g.fy+L*.1,6)}
+    if(g.t>5.5){g.phase='release';g.t=0;say('release');noise(.8,.4,900)}}
+  else if(g.phase==='release'&&g.t>2.4){finishTag();return}
+  else if(g.phase==='already'&&g.t>3){finishTag();return}
+  drawTag(cw,ch,u,bw,bh,L)}
+function drawTag(cw,ch,u,bw,bh,L){const c=tctx,g=TG;c.setTransform(1,0,0,1,0,0);
+  const sk=c.createLinearGradient(0,0,0,ch);sk.addColorStop(0,'#24152f');sk.addColorStop(.5,'#6a2f48');sk.addColorStop(1,'#a8553a');c.fillStyle=sk;c.fillRect(0,0,cw,ch);
+  c.save();c.translate(rnd(-1,1)*g.shake,rnd(-1,1)*g.shake);
+  const bx=cw/2,by=ch*.66,sy=by-bh/2-u*14;
+  const lg=c.createRadialGradient(bx,by,u*4,bx,by,u*70);lg.addColorStop(0,'rgba(255,230,180,.32)');lg.addColorStop(1,'rgba(255,230,180,0)');c.fillStyle=lg;c.fillRect(0,0,cw,ch);
+  // mannen – vennlig ansikt, bekymret blikk
+  c.fillStyle='#e0782c';c.beginPath();c.ellipse(bx,sy+u*6,u*34,u*15,0,Math.PI,0);c.fill();c.fillStyle='#c25f1e';c.fillRect(bx-u*3,sy-u*9,u*6,u*14);
+  c.fillStyle='#e8b48c';c.beginPath();c.arc(bx-u*11.5,sy-u*17,u*2.6,0,7);c.arc(bx+u*11.5,sy-u*17,u*2.6,0,7);c.fill();c.beginPath();c.arc(bx,sy-u*18,u*11.5,0,7);c.fill();
+  c.fillStyle='rgba(255,248,235,.75)';c.beginPath();c.ellipse(bx-u*4,sy-u*25,u*4,u*2,-.4,0,7);c.fill();
+  c.fillStyle='#2a1838';c.fillRect(bx-u*11,sy-u*24.5,u*22,u*1.4);c.fillStyle='#fff6c8';c.beginPath();c.arc(bx,sy-u*24,u*1.8,0,7);c.fill();
+  c.strokeStyle='#2a1838';c.lineWidth=u*.7;c.beginPath();c.arc(bx-u*5,sy-u*16.5,u*2.8,0,7);c.arc(bx+u*5,sy-u*16.5,u*2.8,0,7);c.stroke();c.beginPath();c.moveTo(bx-u*2.2,sy-u*16.8);c.lineTo(bx+u*2.2,sy-u*16.8);c.stroke();
+  c.fillStyle='#2a1838';c.beginPath();c.arc(bx-u*5,sy-u*16.3,u*.9,0,7);c.arc(bx+u*5,sy-u*16.3,u*.9,0,7);c.fill();
+  c.strokeStyle='rgba(235,245,250,.9)';c.lineWidth=u*.3;c.beginPath();c.moveTo(bx+u*2.6,sy-u*18.4);c.lineTo(bx+u*4.6,sy-u*16.9);c.lineTo(bx+u*5.4,sy-u*17.3);c.lineTo(bx+u*7.5,sy-u*14.9);c.stroke();
+  const worried=g.phase!=='haul'&&g.phase!=='already';c.strokeStyle='#7a4a30';c.lineWidth=u*.8;c.beginPath();
+  c.moveTo(bx-u*8,sy-u*(worried?20:20.8));c.lineTo(bx-u*2.5,sy-u*(worried?21.6:20.8));c.moveTo(bx+u*8,sy-u*(worried?20:20.8));c.lineTo(bx+u*2.5,sy-u*(worried?21.6:20.8));c.stroke();
+  c.strokeStyle='#7a3a28';c.lineWidth=u*.7;c.beginPath();const smile=g.phase==='release'||g.phase==='already'?1:g.flash>0?-.6:.4;c.moveTo(bx-u*3.5,sy-u*11);c.quadraticCurveTo(bx,sy-u*(11-smile*2.2),bx+u*3.5,sy-u*11);c.stroke();
+  c.fillStyle='rgba(230,120,110,.35)';c.beginPath();c.arc(bx-u*7.5,sy-u*12.5,u*1.6,0,7);c.arc(bx+u*7.5,sy-u*12.5,u*1.6,0,7);c.fill();
+  if(['knife','insert','stitch'].includes(g.phase)){c.fillStyle='rgba(190,230,255,.85)';const sw=(g.t*1.3)%1;c.beginPath();c.ellipse(bx+u*9,sy-u*22+sw*u*8,u*.7,u*1.1,0,0,7);c.fill()}
+  // brett
+  c.fillStyle='#8a5530';c.fillRect(bx-bw/2,by-bh/2,bw,bh);c.strokeStyle='#6c3f22';c.lineWidth=u*.4;for(let i=1;i<4;i++){c.beginPath();c.moveTo(bx-bw/2,by-bh/2+bh*i/4);c.lineTo(bx+bw/2,by-bh/2+bh*i/4);c.stroke()}
+  c.fillStyle='rgba(140,20,30,.85)';for(const b of g.blood){c.beginPath();c.arc(b.x,b.y,b.r,0,7);c.fill();for(const d of b.d){c.beginPath();c.arc(b.x+d[0],b.y+d[1],d[2],0,7);c.fill()}}
+  if(g.phase==='sedate'){c.fillStyle='rgba(60,130,160,.55)';c.beginPath();c.ellipse(bx-bw*.32,by,u*16,u*9,0,0,7);c.fill()}
+  // fisken
+  const fx=bx+g.fx,fy=by+g.fy,wob=g.phase==='haul'?Math.sin(g.t*28)*.4:Math.sin(g.t*3)*.05+(g.phase==='stitch'?Math.sin(g.t*30)*g.spasm/900:0);
+  c.save();c.translate(fx,fy);c.rotate(wob);
+  c.fillStyle='#4a4f55';c.beginPath();c.moveTo(-L*.45,0);c.lineTo(-L*.68,-L*.16);c.lineTo(-L*.6,0);c.lineTo(-L*.68,L*.16);c.closePath();c.fill();
+  c.save();c.beginPath();c.ellipse(0,0,L/2,L*.15,0,0,7);c.clip();c.drawImage(STAGE_CV[P.smolt?'smolt':'parr'],0,0,256,64,-L/2,-L*.15,L,L*.3);c.restore();
+  c.fillStyle='#c9a24a';c.beginPath();c.arc(L*.38,-L*.03,u*1.2,0,7);c.fill();c.fillStyle='#111';c.beginPath();c.arc(L*.385,-L*.03,u*.8,0,7);c.fill();
+  const gill=(Math.sin(g.t*(g.O<40?14:6))+1)/2;c.strokeStyle='#a04050';c.lineWidth=u*.5;c.beginPath();c.arc(L*.3,0,L*.09,-1.2,1.2*gill);c.stroke();
+  if(['insert','stitch','release'].includes(g.phase)||g.hits){c.strokeStyle='#b8323a';c.lineWidth=u*.6;c.beginPath();c.moveTo(-L*.12,L*.1);c.lineTo(L*.1,L*.1);c.stroke()}
+  if(g.phase==='insert'){const q=g.qte,pr=Math.min(1,(q.n+(q.wait>0?0:q.bt/2.4))/3);c.fillStyle='#2f5a3a';c.fillRect(-L*.06,L*.1+u*(5-pr*4),L*.12,u*1.6)}
+  if(g.phase==='stitch'||g.phase==='release'){const n=Math.floor(Math.min(1,(g.phase==='release'?1:g.t/5))*6);c.strokeStyle='#1a1020';c.lineWidth=u*.35;for(let i=0;i<n;i++){const x=-L*.1+i*L*.04;c.beginPath();c.moveTo(x-u*.8,L*.08);c.lineTo(x+u*.8,L*.12);c.stroke()}}
+  c.restore();
+  const kn=(kx,ky,lift)=>{c.strokeStyle='#e0782c';c.lineWidth=u*4;c.lineCap='round';c.beginPath();c.moveTo(bx+u*22,sy);c.lineTo(kx+u*2,ky-lift-u*9);c.stroke();
+    c.fillStyle='#e8b48c';c.beginPath();c.arc(kx+u*1.5,ky-lift-u*9,u*2.4,0,7);c.fill();c.fillStyle='#2a1838';c.fillRect(kx-u*1,ky-lift-u*12,u*2,u*6);
+    c.fillStyle='#dfe3e6';c.beginPath();c.moveTo(kx-u*1.2,ky-lift-u*6);c.lineTo(kx+u*1.2,ky-lift-u*6);c.lineTo(kx,ky-lift);c.closePath();c.fill();
+    c.fillStyle='rgba(255,255,255,.9)';c.fillRect(kx-u*.3,ky-lift-u*5.5,u*.4,u*3)};
+  if(g.phase==='knife'){const a=g.atk,k=g.k;
+    if(a&&a.st==='aim'){c.strokeStyle='rgba(255,80,60,.95)';c.lineWidth=u*.55;if(a.type==='slash'){c.setLineDash([u*2,u*1.5]);c.beginPath();c.moveTo(bx-bw*.46,by+a.ay);c.lineTo(bx+bw*.46,by+a.ay);c.stroke();c.setLineDash([])}
+      else{c.beginPath();c.arc(bx+a.ax,by+a.ay,u*Math.max(1,6-a.t*8),0,7);c.stroke()}}
+    const strike=a&&a.st==='strike',kx=bx+(a&&a.type!=='slash'&&a.st!=='lift'?a.ax:k.x),ky=by+(a&&a.type!=='slash'&&a.st!=='lift'?a.ay:k.y);
+    kn(kx,ky,strike?0:a&&a.st==='lift'?u*6:u*9)}
+  if(g.phase==='stitch'){const n=Math.min(1,g.t/5);kn(bx+g.fx-L*.1+n*L*.22,by+g.fy+L*.1,u*(2+Math.abs(Math.sin(g.t*6))*3))}
+  c.restore();
+  const beat=Math.max(0,Math.sin((g.beat%1)*Math.PI*2))**6,low=1-g.O/100;
+  const vg=c.createRadialGradient(cw/2,ch/2,Math.min(cw,ch)*.25,cw/2,ch/2,Math.max(cw,ch)*.75);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,`rgba(${120+beat*100|0},10,25,${.45+low*.35+beat*.2})`);
+  c.fillStyle=vg;c.fillRect(0,0,cw,ch);
+  if(g.flash>0){c.fillStyle=`rgba(220,40,50,${g.flash*.4})`;c.fillRect(0,0,cw,ch)}
+  if(g.faint){c.fillStyle=`rgba(0,0,0,${.55+Math.sin(g.t*2)*.1})`;c.fillRect(0,0,cw,ch)}
+  if(g.phase==='release'){c.fillStyle=`rgba(40,120,140,${Math.min(1,g.t/2)})`;c.fillRect(0,0,cw,ch)}
+  const txt={haul:['Dratt på land','Kroken river. Du spreller på et vått brett.'],sedate:['Bedøvelse','Fiskeren senker deg forsiktig ned i et bedøvelsesbad og stryker deg over ryggen.'],
+    knife:['Unngå kniven','Han prøver å være forsiktig, men du er livredd. Rød ring = stikk. Stiplet linje = kutt på tvers.'],
+    insert:['Senderen settes inn','Trykk MELLOMROM når markøren er i det grønne feltet.'],stitch:['Han syr igjen','Hold MELLOMROM for å ligge i ro. Spasmer gir nye stikk.'],
+    release:['Tilbake i vannet','Han holder deg i vannet til gjellene får fart, og slipper deg forsiktig.'],already:['Allerede merket','«Hei igjen, du! Du har sender fra før», sier han og smiler, og slipper deg rett ut.']}[g.phase];
+  c.fillStyle='#fff4e6';c.font=`800 ${u*7}px "Barlow Condensed",sans-serif`;c.textAlign='left';c.fillText(g.faint&&g.phase!=='release'?'Alt blir svart …':txt[0],u*5,u*10);
+  c.font=`600 ${Math.max(13,u*2.5)}px Barlow,sans-serif`;c.fillStyle='#ffe0c0';{const maxW=Math.max(cw*.3,u*60),words=txt[1].split(' ');let line='',ly=u*14.5;const lh=Math.max(16,u*3.2);
+    for(const w_ of words){const t_=line?line+' '+w_:w_;if(c.measureText(t_).width>maxW&&line){c.fillText(line,u*5,ly);line=w_;ly+=lh}else line=t_}c.fillText(line,u*5,ly);g.textBottom=ly}
+  if(['sedate','knife','insert','stitch'].includes(g.phase)){c.font=`700 ${u*2.8}px "Barlow Condensed",sans-serif`;c.fillStyle='#cfe8e4';const oy=Math.max(0,(g.textBottom||0)-u*14.5);c.save();c.translate(0,oy);c.fillText('Oksygen',u*5,u*20);
+    c.fillStyle='rgba(255,255,255,.18)';c.fillRect(u*5,u*21,u*36,u*1.3);c.fillStyle=g.O<30?'#ff6a5a':'#8fd0c8';c.fillRect(u*5,u*21,u*36*Math.max(0,g.O)/100,u*1.3);
+    c.fillStyle='#fff4e6';c.fillText(`Kutt: ${g.hits}   Unngått: ${g.dodge}`,u*5,u*26.5);if(g.phase==='knife'){c.fillStyle='rgba(255,255,255,.15)';c.fillRect(u*5,u*28,u*36,u*.8);c.fillStyle='#f29e4c';c.fillRect(u*5,u*28,u*36*Math.min(1,g.t/16),u*.8)}c.restore()}
+
+  if(g.phase==='insert'){const q=g.qte,W=Math.min(cw*.6,u*80),x0=cw/2-W/2,y0=ch*.9,hw=.12-q.n*.025;c.fillStyle='rgba(0,0,0,.45)';c.fillRect(x0,y0,W,u*3);
+    c.fillStyle='#5fbf6a';c.fillRect(x0+(q.zc-hw)*W,y0,2*hw*W,u*3);c.fillStyle='#fff';c.fillRect(x0+q.pos*W-u*.4,y0-u*1,u*.8,u*5);
+    q.res.forEach((r,i)=>{c.fillStyle=r?'#5fbf6a':'#ff5a4a';c.beginPath();c.arc(x0+W+u*3+i*u*3,y0+u*1.5,u*1,0,7);c.fill()})}
+  if(g.phase==='stitch'){const W=Math.min(cw*.6,u*80),x0=cw/2-W/2,y0=ch*.9;c.fillStyle='rgba(0,0,0,.45)';c.fillRect(x0,y0,W,u*3);
+    c.fillStyle=g.spasm>75?'#ff5a4a':'#f2c04c';c.fillRect(x0,y0,W*Math.min(1,g.spasm/100),u*3);c.fillStyle='#fff4e6';c.font=`700 ${u*2.6}px "Barlow Condensed",sans-serif`;c.fillText('Spasmer',x0,y0-u*1)}
+  if(g.sayT>0&&g.say){c.font=`700 ${u*3.2}px "Barlow Condensed",sans-serif`;const tw=c.measureText(g.say).width,x=Math.min(bx+u*16,cw-tw-u*6),y=Math.max(u*2,sy-u*34);
+    c.fillStyle='rgba(255,246,232,.95)';c.beginPath();c.roundRect(x,y,tw+u*4,u*5.5,u*1.2);c.fill();c.beginPath();c.moveTo(x+u*2,y+u*5.5);c.lineTo(x-u*2,y+u*9);c.lineTo(x+u*6,y+u*5.5);c.fill();
+    c.fillStyle='#2a1838';c.fillText(g.say,x+u*2,y+u*4)}}
+function finishTag(){const g=TG;$('tagwrap').style.display='none';state='swim';stopTagMusic();if(ambF)ambF.frequency.value=500;
+  const first=!P.tagged;if(first){P.tagged=true;P.tagId='A69-1602-'+(1000+Math.floor(Math.random()*8999))}
+  P.sedate=first?Math.min(22,9+g.hits*1.5+(g.faint?6:0)):4;P.energy=Math.max(15,P.energy-g.hits*6);P.hp=Math.max(25,P.hp-g.hits*5);
+  const f=fishers[0];P.pos.set(f.home.x,Math.min(-1.5,f.home.y+1),f.home.z);P.speed=0;P.vy=0;P.hooked=null;P.yaw=Math.atan2(f.home.x-f.shore.x,f.home.z-f.shore.z);
+  toast(first?'Du er merket':'Sluppet ut igjen',first?`Sender ${P.tagId}. ${g.hits} kutt${g.faint?', og du besvimte':''}. Bedøvelsen sitter en stund …`:'Bedøvelsen går fort over denne gangen.',5000);
+  if(first){logLine(`Merket med sender ${P.tagId}`);setTimeout(()=>toast('Hvorfor senderen?','Den piper med en egen kode som lyttestasjonene på fjordbunnen kjenner igjen. Slik lærer han hvor sjøørreten vandrer – og hvordan den kan tas vare på.',8000),5600)}}
+
+/* ================= Kontroller ================= */
+addEventListener('keydown',e=>{if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();
+  if(!e.repeat){const dm=/^(Digit|Numpad)([1-7])$/.exec(e.code);if(dm&&state==='swim'){e.preventDefault();teleport(+dm[2])}
+    if(e.code==='KeyM'&&state!=='pause'){state==='dmap'?closeDMap():openDMap()}
+    if(e.code==='Escape'){if(state==='dmap')closeDMap();else if(state==='pause')resume();else if(['swim','hooked','tagging'].includes(state))pauseGame()}
+    if(e.code==='KeyV'&&state!=='intro'){P.pov=!P.pov;toast(P.pov?'Fiskeblikk':'Tredjeperson','',1200)}}
+  keys.add(e.code)});
+const pressedNow=new Set();addEventListener('keydown',e=>{if(!e.repeat)pressedNow.add(e.code)});
+addEventListener('keyup',e=>keys.delete(e.code));addEventListener('blur',()=>keys.clear());
+const k=(...c)=>c.some(x=>keys.has(x));
+$('go').onclick=()=>{$('start').style.display='none';initAudio();state='swim';
+  toast('Vår i Moldelva','Du er en liten parr. Spis insektlarver og fluer, og bli klar for havet.',5500);setTimeout(()=>{$('help').style.opacity=0},30000)};
+$('again').onclick=()=>{$('dead').style.display='none';P.pos.copy(P.fjord&&seasonIdx()!==2?MOUTH:P.checkpoint);P.size=Math.max(SMIN,P.size*.93);P.hp=75;P.energy=70;P.speed=0;P.vy=0;P.sedate=0;P.air=false;
+  for(const c of cods){c.chase=false;c.cool=6}for(const m of males)if(m.hp>0){m.st='patrol';m.t=2}state='swim'};
+$('cont').onclick=()=>{$('win').style.display='none';state='swim'};
+const DEATH={cod:['Torsken tok deg','Grunna er tryggere – torsken holder seg i dypet. Når du blir stor nok, slutter den å bry seg.'],
+  salt:['For salt','Kroppen tålte ikke saltet. Smoltifiser først, bli større, eller vent til vannet er varmere før du svømmer langt ut.'],
+  strand:['Strandet','Fjære sjø tørrla grunna. Hold øye med tidevannet når du beiter på flatene.'],
+  gull:['Måka tok deg','Små fisk i overflaten er lett bytte. Hold deg et stykke under overflaten, eller gjem deg i tareskogen.'],
+  prop:['Propellen tok deg','Påhengsmotorer er farlige nær overflaten. Hold deg dypere når du hører motorduren.'],
+  lice:['Lakselusa tok deg','Lusene tærer på kroppen. Hold avstand til merdene – eller svøm opp i ferskvann, så slipper de taket.'],
+  fight:['Rivalen vant','Se etter den gule markeringen – da gjør rivalen utfall. Sving unna, og bit mens den er ør.']};
+function die(why){if(state!=='swim')return;if(duel){$('duel').style.display='none';duel.m.st='patrol';duel=null}if(mate)endMate();state='dead';P.deaths++;tone(160,.9,'sawtooth',.12,50);$('deadh').textContent=DEATH[why][0];
+  $('deadp').textContent=`Du ble ${cm()} cm. ${DEATH[why][1]}`;$('dead').style.display='grid'}
+function hurt(v){P.hp-=v;P.hurtT=.35;P.lastHurt=T;if(P.hp<=0)P.hp=0}
+
+/* ================= Oppdatering ================= */
+const dir=new THREE.Vector3(),tmp=new THREE.Vector3(),tmp2=new THREE.Vector3(),mouth=new THREE.Vector3(),UP=new THREE.Vector3(0,1,0);
+let SAL=0,TOL=0,TEMP=6;
+function salinityAt(x,z,y){const p=probe(x,z);if(p.river)return p.s<TIDE?clamp((TIDE-p.s)*4,0,6):0;if(!p.mask)return 0;
+  const base=bil(SL,x,z,1/7);return clamp(base*(.72+.28*ss(0,4,TIDE-y))+TIDE*1.2,0,34)}
+function tolerance(){return (P.smolt?13+(cm()-12)*.45+(TEMP-6):2.5)-P.lice*.18}
+function moveNPC(o,tx,tz,sp,dt,margin=.5){const yaw=Math.atan2(tx-o.pos.x,tz-o.pos.z),nx=o.pos.x+Math.sin(yaw)*sp*dt,nz=o.pos.z+Math.cos(yaw)*sp*dt;
+  if(swimOK(nx,nz,margin)){o.pos.x=nx;o.pos.z=nz;return yaw}
+  const mf=riverQ(o.pos.x,o.pos.z).f,tq=riverQ(tx,tz),tf=tq.ok?tq.f:mf,r=riverQ(o.pos.x,o.pos.z),sg=Math.sign(tf-mf)||1,ax=o.pos.x+r.tx*sg*sp*dt,az=o.pos.z+r.tz*sg*sp*dt;
+  if(r.ok&&swimOK(ax,az,margin)){o.pos.x=ax;o.pos.z=az;return Math.atan2(r.tx*sg,r.tz*sg)}return null}
+function updateSwim(dt){
+  if(duel){updateDuel(dt);return}if(mate){updateMate(dt);return}
+  const fwd=(k('KeyW','ArrowUp')?1:0)-(k('KeyS','ArrowDown')?1:0),turn=(k('KeyA','ArrowLeft')?1:0)-(k('KeyD','ArrowRight')?1:0),up=(k('Space','KeyE')?1:0)-(k('KeyC','KeyQ')?1:0);
+  const sed=P.sedate>0?ss(0,5,P.sedate):0,sprint=k('ShiftLeft','ShiftRight')&&P.stamina>4&&fwd>0;
+  P.hidden=inKelp();const base=2.2+P.size*4.2,max=base*(sprint?1.75:1)*(P.energy<=0?.55:1)*(1-.6*sed)*(P.hp<25?.8:1)*(P.hidden?.8:1)*(1-Math.min(.4,P.lice*.006));
+  P.speed+=((fwd>0?max:fwd<0?-2.5:0)-P.speed)*Math.min(1,dt*(fwd?2.2:1.2));
+  P.yaw+=turn*2.4*(1-.5*sed)*dt+Math.sin(T*1.3)*1.1*sed*dt;dir.set(Math.sin(P.yaw),0,Math.cos(P.yaw));
+  if(!P.air){const vt=up*4.2*(1-.5*sed)+Math.sin(T*.9)*.8*sed;P.vy+=(vt-P.vy)*Math.min(1,dt*3)}else P.vy-=20*dt;
+  let p=probe(P.pos.x,P.pos.z);const inRiver=p.river,hereH=p.h,stranded=!(p.w===p.w&&p.h<p.w-.15);
+  let dx=dir.x*P.speed*dt,dz=dir.z*P.speed*dt;if(inRiver&&!P.air){dx+=p.tx*p.cur*dt;dz+=p.tz*p.cur*dt}
+  P.dressing=false;if(seasonIdx()===2&&P.smolt&&P.spawnP<1&&k('KeyG')){P.dressing=true;P.spawnP=Math.min(1,P.spawnP+dt/6);dx*=.4;dz*=.4;if(Math.random()<dt*3)tone(rnd(300,500),.14,'sine',.03);
+    if(P.spawnP>=1){toast('Gytedrakt!','Kroken på kjeven vokser og kroppen blir bronse og kobber. Nå er du klar for hunnene.',5000);tone(330,.5,'sine',.12,660)}}
+  P.smolting=false;if(!P.smolt&&cm()>=SMOLT_CM&&k('KeyR')){if(inRiver){P.smolting=true;P.smoltP=Math.min(1,P.smoltP+dt/7);dx*=.35;dz*=.35;if(Math.random()<dt*3)tone(rnd(900,1500),.12,'sine',.03);
+      if(P.smoltP>=1){P.smolt=true;toast('Smoltifisert!','Parrflekkene er borte og kroppen er sølvblank. Nå tåler du saltvann – følg de andre smoltene mot fjorden.',5500);tone(520,.5,'sine',.12,1040)}}
+    else once('smoltriver','Du må være i elva','Smoltifiseringen må skje i ferskvann.',2500)}
+  if(p.river&&p.r===1)for(const r of BIG_R)if(p.f>r.a-3&&p.f<r.b+2&&cm()<r.cm){const push=max+2.2;dx+=p.tx*push*dt;dz+=p.tz*push*dt;
+    if(-(dir.x*p.tx+dir.z*p.tz)>.3&&fwd>0)once('gate'+r.k+'_'+year,'Storstryket er for kraftig',`Du må være minst ${r.cm} cm for å komme deg opp her. Nå er du ${cm()} cm.`,4000);break}
+  if(P.kb){dx+=P.kb.x*dt;dz+=P.kb.z*dt;P.kb.multiplyScalar(Math.exp(-dt*5));if(P.kb.length()<.2)P.kb=null}
+  const f0=inRiver&&p.r===1?p.f:-1,airY=P.pos.y,wasAir=P.air;let jumpBlocked=null;
+  const crossJump=(x,z)=>{if(f0<0)return false;const q=probe(x,z);if(!q.river||q.r!==1)return false;for(const j of JUMPS)if(f0>j.i+.9&&q.f<=j.i+.9&&!(wasAir&&airY>RS[j.i]-.5)){jumpBlocked=j;return true}return false};
+  const ok=(x,z)=>(swimOK(x,z)||(stranded&&Hh(x,z)<hereH))&&!crossJump(x,z);
+  const nx=P.pos.x+dx,nz=P.pos.z+dz;if(ok(nx,nz))P.pos.x=nx,P.pos.z=nz;else if(ok(nx,P.pos.z))P.pos.x=nx;else if(ok(P.pos.x,nz))P.pos.z=nz;else P.speed*=.5;
+  if(jumpBlocked){once('jump'+jumpBlocked.k+'_'+year,'Fossen må hoppes','Ta fart med Shift og trykk mellomrom når du når overflaten.',4000);P.speed*=.5}
+  p=probe(P.pos.x,P.pos.z);const w=p.w,h=p.h;let ny=P.pos.y+P.vy*dt;const SZ=P.size*FS;
+  if(!(w===w&&h<w-.15)&&!P.air){ny=h+.2;P.vy=0;hurt(7*dt);once('strand','Strandet!','Fjære sjø – kom deg ut på dypere vann.');if(P.hp<=0)return die('strand')}
+  P.underIce=iceAt(P.pos.x,P.pos.z);if(P.underIce&&!P.air&&P.pos.y>w-.9&&up>0)once('is','Isen er for tykk','Du kan svømme under isen, men ikke bryte gjennom.',3000);
+  if(!(w===w&&h<w-.15)&&!P.air){}else if(!P.air){const top=w-(P.underIce?.6:.15);
+    if(ny>top){if(up>0&&P.speed>base*1.3&&!P.underIce){P.air=true;P.vy=6+P.speed*.38;noise(.35,.25,1200);ring(tmp.set(P.pos.x,w+.05,P.pos.z),0xffffff,4,.8);once('jump','Hopp!','')}else{ny=top;P.vy=Math.min(P.vy,0)}}
+    const bot=h+.2+.25*SZ;if(ny<bot){ny=bot;P.vy=Math.max(0,P.vy)}}
+  else if(w===w&&ny<w&&P.vy<0){P.air=false;P.vy*=.3;noise(.4,.3,900);ring(tmp.set(P.pos.x,w+.05,P.pos.z),0xffffff,5,.9)}
+  else if(ny<h+.2){ny=h+.2;P.air=false;P.vy=0}
+  P.pos.y=ny;
+  P.stamina=clamp(P.stamina+(sprint?-30:14)*dt,0,100);P.energy=clamp(P.energy-dt*(inRiver?.35:.8)*(sprint?2:1),0,100);P.sedate=Math.max(0,P.sedate-dt);
+  P.biteCd-=dt;P.ramCd-=dt;
+  TEMP=seasonTemp();SAL=salinityAt(P.pos.x,P.pos.z,P.pos.y);TOL=tolerance();
+  if(SAL>TOL){hurt((SAL-TOL)*(P.smolt?.9:2.4)*dt);if(!P.smolt)once('nosmolt','Du er ikke smoltifisert ennå!','Saltvannet svir. Svøm tilbake opp i elva og spis flere larver.',4500);
+    else once('salt','Det blir for salt','Lenger ut i fjorden må du være større – eller vente på varmere vann.',4500);if(P.hp<=0)return die('salt')}
+  else if(P.energy>30&&T-P.lastHurt>4&&P.lice<5)P.hp=Math.min(100,P.hp+.55*dt);
+  if(!P.fjord&&p.mask===2&&!p.river){P.fjord=true;P.checkpoint.copy(MOUTH);if(P.smolt)toast('Hjellbotn','Brakkvann og saltvann. Grunna her er full av mat.',4500);tone(440,.4,'sine',.1,660)}
+  if(seasonIdx()===2&&!P.atSpawn&&p.river&&p.r===1&&p.f<FEM_I[2]+40){P.atSpawn=true;toast('Gyteplassene','Hunnene står på grusen oppover elva – og rivalene vokter dem.',4500)}
+  mouth.copy(dir).multiplyScalar(SZ).add(P.pos);
+  trackT-=dt;if(trackT<=0){trackT=1.5;TRACK.push([P.pos.x,P.pos.z]);if(TRACK.length>4000)TRACK.splice(0,1000)}
+  if(farm.on){let dm=1e9;for(const pn of farm.pens)if(pn.on)dm=Math.min(dm,Math.hypot(pn.x-P.pos.x,pn.z-P.pos.z));
+    if(dm<50){P.lice+=dt*2.4*(1-dm/50)**1.1;if(P.lice>1)once('lus','Lakselus!','Nær merdene får du lakselus. Ferskvann får dem til å slippe taket.',5000)}}
+  if(SAL<1.5&&P.lice>0){P.lice=Math.max(0,P.lice-dt*2);if(P.lice<1&&P.told.lus&&!P.told.lusfri){P.told.lusfri=1;toast('Lusfri','Ferskvannet tok knekken på lusene.',2500)}}
+  if(P.lice>0){P.hp-=P.lice*.03*dt;P.energy=Math.max(0,P.energy-P.lice*.02*dt);if(P.hp<=0){P.hp=0;return die('lice')}}
+  if(Math.floor(P.lice)!==P.liceDrawn){P.liceDrawn=Math.floor(P.lice);blendPlayer()}
+  // spise
+  const er=.5+SZ*.45,er2=er*er;
+  const eat=(e,g,larva)=>{P.energy=Math.min(100,P.energy+e);const was=cm();P.size=Math.min(2.6,P.size+g*(P.size<.62?1:.6*(1-.45*ss(.62,2.4,P.size))));tone(620,.12,'triangle',.08,940);
+    if(!P.smolt&&was<SMOLT_CM&&cm()>=SMOLT_CM)toast(`${SMOLT_CM} cm!`,'Nå er du stor nok til å smoltifisere. Hold R inne mens du er i elva.',5000);
+    if(was<PREY_CM&&cm()>=PREY_CM)toast(`${PREY_CM} cm!`,'Nå er du stor nok til å jakte småfisk. Se etter de glinsende tobis-stimene.',5000)};
+  for(const l of larvae)if(l.alive&&(l.x-mouth.x)**2+(l.z-mouth.z)**2+(l.y-mouth.y)**2<er2+.1){l.alive=false;l.rt=30;eat(9,.028,true)}
+  for(const f of flies)if(f.alive&&f.pos&&f.pos.distanceToSquared(mouth)<er2+.2){f.alive=false;eat(6,.02,true)}
+  for(const wm of worms)if(wm.alive&&(wm.x-mouth.x)**2+(wm.z-mouth.z)**2+(wm.y-mouth.y)**2<er2+.2){wm.alive=false;wm.rt=40;eat(12,.05)}
+  for(const s of shrimp)if(s.alive){tmp.copy(swarms[s.s].c).add(s.o);if(tmp.distanceToSquared(mouth)<(er+.55)**2){s.alive=false;s.rt=25;eat(7,.03)}}
+  for(const c of crabs)if(c.alive){const y=Hh(c.x,c.z)+.1;if((c.x-mouth.x)**2+(c.z-mouth.z)**2+(y-mouth.y)**2<(er+.35)**2){if(cm()>=CRAB_CM){c.alive=false;c.rt=45;eat(14,.05);noise(.12,.25,1200)}else once('krabbe','Krabben er for stor','Du må være minst 22 cm for å ta en krabbe.',3000)}}
+  if(farm.on)for(const w of farm.waste)if(w.alive&&farm.pens[w.pen].on&&(w.x-mouth.x)**2+(w.z-mouth.z)**2+(w.y-mouth.y)**2<er2+.25){w.alive=false;w.rt=20;eat(8,.015);once('fôr','Fôrrester','Under merdene ligger det mat – men pass deg for lakselusa.',4000)}
+  if(cm()>=PREY_CM)for(const f of prey)if(f.alive){tmp.copy(schools[f.s].c).add(f.o);if(tmp.distanceToSquared(mouth)<(er+.35)**2){f.alive=false;f.rt=30;eat(16,.07);noise(.1,.2,2200)}}
+  // agn
+  if(seasonIdx()!==3&&cm()>=27)for(const f of fishers)if(f.active&&!P.air&&f.bait.position.distanceTo(mouth)<.5+SZ*.35){P.hooked=f;f.active=false;state='hooked';P.ht=0;tone(900,.15,'square',.08);
+    toast('Du bet på kroken!','Agnet var ikke helt som maten. Du blir dratt mot land …',4000);return}
+  // stasjoner
+  if(P.tagged)for(const s of stations)if(T-s.last>8&&s.pos.distanceTo(P.pos)<34){s.last=T;const first=!s.hit;s.hit=true;s.n++;P.dets++;
+    ring(s.pos,0xffd27a,30,1.6);tone(1150,.12,'sine',.12);setTimeout(()=>tone(1150,.12,'sine',.12),180);const clock=new Date().toTimeString().slice(0,8);
+    DET.push({st:s.i,when:`${SEASONS[seasonIdx()].name.toLowerCase()} år ${year}`,clock});logLine(`Stasjon ${s.i+1} registrerte ${P.tagId} · ${clock}`);
+    if(first&&stations.every(x=>x.hit))toast('Alle stasjonene','Trykk M for å se hele vandringen din på kartet.',6000)}
+  // parring starter når du er nær en hunn uten rivaler
+  for(const f of females){if(f.done||(f.cool||0)>0)continue;const d=f.pos.distanceTo(P.pos);if(d<4.5){const riv=males.filter(m=>m.fem===f&&m.hp>0);
+      if(riv.length){if(!P.told['riv'+f.name]){P.told['riv'+f.name]=1;toast(`${f.name} – ${f.cm} cm`,`${riv.map(m=>m.name).join(' og ')} vokter henne. Slå dem i duell først.`,3500)}}
+      else if(P.spawnP<1){if(!P.told.dress){P.told.dress=1;toast(`${f.name} vil ikke ha deg ennå`,'Hun vil bare ha en hann i gytedrakt. Hold G inne for å skifte drakt.',4500)}}
+      else{f.near=(f.near||0)+dt;if(f.near>.6){f.near=0;startMate(f);return}}}else f.near=0}
+  if(P.hp<=0)die(males.some(m=>m.hp>0&&m.pos.distanceTo(P.pos)<20)?'fight':'salt')}
+function defeat(m){m.hp=0;m.flee=4;m.el.style.display='none';toast(`${m.name} flykter!`,'',1800);tone(330,.3,'triangle',.1,660)}
+function spawnWith(f){f.done=true;P.partners++;P.partnerNames.push(`${f.name} (${f.cm} cm)`);tone(523,.3,'sine',.12);setTimeout(()=>tone(659,.3,'sine',.12),200);setTimeout(()=>tone(784,.5,'sine',.12),400);
+  if(P.partners>=3){yearT=Math.max(yearT,3*SEASON_LEN-.05);toast('Tre partnere!','Gytesesongen er over.',3000)}
+  else toast(`Gyting med ${f.name}!`,`${P.partners}/3 partnere. Du kan lete etter flere hunner langs elva – eller la høsten gå.`,5500)}
+function showSummary(){state='win';$('winh').textContent='Gytingen lyktes';
+  $('winp').textContent=`Du gytte med ${P.partnerNames.join(', ')}. År ${year}: du ble ${cm()} cm, ble registrert ${P.dets} ganger${P.tagged?` med sender ${P.tagId}`:''}, og døde ${P.deaths} ganger underveis. Nå venter vinteren.`;
+  $('win').style.display='grid'}
+function updateHooked(dt){const f=P.hooked;P.ht+=dt;tmp.copy(f.shore).sub(P.pos);const d=tmp.length();
+  P.yaw=Math.atan2(tmp.x,tmp.z)+Math.sin(T*14)*.5;P.pos.addScaledVector(tmp.normalize(),Math.min(d,6*dt));P.speed=3;P.vy=0;if(d<1.2||P.ht>14)startTagging()}
+function updateMales(dt){
+  for(const m of males){m.cd=(m.cd||0)-dt;
+    if(m.hp<=0){m.flee-=dt;const t_=riverPt(Math.min(MI,m.home+90),0,tmp2);moveNPC(m,t_.x,t_.z,10,dt);m.yaw=Math.atan2(t_.x-m.pos.x,t_.z-m.pos.z);if(m.flee<=0){m.g.visible=false;m.el.style.display='none';continue}}
+    else if(m.st!=='duel'){const d=m.pos.distanceTo(P.pos),engaged=state==='swim'&&!duel&&!mate&&d<24&&P.pos.distanceTo(m.fem.pos)<70&&m.cd<=0;let tgt,sp;
+      if(engaged){tgt=P.pos;sp=3+m.s*1.6;if(d<8){startDuel(m)}}
+      else if(duel&&d<16){const a=T*.4+m.ph;tgt=tmp2.set(P.pos.x+Math.cos(a)*14,0,P.pos.z+Math.sin(a)*14);sp=3}
+      else{tgt=riverPt(m.home+Math.sin(T*.3+m.ph)*8,Math.sin(T*.5+m.ph)*3,tmp2);sp=2}
+      if(m.st!=='duel'){const y=moveNPC(m,tgt.x,tgt.z,sp,dt);if(y!==null)m.yaw+=angDiff(m.yaw,y)*Math.min(1,dt*5)}}
+    if(m.st!=='duel'){const mp_=probe(m.pos.x,m.pos.z),top=(mp_.w===mp_.w?mp_.w:mp_.h+1)-.3;m.pos.y=clamp(mix(m.pos.y,mp_.h+1,Math.min(1,dt*2)),mp_.h+.4,top)}
+    m.g.position.copy(m.pos);m.g.rotation.y=m.yaw;m.g.rotation.z=(m.hitT||0)>0?Math.sin(T*40)*.4:0;m.hitT=(m.hitT||0)-dt;m.g.scale.set(m.s*FS,m.s*FS*1.15,m.s*FS);
+    m.tail.rotation.y=Math.sin(T*(m.st==='duel'?14:8)+m.ph)*.45;
+    const show=m.hp>0&&m.pos.distanceTo(P.pos)<35&&!duel&&state!=='dmap';const sc=show?screenOf(m.pos,1.4+m.s*FS*.6):null;
+    if(sc){m.el.style.display='block';m.el.style.left=sc[0]+'px';m.el.style.top=sc[1]+'px';m.el.lastChild.firstChild.style.width=(100*m.hp/m.max)+'%';m.el.className='rbar'}else m.el.style.display='none'}}
+/* ---------- duell-minispill ---------- */
+let duel=null,mate=null;
+const CUES=[{k:'KeyA',l:'A',t:'Hugg fra høyre – vik til venstre!',dx:-1,dy:0},{k:'KeyD',l:'D',t:'Hugg fra venstre – vik til høyre!',dx:1,dy:0},{k:'KeyC',l:'C',t:'Høyt utfall – dukk!',dx:0,dy:-1},{k:'Space',l:'␣',t:'Lavt utfall – hopp over!',dx:0,dy:1}];
+const DKEYS=['KeyA','KeyD','KeyC','Space'];
+function setCue(key,txt,cls){$('dkey').textContent=key;$('dtxt').textContent=txt;$('dcue').className=cls||''}
+function startDuel(m){const fwd=tmp.set(Math.sin(P.yaw),0,Math.cos(P.yaw));let sx=P.pos.x+fwd.x*4.5,sz=P.pos.z+fwd.z*4.5;if(!swimOK(sx,sz,.5)){sx=m.pos.x;sz=m.pos.z}
+  duel={m,ph:'intro',t:0,round:0,cue:null,win:1,bites:0,anchor:P.pos.clone(),spot:new THREE.Vector3(sx,P.pos.y,sz),dodge:null,dt_:0,lunge:0,bite:0,breakT:0};m.st='duel';
+  $('duel').style.display='block';$('dmname').textContent=`${m.name} · ${Math.round(1+(m.s-SMIN)*27.7)} cm`;$('dtitle').textContent='Duell!';setCue('!','Han utfordrer deg …','feint');keys.clear();tone(150,.5,'sawtooth',.08,80);P.speed=0}
+function endDuel(won){const m=duel.m;$('duel').style.display='none';duel=null;if(won)defeat(m);else{m.st='patrol';m.cd=7}}
+function nextCue(){const d=duel;d.round++;const feint=d.round>2&&Math.random()<.22;d.cue=feint?{feint:true,l:'✋',t:'Finte – ikke rør deg!'}:pick(CUES);
+  d.win=clamp(1.15-d.round*.05-(d.m.s-P.size)*.18,.48,1.25);d.ph='cue';d.t=0;setCue(d.cue.l,d.cue.t,d.cue.feint?'feint':'');noise(.25,.14,260)}
+function updateDuel(dt){const d=duel,m=d.m;d.t+=dt;d.lunge=Math.max(0,d.lunge-dt);d.bite=Math.max(0,d.bite-dt);if(d.dodge)d.dodge.t-=dt;
+  const toM=tmp.subVectors(d.spot,d.anchor).setY(0).normalize(),side=tmp2.set(toM.z,0,-toM.x);
+  // posisjoner og animasjon
+  const dg=d.dodge&&d.dodge.t>0?Math.sin(d.dodge.t/.35*Math.PI):0,bo=d.bite>0?Math.sin(d.bite/.18*Math.PI)*1.2:0;
+  P.pos.copy(d.anchor).addScaledVector(side,(d.dodge?d.dodge.dx:0)*dg*1.6).addScaledVector(toM,bo);P.pos.y=d.anchor.y+(d.dodge?d.dodge.dy:0)*dg*1.1;
+  P.yaw=Math.atan2(d.spot.x-d.anchor.x,d.spot.z-d.anchor.z);P.speed=0;P.vy=0;
+  const lu=d.lunge>0?Math.sin(d.lunge/.3*Math.PI)*2.8:0;m.pos.copy(d.spot).addScaledVector(toM,-lu);m.pos.y=d.anchor.y+Math.sin(T*3)*.15;m.yaw=Math.atan2(d.anchor.x-d.spot.x,d.anchor.z-d.spot.z);
+  if(keys.has('KeyS')){d.breakT+=dt;if(d.breakT>1){P.pos.copy(d.anchor).addScaledVector(toM,-4);if(!swimOK(P.pos.x,P.pos.z))P.pos.copy(d.anchor);endDuel(false);toast('Du trakk deg unna','',1500);return}}else d.breakT=0;
+  const press=DKEYS.find(k_=>pressedNow.has(k_));
+  if(d.ph==='intro'){if(d.t>1.2)nextCue()}
+  else if(d.ph==='cue'){const c=d.cue;
+    const succeed=()=>{d.ph='counter';d.t=0;d.bites=0;d.lunge=.3;if(!c.feint)d.dodge={dx:c.dx,dy:c.dy,t:.35};setCue('F','Unnvikt! Bit nå – trykk F!','ok');noise(.2,.2,1800)};
+    const fail=()=>{const dmg=(5+m.s*3)*(c.feint?.5:1);hurt(dmg);P.shake=.5;d.lunge=.3;floatText(P.pos,`−${dmg|0}`,'#ff6a5a');setCue(c.l,c.feint?'Du bet på finten!':'Truffet!','bad');noise(.3,.4,450);d.ph='recover';d.t=0;
+      if(P.hp<=0){$('duel').style.display='none';duel=null;m.st='patrol';die('fight')}};
+    if(press){if(!c.feint&&press===c.k)succeed();else fail()}else if(d.t>d.win){if(c.feint)succeed();else fail()}}
+  else if(d.ph==='counter'){if(pressedNow.has('KeyF')&&d.bites<3){d.bites++;const dmg=(5+P.size*3)*(d.t<.3?1.3:1);m.hp-=dmg;m.hitT=.25;d.bite=.18;P.shake=.2;tone(240+d.bites*40,.1,'square',.08);floatText(m.pos,`−${dmg|0}`,d.t<.3?'#8fd0c8':'#fff');
+      if(m.hp<=0){endDuel(true);return}}
+    if(d.t>.95){d.ph='recover';d.t=0;setCue('…','Han gjør seg klar igjen','')}}
+  else if(d.ph==='recover'&&d.t>.6)nextCue();
+  if(duel){$('dph').firstChild.style.width=P.hp+'%';$('dmh').firstChild.style.width=Math.max(0,100*m.hp/m.max)+'%';
+    $('dtime').firstChild.style.width=(d.ph==='cue'?Math.max(0,1-d.t/d.win)*100:d.ph==='counter'?Math.max(0,1-d.t/.95)*100:0)+'%'}}
+/* ---------- parringsdans ---------- */
+function startMate(f){mate={f,ph:'court',t:0,hits:0,need:6,int:45,pos:0,dir:1,zc:rnd(.3,.7),hw:.14,spd:.85,hold:0};$('mate').style.display='block';
+  $('mtitle').textContent=`Parringsdans med ${f.name} · ${f.cm} cm`;$('mtxt').textContent='Skjelv i takt med henne: trykk MELLOMROM i det grønne feltet';keys.clear()}
+function endMate(){$('mate').style.display='none';mate=null}
+function updateMate(dt){const M=mate,f=M.f,i=f.i;M.t+=dt;const tx=RX[i]-RX[i+1],tz=RZ[i]-RZ[i+1],l=Math.hypot(tx,tz),nx=-tz/l,nz=tx/l;
+  const tgt=tmp.set(f.pos.x+nx*1.5,f.pos.y,f.pos.z+nz*1.5);if(swimOK(tgt.x,tgt.z,.4))P.pos.lerp(tgt,Math.min(1,dt*3));P.yaw=Math.atan2(tx,tz);P.speed=0;P.vy=0;
+  if(keys.has('KeyS')){M.back=(M.back||0)+dt;if(M.back>1){toast('Du trakk deg unna','',1500);f.cool=3;endMate();return}}else M.back=0;
+  if(M.ph==='court'){M.pos+=M.dir*dt*M.spd;if(M.pos>1){M.pos=1;M.dir=-1}if(M.pos<0){M.pos=0;M.dir=1}M.int=Math.max(0,M.int-dt*3);
+    if(pressedNow.has('Space')){if(Math.abs(M.pos-M.zc)<M.hw){M.hits++;M.int=Math.min(100,M.int+14);tone(600+M.hits*70,.18,'sine',.08);floatText(f.pos,'♥','#ff9ac0');M.zc=rnd(.15,.85);M.hw=Math.max(.06,M.hw-.013);M.spd+=.17;
+        if(M.hits>=M.need){M.ph='release';M.t=0;$('mtxt').textContent='Hold MELLOMROM inne – du slipper melke over rogna hennes'}}
+      else{M.int-=18;tone(200,.15,'square',.06);floatText(f.pos,'Utakt','#ff8a7a')}}
+    if(M.int<=0){toast(`${f.name} mistet interessen`,'Prøv igjen om litt – treff takten hennes.',3000);f.cool=6;endMate();return}
+    $('mzone').style.left=((M.zc-M.hw)*100)+'%';$('mzone').style.width=(M.hw*200)+'%';$('mmark').style.left=(M.pos*100)+'%'}
+  else{if(keys.has('Space'))M.hold+=dt;else M.hold=Math.max(0,M.hold-dt*.8);$('mzone').style.left='0';$('mzone').style.width=Math.min(100,M.hold/3*100)+'%';$('mmark').style.left=Math.min(100,M.hold/3*100)+'%';
+    if(keys.has('Space')){const SZ=P.size*FS,dx=Math.sin(P.yaw),dz=Math.cos(P.yaw);if(Math.random()<dt*30){const vp=tmp2.set(P.pos.x-dx*SZ*.25,P.pos.y-SZ*.28,P.pos.z-dz*SZ*.25);emitMilt(vp,dx,dz,.6+SZ*.6)}
+      if(Math.random()<dt*16){const fs=f.s*FS;eggs.push({p:f.pos.clone().add(new THREE.Vector3(-dx*fs*.25+rnd(-.3,.3),-fs*.3,-dz*fs*.25+rnd(-.3,.3))),v:rnd(.3,.7),m:null})}}
+    if(M.hold>=3){endMate();spawnWith(f);return}}
+  $('mint').firstChild.style.width=M.int+'%';f.g.rotation.z=Math.sin(T*(M.ph==='release'?22:10))*.2;trout.g.rotation.z=-f.g.rotation.z}
+function updateWorld(dt){
+  TIDE=TIDE_A*Math.sin(T*2*Math.PI/150);
+  for(const f of fishers){if(!f.active&&P.hooked!==f){f.rt+=dt;if(f.rt>20){f.active=true;f.rt=0}}
+    const show=seasonIdx()!==3&&cm()>=27;f.bait.visible=f.active&&show;f.bait.position.y=f.home.y+Math.sin(T*1.2+f.i)*.06;const sp=f.bait.getObjectByName('spin');if(sp)sp.rotation.z=T*12;
+    const end=P.hooked===f?mouth.copy(P.pos).addScaledVector(dir.set(Math.sin(P.yaw),0,Math.cos(P.yaw)),P.size*FS):f.bait.position;
+    const a=f.line.geometry.attributes.position;a.setXYZ(1,end.x,end.y,end.z);a.needsUpdate=true;f.line.visible=(f.active&&show)||P.hooked===f}
+  const near=(x,z,r)=>Math.abs(x-P.pos.x)<r&&Math.abs(z-P.pos.z)<r;
+  larvae.forEach((l,i)=>{if(!l.alive){l.rt-=dt;if(l.rt<=0)placeLarva(l)}
+    if(l.alive&&near(l.x,l.z,90)){dummy.position.set(l.x,l.y,l.z);dummy.rotation.set(0,l.a+Math.sin(T*3+l.ph)*.4,0);dummy.scale.setScalar(1)}else dummy.scale.setScalar(0);dummy.updateMatrix();larvaMesh.setMatrixAt(i,dummy.matrix)});
+  larvaMesh.instanceMatrix.needsUpdate=true;
+  flies.forEach((f,i)=>{f.f+=dt*RC[Math.round(f.f)]*.5;if(f.f>MI-5||!f.alive){f.f=rnd(0,MI*.8);f.alive=true}const fi=Math.round(f.f),v=riverPt(f.f,f.off*RW[fi]);
+    f.pos=(f.pos||new THREE.Vector3()).set(v.x,Math.max(RS[fi],TIDE)-.12,v.z);dummy.position.copy(f.pos);dummy.scale.setScalar(near(v.x,v.z,90)?1:0);dummy.rotation.set(0,0,0);dummy.updateMatrix();flyMesh.setMatrixAt(i,dummy.matrix)});
+  flyMesh.instanceMatrix.needsUpdate=true;
+  foamP.forEach((f,i)=>{f.f+=dt*f.sp*.5;if(f.f>f.b){f.f=f.a}const fi=Math.round(f.f),v=riverPt(f.f,f.off*RW[fi]);dummy.position.set(v.x,RS[fi]+.04,v.z);
+    dummy.rotation.set(0,Math.atan2(RX[fi+1]-RX[fi],RZ[fi+1]-RZ[fi]),0);dummy.scale.setScalar(.7+Math.sin(T*5+i)*.3);dummy.updateMatrix();foam.setMatrixAt(i,dummy.matrix)});
+  foam.instanceMatrix.needsUpdate=true;
+  for(let i=0;i<WORMS;i++){const w=worms[i];if(!w.alive){w.rt-=dt;if(w.rt<=0)placeWorm(w)}const vis=w.alive&&near(w.x,w.z,110);
+    for(let j=0;j<WSEG;j++){if(!vis)dummy.scale.setScalar(0);else{const o=j*.17,wig=Math.sin(T*3+j*1.2+w.ph)*.09;
+      dummy.position.set(w.x+Math.sin(w.a)*o+Math.cos(w.a)*wig,w.y+(j===0?.05+Math.max(0,Math.sin(T*1.5+w.ph))*.12:0),w.z+Math.cos(w.a)*o-Math.sin(w.a)*wig);dummy.scale.setScalar(j===0?1.15:1-j*.1)}
+      dummy.rotation.set(0,0,0);dummy.updateMatrix();wormMesh.setMatrixAt(i*WSEG+j,dummy.matrix)}}
+  wormMesh.instanceMatrix.needsUpdate=true;
+  for(const s of swarms){s.c.addScaledVector(s.v,dt);const pp=probe(s.c.x,s.c.z);if(pp.mask!==2||pp.h>-2.2){s.c.addScaledVector(s.v,-dt*2);s.v.negate()}
+    if(Math.random()<dt*.15)s.v.applyAxisAngle(UP,rnd(-1,1));s.c.y=clamp(s.c.y+Math.sin(T*.3+s.c.x)*dt*.4,pp.h+1.2,TIDE-1)}
+  shrimp.forEach((s,i)=>{const sw=swarms[s.s];if(!s.alive){s.rt-=dt;if(s.rt<=0){s.alive=true;s.o.set(rnd(-2.5,2.5),rnd(-1,1),rnd(-2.5,2.5))}dummy.scale.setScalar(0)}
+    else{tmp.copy(sw.c).add(s.o);const d=tmp.distanceTo(P.pos);if(d<2.2){s.o.addScaledVector(tmp.sub(P.pos).normalize(),dt*1.8);if(s.o.length()>5)s.o.setLength(5)}
+      dummy.scale.setScalar(.62);dummy.position.copy(sw.c).add(s.o);dummy.position.y+=Math.sin(T*2+s.ph)*.15;dummy.position.x+=Math.sin(T*1.3+s.ph)*.2}
+    dummy.rotation.set(Math.sin(T*4+s.ph)*.2,Math.atan2(sw.v.x,sw.v.z)+Math.sin(T+s.ph)*.4,0);dummy.updateMatrix();shrimpMesh.setMatrixAt(i,dummy.matrix)});
+  shrimpMesh.instanceMatrix.needsUpdate=true;
+  crabs.forEach((c,i)=>{if(!c.alive){c.rt-=dt;if(c.rt<=0)placeCrab(c)}
+    const dP=Math.hypot(c.x-P.pos.x,c.z-P.pos.z);if(c.alive&&dP<4)c.run=1.2;c.run=Math.max(0,c.run-dt);const sp=c.run>0?2.4:Math.sin(T*.5+c.ph)*.35,nx=c.x+Math.cos(c.yaw)*sp*dt,nz=c.z-Math.sin(c.yaw)*sp*dt;
+    if(c.alive){const q=probe(nx,nz,0);if(q.mask===2&&!q.river&&q.h<-1.2){c.x=nx;c.z=nz}else c.yaw+=Math.PI}
+    const vis=c.alive&&near(c.x,c.z,100);dummy.position.set(c.x,Hh(c.x,c.z)+.08,c.z);dummy.rotation.set(0,c.yaw+Math.sin(T*8+c.ph)*.06*(c.run>0?1:0),0);dummy.scale.setScalar(vis?1:0);dummy.updateMatrix();crabMesh.setMatrixAt(i,dummy.matrix)});
+  crabMesh.instanceMatrix.needsUpdate=true;
+  // tobis-stimer: raske, flykter når du kommer nær
+  for(const s of schools){const dP=s.c.distanceTo(P.pos);if(dP<9&&cm()>=PREY_CM-4){tmp.subVectors(s.c,P.pos).setY(0).normalize();s.v.lerp(tmp.multiplyScalar(6.5),Math.min(1,dt*4));s.scare=1}else{s.scare=Math.max(0,s.scare-dt);if(s.v.length()>2.4)s.v.multiplyScalar(1-dt*.8)}
+    s.c.addScaledVector(s.v,dt);const pp=probe(s.c.x,s.c.z);if(pp.mask!==2||pp.h>-1.8||pp.river){s.c.addScaledVector(s.v,-dt*2);s.v.negate()}
+    if(Math.random()<dt*.3)s.v.applyAxisAngle(UP,rnd(-.8,.8));s.c.y=clamp(s.c.y+Math.sin(T*.5+s.c.z)*dt*.5,pp.h+1,TIDE-.8)}
+  prey.forEach((f,i)=>{const sc=schools[f.s];if(!f.alive){f.rt-=dt;if(f.rt<=0){f.alive=true;f.o.set(rnd(-3,3),rnd(-1.2,1.2),rnd(-3,3))}dummy.scale.setScalar(0)}
+    else{const spread=1+sc.scare*.6;dummy.position.set(sc.c.x+f.o.x*spread+Math.sin(T*1.7+f.ph)*.3,sc.c.y+f.o.y+Math.sin(T*2.3+f.ph)*.2,sc.c.z+f.o.z*spread+Math.cos(T*1.5+f.ph)*.3);
+      dummy.scale.setScalar(near(sc.c.x,sc.c.z,120)?.62:0)}
+    dummy.rotation.set(0,Math.atan2(sc.v.x,sc.v.z)+Math.sin(T*6+f.ph)*.15,0);dummy.updateMatrix();preyMesh.setMatrixAt(i,dummy.matrix)});
+  preyMesh.instanceMatrix.needsUpdate=true;
+  // torsk
+  const pp=probe(P.pos.x,P.pos.z),pDeep=state==='swim'&&!P.air&&pp.mask===2&&!pp.river&&pp.h<-3.2;
+  for(const c of cods){const pd=c.pos.distanceTo(P.pos),can=P.size<c.s*.85&&pDeep&&!P.hidden;c.cool-=dt;
+    if(!c.chase&&can&&pd<22&&c.cool<=0){c.chase=true;c.ct=0;once('cod','En torsk har sett deg!','Svøm inn på grunna – den følger ikke etter dit.')}
+    let tgt,sp;if(c.chase){c.ct+=dt;tgt=P.pos;sp=7+c.s*.5;if(!can||pd>34||c.ct>9){c.chase=false;c.cool=5}}
+    else{tgt=c.target;sp=2.2;if(Math.hypot(c.pos.x-tgt.x,c.pos.z-tgt.z)<4)c.target=pick(deepPts)}
+    c.yaw+=angDiff(c.yaw,Math.atan2(tgt.x-c.pos.x,tgt.z-c.pos.z))*Math.min(1,dt*(c.chase?4:1.4));
+    const nx=c.pos.x+Math.sin(c.yaw)*sp*dt,nz=c.pos.z+Math.cos(c.yaw)*sp*dt,cp=probe(nx,nz);
+    if(cp.mask===2&&cp.h<-3.8){c.pos.x=nx;c.pos.z=nz}else{c.target=pick(deepPts);c.yaw+=Math.PI*dt}
+    const ch=Hh(c.pos.x,c.pos.z),ty=c.chase?P.pos.y:ch+2.2;c.pos.y=clamp(c.pos.y+(ty-c.pos.y)*Math.min(1,dt*2),ch+.5*c.s*FS,TIDE-.8);
+    c.g.position.copy(c.pos);c.g.rotation.y=c.yaw;c.tail.rotation.y=Math.sin(T*(c.chase?11:4)+c.s)*.4;
+    if(c.chase&&state==='swim'){mouth.set(Math.sin(c.yaw),0,Math.cos(c.yaw)).multiplyScalar(1.2*c.s*FS).add(c.pos);if(mouth.distanceTo(P.pos)<.5*c.s*FS+.4)die('cod')}}
+  // hunner
+  for(const f of females){f.cool=(f.cool||0)-dt;const v=riverPt(f.i,mate&&mate.f===f?0:Math.sin(T*.4+f.i)*2,tmp2);f.pos.x+=(v.x-f.pos.x)*dt;f.pos.z+=(v.z-f.pos.z)*dt;f.pos.y=Hh(f.pos.x,f.pos.z)+.7;
+    f.g.position.copy(f.pos);f.g.rotation.y=Math.atan2(RX[f.i]-RX[f.i+1],RZ[f.i]-RZ[f.i+1]);if(!(mate&&mate.f===f))f.g.rotation.z=0;f.tail.rotation.y=Math.sin(T*4+f.i)*.35}
+  updateMales(dt);updateSmolts(dt);updateMilt(dt);updateBoats(dt);updateFarm(dt);updateGulls(dt);kelpU.value=T;
+  for(let i=eggs.length-1;i>=0;i--){const e=eggs[i];if(!e.m){e.m=new THREE.Mesh(eggGeo,eggMat);e.m.position.copy(e.p);scene.add(e.m)}
+    const g_=Hh(e.m.position.x,e.m.position.z)+.07;if(e.m.position.y>g_)e.m.position.y-=e.v*dt}
+  while(eggs.length>160){scene.remove(eggs[0].m);eggs.shift()}
+  for(let i=rings.length-1;i>=0;i--){const r=rings[i];r.t+=dt;const p=r.t/r.dur;r.m.scale.setScalar(.5+p*r.max);r.m.material.opacity=1-p;if(p>=1){scene.remove(r.m);rings.splice(i,1)}}
+  const a=seaGeo.attributes.position.array;for(let i=0;i<a.length;i+=3)a[i+1]=TIDE+.12*Math.sin(seaBase[i]*.05+T)+.1*Math.cos(seaBase[i+2]*.07+T*1.3);seaGeo.attributes.position.needsUpdate=true;
+  const rp=rivGeo.attributes.position.array;for(const i of rivLow)rp[i*3+1]=Math.max(rivS[i],TIDE);rivGeo.attributes.position.needsUpdate=true}
+
+/* ================= Årstidsskifte ================= */
+const cA=new THREE.Color(),cB=new THREE.Color();
+function lerpHex(out,a,b,t){return out.setHex(a).lerp(cB.setHex(b),t)}
+function updateSeason(dt){
+  const si=seasonIdx(),frac=yearT/SEASON_LEN-Math.floor(yearT/SEASON_LEN);let hold=false;
+  if(si===0&&frac>.97&&!(P.smolt&&P.fjord))hold=true;if(si===2&&frac>.97&&P.partners===0)hold=true;
+  if(state==='swim'&&!hold)yearT+=dt;
+  if(si!==curSeason){const first=curSeason<0,prev=curSeason;curSeason=si;recolorTerrain(si);recolorTrees(si);
+    if(!first){const S=SEASONS[si];if(si===0){year++;P.spawnP=0;P.partners=0;P.partnerNames=[];P.atSpawn=false;P.told={};toast(`Vår – år ${year}`,'Isen går. Følg elva ut i fjorden igjen og spis deg stor.',5000)}
+      if(si===1)toast('Sommer','Vannet blir varmt – da tåler du mer salt. Spis deg stor ute i fjorden.',5000);
+      if(si===2){toast('Høst','Tid for å gå opp i Moldelva og gyte. Tre hunner venter på hver sin gyteplass.',6000);spawnAutumnNPCs()}
+      if(si===3){clearNPCs();if(!farm.on){farm.on=true;farm.year=year;farm.built=0;logLine('Et oppdrettsanlegg bygges i fjorden')}if(prev===2&&P.partners>0)showSummary();else toast('Vinter','Kaldt vann, og ute i fjorden bygges det et oppdrettsanlegg. Under merdene er det mat – og lakselus.',6000)}
+      logLine(`${S.name} – år ${year}`)}}
+  const S=SEASONS[si],N_=SEASONS[(si+1)%4],u=ss(.88,1,frac);
+  skyU.hor.value.copy(lerpHex(cA,S.hor,N_.hor,u));skyU.mid.value.copy(lerpHex(cA,S.mid,N_.mid,u));skyU.top.value.copy(lerpHex(cA,S.top,N_.top,u));
+  AIR_FOG.color.copy(lerpHex(cA,S.fog,N_.fog,u));AIR_BG.copy(AIR_FOG.color);SEA_FOG.color.copy(lerpHex(cA,S.sea,N_.sea,u));SEA_BG.copy(SEA_FOG.color);
+  RIVER_FOG.color.copy(lerpHex(cA,S.riv,N_.riv,u));RIVER_BG.copy(RIVER_FOG.color);sunL.color.copy(lerpHex(cA,S.sun,N_.sun,u));hemi.color.copy(lerpHex(cA,S.hemi,N_.hemi,u));hemi.groundColor.copy(lerpHex(cA,S.gnd,N_.gnd,u));
+  seaMat.color.copy(lerpHex(cA,S.water,N_.water,u));rivMat.color.copy(lerpHex(cA,S.rwater,N_.rwater,u));
+  ridges[0].material.color.copy(lerpHex(cA,S.mid,N_.mid,u)).lerp(cB.setHex(0xffffff),.12);ridges[1].material.color.copy(lerpHex(cA,S.mid,N_.mid,u)).multiplyScalar(.72);
+  $('sname').firstChild.nodeValue=SEASONS[si].name;$('sname').lastChild.textContent='År '+year;$('sbar').firstChild.style.width=(frac*100).toFixed(1)+'%';$('sbar').firstChild.style.background=hold?'#ff9a7a':'';
+  const sp_=P.smolt?1:P.smoltP,gp=P.smolt?P.spawnP:0;const tw={parr:1-sp_,smolt:sp_*(1-gp),spawn:sp_*gp};
+  let ch=false;for(const k_ in fishW){const df=tw[k_]-fishW[k_];if(Math.abs(df)>.004){fishW[k_]+=Math.sign(df)*Math.min(Math.abs(df),Math.abs(df)*dt*1.2+dt*.08);ch=true}else if(df!==0){fishW[k_]=tw[k_];ch=true}}if(ch)blendPlayer();
+  if(trout.kype){trout.kype.visible=fishW.spawn>.05;trout.kype.scale.setScalar(Math.max(.01,fishW.spawn))}}
+
+/* ================= Teleport (talltastene / numpad) ================= */
+function safeSpot(x,z){for(let r=0;r<90;r+=3)for(let a=0;a<16;a++){const xx=x+Math.cos(a/16*6.283)*r,zz=z+Math.sin(a/16*6.283)*r;if(swimOK(xx,zz,.8)){const p=probe(xx,zz);return new THREE.Vector3(xx,mix(p.h,p.w,.55),zz)}}return null}
+const DEEP_SPOT=(()=>{let best=null,bh=0;for(let t=0;t<6000;t++){const x=BRIDGE[0]+rnd(-320,320),z=BRIDGE[1]+rnd(-320,320),p=probe(x,z,0);if(p.mask===2&&!p.river&&p.h<bh){bh=p.h;best=new THREE.Vector3(x,0,z)}}return best||new THREE.Vector3(BRIDGE[0],0,BRIDGE[1])})();
+const HB_CENTER=(()=>{let x=0,z=0,n=0;for(let t=0;t<12000&&n<600;t++){const p=seaPoint(h=>h<-3);if((p.x-BRIDGE[0])*-.91+(p.z-BRIDGE[1])*.41<-40){x+=p.x;z+=p.z;n++}}return new THREE.Vector3(x/n,0,z/n)})();
+const FLATS=(()=>{const i=Math.min(RN-2,MI+6),v=riverPt(i),dx=RX[i+1]-RX[i],dz=RZ[i+1]-RZ[i],l=Math.hypot(dx,dz);for(const off of[40,-40,60,-60,25,-25]){const x=v.x-dz/l*off,z=v.z+dx/l*off,p=probe(x,z,0);if(p.mask===2&&p.h>-1.6&&p.h<-.6)return new THREE.Vector3(x,0,z)}return v.clone()})();
+const TP={
+  1:['Øverst i Moldelva',()=>riverPt(8)],2:['Midten av Moldelva',()=>riverPt(Math.round(MI*.5))],3:['Fjæra',()=>FLATS],
+  4:['Midten av Hjellbotn',()=>HB_CENTER],5:['Hjellosen',()=>new THREE.Vector3(R2X[MI2],0,R2Z[MI2])],
+  6:['Beitstadsundet',()=>new THREE.Vector3(BRIDGE[0],0,BRIDGE[1])],7:['Tørret',()=>kai?kai.end:new THREE.Vector3(188.6,0,165.7)]};
+function teleport(n){const t=TP[n];if(!t||state!=='swim')return;const v=t[1](),spot=safeSpot(v.x,v.z);if(!spot){toast('Fant ikke vann der','',1500);return}
+  if(duel){$('duel').style.display='none';duel.m.st='patrol';duel=null}if(mate)endMate();
+  P.pos.copy(spot);P.speed=0;P.vy=0;P.air=false;P.hooked=null;const q=probe(spot.x,spot.z);
+  if(q.river)P.yaw=Math.atan2(q.tx,q.tz);else P.yaw=Math.atan2(-spot.x,-spot.z);
+  const SZ=P.size*FS,d=Math.max(1.3,.8+SZ*4.2)*zoom;camera.position.set(P.pos.x-Math.sin(P.yaw)*d,P.pos.y+.35+SZ*1.35,P.pos.z-Math.cos(P.yaw)*d);
+  TRACK.push(null);toast(`${n} · ${t[0]}`,'',1600)}
+
+/* ================= Løkke ================= */
+const clock=new THREE.Clock();let lastFilter='',hudT=0;
+camera.position.set(START.x,START.y+3,START.z-7);
+recolorTerrain(0);recolorTrees(0);blendPlayer();
+const lookT=new THREE.Vector3();
+function frame(){requestAnimationFrame(frame);const dt=Math.min(clock.getDelta(),.05);
+  if(state==='tagging'){T+=dt;updateTag(dt);pressedNow.clear();return}
+  if(state==='dmap'||state==='pause')return;
+  T+=dt;
+  if(state==='swim'&&keys.has('KeyP')){if(skipT>=0){skipT+=dt;if(skipT>1.2){skipT=-1;yearT=(Math.floor(yearT/SEASON_LEN)+1)*SEASON_LEN+.01}}}else skipT=0;
+  if(!look.on){look.yaw*=Math.exp(-dt*2.5);look.pitch*=Math.exp(-dt*2.5)}
+  if(state==='swim')updateSwim(dt);else if(state==='hooked')updateHooked(dt);
+  updateWorld(dt);updateSeason(dt);
+  dir.set(Math.sin(P.yaw),0,Math.cos(P.yaw));const sed=P.sedate>0?ss(0,5,P.sedate):0,SZ=P.size*FS;
+  const spawnLook=fishW.spawn;
+  trout.g.position.copy(P.pos);trout.g.scale.set(SZ,SZ*(1+.14*spawnLook),SZ);trout.g.rotation.y=P.yaw;
+  const pitch=-Math.atan2(P.vy,Math.max(2,Math.abs(P.speed)))*.8;trout.g.rotation.x=pitch;trout.g.rotation.z=Math.sin(T*1.1)*.9*sed+(state==='hooked'?Math.sin(T*16)*.6:0);
+  trout.tail.rotation.y=Math.sin(T*(5+Math.abs(P.speed)*1.6))*.45;
+  P.shake=Math.max(0,P.shake-dt);const shk=P.shake*.6;
+  if(P.pov&&state!=='hooked'){trout.g.visible=false;camera.fov=82;
+    tmp.copy(P.pos).addScaledVector(dir,SZ*1.05);tmp.y+=SZ*.12+Math.sin(T*(5+Math.abs(P.speed)))*.03;camera.position.copy(tmp);
+    const la=P.yaw+look.yaw;lookT.set(tmp.x+Math.sin(la)*10*Math.cos(look.pitch),tmp.y-pitch*7+Math.sin(look.pitch)*10+Math.sin(T*1.3)*sed*2,tmp.z+Math.cos(la)*10*Math.cos(look.pitch));camera.lookAt(lookT)}
+  else{trout.g.visible=true;camera.fov=60;const dist=Math.max(1.3,.8+SZ*4.2)*zoom,ht=(.35+SZ*1.35)*zoom,la=P.yaw+look.yaw,cp_=Math.cos(look.pitch);
+    tmp.set(P.pos.x-Math.sin(la)*dist*cp_,P.pos.y+ht+Math.sin(look.pitch)*dist,P.pos.z-Math.cos(la)*dist*cp_);
+    camera.position.lerp(tmp,1-Math.exp(-dt*(state==='intro'?1:4)));const chh=Hh(camera.position.x,camera.position.z)+.5;if(camera.position.y<chh)camera.position.y=chh;
+    camera.lookAt(lookT.copy(P.pos).addScaledVector(dir,2*Math.max(0,1-Math.abs(look.yaw))).add(tmp2.set(0,.25,0)))}
+  if(P.underIce&&!P.pov&&iceAt(camera.position.x,camera.position.z))camera.position.y=Math.min(camera.position.y,TIDE-.25);
+  if(shk>0){camera.position.x+=rnd(-shk,shk);camera.position.y+=rnd(-shk,shk)}
+  camera.updateProjectionMatrix();$('pov').style.display=P.pov?'block':'none';
+  const cp=probe(camera.position.x,camera.position.z),under=cp.w===cp.w&&camera.position.y<cp.w;
+  if(under){const river=cp.river&&cp.s>=TIDE;scene.fog=river?RIVER_FOG:SEA_FOG;scene.background=river?RIVER_BG:SEA_BG}else{scene.fog=AIR_FOG;scene.background=AIR_BG}
+  sky.visible=sunDisc.visible=!under;ridges.forEach(r=>r.visible=!under);snow.visible=under;flakes.visible=!under&&seasonIdx()===3;if(ambF)ambF.frequency.value=under?420:1600;
+  sky.position.copy(camera.position);sunDisc.position.copy(camera.position).addScaledVector(SUN_DIR,2600);sunDisc.lookAt(camera.position);
+  const cpos=[camera.position.x,camera.position.y,camera.position.z];
+  if(under){const sp=snowGeo.attributes.position.array;for(let i=0;i<SNOW*3;i+=3){for(let a=0;a<3;a++){let v=sp[i+a];if(v<cpos[a]-20)v+=40;else if(v>cpos[a]+20)v-=40;sp[i+a]=v}sp[i+1]-=dt*.15}snowGeo.attributes.position.needsUpdate=true}
+  if(flakes.visible){const fp=flGeo.attributes.position.array;for(let i=0;i<FLAKES*3;i+=3){fp[i+1]-=dt*2.2;fp[i]+=Math.sin(T+i)*dt*.6;for(let a=0;a<3;a++){let v=fp[i+a];if(v<cpos[a]-60)v+=120;else if(v>cpos[a]+60)v-=120;fp[i+a]=v}}flGeo.attributes.position.needsUpdate=true}
+  const f=sed>.01?`blur(${(sed*2.2).toFixed(1)}px) saturate(${(1+sed*.7).toFixed(2)}) hue-rotate(${Math.round(Math.sin(T*.8)*sed*30)}deg)`:'none';
+  if(f!==lastFilter){renderer.domElement.style.filter=f;lastFilter=f}$('sed').style.opacity=sed.toFixed(2);
+  P.hurtT-=dt;$('hurt').style.opacity=P.hurtT>0?'1':P.hp<30?'.45':'0';
+  renderer.render(scene,camera);
+  toastT-=dt;if(toastT<=0)$('toast').classList.remove('on');
+  pressedNow.clear();
+  hudT-=dt;if(hudT<=0){hudT=.15;$('big').firstChild.nodeValue=cm()+' cm';$('big').lastChild.textContent=P.smolt?(fishW.spawn>.5?'gytedrakt':'smolt'):'parr';
+    $('hp').firstChild.style.width=P.hp+'%';$('en').firstChild.style.width=P.energy+'%';$('stam').firstChild.style.width=P.stamina+'%';
+    $('salt').textContent=`Salt ${SAL.toFixed(0)} ‰ (tåler ${TOL.toFixed(0)})`;$('salt').className=SAL>TOL?'warn':'';$('temp').textContent=`${TEMP.toFixed(0)} °C`;
+    const rising=Math.cos(T*2*Math.PI/150)>0;$('tide').textContent=`${rising?'Flo ↑':'Fjære ↓'} · vannstand ${TIDE>=0?'+':''}${(TIDE*1.4).toFixed(1)} m`;
+    const showDress=state==='swim'&&seasonIdx()===2&&P.smolt&&P.spawnP<1;const showSkip=skipT>0,showP=showSkip||showDress||(state==='swim'&&!P.smolt&&cm()>=SMOLT_CM);$('prompt').style.display=showP?'block':'none';if(!showSkip&&showDress&&(P.smolt)){$('prtxt').textContent=P.dressing?`Skifter til gytedrakt … ${Math.round(P.spawnP*100)} %`:`Hold G for å gå over i gytedrakt (${Math.round(P.spawnP*100)} %)`;$('prompt').lastChild.firstChild.style.width=(P.spawnP*100)+'%'}
+    else if(showSkip){$('prtxt').textContent=`Hopper til ${SEASONS[(seasonIdx()+1)%4].name.toLowerCase()} …`;$('prompt').lastChild.firstChild.style.width=Math.min(100,skipT/1.2*100)+'%'}else if(showP){$('prtxt').textContent=P.smolting?`Smoltifiserer … ${Math.round(P.smoltP*100)} %`:`Hold R for å smoltifisere (${Math.round(P.smoltP*100)} %)`;$('prompt').lastChild.firstChild.style.width=(P.smoltP*100)+'%'}
+    $('extra').innerHTML='';if(P.hidden){const e=document.createElement('div');e.className='hid';e.textContent='Skjult i tareskogen';$('extra').appendChild(e)}if(P.lice>=1){const e=document.createElement('div');e.className='lus';e.textContent=`Lakselus: ${Math.floor(P.lice)}`;$('extra').appendChild(e)}
+    $('tagline').textContent=P.tagged?`Sender ${P.tagId} · ${P.dets} deteksjoner`:'Ingen sender';$('tip').textContent=tipText(SAL,TOL);$('objh').textContent=`Mål – ${SEASONS[seasonIdx()].name.toLowerCase()}`;renderObj();drawMap()}}
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);if(state==='tagging')sizeTag();if(state==='dmap')drawDMap()});
+$('loadnote').textContent='Krever tastatur. Fungerer best på PC eller Mac.';$('go').disabled=false;$('go').textContent='Start';
+frame();
+</script>
+<script src="../../nlm/config.js"></script>
+<script src="../../nlm/nlm.js"></script>
+<script src="../../nlm/bar.js"></script>
+</body>
+</html>
