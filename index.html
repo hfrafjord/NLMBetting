@@ -5,80 +5,137 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>NLM</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Work+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE: gjengens egen spillhall: lun, rask og litt skrytete.
-   IDEA: en arkadevegg med en plakat per spill og en resultattavle ved inngangen.
-   PICTURE: store spillplakater i egne farger, hver med sitt eget motiv tegnet i SVG.
-   COLOUR and TYPE: blekk og gult som NLM Betting, hver plakat i spillets farge; Barlow Condensed 800 + Barlow.
-   LAYOUT: toppstripe med innlogging, plakatvegg, så topplister. */
-:root{color-scheme:light dark;--bg:light-dark(#f5f5f0,#0c0f14);--card:light-dark(#fff,#151a22);--ink:light-dark(#11151c,#eef1f5);--mut:light-dark(#5f6672,#97a0ad);--line:light-dark(#e2e3dd,#262d38);--y:#ffcc1f}
+/* VOICE hjemlig og stolt, som en gammel reiseplakat fra Romsdalen: rolig, varm, litt høytidelig
+   IDEA en serie norske reiseplakater: forsiden er hovedplakaten, hvert spill er en egen plakat i serien
+   PICTURE stort lagdelt fjordlandskap i solnedgang over hele bredden, med NLM-navnet i himmelen
+   COLOUR fjordblå #0e3a5b, solnedgang oransje #f2823a, snøhvit #fff, granskog #1f4d3a; om natta samme landskap i blått med måne
+   TYPE Big Shoulders Display 900 for plakatnavn + Work Sans for tekst
+   LAYOUT laptop: landskap 45% av første skjerm med tittel og innlogging i lufta, plakatrekke på fire under; mobil: landskap lavere, plakater to og to, så én */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a1a2a);--ink:light-dark(#0e2236,#eef4f9);--mut:light-dark(#4c5d6e,#9fb2c4);--line:light-dark(#dfe6ec,#1f3549);--card:light-dark(#f3f6f8,#10263a);--sea:#0e3a5b;--sun:#f2823a;--sky1:light-dark(#ffb36b,#0b1f3a);--sky2:light-dark(#ffe2b0,#21486d);--m1:light-dark(#7c9cb8,#29496a);--m2:light-dark(#4f7595,#1c3a58);--m3:light-dark(#1f4d3a,#10291f);--w:light-dark(#2a6d98,#163e60)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3,.num{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:800;line-height:1.05;margin:0}
-header{background:#11151c;color:#f5f5f0;padding:clamp(20px,4vw,44px) max(4vw,16px)}
-.wrap{max-width:1240px;margin:0 auto}
-.hd{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:end;justify-content:space-between}
-h1{font-size:clamp(48px,9vw,96px);letter-spacing:-.01em}h1 span{color:var(--y)}
-.tag{margin:8px 0 0;opacity:.8;max-width:44ch}
-main{padding:clamp(20px,3vw,40px) max(4vw,16px)}
-h2{font-size:clamp(28px,4vw,40px);margin:0 0 14px}
-.wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:16px;margin-bottom:40px}
-.poster{display:grid;grid-template-rows:180px auto;border-radius:14px;overflow:hidden;text-decoration:none;color:#fff;background:var(--c);transition:transform .15s}
-.poster:hover,.poster:focus-visible{transform:translateY(-3px)}
-.poster svg{width:100%;height:100%;display:block}
-.poster div{padding:14px 16px 16px;background:#0003}
-.poster h3{font-size:30px}.poster p{margin:4px 0 0;font-size:15px;opacity:.9}
-:focus-visible{outline:3px solid var(--y);outline-offset:3px}
-.tops{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:14px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
-.card h3{font-size:22px;margin-bottom:6px}
-ol{margin:0;padding:0;list-style:none}
-li{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}li:last-child{border:0}
-li .rk{color:var(--mut);font-weight:700}li .num{font-size:19px;white-space:nowrap}
-.note{color:var(--mut);font-size:14px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Work Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:"Big Shoulders Display",Impact,sans-serif;font-weight:900;line-height:1.02;margin:0;letter-spacing:.005em}
 a{color:inherit}
-.nlm-box{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:15px}
-.nlm-box input{width:140px;min-height:40px;border:0;border-radius:8px;padding:6px 10px;font:inherit}
-.nlm-box button{min-height:40px;border:0;border-radius:8px;background:var(--y);color:#11151c;font:inherit;font-weight:700;padding:4px 14px;cursor:pointer}
-.nlm-box .nlm-sw,.nlm-box .nlm-out{background:transparent;color:inherit;border:1px solid #ffffff55}
-.nlm-err{flex-basis:100%;color:#ffb4a8;font-size:14px}
-@media(prefers-reduced-motion:reduce){.poster{transition:none}}
-
-/* Mobil: innloggingsfeltene fyller bredden, 16px hindrer zoom på iPhone */
-@media(max-width:600px){.nlm-box input{flex:1 1 130px;font-size:16px;min-height:44px}.nlm-box button{min-height:44px}}
+:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+.band{padding:clamp(24px,4vw,56px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+/* hero */
+.hero{position:relative;min-height:clamp(380px,52vw,560px);display:grid;align-content:start;overflow:hidden;color:#0e2236}
+.hero>svg{position:absolute;inset:0;width:100%;height:100%}
+.hero .in{position:relative;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:start;gap:18px 32px}
+.hero h1{font-size:clamp(64px,11vw,148px);color:var(--sea);text-wrap:balance}
+:root[data-theme=dark] .hero h1{color:#fff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .hero h1{color:#fff}:root:not([data-theme=light]) .hero .tag{color:#dbe7f2}}
+:root[data-theme=dark] .hero .tag{color:#dbe7f2}
+.hero .tag{font-size:clamp(17px,1.6vw,20px);font-weight:600;max-width:30ch;margin:8px 0 0;color:#2c3c4c}
+.nlm-box{background:#ffffffeb;color:#0e2236;padding:14px;border-radius:6px;width:min(100%,360px);box-shadow:0 10px 30px #0e3a5b33}
+.nlm-form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.nlm-form b{grid-column:1/3;font-family:"Big Shoulders Display";font-size:22px;font-weight:900}
+.nlm-box input{min-height:44px;font:inherit;font-size:16px;border:1px solid #b9c6d1;border-radius:4px;padding:6px 10px;background:#fff;color:#0e2236}
+.nlm-box button{min-height:44px;font:inherit;font-weight:700;border:0;border-radius:4px;background:var(--sea);color:#fff;cursor:pointer;padding:6px 14px}
+.nlm-box .nlm-sw,.nlm-box .nlm-out{background:transparent;color:var(--sea);border:1px solid #b9c6d1}
+.nlm-in{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.nlm-err{grid-column:1/3;color:#b3261e;font-size:14px}
+.host{position:relative;display:flex;align-items:flex-end;justify-content:flex-end;gap:0;margin-top:auto;padding-top:20px;width:100%}
+.hero{grid-template-rows:auto 1fr}.host{align-self:end}
+.host img{flex:none;width:clamp(130px,17vw,230px);height:auto;margin-bottom:-6px;filter:drop-shadow(10px 6px 0 #0e223633)}
+.bub{position:relative;max-width:340px;background:#fff;color:#0e2236;border-radius:6px;padding:12px 16px;margin:0 6px clamp(120px,14vw,190px) 0;font-size:15px;line-height:1.45;box-shadow:0 10px 30px #0e3a5b33}
+.bub::after{content:"";position:absolute;right:-12px;bottom:18px;border:12px solid transparent;border-right:0;border-left-color:#fff}
+.bub b{font-family:"Big Shoulders Display";font-size:22px;font-weight:900;color:var(--sea)}
+.bub p{margin:2px 0 6px}.bub a{font-weight:700;color:#a83a26}
+/* plakater */
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px 20px;margin-bottom:18px}
+h2{font-size:clamp(36px,5vw,56px)}
+.head p{margin:0;color:var(--mut)}
+.series{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,2vw,22px)}
+.pl{display:grid;grid-template-rows:auto 1fr;text-decoration:none;color:#fff;background:var(--c);border-radius:4px;overflow:hidden;box-shadow:0 1px 0 #0001;transition:transform .2s}
+.pl:hover,.pl:focus-visible{transform:rotate(-.6deg) translateY(-4px)}
+.pl svg{display:block;width:100%;aspect-ratio:3/3.4}
+.pl div{padding:12px 16px 16px;display:grid;gap:4px;align-content:start}
+.pl h3{font-size:clamp(30px,3vw,40px);text-transform:uppercase}
+.pl p{margin:0;font-size:15px;opacity:.92}
+.pl small{font-weight:700;font-size:13px;opacity:.85}
+/* topplister */
+.tbl{background:var(--sea);color:#fff}
+.tbl h2{color:#fff}.tbl .head p{color:#b8cde0}
+.tops{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:12px}
+.card{background:#ffffff12;border:1px solid #ffffff24;border-radius:4px;padding:14px 16px}
+.card h3{font-size:26px;margin-bottom:6px;color:var(--sun)}
+.card ol{list-style:none;margin:0;padding:0}
+.card li{display:grid;grid-template-columns:1.5em minmax(0,1fr) auto;gap:8px;padding:6px 0;border-bottom:1px solid #ffffff22}
+.card li:last-child{border:0}
+.card .r{opacity:.6;font-weight:700}.card .num{font-size:22px;white-space:nowrap}
+.note{font-size:14px;color:#b8cde0;margin:16px 0 0}
+.card li.me{font-weight:700;color:var(--sun)}
+.empty{padding:24px;border:2px dashed #ffffff33;border-radius:4px;color:#b8cde0}
+.tbl a.more{display:inline-flex;align-items:center;min-height:44px;margin-top:8px;padding:8px 16px;background:var(--sun);color:#0e2236;font-weight:700;border-radius:4px;text-decoration:none}
+footer{background:#0a2a43;color:#b8cde0;font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
+@media(max-width:900px){.series{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.hero{min-height:0}.bub{margin-bottom:70px;font-size:14px}.host img{width:105px}.hero .in{display:grid}.nlm-box{width:100%}.pl svg{aspect-ratio:3/2}}
+@media(prefers-reduced-motion:reduce){.pl{transition:none}}
 </style>
 </head>
 <body>
-<header><div class="wrap hd">
-  <div><h1>NLM <span>spill</span></h1><p class="tag">Gjengens spill, highscore og NLM Betting. Én bruker gjelder overalt.</p></div>
-  <div id="konto"></div>
-</div></header>
-<main><div class="wrap">
-  <h2>Spill</h2>
-  <div class="wall">
-    <a class="poster" href="betting/" style="--c:#14a35a"><svg viewBox="0 0 300 180" aria-hidden="true"><rect width="300" height="180" fill="#11151c"/><path d="M20 140 70 110 110 125 160 70 200 85 280 30" stroke="#14a35a" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="280" cy="30" r="10" fill="#ffcc1f"/><rect x="24" y="24" width="86" height="40" rx="8" fill="#14a35a"/><text x="67" y="51" fill="#fff" font-size="20" font-weight="800" text-anchor="middle" font-family="Barlow Condensed,sans-serif">JA 72</text></svg><div><h3>NLM Betting</h3><p>Tipp på hva som skjer i gjengen, med poeng fra juryen.</p></div></a>
-    <a class="poster" href="spill/sambanditt/" style="--c:#6b3fa0"><svg viewBox="0 0 300 180" aria-hidden="true"><rect width="300" height="180" fill="#2a1747"/><circle cx="230" cy="50" r="26" fill="#ffcc1f" opacity=".9"/><path d="M0 150 60 95 110 130 170 75 240 125 300 90V180H0Z" fill="#4b2b78"/><path d="M0 165 80 130 150 158 220 128 300 150V180H0Z" fill="#6b3fa0"/><text x="24" y="54" fill="#fff" font-size="34" font-weight="800" font-family="Barlow Condensed,sans-serif">IV</text></svg><div><h3>Sambanditt IV</h3><p>Samlingen med flere minispill.</p></div></a>
-    <a class="poster" href="spill/sjoorret/" style="--c:#2f6f73"><svg viewBox="0 0 300 180" aria-hidden="true"><rect width="300" height="180" fill="#123c40"/><path d="M0 60Q75 40 150 60T300 60V180H0Z" fill="#1f5a5e"/><path d="M0 110Q75 95 150 110T300 110V180H0Z" fill="#2f6f73"/><g transform="translate(150 95)"><path d="M-60 0Q-20 -26 40 -6Q55 0 40 6Q-20 26 -60 0Z" fill="#c9d3cf"/><path d="M-60 0-82 -16-78 0-82 16Z" fill="#9fb0aa"/><circle cx="30" cy="-3" r="3.5" fill="#123c40"/><g fill="#2a3a38"><circle cx="-20" cy="-6" r="2.5"/><circle cx="-6" cy="-10" r="2.5"/><circle cx="6" cy="-4" r="2.5"/><circle cx="-34" cy="-2" r="2.5"/></g></g></svg><div><h3>Sjøørret – Moldelva</h3><p>Svøm opp elva som sjøørret.</p></div></a>
-    <a class="poster" href="spill/fjordkamp/" style="--c:#1f5f8b"><svg viewBox="0 0 300 180" aria-hidden="true"><rect width="300" height="180" fill="#0f2f48"/><path d="M0 70 70 20 130 80 190 30 300 90V180H0Z" fill="#1f5f8b"/><path d="M0 130Q75 115 150 130T300 130V180H0Z" fill="#4fa3d1"/><circle cx="105" cy="112" r="14" fill="#ffcc1f"/><circle cx="195" cy="112" r="14" fill="#e0503f"/><path d="M135 105l30 0" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg><div><h3>Fjordkamp</h3><p>Slåsskamp for én eller to spillere.</p></div></a>
+<header class="hero band">
+  <svg viewBox="0 0 1440 560" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sky2)"/><stop offset="1" style="stop-color:var(--sky1)"/></linearGradient>
+    <linearGradient id="wa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--w)"/><stop offset="1" style="stop-color:var(--sea)"/></linearGradient></defs>
+    <rect width="1440" height="560" fill="url(#sk)"/>
+    <circle cx="1060" cy="330" r="70" fill="#ffd9a0" opacity=".9"/>
+    <path d="M0 360 110 300 210 330 330 240 420 290 520 230 640 310 760 250 880 300 1000 220 1120 290 1240 240 1340 300 1440 260V560H0Z" fill="var(--m1)"/>
+    <path d="M330 240 300 262 345 258 360 270 378 250Z M1000 220 975 242 1012 238 1030 250 1042 232Z M520 230 500 250 530 246 545 256Z" fill="#fff" opacity=".85"/>
+    <path d="M0 410 140 330 260 380 380 320 500 400 0 400Z M900 400 1050 310 1180 360 1300 300 1440 350V400Z" fill="var(--m2)"/>
+    <rect y="400" width="1440" height="160" fill="url(#wa)"/>
+    <g fill="#fff" opacity=".35"><rect x="960" y="420" width="200" height="3" rx="1.5"/><rect x="1000" y="440" width="120" height="3" rx="1.5"/><rect x="1030" y="460" width="60" height="3" rx="1.5"/></g>
+    <path d="M0 470 120 440 260 470 300 560H0Z" fill="var(--m3)"/>
+    <g id="tr" fill="var(--m3)"><path d="M0-60 14-30 7-30 20 0-20 0-7-30-14-30Z"/></g>
+    <use href="#tr" x="60" y="450"/><use href="#tr" x="110" y="440" transform="scale(1)"/><use href="#tr" x="170" y="458"/><use href="#tr" x="30" y="470"/>
+    <g transform="translate(700 470)"><path d="M-60 0h120l-16 18H-44Z" fill="#c0392b"/><rect x="-6" y="-60" width="4" height="60" fill="#3b2a20"/><path d="M-2-58 40-14H-2Z" fill="#fff"/><path d="M-6-52-40-14H-6Z" fill="#f2f2f2"/></g>
+  </svg>
+  <div class="in wrap">
+    <div><h1>NLM spill</h1><p class="tag">Gjengens egne spill, highscore og NLM Betting. Én bruker gjelder overalt.</p></div>
+    <div id="konto"></div>
   </div>
-  <h2>Topplister</h2>
-  <p class="note" id="status"></p>
+  <div class="host wrap"><div class="bub"><b id="hei">Velkommen, sier Linkus</b><p>Etter mange år på Superblink er jeg pensjonist. Pensjonen spleiser jeg på med NLM Betting, så jeg setter pris på hver innsats.</p><a href="betting/">Til NLM Betting</a></div><img src="nlm/linkus.webp" width="300" height="524" alt="Linkus, en blå dinosaur med solbriller og antenner"></div>
+</header>
+<main>
+<section class="band"><div class="wrap">
+  <div class="head"><h2>Spillene</h2><p>Fire plakater, fire spill. Trykk for å spille.</p></div>
+  <div class="series" id="ser"></div>
+</div></section>
+<section class="band tbl"><div class="wrap">
+  <div class="head"><h2>Topplister</h2><p>Beste resultat per person.</p></div>
   <div class="tops" id="tops"></div>
-  <p class="note"><a href="scoreboard/">Se alle highscore-lister</a></p>
-</div></main>
+  <p class="note" id="status"></p>
+  <a class="more" href="scoreboard/">Se alle highscore-lister</a>
+</div></section>
+</main>
+<footer class="band"><div class="wrap"><span>NLM · bare fiktive poeng</span><a href="scoreboard/">Alle highscore-lister</a></div></footer>
 <script src="nlm/config.js"></script>
 <script src="nlm/nlm.js"></script>
 <script>
 {
+const G=[
+ {n:'NLM Betting',h:'betting/',c:'#1d7a4c',p:'Tipp på hva som skjer i gjengen.',t:'Prediksjonsmarked',s:'<rect width="300" height="340" fill="#e9f1e6"/><path d="M0 250 60 190 120 220 180 140 240 170 300 90V340H0Z" fill="#1d7a4c"/><path d="M0 290 80 260 160 280 300 240V340H0Z" fill="#14573a"/><circle cx="230" cy="80" r="34" fill="#f2823a"/><rect x="30" y="40" width="110" height="52" rx="4" fill="#fff"/><text x="85" y="76" text-anchor="middle" font-size="30" font-weight="900" fill="#1d7a4c" font-family="Big Shoulders Display">JA 72</text>'},
+ {n:'Sambanditt IV',h:'spill/sambanditt/',c:'#5b2d86',p:'Samlingen med mange minispill.',t:'Mange minispill',s:'<rect width="300" height="340" fill="#f3d9b8"/><circle cx="210" cy="110" r="50" fill="#f2823a"/><path d="M0 230 70 150 130 210 200 130 300 220V340H0Z" fill="#8a5bb5"/><path d="M0 280 90 230 170 270 240 230 300 260V340H0Z" fill="#5b2d86"/><path d="M120 280v-46l20-16 20 16v46Z" fill="#fff"/><path d="M136 218v-20h8v20Z" fill="#fff"/><text x="30" y="80" font-size="70" font-weight="900" fill="#5b2d86" font-family="Big Shoulders Display">IV</text>'},
+ {n:'Sjøørret',h:'spill/sjoorret/',c:'#16606a',p:'Svøm opp Moldelva som sjøørret.',t:'Moldelva',s:'<rect width="300" height="340" fill="#cfe6e4"/><path d="M0 130Q75 110 150 130T300 130V340H0Z" fill="#3e8f96"/><path d="M0 220Q75 200 150 220T300 220V340H0Z" fill="#16606a"/><g transform="translate(150 190) rotate(-8)"><path d="M-90 0Q-30-38 60-10Q82 0 60 10Q-30 38-90 0Z" fill="#e9eeea"/><path d="M-90 0-122-24-116 0-122 24Z" fill="#a8b8b2"/><circle cx="44" cy="-4" r="5" fill="#16606a"/><g fill="#33433f"><circle cx="-30" cy="-9" r="4"/><circle cx="-10" cy="-15" r="4"/><circle cx="8" cy="-6" r="4"/><circle cx="-50" cy="-3" r="4"/></g></g>'},
+ {n:'Fjordkamp',h:'spill/fjordkamp/',c:'#a83a26',p:'Slåsskamp for én eller to.',t:'1–2 spillere',s:'<rect width="300" height="340" fill="#fde2c4"/><path d="M0 170 80 80 150 160 220 90 300 170V340H0Z" fill="#c75a3c"/><path d="M0 250Q75 235 150 250T300 250V340H0Z" fill="#2a6d98"/><g fill="#0e2236"><circle cx="110" cy="190" r="12"/><rect x="100" y="204" width="20" height="40" rx="6"/><circle cx="190" cy="190" r="12"/><rect x="180" y="204" width="20" height="40" rx="6"/></g><path d="M122 214h20M178 214h-20" stroke="#0e2236" stroke-width="7" stroke-linecap="round"/>'}];
+const NAMES={'sambanditt-kallet':'Kallet (3D)','sambanditt-luther':'Martin Luther (3D)','sambanditt-kjoreturen':'Aage: Kjøreturen','sambanditt-bedehuset':'Aage: Bedehuset','sambanditt-konserten':'Aage: Konserten','sambanditt-djevelen':'Aage: Djevelen i trekkspillet','sambanditt-aage-totalt':'Aage Samulesen totalt','sambanditt-ploying':'Hauge: Pløyingen (2D)','sambanditt-land-og-strand':'Hauge: Land og strand','sambanditt-industri-og-lensmenn':'Hauge: Industri og lensmenn','sambanditt-hauge-totalt':'Hans Nielsen Hauge totalt','sjoorret-fitness':'Sjøørret: fitness (avkom)','sjoorret':'Sjøørret – Moldelva','fjordkamp':'Fjordkamp'};
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const NAMES={'sambanditt-kallet':'Kallet (3D)','sambanditt-luther':'Martin Luther (3D)','sambanditt-kjoreturen':'Aage: Kjøreturen','sambanditt-bedehuset':'Aage: Bedehuset','sambanditt-konserten':'Aage: Konserten','sambanditt-djevelen':'Aage: Djevelen i trekkspillet','sambanditt-aage-totalt':'Aage Samulesen totalt','sambanditt-ploying':'Hauge: Pløyingen (2D)','sambanditt-land-og-strand':'Hauge: Land og strand','sambanditt-industri-og-lensmenn':'Hauge: Industri og lensmenn','sambanditt-hauge-totalt':'Hans Nielsen Hauge totalt','sjoorret-fitness':'Sjøørret: fitness (avkom)'};
+document.getElementById('ser').innerHTML=G.map(g=>`<a class="pl" href="${g.h}" style="--c:${g.c}"><svg viewBox="0 0 300 340" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${g.s}</svg><div><small>${g.t}</small><h3>${g.n}</h3><p>${g.p}</p></div></a>`).join('');
 let rows=[];
-function render(){const me=NLM.user(),by={};for(const r of rows)(by[r.game]=by[r.game]||[]).push(r);
-  const g=Object.keys(by).sort();
-  document.getElementById('tops').innerHTML=g.length?g.map(k=>`<section class="card"><h3>${esc(NAMES[k]||k)}</h3><ol>${by[k].slice(0,5).map((r,i)=>`<li${me&&r.player_id===me.id?' style="font-weight:700"':''}><span class="rk">${i+1}</span><span>${esc(r.username)}</span><span class="num">${(+r.score).toLocaleString('no-NO')}</span></li>`).join('')}</ol></section>`).join('')
-   :'<p class="note">Ingen resultater ennå. Logg inn og spill, så havner du her.</p>'}
+function render(){
+  const me=NLM.user(),by={};
+  document.getElementById('hei').textContent=me?`Hei igjen, ${me.username}!`:'Velkommen, sier Linkus';
+  for(const r of rows)(by[r.game]=by[r.game]||[]).push(r);
+  const g=Object.keys(by).sort((a,b)=>(NAMES[a]||a).localeCompare(NAMES[b]||b,'no'));
+  document.getElementById('tops').innerHTML=g.length?g.map(k=>`<section class="card"><h3>${esc(NAMES[k]||k)}</h3><ol>${by[k].slice(0,5).map((r,i)=>`<li${me&&r.player_id===me.id?' class="me"':''}><span class="r">${i+1}</span><span>${esc(r.username)}</span><span class="num">${(+r.score).toLocaleString('no-NO')}</span></li>`).join('')}</ol></section>`).join('')
+   :'<p class="empty">Ingen resultater ennå. Logg inn og spill, så havner du her.</p>';
+}
 NLM.loginBox(document.getElementById('konto'),{onChange:render});
 NLM.select('highscores','select=game,player_id,username,score&order=score.desc').then(r=>{rows=r;render()}).catch(e=>{document.getElementById('status').textContent=e.message;render()});
 }

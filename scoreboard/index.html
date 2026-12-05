@@ -5,17 +5,17 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>NLM Highscore</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Work+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: felles trofévegg for alle NLM-spillene.
    IDEA: en resultattavle i hallen, ett felt per spill.
    PICTURE: kort per spill med topp 10, din plassering markert.
    COLOUR and TYPE: samme blekk/gult som NLM Betting; Barlow Condensed 800 + Barlow.
    LAYOUT: toppstripe med innlogging, så rutenett av spillkort. */
-:root{color-scheme:light dark;--bg:light-dark(#f5f5f0,#0c0f14);--card:light-dark(#fff,#151a22);--ink:light-dark(#11151c,#eef1f5);--mut:light-dark(#5f6672,#97a0ad);--line:light-dark(#e2e3dd,#262d38);--y:#ffcc1f}
+:root{color-scheme:light dark;--bg:light-dark(#f3f6f8,#0a1a2a);--card:light-dark(#fff,#10263a);--ink:light-dark(#0e2236,#eef4f9);--mut:light-dark(#4c5d6e,#9fb2c4);--line:light-dark(#dfe6ec,#1f3549);--y:#f2823a}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif}
-h1,h2,.num{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:800;line-height:1.05;margin:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Work Sans",system-ui,sans-serif}
+h1,h2,.num{font-family:"Big Shoulders Display",Impact,sans-serif;font-weight:800;line-height:1.05;margin:0}
 header{background:#11151c;color:#f5f5f0;padding:14px max(4vw,16px)}
 .hd,.wrap{max-width:1240px;margin:0 auto}.hd{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
 h1{font-size:34px}h1 span{color:var(--y)}
@@ -38,6 +38,12 @@ li.me{background:light-dark(#fff6cf,#3a3210);margin:0 -8px;padding-inline:8px;bo
 
 /* Mobil: innloggingsfeltene fyller bredden, 16px hindrer zoom på iPhone */
 @media(max-width:600px){.nlm-box input{flex:1 1 130px;font-size:16px;min-height:44px}.nlm-box button{min-height:44px}}
+/* Fjordplakat: blå topp med fjellrygg, samme stil som forsiden */
+header{background:#0e3a5b url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 40' preserveAspectRatio='none'%3E%3Cpath d='M0 40V28L120 8l90 18 120-22 110 26 130-24 120 20 140-26 120 24 130-18 120 20 140-24 100 16V40Z' fill='%23f2823a' opacity='.9'/%3E%3C/svg%3E") bottom/100% 14px no-repeat;color:#fff;padding-bottom:26px}
+header h1{font-weight:900;letter-spacing:.005em}
+:focus-visible{outline-color:#f2823a}
+.nlm-box input{border:1px solid #b9c6d1;background:#fff;color:#0e2236;border-radius:4px}
+.nlm-box button{border-radius:4px}
 </style>
 </head>
 <body>
