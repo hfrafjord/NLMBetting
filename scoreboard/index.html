@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NLM Highscore</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: felles trofévegg for alle NLM-spillene.
+   IDEA: en resultattavle i hallen, ett felt per spill.
+   PICTURE: kort per spill med topp 10, din plassering markert.
+   COLOUR and TYPE: samme blekk/gult som NLM Betting; Barlow Condensed 800 + Barlow.
+   LAYOUT: toppstripe med innlogging, så rutenett av spillkort. */
+:root{color-scheme:light dark;--bg:light-dark(#f5f5f0,#0c0f14);--card:light-dark(#fff,#151a22);--ink:light-dark(#11151c,#eef1f5);--mut:light-dark(#5f6672,#97a0ad);--line:light-dark(#e2e3dd,#262d38);--y:#ffcc1f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif}
+h1,h2,.num{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:800;line-height:1.05;margin:0}
+header{background:#11151c;color:#f5f5f0;padding:14px max(4vw,16px)}
+.hd,.wrap{max-width:1240px;margin:0 auto}.hd{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
+h1{font-size:34px}h1 span{color:var(--y)}
+main{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+h2{font-size:26px;margin-bottom:8px}
+.lead{color:var(--mut);margin:0 0 20px}
+a{color:inherit}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+ol{margin:0;padding:0;list-style:none}
+li{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:8px;padding:7px 0;border-bottom:1px solid var(--line)}li:last-child{border:0}
+li .rk{color:var(--mut);font-weight:700}li .num{font-size:20px;white-space:nowrap}
+li.me{background:light-dark(#fff6cf,#3a3210);margin:0 -8px;padding-inline:8px;border-radius:6px}
+.empty{padding:28px;text-align:center;color:var(--mut);border:2px dashed var(--line);border-radius:12px}
+.nlm-box{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:15px}
+.nlm-box input{width:130px;min-height:38px;border:0;border-radius:8px;padding:6px 10px;font:inherit}
+.nlm-box button{min-height:38px;border:0;border-radius:8px;background:var(--y);color:#11151c;font:inherit;font-weight:700;padding:4px 12px;cursor:pointer}
+.nlm-box .nlm-sw,.nlm-box .nlm-out{background:transparent;color:inherit;border:1px solid #ffffff55}
+.nlm-err{flex-basis:100%;color:#ffb4a8;font-size:14px}
+</style>
+</head>
+<body>
+<header><div class="hd"><h1>NLM <span>Highscore</span></h1><div id="konto"></div></div></header>
+<main><div class="wrap">
+  <p class="lead">Beste resultat per person i hvert spill. Samme bruker gjelder i alle NLM-spillene. <a href="../betting/">Til NLM Betting</a></p>
+  <p id="status" class="lead"></p>
+  <div id="games" class="grid"></div>
+</div></main>
+<script src="../nlm/config.js"></script>
+<script src="../nlm/nlm.js"></script>
+<script>
+{
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let rows=[];
+const fmt=n=>(+n).toLocaleString('no-NO',{maximumFractionDigits:2});
+function render(){
+  const me=NLM.user(),by={};
+  for(const r of rows)(by[r.game]=by[r.game]||[]).push(r);
+  const games=Object.keys(by).sort();
+  document.getElementById('games').innerHTML=games.length?games.map(g=>`<section class="card"><h2>${esc(g)}</h2><ol>${by[g].slice(0,10).map((r,i)=>`<li class="${me&&r.player_id===me.id?'me':''}"><span class="rk">${i+1}</span><span>${esc(r.username)}</span><span class="num">${fmt(r.score)}</span></li>`).join('')}</ol></section>`).join('')
+    :'<div class="empty">Ingen resultater ennå. Når spillene sender inn poeng, dukker de opp her.</div>';
+}
+async function load(){try{rows=await NLM.select('highscores','select=game,player_id,username,score&order=score.desc');document.getElementById('status').textContent=''}catch(e){document.getElementById('status').textContent=e.message}render()}
+NLM.loginBox(document.getElementById('konto'),{onChange:render});
+load();setInterval(()=>{if(!document.hidden)load()},15000);
+}
+</script>
+</body>
+</html>

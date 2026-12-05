@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NLM Betting</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: NLM-gjengens egen spådomsbørs: rask, leken, men ryddig som en ekte handelsside. Bare poeng.
+   IDEA: en børstavle der hvert spørsmål har en pris som er gjengens samlede tro på at det skjer.
+   PICTURE: rutenett av markedskort med stor sannsynlighet og Ja/Nei-priser; markedssiden har kurve og kjøpspanel.
+   COLOUR and TYPE: hvitt/blekk, Ja grønn, Nei korall, gult som aksent for poeng; Barlow Condensed 800 + Barlow.
+   LAYOUT: toppstripe med saldo, faner, kort i rutenett; marked = kurve venstre, handel høyre, stablet under 860px. */
+:root{color-scheme:light dark;--bg:light-dark(#f5f5f0,#0c0f14);--card:light-dark(#fff,#151a22);--ink:light-dark(#11151c,#eef1f5);--mut:light-dark(#5f6672,#97a0ad);--line:light-dark(#e2e3dd,#262d38);--yes:#14a35a;--no:#e0503f;--y:#ffcc1f;--yesbg:light-dark(#e4f6ec,#123222);--nobg:light-dark(#fce8e5,#3a1915)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:800;line-height:1.05;margin:0}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--ink);color:var(--bg);padding:14px max(4vw,16px)}
+.hd{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
+.logo{display:flex;gap:10px;align-items:center}.logo h1{font-size:34px}
+.logo svg{width:34px;height:34px;flex:none}
+.me{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+.me select{width:auto;max-width:200px;background:var(--bg);color:var(--ink);border:0}
+.pill{display:grid;line-height:1.1;text-align:right}.pill small{font-size:13px;opacity:.75}.pill b{font-family:"Barlow Condensed";font-size:26px;color:var(--y)}
+nav{display:flex;gap:4px;overflow-x:auto;padding:0 max(4vw,16px);background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:3}
+nav a{flex:none;padding:13px 12px 11px;color:var(--mut);text-decoration:none;font-weight:600;border-bottom:3px solid transparent}
+nav a[aria-current]{color:var(--ink);border-color:var(--ink)}
+main{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+select,input,textarea,button{font:inherit;font-size:16px;min-height:44px;border-radius:8px}
+select,input,textarea{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 10px;width:100%}
+button{border:0;background:var(--ink);color:var(--bg);font-weight:700;padding:8px 16px;cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button.sm{min-height:36px;padding:4px 10px;font-size:14px}
+button.red{color:var(--no)}
+button:disabled{opacity:.4;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+h2{font-size:clamp(30px,4.5vw,44px);margin-bottom:6px}
+h3{font-size:22px;margin-bottom:8px}
+.lead{color:var(--mut);margin:0 0 20px;max-width:64ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;display:grid;gap:12px;align-content:start}
+a.mk{color:inherit;text-decoration:none;grid-template-rows:auto 1fr auto}
+a.mk:hover{border-color:var(--mut)}
+.mkt{display:flex;justify-content:space-between;gap:12px;align-items:start}
+.mkt b{font-weight:700;font-size:17px;line-height:1.3}
+.gauge{flex:none;width:66px;text-align:center;font-size:13px;color:var(--mut)}
+.gauge .num{font-size:28px;color:var(--ink);display:block}
+.yn{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.yb{background:var(--yesbg);color:var(--yes)}.nb{background:var(--nobg);color:var(--no)}
+.yb.on{background:var(--yes);color:#fff}.nb.on{background:var(--no);color:#fff}
+span.yb,span.nb{padding:8px;border-radius:8px;text-align:center;font-weight:700}
+.meta{font-size:14px;color:var(--mut);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--line)}
+.tag.Y{background:var(--yes);color:#fff}.tag.N{background:var(--no);color:#fff}
+.mv{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:20px;align-items:start}
+.big{display:flex;gap:16px;align-items:baseline;flex-wrap:wrap}.big .num{font-size:clamp(44px,7vw,64px)}
+.fig{position:relative;height:260px;margin-top:8px}.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.tabs2{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--line)}
+.tabs2 button{background:none;color:var(--mut);border-radius:0;border-bottom:3px solid transparent}
+.tabs2 button.on{color:var(--ink);border-color:var(--ink)}
+.sum{display:grid;gap:4px;font-size:15px}.sum div{display:flex;justify-content:space-between;gap:8px}.sum b{white-space:nowrap}
+.sum .win{color:var(--yes);font-size:18px}
+.list{list-style:none;margin:0;padding:0;display:grid}
+.list li{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding:8px 0;font-size:15px}
+.list li:last-child{border:0}
+.list .r{text-align:right;white-space:nowrap}
+.pos{color:var(--yes);font-weight:700}.neg{color:var(--no);font-weight:700}
+.board{display:grid;gap:8px}
+.row{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.row .rk{font-family:"Barlow Condensed";font-weight:800;font-size:24px;color:var(--mut)}
+.row .num{font-size:28px;text-align:right;white-space:nowrap}
+.sub{font-size:14px;color:var(--mut)}
+form.st,.st{display:grid;gap:10px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+label.f{display:grid;gap:4px;font-size:14px;color:var(--mut)}
+.inl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{background:var(--card);color:var(--ink);border:1px solid var(--line);min-height:36px;font-weight:600;font-size:14px}
+.chips button.on{background:var(--ink);color:var(--bg)}
+.empty{padding:28px;text-align:center;color:var(--mut);border:2px dashed var(--line);border-radius:12px}
+.note{font-size:14px;color:var(--mut);margin:0}
+#status:empty{display:none}#status{margin:0 0 14px;padding:10px 14px;border-radius:8px;background:var(--line)}
+#toast{position:fixed;left:50%;bottom:20px;translate:-50% 0;background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:10px;opacity:0;transition:opacity .3s;pointer-events:none;max-width:90vw;z-index:9}
+#toast.on{opacity:1}
+[hidden]{display:none!important}
+.nlm-box{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:15px}
+.nlm-box input{width:130px;min-height:38px;background:var(--bg);color:var(--ink);border:0}
+.nlm-box button{min-height:38px;background:var(--y);color:#11151c;padding:4px 12px}
+.nlm-box .nlm-sw,.nlm-box .nlm-out{background:transparent;color:inherit;border:1px solid #ffffff55}
+.nlm-err{flex-basis:100%;color:#ffb4a8;font-size:14px}
+.setup{max-width:70ch}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+@media(max-width:860px){.mv{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.fig{height:200px}.pill b{font-size:22px}.two{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="wrap hd">
+  <div class="logo"><svg viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="8" fill="#ffcc1f"/><path d="M6 24l7-8 5 5 10-11" stroke="#11151c" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><h1>NLM Betting</h1></div>
+  <div class="me"><div id="konto"></div>
+    <div class="pill"><small>Saldo</small><b id="bal">–</b></div><div class="pill"><small>I markeder</small><b id="inv" style="color:inherit">–</b></div></div>
+</div></header>
+<nav aria-label="Faner"><a href="#marked">Markeder</a><a href="#tavle">Poengtavle</a><a href="#poeng">Poeng</a><a href="#jury">Jury</a><a href="#om">Slik virker det</a></nav>
+<main><div class="wrap">
+  <p id="status">Laster…</p>
+  <section data-v="marked"><h2>Hva tror gjengen?</h2><p class="lead">Prisen på Ja er gjengens samlede sannsynlighet. Kjøp Ja hvis du tror den er for lav, Nei hvis den er for høy. En riktig andel betaler 1 poeng. Bare fiktive poeng.</p>
+    <div class="chips" id="filt" style="margin-bottom:14px"><button data-f="open">Åpne</button><button data-f="done">Avgjort</button><button data-f="all">Alle</button></div>
+    <details class="card" id="newm" style="margin-bottom:16px"><summary style="cursor:pointer;font-weight:700;min-height:28px">+ Lag ditt eget marked</summary>      <form class="st" id="mf" style="margin-top:12px"><label class="f">Spørsmål (ja/nei)<input id="mq" required maxlength="120" placeholder="Blir det snø på leiren?"></label>
+        <label class="f">Avgjøres slik (valgfritt)<textarea id="md" rows="2" maxlength="400"></textarea></label>
+        <div class="two"><label class="f">Stenger<input id="mc" type="date" required></label><label class="f">Startsannsynlighet %<input id="mp" type="number" min="1" max="99" value="50" required></label></div>
+        <label class="f">Likviditet (høyere = prisen beveger seg mindre)<input id="mb" type="number" min="10" max="10000" value="100" required></label><button>Opprett marked</button></form><p class="note">Du som lager markedet avgjør det når svaret er klart. Juryen kan også avgjøre det.</p></details>
+    <div id="mlist" class="grid"></div></section>
+  <section data-v="market" hidden id="mview"></section>
+  <section data-v="tavle" hidden><h2>Poengtavle</h2><p class="lead">Total er saldo pluss hva andelene dine er verdt til dagens pris.</p><div id="board" class="board"></div></section>
+  <section data-v="poeng" hidden><h2>Poeng fra juryen</h2><p class="lead">Alle starter med startpoeng. Flere poeng tjenes ved å gjøre noe juryen syns fortjener det. Send inn hva du har gjort, så godkjenner juryen det.</p>
+    <div class="grid">
+      <form class="card st" id="claimf"><h3>Send inn til juryen</h3><div class="chips" id="cpre"></div>
+        <label class="f">Hva har du gjort<input id="cr" required maxlength="80" placeholder="F.eks. Leder på leir"></label>
+        <label class="f">Foreslåtte poeng<input id="cp" type="number" min="1" max="10000" required></label>
+        <button>Send inn</button><p class="note" id="cnote"></p></form>
+      <div class="card"><h3>Venter på juryen</h3><ul class="list" id="pend"></ul></div>
+      <div class="card"><h3>Tildelt</h3><ul class="list" id="awl"></ul></div>
+    </div></section>
+  <section data-v="jury" hidden><h2>Jury</h2><p class="lead" id="jlead"></p>
+    <div class="grid">
+      <div class="card"><h3>Innsendt til godkjenning</h3><ul class="list" id="jclaims"></ul></div>
+      <form class="card st" id="awf"><h3>Gi poeng</h3><label class="f">Til<select id="ap" required></select></label><div class="chips" id="apre"></div>
+        <label class="f">Begrunnelse<input id="ar" required maxlength="80"></label><label class="f">Poeng (minus for å trekke)<input id="an" type="number" min="-10000" max="10000" required></label><button>Gi poeng</button></form>
+      <div class="card"><h3>Avgjør markeder</h3><ul class="list" id="jm"></ul></div>
+      <div class="card"><h3>Spillere</h3><ul class="list" id="jpl"></ul></div>
+      <div class="card"><h3>Glemt passord</h3><form class="st" id="rpf"><label class="f">Spiller<select id="rpp" required></select></label><label class="f">Nytt passord<input id="rpn" required minlength="4"></label><button>Sett nytt passord</button></form></div>
+    </div></section>
+  <section data-v="om" hidden><h2>Slik virker det</h2><div class="card" style="max-width:70ch">
+    <p>Hvert marked er et ja/nei-spørsmål. En Ja-andel betaler 1 poeng hvis svaret blir ja, og 0 ellers. Nei-andeler er motsatt. Prisen på Ja pluss prisen på Nei er alltid 1, så prisen er sannsynligheten gjengen tror på: Ja til 0,70 betyr 70 %.</p>
+    <p>Store handelssider lar kjøpere og selgere møtes i en ordrebok. I en liten vennegjeng er det sjelden noen på andre siden, så her står en automatisk markedsmaker (LMSR) alltid klar til å selge og kjøpe tilbake. Prisen stiger når noen kjøper Ja og faller når noen kjøper Nei. Kjøper du mye på én gang, betaler du litt mer per andel.</p>
+    <p>Alle starter med startpoengene og kan lage egne markeder. Flere poeng får du fra juryen. Når et marked avgjøres av den som lagde det eller av juryen, får alle på riktig side 1 poeng per andel. Annulleres et marked, får alle tilbake det de betalte. Du kan selge andelene dine før markedet avgjøres.</p>
+    <p>Du har samme bruker i alle NLM-spillene. Highscore fra spillene finner du på <a href="../scoreboard/">poengtavla for alle spill</a>.</p><p class="note">Ingen ekte penger, og poengene kan ikke veksles inn i noe.</p></div></section>
+</div></main>
+<div id="toast" role="status"></div>
+<script src="../nlm/config.js"></script>
+<script src="../nlm/nlm.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const START=1000;
+const PRESETS=[{r:'Leder på leir',p:50},{r:'Arrangert noe for gjengen',p:30},{r:'Vunnet konkurranse',p:25},{r:'Hjulpet til',p:10}];
+const S={players:[],awards:[],claims:[],markets:[],trades:[],jury:new Set(),me:'',isJury:false,filt:'open',side:'Y',mode:'buy',amt:'',ready:0,view:'marked',mid:null};
+const num=v=>+String(v).replace(',','.').trim();
+const f1=n=>(Math.round(n*10)/10).toLocaleString('no-NO',{maximumFractionDigits:1});
+const f2=n=>n.toLocaleString('no-NO',{minimumFractionDigits:2,maximumFractionDigits:2});
+const pct=p=>Math.round(p*100)+' %';
+const pad=n=>String(n).padStart(2,'0');
+const dstr=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const fd=s=>{if(!s)return'';const d=new Date(s+'T12:00');return isNaN(d)?esc(s):d.toLocaleDateString('no-NO',{day:'numeric',month:'short',year:'numeric'})};
+let tt;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),3000)};
+$('#mc').value=dstr(new Date(Date.now()+7*864e5));
+/* LMSR, samme som i databasen */
+const lse=(a,b)=>{const m=Math.max(a,b);return m+Math.log(Math.exp(a-m)+Math.exp(b-m))};
+const C=(y,n,b)=>b*lse(y/b,n/b);
+const pY=(y,n,b)=>1/(1+Math.exp((n-y)/b));
+const qs=m=>({y:m.qy,n:m.qn,b:m.b});
+function buyQuote(m,side,x){const{y,n,b}=qs(m),A=(C(y,n,b)+x)/b,own=side==='Y'?y:n,oth=side==='Y'?n:y;return b*(A+Math.log1p(-Math.exp(oth/b-A)))-own}
+function sellQuote(m,side,s){const{y,n,b}=qs(m);return side==='Y'?C(y,n,b)-C(y-s,n,b):C(y,n,b)-C(y,n-s,b)}
+const price=m=>pY(m.qy,m.qn,m.b);
+/* regnskap, samme regel som databasen */
+function stats(){
+  const st=new Map(S.players.map(p=>[p.id,{p,cash:START,aw:0,val:0,pos:{}}]));
+  for(const a of S.awards){const s=st.get(a.playerId);if(s){s.cash+=a.points;s.aw+=a.points}}
+  const mm=new Map(S.markets.map(m=>[m.id,m]));
+  for(const t of S.trades){const s=st.get(t.playerId),m=mm.get(t.marketId);if(!s||!m)continue;
+    s.cash-=t.cost;const k=t.marketId;s.pos[k]=s.pos[k]||{Y:0,N:0,cost:0};s.pos[k][t.side]+=t.shares;s.pos[k].cost+=t.cost}
+  for(const s of st.values())for(const k in s.pos){const m=mm.get(k),ps=s.pos[k];
+    if(m.status==='resolved')s.cash+=m.outcome==='Y'?ps.Y:ps.N;
+    else if(m.status==='void')s.cash+=ps.cost;
+    else{const p=price(m);s.val+=ps.Y*p+ps.N*(1-p)}}
+  return st}
+const vol=m=>S.trades.reduce((a,t)=>a+(t.marketId===m.id?Math.abs(t.cost):0),0);
+const pn=id=>S.players.find(p=>p.id===id)?.name||'Ukjent';
+/* data */
+async function load(){
+  try{
+    const [pl,ju,mk,tr,aw,cl]=await Promise.all([NLM.select('players','select=id,username&order=username'),NLM.select('jury'),NLM.select('markets','select=*&order=created_at.desc'),
+      NLM.select('trades','select=*&order=created_at'),NLM.select('awards','select=*&order=created_at.desc'),NLM.select('claims','select=*&order=created_at.desc')]);
+    S.players=pl.map(p=>({id:p.id,name:p.username}));S.jury=new Set(ju.map(j=>j.player_id));
+    S.markets=mk.map(m=>({id:m.id,q:m.question,desc:m.description,closes:m.closes,p0:+m.p0,b:+m.b,qy:+m.q_yes,qn:+m.q_no,status:m.status,outcome:m.outcome,creator:m.creator,at:Date.parse(m.created_at)}));
+    S.trades=tr.map(t=>({playerId:t.player_id,marketId:t.market_id,side:t.side,shares:+t.shares,cost:+t.cost,price:+t.price_after,at:Date.parse(t.created_at)}));
+    S.awards=aw.map(a=>({playerId:a.player_id,points:+a.points,reason:a.reason,at:Date.parse(a.created_at)}));
+    S.claims=cl.map(c=>({id:c.id,playerId:c.player_id,points:+c.points,reason:c.reason,at:Date.parse(c.created_at)}));
+    S.ready=1;$('#status').textContent='';
+  }catch(e){$('#status').textContent=e.message}
+  render()}
+let busy=false;
+async function act(name,args,ok){if(busy)return false;if(!NLM.user()){toast('Logg inn øverst først.');return false}
+  busy=true;try{const r=await NLM.rpc(name,args);if(ok)toast(typeof ok==='function'?ok(r):ok);await load();return r||true}catch(e){toast(e.message);return false}finally{busy=false}}
+/* ruting */
+const views=['marked','tavle','poeng','jury','om'];
+function route(){const h=location.hash.slice(1);S.view=h.startsWith('m-')?'market':views.includes(h)?h:'marked';S.mid=h.startsWith('m-')?h.slice(2):null;S.amt='';
+  document.querySelectorAll('[data-v]').forEach(s=>s.hidden=s.dataset.v!==S.view);
+  document.querySelectorAll('nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+(S.view==='market'?'marked':S.view)));
+  render();scrollTo(0,0)}
+addEventListener('hashchange',route);
+
+function card(m){const p=price(m),done=m.status!=='open';
+  return `<a class="card mk" href="#m-${esc(m.id)}"><div class="mkt"><b>${esc(m.q)}</b><span class="gauge"><span class="num">${m.status==='resolved'?(m.outcome==='Y'?'Ja':'Nei'):m.status==='void'?'–':Math.round(p*100)+'%'}</span>${done?(m.status==='void'?'annullert':'avgjort'):'sjanse'}</span></div>
+  ${done?'<span></span>':`<div class="yn"><span class="yb">Ja ${f2(p)}</span><span class="nb">Nei ${f2(1-p)}</span></div>`}
+  <div class="meta"><span>${f1(vol(m))} poeng omsatt</span><span>${done||!m.closes?'':'Stenger '+fd(m.closes)}</span></div></a>`}
+
+function chart(m){const s=$('#chart');if(!s)return;const W=s.clientWidth,H=s.clientHeight;if(!W)return;
+  const ts=S.trades.filter(t=>t.marketId===m.id);const t0=Math.min(m.at||Date.now(),ts[0]?.at||Infinity),end=m.status==='open'?Date.now():(ts.at(-1)?.at||Date.now()),t1=Math.max(end,t0+1);
+  const pts=[[t0,m.p0/100],...ts.map(t=>[t.at,t.price]),[t1,price(m)]];
+  const L=8,R=W-44,T=10,B=H-24,x=t=>L+(t-t0)/(t1-t0)*(R-L),y=p=>B-p*(B-T);
+  const grid=[0,.25,.5,.75,1].map(g=>`<line x1="${L}" x2="${R}" y1="${y(g)}" y2="${y(g)}" stroke="currentColor" opacity=".12"/><text x="${R+6}" y="${y(g)+4}" font-size="12" fill="currentColor" opacity=".6">${g*100}%</text>`).join('');
+  let d='';pts.forEach((p,i)=>{d+=(i?'H'+x(p[0]).toFixed(1)+'V':'M'+x(p[0]).toFixed(1)+' ')+y(p[1]).toFixed(1)});
+  const lp=pts.at(-1);
+  s.innerHTML=grid+`<path d="${d}" fill="none" stroke="var(--yes)" stroke-width="2.5"/><circle cx="${x(lp[0])}" cy="${y(lp[1])}" r="4.5" fill="var(--yes)"/>`+
+   (W>520?`<text x="${L}" y="${H-4}" font-size="12" fill="currentColor" opacity=".6">${new Date(t0).toLocaleDateString('no-NO',{day:'numeric',month:'short'})}</text><text x="${R}" y="${H-4}" font-size="12" text-anchor="end" fill="currentColor" opacity=".6">${m.status==='open'?'nå':'stengt'}</text>`:'')}
+const ro=new ResizeObserver(()=>{const m=S.markets.find(x=>x.id===S.mid);if(m)chart(m)});
+
+function summary(m,me){const a=num(S.amt),ps=me.pos[m.id]||{Y:0,N:0};if(!(a>0))return{html:'',ok:false};
+  if(S.mode==='buy'){const sh=buyQuote(m,S.side,a),ok=a<=me.cash+1e-9;
+    return{ok,html:`<div><span>Snittpris</span><b>${f2(a/sh)}</b></div><div><span>Andeler</span><b>${f1(sh)}</b></div><div class="win"><span>Gevinst hvis ${S.side==='Y'?'Ja':'Nei'}</span><b>${f1(sh)} poeng</b></div>${ok?'':'<div class="neg"><span>Du har ikke nok poeng</span></div>'}`}}
+  const held=ps[S.side],ok=a<=held+1e-9;
+  return{ok,html:ok?`<div class="win"><span>Du får</span><b>${f1(sellQuote(m,S.side,a))} poeng</b></div>`:`<div class="neg"><span>Du har bare ${f1(held)} andeler</span></div>`}}
+function tradePanel(m,me){
+  if(m.status!=='open')return `<div class="card"><h3>${m.status==='void'?'Annullert':'Avgjort: '+(m.outcome==='Y'?'Ja':'Nei')}</h3><p class="note">${m.status==='void'?'Alle har fått tilbake det de betalte.':'Riktige andeler er betalt ut med 1 poeng hver.'}</p></div>`;
+  if(!me)return `<div class="card"><h3>Handle</h3><p class="note">Logg inn eller lag bruker øverst for å handle.</p></div>`;
+  const p=price(m),ps=me.pos[m.id]||{Y:0,N:0},sm=summary(m,me);
+  return `<div class="card"><div class="tabs2"><button type="button" data-mode="buy" class="${S.mode==='buy'?'on':''}">Kjøp</button><button type="button" data-mode="sell" class="${S.mode==='sell'?'on':''}">Selg</button></div>
+   <div class="yn"><button type="button" data-side="Y" class="yb${S.side==='Y'?' on':''}">Ja ${f2(p)}</button><button type="button" data-side="N" class="nb${S.side==='N'?' on':''}">Nei ${f2(1-p)}</button></div>
+   <label class="f">${S.mode==='buy'?'Poeng du vil bruke (du har '+f1(me.cash)+')':'Andeler du vil selge (du har '+f1(ps[S.side])+')'}<input id="amt" type="text" inputmode="decimal" autocomplete="off" value="${esc(S.amt)}"></label>
+   <div class="chips">${(S.mode==='buy'?[10,50,100,250]:[]).map(v=>`<button type="button" data-add="${v}">+${v}</button>`).join('')}<button type="button" data-max>Maks</button></div>
+   <div class="sum" id="sum">${sm.html}</div><button id="go"${sm.ok?'':' disabled'}>${S.mode==='buy'?'Kjøp':'Selg'} ${S.side==='Y'?'Ja':'Nei'}</button></div>`}
+
+function marketView(st,me){const m=S.markets.find(x=>x.id===S.mid),v=$('#mview');
+  if(!m){v.innerHTML=S.ready?'<p class="empty">Fant ikke markedet. <a href="#marked">Tilbake</a></p>':'';return}
+  const p=price(m),ts=S.trades.filter(t=>t.marketId===m.id).reverse();
+  const holders=[...st.values()].filter(s=>s.pos[m.id]&&(s.pos[m.id].Y>.05||s.pos[m.id].N>.05));
+  const canRes=S.isJury||(m.creator&&m.creator===S.me);
+  v.innerHTML=`<p style="margin-top:0"><a href="#marked" style="color:var(--mut)">← Alle markeder</a></p><div class="mv"><div class="card">
+   <h2 style="font-size:clamp(26px,3.6vw,36px)">${esc(m.q)}</h2>${m.creator?`<p class="note">Laget av ${esc(pn(m.creator))}</p>`:''}
+   <div class="big"><span class="num" style="color:${m.status==='open'?'var(--yes)':'inherit'}">${m.status==='resolved'?(m.outcome==='Y'?'Ja':'Nei'):m.status==='void'?'Annullert':pct(p)}</span><span class="sub">${m.status==='open'?'sjanse for Ja'+(m.closes?' · stenger '+fd(m.closes):''):'markedet er stengt'} · ${f1(vol(m))} poeng omsatt</span></div>
+   <div class="fig"><svg id="chart" role="img" aria-label="Sannsynlighet for Ja over tid"></svg></div>
+   ${m.desc?`<div><h3>Avgjøres slik</h3><p style="margin:0;white-space:pre-wrap">${esc(m.desc)}</p></div>`:''}
+   <div class="two"><div><h3>Hvem eier hva</h3><ul class="list">${holders.length?holders.map(s=>`<li><span>${esc(s.p.name)}</span><span class="r">${s.pos[m.id].Y>.05?`<span class="pos">${f1(s.pos[m.id].Y)} Ja</span> `:''}${s.pos[m.id].N>.05?`<span class="neg">${f1(s.pos[m.id].N)} Nei</span>`:''}</span></li>`).join(''):'<li class="note">Ingen ennå</li>'}</ul></div>
+   <div><h3>Aktivitet</h3><ul class="list">${ts.length?ts.slice(0,12).map(t=>`<li><span>${esc(pn(t.playerId))} ${t.shares>0?'kjøpte':'solgte'} <b class="${t.side==='Y'?'pos':'neg'}">${f1(Math.abs(t.shares))} ${t.side==='Y'?'Ja':'Nei'}</b></span><span class="r sub">${f1(Math.abs(t.cost))} p</span></li>`).join(''):'<li class="note">Ingen handler ennå</li>'}</ul></div></div>
+   </div><div class="st"><div id="tp">${tradePanel(m,me)}</div>${canRes?`<div class="card"><h3>Avgjør markedet</h3><p class="note">Trykk to ganger for å bekrefte.</p><div class="chips">${m.status==='open'?`<button class="sm" style="background:var(--yes);color:#fff" data-res="Y" data-m="${esc(m.id)}">Svaret ble Ja</button><button class="sm" style="background:var(--no);color:#fff" data-res="N" data-m="${esc(m.id)}">Svaret ble Nei</button><button class="sm ghost" data-res="V" data-m="${esc(m.id)}">Annuller</button>`:`<button class="sm ghost" data-res="O" data-m="${esc(m.id)}">Gjenåpne</button>`}</div></div>`:''}</div></div>`;
+  ro.disconnect();ro.observe($('#chart'));chart(m)}
+
+function render(){
+  const aid=document.activeElement&&document.activeElement.id;
+  const u=NLM.user();S.me=u?u.id:'';S.isJury=!!(u&&S.jury.has(u.id));
+  const st=stats(),me=st.get(S.me);
+  $('#bal').textContent=me?f1(me.cash):'–';$('#inv').textContent=me?f1(me.val):'–';
+  const ms=S.markets.filter(m=>S.filt==='all'||(S.filt==='open')===(m.status==='open')).sort((a,b)=>vol(b)-vol(a)||b.at-a.at);
+  document.querySelectorAll('#filt button').forEach(b=>{b.classList.toggle('on',b.dataset.f===S.filt);b.setAttribute('aria-pressed',b.dataset.f===S.filt)});
+  $('#mlist').innerHTML=ms.length?ms.map(card).join(''):`<div class="empty">${S.markets.length?'Ingen markeder her.':'Ingen markeder ennå. Lag det første over.'}</div>`;
+  if(S.view==='market')marketView(st,me);
+  const rows=[...st.values()].sort((a,b)=>(b.cash+b.val)-(a.cash+a.val));
+  $('#board').innerHTML=rows.length?rows.map((r,i)=>`<div class="row"><span class="rk">${i+1}</span><div><b>${esc(r.p.name)}</b>${S.jury.has(r.p.id)?' <span class="tag">jury</span>':''}<div class="sub">${f1(r.cash)} saldo · ${f1(r.val)} i andeler · ${f1(r.aw)} fra juryen</div></div><span class="num">${f1(r.cash+r.val)}</span></div>`).join(''):'<div class="empty">Ingen spillere ennå.</div>';
+  const pre=PRESETS.map((x,i)=>`<button type="button" data-pre="${i}">${esc(x.r)} · ${x.p}</button>`).join('');
+  $('#cpre').innerHTML=pre;$('#apre').innerHTML=pre;
+  $('#cnote').textContent=me?`Sendes inn som ${me.p.name}.`:'Logg inn øverst først.';
+  $('#pend').innerHTML=S.claims.length?S.claims.map(c=>`<li><span><b>${esc(pn(c.playerId))}</b> · ${esc(c.reason)}</span><span class="r">${c.points} p${c.playerId===S.me?` <button class="sm ghost red" data-no="${esc(c.id)}">Trekk</button>`:''}</span></li>`).join(''):'<li class="note">Ingenting venter.</li>';
+  $('#awl').innerHTML=S.awards.length?S.awards.slice(0,40).map(a=>`<li><span><b>${esc(pn(a.playerId))}</b> · ${esc(a.reason)}</span><span class="r ${a.points<0?'neg':'pos'}">${a.points>0?'+':''}${a.points}</span></li>`).join(''):'<li class="note">Ingen poeng delt ut ennå.</li>';
+  $('#jlead').textContent=S.isJury?'Her tildeles poeng. Juryen kan også avgjøre alle markeder, velge nye jurymedlemmer og sette nytt passord for den som har glemt sitt.':'Bare juryen kan gjøre endringer her. Den første som lager bruker, blir automatisk jury.';
+  $('#jclaims').innerHTML=S.claims.length?S.claims.map(c=>`<li><span><b>${esc(pn(c.playerId))}</b> · ${esc(c.reason)} · ${c.points} p</span><span class="r"><button class="sm" data-ok="${esc(c.id)}">Godkjenn</button> <button class="sm ghost red" data-no="${esc(c.id)}">Avvis</button></span></li>`).join(''):'<li class="note">Ingenting å godkjenne.</li>';
+  for(const id of ['#ap','#rpp']){const sel=$(id),v=sel.value;sel.innerHTML=S.players.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');if(v)sel.value=v}
+  $('#jm').innerHTML=S.markets.length?[...S.markets].sort((a,b)=>(a.status==='open'?0:1)-(b.status==='open'?0:1)).map(m=>`<li><span>${esc(m.q)}${m.status!=='open'?` <span class="tag ${m.status==='resolved'?(m.outcome==='Y'?'Y':'N'):''}">${m.status==='void'?'Annullert':m.outcome==='Y'?'Ja':'Nei'}</span>`:''}</span><span class="r">${m.status==='open'?`<button class="sm" style="background:var(--yes);color:#fff" data-res="Y" data-m="${esc(m.id)}">Ja</button> <button class="sm" style="background:var(--no);color:#fff" data-res="N" data-m="${esc(m.id)}">Nei</button> <button class="sm ghost" data-res="V" data-m="${esc(m.id)}">Annuller</button>`:`<button class="sm ghost" data-res="O" data-m="${esc(m.id)}">Gjenåpne</button>`} <button class="sm ghost red" data-delm="${esc(m.id)}">Slett</button></span></li>`).join(''):'<li class="note">Ingen markeder.</li>';
+  $('#jpl').innerHTML=S.players.length?S.players.map(p=>`<li><span>${esc(p.name)}${S.jury.has(p.id)?' <span class="tag">jury</span>':''}</span><button class="sm ghost" data-jury="${esc(p.id)}" data-on="${S.jury.has(p.id)?'0':'1'}">${S.jury.has(p.id)?'Fjern fra jury':'Gjør til jury'}</button></li>`).join(''):'<li class="note">Ingen spillere.</li>';
+  if(aid&&document.activeElement!==document.getElementById(aid)){const el=document.getElementById(aid);if(el){el.focus();if(el.type==='text')try{el.setSelectionRange(9e9,9e9)}catch(_){}}}
+}
+
+$('#filt').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b){S.filt=b.dataset.f;render()}});
+let armed=null;
+const confirm2=b=>{if(armed!==b){armed=b;b.textContent='Sikker?';return false}armed=null;return true};
+function resClick(e){const b=e.target.closest('[data-res]');if(!b)return false;if(!confirm2(b))return true;const r=b.dataset.res;
+  act('nlm_resolve_market',{p_market:b.dataset.m,p_outcome:r},r==='O'?'Gjenåpnet':r==='V'?'Annullert, innsatsene er gitt tilbake':'Avgjort, gevinstene er betalt ut');return true}
+$('#jm').addEventListener('click',e=>{if(resClick(e))return;const b=e.target.closest('[data-delm]');if(b&&confirm2(b))act('nlm_delete_market',{p_market:b.dataset.delm},'Markedet er slettet')});
+$('#mview').addEventListener('click',e=>{if(resClick(e))return;const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.mode){S.mode=b.dataset.mode;S.amt='';render()}
+  else if(b.dataset.side){S.side=b.dataset.side;render()}
+  else if(b.dataset.add){S.amt=String((num(S.amt)||0)+ +b.dataset.add);render()}
+  else if(b.hasAttribute('data-max')){const me=stats().get(S.me);if(me){S.amt=String(Math.floor((S.mode==='buy'?me.cash:(me.pos[S.mid]||{Y:0,N:0})[S.side])*10)/10).replace('.',',');render()}}
+  else if(b.id==='go')trade()});
+$('#mview').addEventListener('input',e=>{if(e.target.id!=='amt')return;S.amt=e.target.value;const m=S.markets.find(x=>x.id===S.mid),me=stats().get(S.me);if(!m||!me)return;
+  const sm=summary(m,me);$('#sum').innerHTML=sm.html;$('#go').disabled=!sm.ok});
+$('#mview').addEventListener('keydown',e=>{if(e.target.id==='amt'&&e.key==='Enter'&&!$('#go').disabled)trade()});
+async function trade(){const m=S.markets.find(x=>x.id===S.mid),a=num(S.amt);if(!m||!(a>0))return;const side=S.side;
+  const r=S.mode==='buy'?await act('nlm_buy',{p_market:m.id,p_side:side,p_amount:a},r=>`Kjøpte ${f1(r.shares)} ${side==='Y'?'Ja':'Nei'} for ${f1(a)} poeng`)
+    :await act('nlm_sell',{p_market:m.id,p_side:side,p_shares:a},r=>`Solgte ${f1(a)} andeler for ${f1(r.value)} poeng`);
+  if(r){S.amt='';render()}}
+function preClick(e,r,n){const b=e.target.closest('[data-pre]');if(!b)return;const x=PRESETS[+b.dataset.pre];if(x){$(r).value=x.r;$(n).value=x.p}}
+$('#cpre').addEventListener('click',e=>preClick(e,'#cr','#cp'));$('#apre').addEventListener('click',e=>preClick(e,'#ar','#an'));
+$('#claimf').addEventListener('submit',async e=>{e.preventDefault();
+  if(await act('nlm_submit_claim',{p_reason:$('#cr').value.trim(),p_points:Math.floor(+$('#cp').value)},'Sendt til juryen')){$('#cr').value='';$('#cp').value=''}});
+$('#pend').addEventListener('click',e=>{const no=e.target.closest('[data-no]');if(no)act('nlm_decide_claim',{p_claim:+no.dataset.no,p_approve:false},'Trukket tilbake')});
+$('#awf').addEventListener('submit',async e=>{e.preventDefault();const points=Math.floor(+$('#an').value),pid=$('#ap').value;if(!points||!pid)return;
+  if(await act('nlm_give_award',{p_player:pid,p_points:points,p_reason:$('#ar').value.trim()},`${points} poeng til ${pn(pid)}`)){$('#ar').value='';$('#an').value=''}});
+$('#jclaims').addEventListener('click',e=>{const ok=e.target.closest('[data-ok]'),no=e.target.closest('[data-no]');
+  if(ok)act('nlm_decide_claim',{p_claim:+ok.dataset.ok,p_approve:true},'Godkjent');
+  if(no)act('nlm_decide_claim',{p_claim:+no.dataset.no,p_approve:false},'Avvist')});
+$('#mf').addEventListener('submit',async e=>{e.preventDefault();
+  if(await act('nlm_create_market',{p_question:$('#mq').value.trim(),p_description:$('#md').value.trim(),p_closes:$('#mc').value||null,p_p0:+$('#mp').value,p_b:+$('#mb').value},'Markedet er opprettet')){$('#mq').value='';$('#md').value='';$('#newm').open=false}});
+$('#jpl').addEventListener('click',e=>{const b=e.target.closest('[data-jury]');if(b&&confirm2(b))act('nlm_set_jury',{p_player:b.dataset.jury,p_on:b.dataset.on==='1'},'Juryen er oppdatert')});
+$('#rpf').addEventListener('submit',async e=>{e.preventDefault();const pid=$('#rpp').value;
+  if(await act('nlm_reset_password',{p_player:pid,p_new:$('#rpn').value},`Nytt passord satt for ${pn(pid)}`))$('#rpn').value=''});
+
+NLM.loginBox($('#konto'),{onChange:()=>render()});
+route();load();
+setInterval(()=>{if(!document.hidden&&!busy&&document.activeElement?.id!=='amt')load()},8000);
+}
+</script>
+</body>
+</html>

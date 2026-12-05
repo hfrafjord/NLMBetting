@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NLM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: gjengens egen spillhall: lun, rask og litt skrytete.
+   IDEA: en arkadevegg med en plakat per spill og en resultattavle ved inngangen.
+   PICTURE: store spillplakater i egne farger, hver med sitt eget motiv tegnet i SVG.
+   COLOUR and TYPE: blekk og gult som NLM Betting, hver plakat i spillets farge; Barlow Condensed 800 + Barlow.
+   LAYOUT: toppstripe med innlogging, plakatvegg, så topplister. */
+:root{color-scheme:light dark;--bg:light-dark(#f5f5f0,#0c0f14);--card:light-dark(#fff,#151a22);--ink:light-dark(#11151c,#eef1f5);--mut:light-dark(#5f6672,#97a0ad);--line:light-dark(#e2e3dd,#262d38);--y:#ffcc1f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:800;line-height:1.05;margin:0}
+header{background:#11151c;color:#f5f5f0;padding:clamp(20px,4vw,44px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.hd{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:end;justify-content:space-between}
+h1{font-size:clamp(48px,9vw,96px);letter-spacing:-.01em}h1 span{color:var(--y)}
+.tag{margin:8px 0 0;opacity:.8;max-width:44ch}
+main{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+h2{font-size:clamp(28px,4vw,40px);margin:0 0 14px}
+.wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:16px;margin-bottom:40px}
+.poster{display:grid;grid-template-rows:180px auto;border-radius:14px;overflow:hidden;text-decoration:none;color:#fff;background:var(--c);transition:transform .15s}
+.poster:hover,.poster:focus-visible{transform:translateY(-3px)}
+.poster svg{width:100%;height:100%;display:block}
+.poster div{padding:14px 16px 16px;background:#0003}
+.poster h3{font-size:30px}.poster p{margin:4px 0 0;font-size:15px;opacity:.9}
+:focus-visible{outline:3px solid var(--y);outline-offset:3px}
+.tops{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.card h3{font-size:22px;margin-bottom:6px}
+ol{margin:0;padding:0;list-style:none}
+li{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}li:last-child{border:0}
+li .rk{color:var(--mut);font-weight:700}li .num{font-size:19px;white-space:nowrap}
+.note{color:var(--mut);font-size:14px}
+a{color:inherit}
+.nlm-box{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:15px}
+.nlm-box input{width:140px;min-height:40px;border:0;border-radius:8px;padding:6px 10px;font:inherit}
+.nlm-box button{min-height:40px;border:0;border-radius:8px;background:var(--y);color:#11151c;font:inherit;font-weight:700;padding:4px 14px;cursor:pointer}
+.nlm-box .nlm-sw,.nlm-box .nlm-out{background:transparent;color:inherit;border:1px solid #ffffff55}
+.nlm-err{flex-basis:100%;color:#ffb4a8;font-size:14px}
+@media(prefers-reduced-motion:reduce){.poster{transition:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap hd">
+  <div><h1>NLM <span>spill</span></h1><p class="tag">Gjengens spill, highscore og NLM Betting. Én bruker gjelder overalt.</p></div>
+  <div id="konto"></div>
+</div></header>
+<main><div class="wrap">
+  <h2>Spill</h2>
+  <div class="wall">
+    <a class="poster" href="betting/" style="--c:#14a35a"><svg viewBox="0 0 300 180" aria-hidden="true"><rect width="300" height="180" fill="#11151c"/><path d="M20 140 70 110 110 125 160 70 200 85 280 30" stroke="#14a35a" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="280" cy="30" r="10" fill="#ffcc1f"/><rect x="24" y="24" width="86" height="40" rx="8" fill="#14a35a"/><text x="67" y="51" fill="#fff" font-size="20" font-weight="800" text-anchor="middle" font-family="Barlow Condensed,sans-serif">JA 72</text></svg><div><h3>NLM Betting</h3><p>Tipp på hva som skjer i gjengen, med poeng fra juryen.</p></div></a>
+    <a class="poster" href="spill/sambanditt/" style="--c:#6b3fa0"><svg viewBox="0 0 300 180" aria-hidden="true"><rect width="300" height="180" fill="#2a1747"/><circle cx="230" cy="50" r="26" fill="#ffcc1f" opacity=".9"/><path d="M0 150 60 95 110 130 170 75 240 125 300 90V180H0Z" fill="#4b2b78"/><path d="M0 165 80 130 150 158 220 128 300 150V180H0Z" fill="#6b3fa0"/><text x="24" y="54" fill="#fff" font-size="34" font-weight="800" font-family="Barlow Condensed,sans-serif">IV</text></svg><div><h3>Sambanditt IV</h3><p>Samlingen med flere minispill.</p></div></a>
+    <a class="poster" href="spill/kallet-3d/" style="--c:#8a5a2b"><svg viewBox="0 0 300 180" aria-hidden="true"><rect width="300" height="180" fill="#f2d9a8"/><path d="M0 110H300V180H0Z" fill="#8a5a2b"/><g stroke="#6b4420" stroke-width="4">
+      <path d="M0 125H300M0 142H300M0 160H300"/></g><circle cx="240" cy="50" r="22" fill="#fff6d6"/><path d="M90 108l30-30 14 6-24 30z" fill="#3a2a1a"/><path d="M60 110h70" stroke="#3a2a1a" stroke-width="6" stroke-linecap="round"/></svg><div><h3>Kallet 3D</h3><p>Pløy jordet før kallet tar deg.</p></div></a>
+    <a class="poster" href="spill/fjordkamp/" style="--c:#1f5f8b"><svg viewBox="0 0 300 180" aria-hidden="true"><rect width="300" height="180" fill="#0f2f48"/><path d="M0 70 70 20 130 80 190 30 300 90V180H0Z" fill="#1f5f8b"/><path d="M0 130Q75 115 150 130T300 130V180H0Z" fill="#4fa3d1"/><circle cx="105" cy="112" r="14" fill="#ffcc1f"/><circle cx="195" cy="112" r="14" fill="#e0503f"/><path d="M135 105l30 0" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg><div><h3>Fjordkamp</h3><p>Slåsskamp for én eller to spillere.</p></div></a>
+  </div>
+  <h2>Topplister</h2>
+  <p class="note" id="status"></p>
+  <div class="tops" id="tops"></div>
+  <p class="note"><a href="scoreboard/">Se alle highscore-lister</a></p>
+</div></main>
+<script src="nlm/config.js"></script>
+<script src="nlm/nlm.js"></script>
+<script>
+{
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const NAMES={'kallet-3d':'Kallet 3D','sambanditt-kallet':'Sambanditt: Kallet','sambanditt-luther':'Sambanditt: Luther'};
+let rows=[];
+function render(){const me=NLM.user(),by={};for(const r of rows)(by[r.game]=by[r.game]||[]).push(r);
+  const g=Object.keys(by).sort();
+  document.getElementById('tops').innerHTML=g.length?g.map(k=>`<section class="card"><h3>${esc(NAMES[k]||k)}</h3><ol>${by[k].slice(0,5).map((r,i)=>`<li${me&&r.player_id===me.id?' style="font-weight:700"':''}><span class="rk">${i+1}</span><span>${esc(r.username)}</span><span class="num">${(+r.score).toLocaleString('no-NO')}</span></li>`).join('')}</ol></section>`).join('')
+   :'<p class="note">Ingen resultater ennå. Logg inn og spill, så havner du her.</p>'}
+NLM.loginBox(document.getElementById('konto'),{onChange:render});
+NLM.select('highscores','select=game,player_id,username,score&order=score.desc').then(r=>{rows=r;render()}).catch(e=>{document.getElementById('status').textContent=e.message;render()});
+}
+</script>
+</body>
+</html>
