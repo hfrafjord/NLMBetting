@@ -758,7 +758,7 @@ let shakeT=0;
 function moveWorld(){const d=D;d.side.forEach(s=>s.y+=d.speed);d.side=d.side.filter(s=>s.y<H+80);while(d.side.length<14)sideSpawn(-60-Math.random()*200);
 d.obs.forEach(o=>{let v=d.speed;if(o.t==='tractor')v-=2.5;if(o.t==='moose')v-=0.6;o.y+=v;if(o.vx){o.x+=o.vx;if(o.x<LANES[0]-20||o.x>LANES[2]+20)o.vx*=-1;o.lane=Math.round((o.x-405)/75)}});d.obs=d.obs.filter(o=>o.y<H+100&&o.y>-200)}
 function clock(m){const t=18*60+Math.floor(m);return String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')}
-function finishDrive(){const d=D,early=Math.max(0,60-d.min),ok=d.min<60;const gold=d.plates>=5,sc=d.score+(ok?500+Math.round(early*120):150)+(gold?500:0);total.drive=sc;scene='wait';tDrive.classList.remove('on');
+function finishDrive(){const d=D,early=Math.max(0,60-d.min),ok=d.min<60;const gold=d.plates>=5,sc=d.score+(ok?500+Math.round(early*120):150)+(gold?500:0);total.drive=sc;window.__nlm&&window.__nlm('sambanditt-kjoreturen',sc);scene='wait';tDrive.classList.remove('on');
 show(`<h2>${ok?'Rakk møtet!':'Litt for sent …'}</h2><p>${ok?`Aage parkerte utenfor bedehuset klokka ${clock(d.min)}, med ${Math.round(early*10)/10} minutter å gå på.`:`Klokka ble ${clock(d.min)}. Heldigvis ventet forsamlingen med åpningssangen.`}</p><p>Grammofonplater: <b>${d.plates}</b>${gold?' – gullplate, +500!':''}</p><p>Poeng: <b>${sc}</b></p>`,story?[['Inn på bedehuset',introChurch]]:[['Prøv igjen',startDrive],['Meny',menu,'alt']])}
 function drawDrive(){const d=D,off=d.dist%80;
 g.fillStyle='#6e9a3e';g.fillRect(0,0,W,H);g.fillStyle='#679137';for(let y=-80+off;y<H;y+=80)g.fillRect(0,y,W,40);
@@ -831,7 +831,7 @@ C.fb.forEach(f=>f.life--);C.fb=C.fb.filter(f=>f.life>0);C.praise.forEach(p=>{p.l
 if(t>C.end)finishChurch()}
 function finishChurch(){const n=C.notes.length,acc=(C.hits.p+C.hits.g*0.7+C.hits.o*0.35)/n,gr=acc>0.9?'S':acc>0.75?'A':acc>0.55?'B':acc>0.35?'C':'D';
 const T=C.venue==='moma'?{S:'Publikum ropte på ekstranummer i en halvtime. Plateselskapet ringte allerede neste morgen.',A:'Stappfullt foran scenen og allsang langt bak i køen til pølsebua.',B:'Godt trøkk! Noen danset til og med.',C:'Folk klappet – de fleste i takt.',D:'Det kom en og spurte om Aage heller kunne preke.'}:{S:'Salen reiste seg. Noen sier det var den beste kvelden på bedehuset på mange år.',A:'Strålende! Kaffekoppene skalv i takt.',B:'God stemning – tante Olga nynnet med.',C:'Det gikk … Organisten nikket høflig.',D:'Instrumentet hikstet litt. Kanskje det er noe inni det?'};
-const key=C.venue==='moma'?'moma':'church';total[key]=C.score;scene='wait';
+const key=C.venue==='moma'?'moma':'church';total[key]=C.score;window.__nlm&&window.__nlm(key==='moma'?'sambanditt-konserten':'sambanditt-bedehuset',C.score);scene='wait';
 const next=C.venue==='moma'?[['Se sluttresultat',final]]:[['Etter møtet …',introDevil]];
 show(`<h2>Karakter ${gr}</h2><p>${T[gr]}</p><p>${C.inst==='gitar'?'Gitar':'Trekkspill'} · Poeng: <b>${C.score}</b> · Treff ${Math.round(acc*100)} % · Lengste rekke ${C.best}</p>`,story?next:[['Spill igjen',()=>startChurch(C.venue,C.inst)],['Bytt instrument',()=>startChurch(C.venue,C.inst==='gitar'?'trekkspill':'gitar'),'alt'],['Meny',menu,'alt']])}
 function bgChurch(beat){const wg=g.createLinearGradient(0,0,0,H);wg.addColorStop(0,'#7a4e2c');wg.addColorStop(1,'#a8743f');g.fillStyle=wg;g.fillRect(0,0,W,H);
@@ -891,7 +891,7 @@ function devilPress(k){if(!V||V.out)return;let side=null;if(k==='arrowleft'||k==
 if(side!==V.last){V.sq=Math.min(100,V.sq+4.6);V.presses++;if(V.presses%2===0)blip(110+V.sq*2,0.08,'sawtooth',0.05)}V.last=side;
 if(V.sq>=100&&!V.out){V.out=1;blip(80,0.6,'sawtooth',0.12);setTimeout(()=>blip(700,0.4,'triangle',0.08),200)}}
 function stepDevil(){if(V.out){V.out++;if(V.out>150&&!V.done){V.done=true;finishDevil(true)}return}V.time-=1/60;V.sq=Math.max(0,V.sq-0.28);if(V.time<=0&&!V.done){V.done=true;finishDevil(false)}}
-function finishDevil(ok){tDevil.classList.remove('on');const sc=ok?Math.round(500+V.time*150):Math.round(V.sq*3);total.devil=sc;scene='wait';
+function finishDevil(ok){tDevil.classList.remove('on');const sc=ok?Math.round(500+V.time*150):Math.round(V.sq*3);total.devil=sc;window.__nlm&&window.__nlm('sambanditt-djevelen',sc);scene='wait';
 const btn=story?[['Se sluttresultat',final]]:[['Prøv igjen',startDevil],['Meny',menu,'alt']];
 show(ok?`<h2>Ut med deg!</h2><p>«Sånn», sa Aage og pustet ut. «Nå er djevelen presset ut av trekkspillet.»</p><p>Poeng: <b>${sc}</b> · ${Math.round((12-V.time)*10)/10} sekunder</p>`:`<h2>Han satt fast</h2><p>Djevelen klamret seg til belgen. Aage får prøve igjen etter kaffen.</p><p>Poeng: <b>${sc}</b></p>`,btn)}
 function drawDevil(){const v=V||{sq:0,time:12,out:0};
@@ -949,7 +949,7 @@ const st=now()-p.t0;while(p.pi<p.pads.length&&p.pads[p.pi].t<=st){const pd=p.pad
 if(p.call>=100){p.done=1;blip(392,0.6,'sine',0.1);setTimeout(()=>blip(494,0.6,'sine',0.1),250);setTimeout(()=>blip(587,1.2,'sine',0.1),500)}}
 function singHit(){const p=PL;if(!p||p.done)return;const st=now()-p.t0;let best=null,bd=1;p.notes.forEach(n=>{if(n.st)return;const dd=Math.abs(n.t-st);if(dd<bd){bd=dd;best=n}});
 if(best&&bd<0.18){best.st=1;p.sung++;const pts=bd<0.07?200:100;p.score+=pts;p.call=Math.min(100,p.call+1.2);voice(best.m,ac?ac.currentTime:0,Math.max(0.3,best.d*0.95),1);p.fb.push({q:bd<0.07?'Vakkert!':'Fint',c:'#ffd98a',life:40})}else{blip(200,0.08,'square',0.04)}}
-function finishPlow(){HG.plow=Math.max(HG.plow||0,PL.score);scene='wait';tGen.classList.remove('on');show(`<h2>Han ga etter</h2><p>5. april 1796, på jordet på Rolvsøy. Hauge holdt ut i ${Math.round(PL.t)} sekunder før kallet tok ham – slik det ville gjort uansett.</p><p>Vers sunget: <b>${PL.sung}</b> · Poeng: <b>${PL.score}</b></p>`,hStory?[['Ut på vandring',introWalk]]:[['Prøv igjen',startPlow],['Meny',menuHauge,'alt']])}
+function finishPlow(){HG.plow=Math.max(HG.plow||0,PL.score);window.__nlm&&window.__nlm('sambanditt-ploying',PL.score);scene='wait';tGen.classList.remove('on');show(`<h2>Han ga etter</h2><p>5. april 1796, på jordet på Rolvsøy. Hauge holdt ut i ${Math.round(PL.t)} sekunder før kallet tok ham – slik det ville gjort uansett.</p><p>Vers sunget: <b>${PL.sung}</b> · Poeng: <b>${PL.score}</b></p>`,hStory?[['Ut på vandring',introWalk]]:[['Prøv igjen',startPlow],['Meny',menuHauge,'alt']])}
 function drawPlow(){const p=PL||{t:0,y:ROWS[2],trail:[],stones:[],call:0,lx:820,ly:150,R:40,fb:[],notes:[],t0:now()},tt=tick;
 const sky=g.createLinearGradient(0,0,0,130);sky.addColorStop(0,'#8fb8d8');sky.addColorStop(1,'#d8e4e0');g.fillStyle=sky;g.fillRect(0,0,W,130);
 g.fillStyle='#6a8a5a';g.beginPath();g.moveTo(0,130);for(let x=0;x<=W;x+=60)g.lineTo(x,108+Math.sin(x/130)*10);g.lineTo(W,130);g.fill();
@@ -979,7 +979,7 @@ if(--w.spawn<=0){w.obs.push({x:w.x+1000,t:Math.random()<0.4?'bekk':Math.random()
 w.obs.forEach(o=>{const sx=o.x-w.x+260;if(!o.hit&&Math.abs(sx-260)<(o.t==='bekk'?34:22)&&w.y>425){o.hit=1;w.trip=50;w.st=Math.max(0,w.st-10);w.score=Math.max(0,w.score-50);pop(260,320,o.t==='bekk'?'Plask! Mistet masker':'Snublet! Mistet masker','#ff8a6a');blip(140,0.2,'sawtooth',0.08)}});w.obs=w.obs.filter(o=>o.x-w.x>-400);
 const ti=TOWNS.findIndex((t,i)=>w.x>=t[1]&&(i===TOWNS.length-1||w.x<TOWNS[i+1][1]));if(ti>w.town){w.town=ti;w.score+=300;pop(480,200,'Forkynte i '+TOWNS[ti][0]+'!','#fff8d8',34);blip(523,0.2,'triangle')}
 if(w.x>=WGOAL)w.done=1}
-function finishWalk(){HG.walk=WK.score;scene='wait';tGen.classList.remove('on');const n=WK.items.length;show(`<h2>Land og strand</h2><p>Fra Fredrikstad til Tromsø – til fots og med strikketøyet i gang hele veien. Hauge strikket ${n} plagg underveis.</p><p>Poeng: <b>${WK.score}</b></p>`,hStory?[['Bygg landet!',introBuild]]:[['Prøv igjen',startWalk],['Meny',menuHauge,'alt']])}
+function finishWalk(){HG.walk=WK.score;window.__nlm&&window.__nlm('sambanditt-land-og-strand',WK.score);scene='wait';tGen.classList.remove('on');const n=WK.items.length;show(`<h2>Land og strand</h2><p>Fra Fredrikstad til Tromsø – til fots og med strikketøyet i gang hele veien. Hauge strikket ${n} plagg underveis.</p><p>Poeng: <b>${WK.score}</b></p>`,hStory?[['Bygg landet!',introBuild]]:[['Prøv igjen',startWalk],['Meny',menuHauge,'alt']])}
 function drawWalk(){const w=WK||{x:0,y:440,st:0,items:[],obs:[],town:0,score:0,item:0},p=w.x/WGOAL;
 const sky=g.createLinearGradient(0,0,0,300);sky.addColorStop(0,p>0.75?'#2a3a6a':'#7fb0d8');sky.addColorStop(1,p>0.75?'#a8b8d8':'#e8eee8');g.fillStyle=sky;g.fillRect(0,0,W,H);
 if(p>0.75){g.fillStyle='rgba(140,255,190,.25)';g.beginPath();g.moveTo(0,60);g.bezierCurveTo(300,10,600,120,960,40);g.lineTo(960,90);g.bezierCurveTo(600,160,300,60,0,110);g.fill()}
@@ -1008,7 +1008,7 @@ if(b.t<70&&b.spawned<3){b.cops.push({x:430,y:530});b.spawned++}if(b.t<45&&b.spaw
 b.cops.forEach((c,i)=>{if(c.wait>0){c.wait--;return}const dx=b.x-c.x,dy=b.y-c.y,d=Math.hypot(dx,dy)||1,sp=0.85+i*0.1+(90-b.t)*0.006;c.x+=dx/d*sp+Math.sin(tick/30+i)*0.3;c.y+=dy/d*sp;
 if(d<14&&!b.stun){b.lives--;b.stun=90;b.jail++;b.score=Math.max(0,b.score-200);pop(b.x,b.y-24,'Arrestert! Konventikkelplakaten!','#ff8a6a');blip(110,0.5,'sawtooth',0.1);shakeT=10;b.cops.forEach((cc,k)=>{cc.x=300+k*80;cc.y=530;cc.wait=60})}});
 if(b.built.every(v=>v)||b.t<=0||b.lives<=0){b.done=1;b.score+=Math.max(0,Math.round(b.t))*20}}
-function finishBuild(){const b=BD,n=b.built.filter(v=>v).length;HG.build=b.score;scene='wait';tGen.classList.remove('on');
+function finishBuild(){const b=BD,n=b.built.filter(v=>v).length;HG.build=b.score;window.__nlm&&window.__nlm('sambanditt-industri-og-lensmenn',b.score);scene='wait';tGen.classList.remove('on');
 show(`<h2>${b.lives<=0?'Satt fast':n===SITES.length?'Hele landet i arbeid!':'Tiden er ute'}</h2><p>${n} av ${SITES.length} virksomheter kom i gang${b.jail?`, og Hauge ble arrestert ${b.jail} gang${b.jail>1?'er':''}`:''}. ${b.lives<=0?'I virkeligheten ble han arrestert mange ganger, og i 1804 ble han satt i fengsel i flere år.':'Lensmennene måtte gi opp – denne gangen.'}</p><p>Poeng: <b>${b.score}</b></p>`,hStory?[['Se sluttresultat',finalHauge]]:[['Prøv igjen',startBuild],['Meny',menuHauge,'alt']])}
 function drawBuild(){const b=BD||{x:420,y:450,built:SITES.map(()=>0),cops:[],lives:3,t:90,score:0,prog:0};
 g.fillStyle='#2f6f9a';g.fillRect(0,0,W,H);g.strokeStyle='rgba(255,255,255,.12)';g.lineWidth=2;for(let y=20;y<H;y+=36){g.beginPath();for(let x=0;x<=W;x+=30)g.lineTo(x,y+Math.sin(x/50+tick/40+y)*3);g.stroke()}
@@ -1035,11 +1035,11 @@ if(!ok){scene='wait';show('<h2>Ingen 3D</h2><p>Nettleseren din støtter ikke Web
 function introPlow(){view='plow';PL=null;show('<h2>5. april 1796</h2><p>Hauge pløyer på farsgården på Rolvsøy og synger «Jesus, din søte forening å smake». Men et lys kommer nærmere og nærmere – kallet fra Gud. Hold deg unna så lenge du kan. Til slutt må du gi etter.</p><p class="small">↑ ↓ bytt fure · mellomrom = syng · unngå steiner og lyset</p>',[['Begynn å pløye',startPlow]])}
 function introWalk(){view='walk';WK=null;show('<h2>Land og strand</h2><p>Hauge reiste stort sett til fots – og strikket mens han gikk. Strikk ved å veksle mellom J og K, og hopp over bekker, steiner og gjerder med ↑.</p><p class="small">J/K strikk · ↑ hopp</p>',[['Gå!',startWalk]])}
 function introBuild(){view='build';BD=null;show('<h2>Industri og lensmenn</h2><p>Hauge startet næringsvirksomhet over hele landet. Men konventikkelplakaten forbød religiøse møter uten prest, og lensmennene i Danmark-Norge er på jakt etter ham. Bygg så mye du kan – og ikke bli tatt!</p><p class="small">Piltaster = gå · hold mellomrom ved et anlegg for å bygge</p>',[['Kom i gang',startBuild]])}
-function finalHauge(){const sum=(HG.plow||0)+(HG.walk||0)+(HG.build||0);const t=sum>12000?'Norges flittigste lekpredikant':sum>8000?'Gründer med strikketøy':sum>4000?'Haugianer på vandring':'Bondegutt fra Rolvsøy';scene='wait';
+function finalHauge(){const sum=(HG.plow||0)+(HG.walk||0)+(HG.build||0);window.__nlm&&window.__nlm('sambanditt-hauge-totalt',sum);const t=sum>12000?'Norges flittigste lekpredikant':sum>8000?'Gründer med strikketøy':sum>4000?'Haugianer på vandring':'Bondegutt fra Rolvsøy';scene='wait';
 show(`<h2>Hans Nielsen Hauge</h2><p>Pløyingen: <b>${HG.plow||0}</b> · Land og strand: <b>${HG.walk||0}</b> · Industri: <b>${HG.build||0}</b></p><p style="font-size:24px">Totalt <b>${sum.toLocaleString('nb-NO')}</b></p><p>Tittel: <b>${t}</b></p>`,[['Spill igjen',()=>{hStory=true;HG={plow:null,walk:null,build:null};introK3()}],['Bytt karakter',menu,'alt']])}
 
 /* ---------- final ---------- */
-function final(){const sum=(total.drive||0)+(total.church||0)+(total.devil||0);const t=sum>25000?'Herrens glade trubadur':sum>15000?'Bedehusets ubestridte spillemann':sum>8000?'Folkekjær forkynner med fart':sum>4000?'Trofast trekkspiller':'Lovende søndagsskolemusikant';
+function final(){const sum=(total.drive||0)+(total.church||0)+(total.devil||0);window.__nlm&&window.__nlm('sambanditt-aage-totalt',sum);const t=sum>25000?'Herrens glade trubadur':sum>15000?'Bedehusets ubestridte spillemann':sum>8000?'Folkekjær forkynner med fart':sum>4000?'Trofast trekkspiller':'Lovende søndagsskolemusikant';
 scene='wait';show(`<h2>Sambanditt IV</h2><p>Kjøreturen: <b>${total.drive||0}</b> · Bedehuset: <b>${total.church||0}</b> · Djevelen: <b>${total.devil||0}</b></p><p style="font-size:24px">Totalt <b>${sum.toLocaleString('nb-NO')}</b></p><p>Tittel: <b>${t}</b></p>`,[['Spill igjen',()=>{story=true;total={drive:null,church:null,devil:null};introDrive()}],['Meny',menu,'alt']])}
 /* ---------- title scene ---------- */
 function drawTitle(){const sg=g.createLinearGradient(0,0,0,H);sg.addColorStop(0,'#2a3566');sg.addColorStop(0.6,'#d8784a');sg.addColorStop(1,'#f0c070');g.fillStyle=sg;g.fillRect(0,0,W,H);
@@ -1058,11 +1058,12 @@ menu();requestAnimationFrame(loop);
 <script src="../../nlm/config.js"></script>
 <script src="../../nlm/nlm.js"></script>
 <script src="../../nlm/bar.js"></script>
+<script>window.__nlm=(game,score)=>{try{if(window.NLM&&NLM.user()&&typeof score==='number'&&isFinite(score))NLM.submitScore(game,Math.round(score))}catch(e){}};</script>
 <script>
 addEventListener('load',()=>{for(const k of Object.keys(window)){let o;try{o=window[k]}catch(e){continue}
  if(o===window||o===document)continue;
  if(o&&typeof o==='object'&&typeof o.start==='function'&&!o.__nlm){const st=o.start;
-  o.start=function(cb,...a){return st.call(this,r=>{try{if(r&&typeof r.score==='number'&&window.NLM&&NLM.user())NLM.submitScore('sambanditt-'+k.toLowerCase(),r.score)}catch(e){}return cb&&cb(r)},...a)};o.__nlm=1}}});
+  o.start=function(cb,...a){return st.call(this,r=>{try{if(r)window.__nlm('sambanditt-'+k.toLowerCase(),r.score)}catch(e){}return cb&&cb(r)},...a)};o.__nlm=1}}});
 </script>
 </body>
 </html>
