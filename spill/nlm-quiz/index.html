@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NLM-quizen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@900&family=Work+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: lun bedehus-quizkveld, leken men saklig
+   IDEA: en plakat i Fjordplakat-serien – hvert spørsmål er et kort under blå topp med oransje fjellrygg
+   PICTURE: spillbrettet selv, med reiserute-illustrasjon på forsiden
+   COLOUR and TYPE: fjordblå #0e3a5b og oransje #f2823a på hvitt; Big Shoulders Display 900 + Work Sans
+   LAYOUT: én kolonne, maks 760px, store knapper for mobil */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a1824);--blue:#0e3a5b;--hi:light-dark(#0e3a5b,#f2823a);--card:light-dark(#ffffff,#122436);--ink:light-dark(#14212c,#eef3f7);--mute:light-dark(#5a6772,#a9b6c1);--on:#fff;--acc:#f2823a;--ok:light-dark(#127a5a,#4fd1a5);--bad:light-dark(#c0261d,#ff7a70);--line:light-dark(#e8dedb,#3a2a28)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Work Sans",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3{font-family:"Big Shoulders Display",Impact,sans-serif;font-weight:900;line-height:1.02;text-wrap:balance;margin:0}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;min-height:48px;padding:10px 16px;color:inherit}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding:clamp(18px,4vw,32px) 16px 48px}
+.topband{background:var(--blue);color:var(--on);padding:58px 0 0}
+.topband .top{max-width:760px;margin:0 auto;padding:0 16px 10px}
+.ridge{display:block;width:100%;height:46px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(18px,4vw,28px);box-shadow:0 8px 24px rgb(14 58 91/.12)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--on)}
+.top h1{font-size:clamp(38px,8vw,60px);text-transform:uppercase;letter-spacing:.01em}
+.home{background:rgb(255 255 255/.14);color:var(--on);font-weight:600}
+.hero{color:var(--on);background:var(--blue);border-radius:18px;padding:18px clamp(16px,4vw,24px) 10px;margin-bottom:18px}
+.hero p{margin:8px 0 0;max-width:60ch;opacity:.92}
+.route{width:100%;height:auto;display:block;margin:14px 0 6px}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
+.mode{background:var(--card);border:1px solid var(--line);color:var(--ink);text-align:left;padding:16px 18px;border-radius:16px;display:grid;gap:4px;box-shadow:0 6px 18px rgb(0 0 0/.18);position:relative;overflow:hidden}
+.mode b{font-family:"Big Shoulders Display",Impact,sans-serif;font-weight:900;font-size:28px;line-height:1;color:var(--hi)}
+.mode span{color:var(--mute);font-size:15px}
+.mode i{font-style:normal;font-size:13px;color:var(--mute)}
+.mode::after{content:"";position:absolute;right:-14px;top:-14px;width:54px;height:54px;border:3px dashed var(--acc);border-radius:50%;opacity:.7}
+</style>
+<div class="topband">
+  <header class="top"><h1 id="ttl">NLM-quizen</h1><button class="home" id="homeBtn" hidden>← Meny</button></header>
+  <svg class="ridge" viewBox="0 0 600 46" preserveAspectRatio="none" aria-hidden="true"><path d="M0 46V30L60 12 110 26 170 4 230 24 290 10 350 28 420 6 480 22 540 8 600 20V46Z" fill="#f2823a"/><path d="M0 46V38L80 28 150 36 240 24 330 36 420 26 510 36 600 30V46Z" fill="var(--bg)"/></svg>
+</div>
+<div class="wrap">
+  <main id="app"></main>
+</div>
+
+<style>
+.bar{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:600;color:var(--mute);font-size:15px;margin-bottom:12px}
+.q{font-weight:600;font-size:clamp(20px,4.2vw,26px);margin:4px 0 16px;line-height:1.25}
+.opts{display:grid;gap:10px}
+.opt{background:transparent;border:2px solid var(--line);text-align:left;font-weight:600}
+.opt:hover:not(:disabled){border-color:var(--acc)}
+.opt.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent)}
+.opt.no{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,transparent)}
+.fb{margin-top:14px;padding:12px 14px;border-radius:12px;background:color-mix(in srgb,var(--acc) 22%,transparent);font-size:16px}
+.go{background:var(--acc);color:#14212c;font-weight:700;margin-top:14px;width:100%}
+.ghost{background:transparent;border:2px solid var(--line);font-weight:600}
+.tf{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tf button{font-size:20px;font-weight:700;min-height:64px}
+.t{background:color-mix(in srgb,var(--ok) 16%,transparent);border:2px solid var(--ok)}
+.f{background:color-mix(in srgb,var(--bad) 14%,transparent);border:2px solid var(--bad)}
+.big{font-family:"Big Shoulders Display",Impact,sans-serif;font-weight:900;font-size:clamp(52px,14vw,96px);line-height:1;color:var(--hi)}
+:root[data-theme=dark] .big{color:var(--acc)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .big{color:var(--acc)}}
+.num{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.num input{font:inherit;font-size:22px;width:9em;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:transparent;color:inherit}
+input[type=range]{width:100%;accent-color:var(--acc);height:34px}
+.meter{height:14px;border-radius:7px;background:var(--line);overflow:hidden;margin:6px 0 2px}
+.meter div{height:100%;background:var(--acc);transition:width .5s}
+.hints{list-style:none;padding:0;margin:0 0 14px;display:grid;gap:8px}
+.hints li{padding:10px 14px;border-left:4px solid var(--acc);background:color-mix(in srgb,var(--acc) 10%,transparent);border-radius:0 10px 10px 0}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1 1 160px}
+</style>
+
+<style>
+.ev{border:2px dashed var(--acc);border-radius:14px;padding:14px 16px;font-weight:700;font-size:18px;margin-bottom:14px;background:color-mix(in srgb,var(--acc) 12%,transparent)}
+.tl{display:grid;gap:6px}
+.slot{background:transparent;border:2px dashed var(--line);color:var(--mute);font-weight:600;min-height:44px;font-size:15px}
+.slot:hover{border-color:var(--acc);color:var(--ink)}
+.placed{display:grid;grid-template-columns:4.2em 1fr;gap:12px;align-items:center;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--ink) 5%,transparent)}
+.placed b{font-family:"Big Shoulders Display",Impact,sans-serif;font-weight:900;font-size:26px;color:var(--hi)}
+:root[data-theme=dark] .placed b{color:var(--acc)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .placed b{color:var(--acc)}}
+.placed.new{outline:3px solid var(--ok)}.placed.wrong{outline:3px solid var(--bad)}
+.lives{letter-spacing:2px}
+.src{color:var(--mute);font-size:14px;margin-top:22px}
+.src summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
+.src a{color:inherit}
+</style>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const app=$('#app'),homeBtn=$('#homeBtn');
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const best=(k,v)=>{try{const o=JSON.parse(localStorage.getItem('nlmq')||'{}');if(v!=null&&(o[k]==null||v>o[k])){o[k]=v;localStorage.setItem('nlmq',JSON.stringify(o))}return o[k]}catch(e){return null}};
+
+/* ---------- DATA ---------- */
+const EVENTS=[
+[1890,'Forhandlingsmøtet om Kinamisjon i Bethlehem i Bergen ender uten vedtak'],
+[1891,'Kinamisjonsforbundet stiftes i Bergen, og bladet «Kineseren» kommer ut'],
+[1893,'Ludvig Johnsen, en av de åtte første utsendingene, dør av dysenteri i Kina'],
+[1896,'Kristiansands kretsforening for Kinamisjonen blir den første kretsen'],
+[1897,'Brandtzæg åpner ungdomsskolen på Framnes i Hardanger'],
+[1898,'Misjonsskolen starter på Framnes i Hardanger'],
+[1899,'Generalforsamlingen vedtar at misjonærene skal innvies av fellesstyret'],
+[1900,'Bokseropprøret tvinger misjonærene hjem fra Kina'],
+[1901,'Marie Monsen begynner sitt arbeid i Kina'],
+[1911,'Misjonsskolen flytter fra Framnes til Bergen'],
+[1912,'Generalforsamlingen vedtar å flytte hovedkontoret til Østlandet og kjøpe Fjellhaug'],
+[1914,'Legen Tønnes Frøyland blir drept da røvere angriper Laohokow'],
+[1917,'Aksjeselskapet Forbundsheimen kjøper gården i Grensen 19'],
+[1925,'Misjonen trekker seg ut av det kristne samarbeidsrådet i Kina'],
+[1927,'Misjonærene må evakueres under den antikristelige bølgen i Kina'],
+[1928,'Frøylands minnesykehus i Laohokow innvies'],
+[1931,'Ludvig Hope blir generalsekretær'],
+[1932,'Arbeid i Mandsjuria kommer i gang'],
+[1936,'Tormod Vågen blir generalsekretær'],
+[1937,'Bladet «Kineseren» får navnet «Utsyn»'],
+[1940,'Ludvig Hope går inn i Kristent Samråd'],
+[1942,'Forbundet kjøper Drottningborg etter at tyskerne har tatt Fjellhaug'],
+[1945,'Ungdomsskolen åpner på Hurdal Verk'],
+[1948,'Arbeidet i Etiopia starter'],
+[1949,'Misjonærene må forlate Kina etter kommunistenes maktovertakelse'],
+[1950,'De første misjonærene reiser til Tanganyika'],
+[1952,'Sigrun Omestad blir den første misjonæren på Taiwan'],
+[1959,'Mekane Yesus-kirken i Etiopia grunnlegges'],
+[1962,'Vest-Japans evangelisk-lutherske kirke grunnlegges'],
+[1970,'Tormod Vågen dør'],
+[1971,'Familien Jøssang starter prosjektet i Voi i Kenya'],
+[1975,'De første misjonærene reiser til Indonesia'],
+[1976,'Generalforsamlingen vedtar arbeid i Sør-Amerika'],
+[1978,'Visum til Peru kommer, og arbeidet i Arequipa starter'],
+[1982,'Egil Grandhagen blir generalsekretær'],
+[1985,'Elfenbenskysten blir den tiende misjonsmarken'],
+[1991,'Misjonssambandet fyller 100 år med over 600 aktive misjonærer'],
+[1994,'Arbeidet i Mongolia starter'],
+[1995,'Teologistudiet på Fjellhaug åpnes for kvinner'],
+[1997,'Hovedkontoret flytter fra Grensen 19 til Fjellhaug'],
+[2003,'Generalforsamlingen satser på teltmakere i Sentral-Asia'],
+[2005,'Arbeidet utvides til Mali'],
+[2001,'Ola Tulluan blir generalsekretær'],
+[2007,'NLM tar offentlig avstand fra Den norske kirke etter Kirkemøtets vedtak'],
+[2008,'Ung Landsmøte holdes i Kongeparken for første gang'],
+[2010,'16 kretser blir til sju regioner'],
+[2011,'Fjellhaug Misjonshøgskole blir Fjellhaug Internasjonale Høgskole'],
+[2012,'Hovedstyret vedtar dokumentet «Sammen i tjeneste»'],
+[2015,'Generalforsamlingen vedtar å opprette NLM trossamfunn'],
+[2016,'De første misjonærene kommer til Nord-Afrika'],
+[2017,'Den evangelisk-lutherske kirken i Mongolia grunnlegges'],
+[2022,'Ung Landsmøte holdes i Oslofjord Convention Center i Sandefjord'],
+[2025,'Et sentralstyre med både kvinner og menn erstatter hovedstyret']];
+
+/* [spørsmål, svar, kort tekst til tallinja] */
+const NUMS=[
+['Hvor mange utsendinger var med i den første flokken som reiste til Kina høsten 1891?',8,'Utsendinger i den første flokken til Kina, 1891'],
+['Omtrent hvor mange misjonærer sendte NLM til Kina i alt, fram til 1949?',240,'Misjonærer NLM sendte til Kina i alt, 1891–1949'],
+['Hvor mange år var Tormod Vågen generalsekretær?',34,'År Tormod Vågen var generalsekretær'],
+['Hvor mange år var Egil Grandhagen generalsekretær?',19,'År Egil Grandhagen var generalsekretær'],
+['Hvor mange år arbeidet Marie Monsen i Kina?',31,'År Marie Monsen arbeidet i Kina'],
+['Hvor mange språk snakkes i Etiopia ifølge NLM?',85,'Språk som snakkes i Etiopia, ifølge NLM'],
+['Hvor mange kretser hadde NLM før regionreformen i 2010?',16,'Kretser før regionreformen i 2010'],
+['Hvor mange land arbeidet NLM i utenfor Norge i 2025?',15,'Land NLM arbeidet i utenfor Norge, 2025'],
+['Hvor mange utsendinger hadde NLM i Etiopia i 2025?',13,'Utsendinger i Etiopia, 2025'],
+['Omtrent hvor mange misjonærer har NLM ute i verden i dag?',150,'Misjonærer NLM har ute i verden i dag'],
+['Hvilket husnummer har hovedkontoret i Sinsenveien?',25,'Husnummeret til hovedkontoret i Sinsenveien'],
+['Hvor mange gjenbruksbutikker drev NLM i Norge i 2018?',33,'Gjenbruksbutikker i Norge, 2018'],
+['Hvor mange leirsteder drev NLM i 2025?',30,'Leirsteder, 2025'],
+['Hvor mange barnehager drev NLM i 2025?',40,'Barnehager, 2025'],
+['Hvor mange år gikk det fra stiftelsen til misjonsskolen på Fjellhaug ble vigslet?',23,'År fra stiftelsen til misjonsskolen på Fjellhaug ble vigslet'],
+['Hvor mange år etter stiftelsen måtte misjonærene forlate Kina?',58,'År fra stiftelsen til misjonærene måtte forlate Kina'],
+['Hvor mange lokalradioer er knyttet til NLM ifølge Wikipedia?',27,'Lokalradioer knyttet til NLM'],
+['Hvor mange stemte for å opprette NLM trossamfunn på generalforsamlingen i 2015?',548,'Stemmer for NLM trossamfunn, 2015'],
+['Hvor mange stemte mot å opprette NLM trossamfunn i 2015?',121,'Stemmer mot NLM trossamfunn, 2015'],
+['Omtrent hvor mange misjonærer hadde forbundet i Kina ved slutten av 1920-årene?',80,'Misjonærer i Kina ved slutten av 1920-årene'],
+['Hvor mange menigheter var det på forbundets felt i Kina i 1920?',22,'Menigheter på forbundets felt i Kina, 1920'],
+['Hvor mange misjonærer holdt konferanse i Hongkong i oktober 1949?',25,'Misjonærer på konferansen i Hongkong, oktober 1949'],
+['Hvor mange menigheter hadde Vest-Japans evangelisk-lutherske kirke i 2014?',42,'Menigheter i Vest-Japans lutherske kirke, 2014'],
+['Hvor mange misjonærer hadde Misjonssambandet i Japan i 2014?',12,'Misjonærer i Japan, 2014'],
+['Hvor mange år var Ludvig Hope generalsekretær?',5,'År Ludvig Hope var generalsekretær'],
+['Hvor mange misjonærer foreslo Lie og Vågen for det nye arbeidet i Etiopia i 1948?',9,'Misjonærer Lie og Vågen foreslo for Etiopia, 1948'],
+['Hvor mange stemte mot å gjøre Elfenbenskysten til nytt felt i 1985?',10,'Stemmer mot nytt felt i Elfenbenskysten, 1985'],
+['Over hvor mange aktive misjonærer hadde Misjonssambandet ved hundreårsjubileet i 1991?',600,'Aktive misjonærer ved hundreårsjubileet, 1991 (over)'],
+['Hvor mange stemte for komiteen om ny misjonsmark på rådsmøtet i 1969?',33,'Stemmer for komiteen om ny misjonsmark, 1969'],
+['Hvor mange stemte mot komiteen om ny misjonsmark på rådsmøtet i 1969?',29,'Stemmer mot komiteen om ny misjonsmark, 1969'],
+['Hvor mange tusen kroner kostet gården i Grensen 19 i 1917?',825,'Kjøpesum for Grensen 19 i 1917, i tusen kroner'],
+['Omtrent hvor mange tusen kroner kostet Hurdal Verk i 1944?',500,'Kjøpesum for Hurdal Verk i 1944, i tusen kroner (omtrent)'],
+['Hvor mange år var Ola Tulluan generalsekretær?',9,'År Ola Tulluan var generalsekretær'],
+['Hvor mange år var NLM i Etiopia før Mekane Yesus-kirken ble grunnlagt?',11,'År fra NLM kom til Etiopia til Mekane Yesus ble grunnlagt'],
+['Hvor mange år fylte Misjonssambandet i 2016?',125,'Misjonssambandets alder ved jubileet i 2016'],
+['Hvilket nummer i rekken av misjonsmarker ble Elfenbenskysten?',10,'Elfenbenskystens nummer i rekken av misjonsmarker'],
+['Hvor mange personer fra de regionale tilsynsrådene sitter i rådsmøtet?',21,'Personer fra de regionale tilsynsrådene i rådsmøtet'],
+['Hvor mange regioner har NLM i Norge?',7,'Regioner i Norge'],
+['Omtrent hvor mange tusen medlemmer har NLM ifølge Wikipedia?',50,'Medlemmer i NLM, i tusen (omtrent)']];
+
+const MC=[
+['Hvor ble NLM stiftet i 1891?',['Bergen','Oslo','Stavanger','Kristiansand'],'Det skjedde i Bergen i mai 1891.'],
+['Hva het NLM opprinnelig?',['Det norske lutherske Kinamisjonsforbund','Den Norske Kinamisjon','Det Norske Misjonsselskap','Den norske Santalmisjon'],'Den Norske Kinamisjon (1889) er i dag Evangelisk Orientmisjon – en annen organisasjon.'],
+['Hva er NLMs motto?',['Verden for Kristus','Ut i all verden','Kristus for Norge','Ordet til alle'],'«Verden for Kristus» er visjonen.'],
+['Hva heter NLMs hovedblad?',['Utsyn','Misjonstidende','Utsikt','Budbæreren'],'Utsyn kommer med egne regionsider.'],
+['Hvilket forlag eies av NLM?',['Lunde Forlag','Luther Forlag','Verbum','Dreyer'],'Lunde Forlag er NLMs forlag.'],
+['Hva heter NLMs mediemisjon?',['Norea Mediemisjon','Radio Haugesund','Visjon Norge','IBRA'],'Norea lager også program for land som er stengt for vanlig misjon.'],
+['I hvilke kinesiske provinser arbeidet Kinamisjonsforbundet?',['Hubei og Henan','Hunan og Guangdong','Sichuan og Yunnan','Shanxi og Shaanxi'],'Henan ble tidligere skrevet Honan. Fra 1932 kom også Mandsjuria til.'],
+['Hvilket land startet NLM arbeid i allerede i 1948?',['Etiopia','Japan','Kenya','Kamerun'],'Etiopia ble det landet der NLM har hatt mest omfattende arbeid.'],
+['Hva heter den lutherske kirken NLM samarbeider med i Etiopia?',['Mekane Yesus','Kale Heywet','Tewahedo','Meserete Kristos'],'EECMY ble grunnlagt i 1959 og har over 10 millioner medlemmer.'],
+['Hva heter NLMs bibelskole i Tromsø?',['Fjellheim','Fjellhaug','Fjelltun','Nordborg'],'Fjellheim ligger i Tromsø, Fjellhaug i Oslo.'],
+['I hvilken kommune ligger Rødde folkehøgskole?',['Melhus','Hurdal','Orkland','Stjørdal'],'Rødde ligger i Melhus. Hurdal Verk og Høgtun er de andre folkehøgskolene.'],
+['Hvor har Ung Landsmøte (UL) vanligvis blitt holdt siden 2008?',['Kongeparken på Ålgård','Oslofjord Convention Center','Fjellhaug','Sola strand'],'I 2022 var UL unntaksvis i Sandefjord.'],
+['Hva heter NLM Ungs nasjonale misjonskonferanse?',['Frontline','Impact','Sommertreff','TenSing'],'Sommertreff er tenåringstreffene om sommeren.'],
+['Hva heter mediaklubben for barn som NLM driver sammen med ImF?',['Superblink','Barnas Klubb','Kids Media','Kristen Kidz'],'Superblink drives sammen med Indremisjonsforbundet.'],
+['Hvem regnes som NLMs første generalsekretær?',['Johannes Brandtzæg','Tormod Vågen','Ludvig Hope','Olav Espegren'],'Brandtzæg var også med og grunnla organisasjonen.'],
+['Hvem var generalsekretær fra 2010 til 2022?',['Øyvind Åsland','Ola Tulluan','Egil Grandhagen','Birger Helland'],'Birger Helland var fungerende generalsekretær fra 15. mai 2022.'],
+['Hvem var generalsekretær i 2025?',['Gunnar Bråthen','Øyvind Åsland','Ketil Jensen','Hans Kristian Skaar'],'Ketil Jensen leder Misjonssambandet Norge, Skaar leder Misjonssambandet ung.'],
+['Hva heter den teologiske skolen NLM eier i Arequipa i Peru?',['SETELA','SETECA','Mekane Yesus Seminary','China Lutheran Seminary'],'SETELA utdanner ledere fra Ecuador, Bolivia og Peru.'],
+['Hvor mange regioner har NLM i Norge?',['7','5','11','16'],'Sju regioner siden 2010, før det 16 kretser.'],
+['Hvor ligger China Lutheran Seminary, som NLM har vært med på?',['Hsinchu, Taiwan','Hongkong','Tokyo','Shanghai'],'Seminaret ligger i Hsinchu på Taiwan.'],
+['Hvem ble forbundets første formann i 1891?',['Nils Arnevedt','Johannes Brandtzæg','Lars Dahle','Ludvig Hope'],'Lærer Nils Arnevedt var første formann. Brandtzæg ledet de første misjonærene ut.'],
+['Hva het forbundets første blad?',['Kineseren','Utsyn','Misjonsbladet','Honanposten'],'«Kineseren» kom 1. juni 1891 og fikk navnet «Utsyn» i 1937.'],
+['Hvem talte imot en ny Kinamisjon på møtet i Bethlehem i 1890?',['Lars Dahle i NMS','Biskop Berggrav','Ole Hallesby','Andreas Lavik'],'Dahle mente NMS hadde hendene fulle, og at Kina var en tung og kostbar misjonsmark.'],
+['I hvilken by ble legen Tønnes Frøyland drept i 1914?',['Laohokow','Hankow','Wuchang','Kunming'],'Røvere angrep hovedstasjonen i Laohokow 8. mars 1914.'],
+['Hvilken eiendom i Kristiania kjøpte forbundet i 1917?',['Grensen 19','Sinsenveien 25','Calmeyergaten 1','Akersgata 9'],'Gården ble kjøpt for 825 000 kr og hadde blant annet Kafé Norrøna.'],
+['Hvilken eiendom kjøpte forbundet i 1942, etter at tyskerne hadde tatt Fjellhaug?',['Drottningborg','Hurdal Verk','Lundeneset','Tryggheim'],'Drottningborg ligger ved Grimstad. Bibelkursene startet der i februar 1943.'],
+['Hvilket opprør tvang misjonærene hjem fra Kina i 1900?',['Bokseropprøret','Taipingopprøret','Opiumskrigen','Xinhai-revolusjonen'],'Arbeidet i Honan stanset en tid, og misjonærene reiste rundt og talte på møter i Norge.'],
+['Hvilken biskop kalte sammen Kristent Samråd i 1940?',['Eivind Berggrav','Johan Lunde','Andreas Fleischer','Jens Laache'],'Ludvig Hope gikk inn i Samrådet sammen med blant andre Berggrav og professor Hallesby.'],
+['Hvor skulle den første stasjonen i Etiopia ligge?',['Irgalem','Addis Abeba','Gondar','Harar'],'Rådsmøtet i 1948 valgte provinsene Sidamo-Borana og Gamo-Gofa i Sør-Etiopia.'],
+['Hvem ble Misjonssambandets første misjonær på Taiwan?',['Sigrun Omestad','Marie Monsen','Sofie Istad','Martha Eikli'],'Hun måtte forlate Kunming i 1951 og kom til Taiwan våren 1952.'],
+['Hvilken salme sang generalforsamlingen i 1976 etter vedtaket om Sør-Amerika?',['Din rikssak, Jesus, være skal','Vår Gud han er så fast en borg','Nå takker alle Gud','Velt alle dine veie'],'Alle reiste seg og sang Reichelts misjonssang.'],
+['Blant hvilket folk i Kenya begynte Misjonssambandet nybrottsarbeid?',['Pokot','Maasai','Kikuyu','Luo'],'Flere familier reiste til Pokot-folket etter vedtaket i 1976.'],
+['Hvem har gitt navn til teltmakermisjon?',['Apostelen Paulus','Apostelen Peter','Hudson Taylor','Hans Nielsen Hauge'],'Paulus livnærte seg som teltmaker. Teltmakere er kristne fagfolk i land som er stengt for vanlig misjon.'],
+['Hva heter dokumentet fra 2012 om menns og kvinners tjeneste?',['Sammen i tjeneste','Ingen snarvei for evangeliet','Verden for Kristus','Kallet og tjenesten'],'«Ingen snarvei for evangeliet» var strategidokumentet fra 2000.'],
+['Hvor stod Kinamisjonsforbundets første misjonsskole?',['Framnes i Hardanger','Fjellhaug i Oslo','Bethlehem i Bergen','Hurdal Verk'],'Den kom dit i 1898, flyttet til Bergen i 1911 og fikk nytt hjem på Fjellhaug i 1914.']];
+
+const TF=[
+['NLM ble stiftet i Bergen.',1,'Stiftet i Bergen 18.–19. mai 1891.'],
+['NLM og Det Norske Misjonsselskap (NMS) er samme organisasjon.',0,'NMS ble stiftet i Stavanger i 1842.'],
+['Kinamisjonsforbundet startet misjonen i Kamerun i 1925.',0,'Det var NMS som startet i Ngaoundéré i 1925.'],
+['Etiopia er det eneste landet i Afrika som aldri har vært koloni.',1,'Slik beskriver NLM det selv.'],
+['Hovedkontoret har ligget i Oslo siden 1913.',1,'Samme år som misjonsskolen kom til Fjellhaug.'],
+['Mekane Yesus-kirken har over 10 millioner medlemmer.',1,'Kirken ble grunnlagt i 1959.'],
+['Fram til 2025 måtte hovedstyret bare bestå av menn.',1,'Nå er det et sentralstyre med både kvinner og menn.'],
+['NLM har elleve regioner i Norge.',0,'Det er sju regioner.'],
+['Fjellhaug-skolen startet på Framnes i Hardanger.',1,'Den startet der i 1898.'],
+['Marie Monsen var misjonær i Japan.',0,'Hun arbeidet i Kina fra 1901 til 1932.'],
+['Kinamisjonsforbundet var den første norske misjonsorganisasjonen i Kina.',0,'Den Norske Kinamisjon (i dag EOM) kom i 1889.'],
+['Ung Landsmøte 2022 ble holdt i Kongeparken.',0,'Det ble holdt i Oslofjord Convention Center i Sandefjord.'],
+['Fjellhaug Misjonshøgskole skiftet navn i 2011.',1,'Navnet ble Fjellhaug Internasjonale Høgskole.'],
+['NLM har arbeid i Mongolia.',1,'Mongolia er ett av misjonslandene i Asia.'],
+['Tormod Vågen vokste opp i Uskedalen i Kvinnherad.',1,'Han ble født der i 1903.'],
+['NLM har aldri hatt arbeid i Sør-Amerika.',0,'NLM har arbeidet i Peru og Bolivia siden 1978.'],
+['Norea Mediemisjon eies av NLM.',1,'Norea lager blant annet radio på mange språk.'],
+['Kinamisjonsforbundet byttet navn til NLM allerede i 1920.',0,'Navnet NLM kom i 1950, etter at Kina ble stengt.'],
+['Brandtzæg ble ordinert før han reiste til Kina i 1891.',0,'Biskopene i Bergen, Kristiansand og Trondheim sa nei, og han reiste uten ordinasjon.'],
+['Bladet «Kineseren» kom ut første gang 1. juni 1891.',1,'Fra 1937 het bladet «Utsyn».'],
+['Ludvig Hope var generalsekretær i Kinamisjonsforbundet.',1,'Han var generalsekretær fra 1931 til 1936.'],
+['Tyskerne rekvirerte Fjellhaug under krigen.',1,'Det skjedde 9. november 1942.'],
+['Misjonssambandet begynte sitt arbeid i Nord-Etiopia.',0,'Rådsmøtet i 1948 valgte Sidamo-Borana og Gamo-Gofa i sør.'],
+['Vedtaket om nytt felt i Elfenbenskysten i 1985 var enstemmig.',0,'Det ble vedtatt mot 10 stemmer.'],
+['Forbundet var med og dannet Kinas lutherske kirke i 1920.',0,'Det stod utenfor. Kirken på forbundets felt ble egen synode i 1946.'],
+['Over inngangen på Fjellhaug står det «Kinaforb. Missionsskole 1913».',1,'Skolen ble vigslet 4. januar 1914.'],
+['Misjonærene hadde hovedkontor i Grensen 19 i Oslo i mange tiår.',1,'Hovedkontoret flyttet til Fjellhaug i 1997.'],
+['Teologistudiet på Fjellhaug var åpent for kvinner helt fra starten.',0,'Det ble åpnet for kvinner i 1995.'],
+['Gabriel og Martha Eikli kom til Japan sommeren 1949.',1,'De reiste over Amerika. Pastor Yada fra Mandsjuria hadde bedt dem komme.'],
+['Kinamisjonsforbundet startet i Kina før Den Norske Kinamisjon.',0,'Den Norske Kinamisjon startet i 1889, forbundet i 1891.']];
+
+const WHO=[
+['Marie Monsen',['Jeg er en kvinne fra misjonens tidlige år.','Jeg arbeidet i Nord- og Sentral-Kina.','Jeg var der fra 1901 til 1932.','Jeg regnes som en av de første fra det som i dag heter NLM.']],
+['Tormod Vågen',['Jeg ble født i 1903 og døde i 1970.','Jeg gikk på Framnes og tok teologi på Menighetsfakultetet.','Jeg vokste opp i Uskedalen i Kvinnherad.','Jeg var generalsekretær i 34 år fra 1936.']],
+['Etiopia',['Det snakkes rundt 85 språk hos meg.','Jeg har aldri vært koloni.','Mekane Yesus-kirken holder til her.','NLM startet arbeid hos meg i 1948.']],
+['Fjellhaug',['Jeg begynte i 1898 på et annet sted.','Jeg flyttet til en gård i Østre Aker i 1913.','Jeg byttet navn i 2011.','Jeg ligger på Sinsen i Oslo og har både høgskole og bibelskole.']],
+['Peru',['Inkariket hadde sitt sentrum hos meg.','Jeg ligger i Sør-Amerika.','Skolen SETELA ligger i byen Arequipa hos meg.','NLM har arbeidet hos meg og naboen siden 1978.']],
+['Utsyn',['Jeg kommer i posten til mange bedehusfolk.','Jeg har egne regionsider.','Navnet mitt handler om å se langt.','Jeg er Misjonssambandets hovedblad.']],
+['Kongeparken',['Jeg ligger på Ålgård i Rogaland.','De fleste besøker meg for karuseller.','I 2022 måtte jeg vike for Sandefjord.','Ung Landsmøte har vært hos meg hvert år siden 2008.']],
+['Egil Grandhagen',['Jeg ledet NLM i 19 år.','Jeg tok over i 1982.','Ola Tulluan etterfulgte meg i 2001.','Jeg var generalsekretær i NLM.']],
+['Norea Mediemisjon',['Jeg lager program på mange språk.','Noe av det jeg sender er rettet mot Iran og Nord-Korea.','Jeg har adresse i Kristiansand.','Jeg er NLMs mediemisjon.']],
+['Johannes Brandtzæg',['Jeg ledet møtet i Bethlehem i Bergen i 1890.','Tre biskoper nektet å ordinere meg.','Helsen min tålte ikke klimaet i Kina, så jeg ledet arbeidet hjemme.','Jeg regnes som forbundets første generalsekretær.']],
+['Ludvig Hope',['Jeg var lekpredikant og ga ut skrifter om nattverden.','Mange kirker og bedehus ble stengt for meg etter 1906.','I 1940 gikk jeg inn i Kristent Samråd.','Jeg var generalsekretær fra 1931 til 1936.']],
+['Tønnes Frøyland',['Jeg var lege.','Jeg ble gravlagt i Kina 14. mars 1914.','Et sykehus ble oppkalt etter meg i 1928.','Jeg ble drept da røvere angrep Laohokow.']],
+['Grensen 19',['Jeg ble kjøpt i 1917 for 825 000 kroner.','Kafé Norrøna holdt til hos meg.','Hotelldriften kom først i gang i 1939.','Jeg var Misjonssambandets hovedkontor i Oslo fram til 1997.']],
+['Sigrun Omestad',['Jeg ble igjen i Vest-Kina på eget ansvar.','I 1951 måtte jeg forlate Kunming.','Mandarin var et språk jeg kunne bruke videre.','Jeg ble Misjonssambandets første misjonær på Taiwan.']],
+['Hurdal Verk',['Jeg var et gammelt glassverk.','Jeg ble kjøpt i 1944 for rundt en halv million kroner.','Ungdomsskolen flyttet hit høsten 1945.','I dag er jeg en av NLMs folkehøgskoler.']]];
+const WHO_EXTRA=['Hans Egede','Japan','Taiwan','Tanzania','Fjellheim','Sola strand','Lunde Forlag','Bolivia','Misjonstidende','Lars Dahle','Nils Arnevedt','Drottningborg','Sofie Istad','Gabriel Eikli','Framnes'];
+
+/* ---------- SHELL ---------- */
+const MODES=[
+['tl','Når skjedde det?','Plasser hendelser riktig på tidslinja.','Tre liv'],
+['k','0–1000','Plasser tall om NLM i riktig rekkefølge på tallinja.','Tre liv'],
+['num','0–100','Gjett tallet så nært du kan.','10 spørsmål'],
+['mc','Quiz','Velg riktig svar av fire.','10 spørsmål'],
+['tf','Sant eller usant','Raske påstander – stoler du på magefølelsen?','12 påstander'],
+['who','Hvem eller hva er jeg?','Gjett med færrest mulig hint.','6 runder']];
+function menu(){
+  homeBtn.hidden=true;$('#ttl').textContent='NLM-quizen';
+  app.innerHTML=`<section class="hero"><p>Fra Kinamisjonsforbundet i Bergen 1891 til misjonsland på tre kontinenter. Velg en spillmodus.</p>
+  <svg class="route" viewBox="0 0 600 110" role="img" aria-label="Reiserute fra Bergen til Kina, Etiopia og Peru">
+   <path d="M60 40 C200 -10 330 10 470 50" fill="none" stroke="#f2c230" stroke-width="3" stroke-dasharray="7 7"/>
+   <path d="M60 40 C150 80 250 95 330 92" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2" stroke-dasharray="5 7"/>
+   <path d="M60 40 C30 80 40 100 90 102" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="2" stroke-dasharray="5 7"/>
+   ${[[60,40,'Bergen 1891'],[470,50,'Kina'],[330,92,'Etiopia 1948'],[90,102,'Peru 1978']].map(([x,y,t])=>`<circle cx="${x}" cy="${y}" r="7" fill="#fff"/><circle cx="${x}" cy="${y}" r="3" fill="#0e3a5b"/><text x="${x+12}" y="${y-8}" fill="#fff" font-size="15" font-family="Work Sans,sans-serif" font-weight="600">${t}</text>`).join('')}
+  </svg></section>
+  <div class="modes">${MODES.map(([k,n,d,m])=>{const b=best(k);return`<button class="mode" data-m="${k}"><b>${n}</b><span>${d}</span><i>${m}${b!=null?` · Rekord: ${b}`:''}</i></button>`}).join('')}</div>
+  <details class="src"><summary>Kilder og forbehold</summary><p>Den eldre historien bygger på Erik Kjebekk: <i>Verden for Kristus. Norsk Luthersk Misjonssamband 1891–1991</i> (1991), Norsk kirkehistorie bind III og Frederick Hale i Norsk tidsskrift for misjonsvitenskap (2023), slik de er brukt i spillet «Mot Honan». Den nyere historien bygger på Store norske leksikon, norsk og engelsk Wikipedia, nlm.no, NLM-arkivet, NOKUT og Fjellhaugs blad Innsyn. Tall som antall skoler og leirsteder endrer seg fra år til år, så det står hvilket år tallet gjelder.</p></details>`;
+}
+app.addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b)start(b.dataset.m)});
+homeBtn.onclick=menu;
+function start(m){homeBtn.hidden=false;$('#ttl').textContent=MODES.find(x=>x[0]===m)[1];({tl:timeline,k:thousand,num:numbers,mc:quiz,tf:truefalse,who:whoami})[m]()}
+const GAME={tl:'nlm-quiz-tidslinje',k:'nlm-quiz-0-1000',num:'nlm-quiz-0-100',mc:'nlm-quiz-quiz',tf:'nlm-quiz-sant-usant',who:'nlm-quiz-hvem'};
+function done(k,score,max,txt){
+  const prev=best(k);best(k,score);if(window.__nlm)window.__nlm(GAME[k],score);
+  app.innerHTML=`<div class="card"><div class="bar"><span>Ferdig!</span></div><div class="big">${score}${max?` / ${max}`:''}</div>
+  <p>${txt}${prev!=null&&score>prev?' <b>Ny rekord!</b>':''}</p><div class="row"><button class="go" id="again">Spill igjen</button><button class="go ghost" id="back">Velg ny modus</button></div></div>`;
+  $('#again').onclick=()=>start(k);$('#back').onclick=menu;
+}
+const verdict=(s,m)=>s/m>=.8?'Imponerende – du kunne holdt misjonsforedraget selv.':s/m>=.5?'Godt jobbet! Litt mer Utsyn-lesing, så er du i mål.':'Det er håp – prøv en gang til!';
+
+/* ---------- TIMELINE ---------- */
+function timeline(){lineGame('tl',EVENTS,'Trykk der hendelsen hører hjemme.','Hele tidslinja er på plass. ',null)}
+function thousand(){lineGame('k',NUMS.map(n=>[n[1],n[2]]),'Trykk der tallet hører hjemme – minst øverst, størst nederst.','Hele tallinja er på plass. ',[0,1000])}
+function lineGame(key,src,help,win,ends){
+  const pool=shuffle(src);const deck=pool.slice(0,9);let line=[deck.shift()],lives=3,score=0,cur,last=null,wrong=false;
+  const end=v=>`<div class="placed" style="background:transparent;border:2px solid var(--line)"><b>${v}</b><span style="color:var(--mute)">${v?'Tallinja slutter her':'Tallinja starter her'}</span></div>`;
+  const draw=()=>{
+    if(!deck.length||lives===0){return done(key,score,8,lives?win+verdict(score,8):'Tom for liv. '+verdict(score,8))}
+    cur=deck[0];
+    app.innerHTML=`<div class="card"><div class="bar"><span>Plassert riktig: ${score}</span><span class="lives">${'♥'.repeat(lives)}${'♡'.repeat(3-lives)}</span></div>
+    <div class="ev">${esc(cur[1])}</div><p style="margin:0 0 10px;color:var(--mute);font-size:15px">${help}</p>
+    <div class="tl">${ends?end(ends[0]):''}${line.map((e,i)=>`<button class="slot" data-i="${i}">Plasser her</button><div class="placed ${last===e?(wrong?'wrong':'new'):''}"><b>${e[0]}</b><span>${esc(e[1])}</span></div>`).join('')}<button class="slot" data-i="${line.length}">Plasser her</button>${ends?end(ends[1]):''}</div></div>`;
+    app.querySelectorAll('.slot').forEach(b=>b.onclick=()=>place(+b.dataset.i));
+  };
+  const place=i=>{
+    const y=cur[0],lo=i>0?line[i-1][0]:-1e9,hi=i<line.length?line[i][0]:1e9;
+    deck.shift();wrong=!(y>=lo&&y<=hi);if(wrong)lives--;else score++;
+    line.push(cur);line.sort((a,b)=>a[0]-b[0]);last=cur;draw();
+  };
+  draw();
+}
+
+/* ---------- 0–100: gjett tallet ---------- */
+function numbers(){
+  const qs=shuffle(NUMS.filter(x=>x[1]<=100)).slice(0,10);let pts=0,n=0;
+  const ask=()=>{
+    if(n===qs.length)return done('num',pts,qs.length*100,pts>=800?'Nesten treffsikker som en kasserer på basaren!':pts>=500?'Solid gjettet!':'Tallene er vriene – prøv igjen!');
+    const [q,a]=qs[n];
+    app.innerHTML=`<div class="card"><div class="bar"><span>Spørsmål ${n+1} av ${qs.length}</span><span>${pts} poeng</span></div>
+    <p class="q">${esc(q)}</p>
+    <form id="f"><input id="r" type="range" min="0" max="100" value="50" aria-label="Velg tall mellom 0 og 100">
+    <div class="num"><input id="g" type="number" inputmode="numeric" min="0" max="100" value="50" required aria-label="Ditt svar"><button class="go" style="margin:0;flex:1">Svar</button></div></form>
+    <p style="margin:8px 0 0;color:var(--mute);font-size:15px">Svaret er mellom 0 og 100. Treffer du blink, får du 100 poeng. Hvert tall du bommer med, koster 2 poeng.</p><div id="out"></div></div>`;
+    const r=$('#r'),g=$('#g');r.oninput=()=>g.value=r.value;g.oninput=()=>r.value=g.value;
+    $('#f').onsubmit=e=>{e.preventDefault();const v=Math.max(0,Math.min(100,Math.round(+g.value)));const d=Math.abs(v-a),p=Math.max(0,100-2*d);pts+=p;n++;
+      $('#f').querySelectorAll('input,button').forEach(x=>x.disabled=true);
+      $('#out').innerHTML=`<div class="fb">Riktig svar: <b>${a}</b>. Du svarte ${v} – ${d===0?'blink! +100 poeng.':`${d} unna, +${p} poeng.`}</div><button class="go" id="nx">${n===qs.length?'Se resultat':'Neste'}</button>`;
+      $('#nx').onclick=ask;$('#nx').focus()};
+  };
+  ask();
+}
+
+/* ---------- QUIZ ---------- */
+function quiz(){
+  const qs=shuffle(MC).slice(0,10);let s=0,n=0;
+  const ask=()=>{
+    if(n===qs.length)return done('mc',s,qs.length,verdict(s,qs.length));
+    const [q,opts,ex]=qs[n],right=opts[0],mix=shuffle(opts);
+    app.innerHTML=`<div class="card"><div class="bar"><span>Spørsmål ${n+1} av ${qs.length}</span><span>${s} riktige</span></div>
+    <p class="q">${esc(q)}</p><div class="opts">${mix.map(o=>`<button class="opt">${esc(o)}</button>`).join('')}</div><div id="out"></div></div>`;
+    app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const ok=b.textContent===right;if(ok)s++;n++;
+      app.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(x.textContent===right)x.classList.add('ok')});if(!ok)b.classList.add('no');
+      $('#out').innerHTML=`<div class="fb"><b>${ok?'Riktig!':'Feil.'}</b> ${esc(ex)}</div><button class="go" id="nx">${n===qs.length?'Se resultat':'Neste'}</button>`;$('#nx').onclick=ask;$('#nx').focus()});
+  };
+  ask();
+}
+
+/* ---------- TRUE/FALSE ---------- */
+function truefalse(){
+  const qs=shuffle(TF).slice(0,12);let s=0,n=0,streak=0,top=0;
+  const ask=()=>{
+    if(n===qs.length)return done('tf',s,qs.length,`Lengste rekke med riktige: ${top}. `+verdict(s,qs.length));
+    const [q,a,ex]=qs[n];
+    app.innerHTML=`<div class="card"><div class="bar"><span>Påstand ${n+1} av ${qs.length}</span><span>${s} riktige · rekke ${streak}</span></div>
+    <p class="q">${esc(q)}</p><div class="tf"><button class="t" data-v="1">Sant</button><button class="f" data-v="0">Usant</button></div><div id="out"></div></div>`;
+    app.querySelectorAll('.tf button').forEach(b=>b.onclick=()=>{const ok=+b.dataset.v===a;n++;if(ok){s++;streak++;top=Math.max(top,streak)}else streak=0;
+      app.querySelectorAll('.tf button').forEach(x=>x.disabled=true);
+      $('#out').innerHTML=`<div class="fb"><b>${ok?'Riktig!':'Feil.'}</b> Påstanden er ${a?'sann':'usann'}. ${esc(ex)}</div><button class="go" id="nx">${n===qs.length?'Se resultat':'Neste'}</button>`;$('#nx').onclick=ask;$('#nx').focus()});
+  };
+  ask();
+}
+
+/* ---------- WHO AM I ---------- */
+function whoami(){
+  const rounds=shuffle(WHO).slice(0,6);let s=0,n=0;
+  const ask=()=>{
+    if(n===rounds.length)return done('who',s,rounds.length*4,s>=18?'Du kjenner Misjonssambandet ut og inn!':s>=10?'Godt gjettet!':'Hintene er til for å brukes – prøv igjen!');
+    const [ans,hints]=rounds[n];let shown=1;
+    const others=shuffle([...WHO.map(w=>w[0]).filter(x=>x!==ans),...WHO_EXTRA]).slice(0,5);const opts=shuffle([ans,...others]);
+    const render=()=>{
+      app.innerHTML=`<div class="card"><div class="bar"><span>Runde ${n+1} av ${rounds.length}</span><span>${s} poeng · denne runden: ${5-shown}</span></div>
+      <ul class="hints">${hints.slice(0,shown).map(h=>`<li>${esc(h)}</li>`).join('')}</ul>
+      ${shown<4?'<button class="ghost" id="more" style="width:100%;margin-bottom:12px">Vis neste hint (−1 poeng)</button>':''}
+      <div class="opts">${opts.map(o=>`<button class="opt">${esc(o)}</button>`).join('')}</div><div id="out"></div></div>`;
+      if($('#more'))$('#more').onclick=()=>{shown++;render()};
+      app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const ok=b.textContent===ans,p=ok?5-shown:0;s+=p;n++;
+        app.querySelectorAll('.opt,#more').forEach(x=>{x.disabled=true;if(x.textContent===ans)x.classList.add('ok')});if(!ok)b.classList.add('no');
+        $('#out').innerHTML=`<div class="fb"><b>${ok?`Riktig! +${p}`:'Feil.'}</b> Svaret var ${esc(ans)}.</div><button class="go" id="nx">${n===rounds.length?'Se resultat':'Neste'}</button>`;$('#nx').onclick=ask;$('#nx').focus()});
+    };
+    render();
+  };
+  ask();
+}
+menu();
+}
+</script>
+<script src="../../nlm/config.js"></script>
+<script src="../../nlm/nlm.js"></script>
+<script src="../../nlm/bar.js"></script>
+<script>window.__nlm=(game,score)=>{try{if(window.NLM&&NLM.user()&&typeof score==='number'&&isFinite(score)&&score>0)NLM.submitScore(game,Math.round(score))}catch(e){}};</script>
+</body>
+</html>
