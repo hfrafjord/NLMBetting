@@ -59,7 +59,7 @@ header h1{font-weight:900;letter-spacing:.005em}
 {
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let rows=[];
-const NAMES={'sambanditt-kallet':'Kallet (3D)','sambanditt-luther':'Martin Luther (3D)','sambanditt-kjoreturen':'Aage: Kjøreturen','sambanditt-bedehuset':'Aage: Bedehuset','sambanditt-konserten':'Aage: Konserten','sambanditt-djevelen':'Aage: Djevelen i trekkspillet','sambanditt-aage-totalt':'Aage Samulesen totalt','sambanditt-ploying':'Hauge: Pløyingen (2D)','sambanditt-land-og-strand':'Hauge: Land og strand','sambanditt-industri-og-lensmenn':'Hauge: Industri og lensmenn','sambanditt-hauge-totalt':'Hans Nielsen Hauge totalt','sjoorret-fitness':'Sjøørret: fitness (avkom)'};
+const NAMES={'sambanditt-kallet':'Kallet (3D)','sambanditt-luther':'Martin Luther (3D)','sambanditt-kjoreturen':'Aage: Kjøreturen','sambanditt-bedehuset':'Aage: Bedehuset','sambanditt-konserten':'Aage: Konserten','sambanditt-djevelen':'Aage: Djevelen i trekkspillet','sambanditt-aage-totalt':'Aage Samulesen totalt','sambanditt-ploying':'Hauge: Pløyingen (2D)','sambanditt-land-og-strand':'Hauge: Land og strand','sambanditt-industri-og-lensmenn':'Hauge: Industri og lensmenn','sambanditt-hauge-totalt':'Hans Nielsen Hauge totalt','sjoorret-fitness':'Sjøørret: fitness (avkom)','nlm-street-fighter':'NLM Street Fighter (seire)','sangboken-hero':'Sangboken Hero','augustin-lys':'Augustin: Lys og mørke','mot-honan':'Mot Honan','bekkarfjord':'Bekkarfjord (kroner)'};
 const fmt=n=>(+n).toLocaleString('no-NO',{maximumFractionDigits:2});
 function render(){
   const me=NLM.user(),by={};

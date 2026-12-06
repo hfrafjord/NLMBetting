@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kinamisjonsforbundet 1890–1904</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600;7..72,700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: rolig og ettertenksom, som en protokoll fra et styremøte i 1890-årene
+   IDEA: forbundets årbok og kart: du leder arbeidet år for år
+   PICTURE: et skissert kart med Vestlandet og Honan, forbundet av sjøveien
+   COLOUR and TYPE: papirhvitt og blekk, segl-rødt aksent, fjordblå støtte; Literata
+   LAYOUT: årslinje øverst, kart og tall side om side, handlinger og årbok under */
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf6,#17191c);--paper:light-dark(#ffffff,#202327);--ink:light-dark(#1b1a18,#ecebe6);--muted:light-dark(#615d56,#aeaba4);--line:light-dark(#dcd7cc,#3b3e44);--seal:#c0392b;--fjord:#2d5d7b;--ok:#2e7d4f;--land:light-dark(#efe9dc,#2a2c2f);--sea:light-dark(#d9e6ee,#1d2d38)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Literata,Georgia,serif;overflow-x:clip}
+button{font:inherit;cursor:pointer;min-height:44px;border-radius:10px;border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);padding:8px 14px}
+button:focus-visible{outline:3px solid var(--seal);outline-offset:2px}
+button.pri{background:var(--seal);border-color:var(--seal);color:#fff;font-weight:600}
+button:disabled{opacity:.45;cursor:not-allowed}
+.wrap{max-width:1240px;margin:0 auto;padding:16px max(3vw,14px) 40px}
+header{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+h1{font-size:clamp(26px,4vw,40px);line-height:1.05;margin:0;text-wrap:balance}
+.sub{color:var(--muted);font-size:15px}
+.tl{display:flex;gap:3px;margin:14px 0 16px;overflow-x:auto;padding-bottom:4px}
+.tl span{flex:1 0 34px;text-align:center;font-size:13px;padding:6px 0;border-radius:6px;background:var(--land);color:var(--muted)}
+.tl span.past{background:color-mix(in srgb,var(--fjord) 22%,var(--land));color:var(--ink)}
+.tl span.now{background:var(--seal);color:#fff;font-weight:700}
+.grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.fig{position:relative;aspect-ratio:16/10;border-radius:12px;overflow:hidden;background:var(--sea)}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.st{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--paper)}
+.st b{display:block;font-size:26px;line-height:1.1}
+.st small{color:var(--muted);font-size:13px}
+.st .d{font-size:13px;margin-left:4px}.d.up{color:var(--ok)}.d.dn{color:var(--seal)}
+.bar{height:8px;border-radius:5px;background:var(--land);margin-top:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--fjord)}
+.ap{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:16px 0 8px;flex-wrap:wrap}
+.ap h2{font-size:22px;margin:0}
+.dots{display:flex;gap:6px}.dots i{width:16px;height:16px;border-radius:50%;border:2px solid var(--seal)}.dots i.on{background:var(--seal)}
+.acts{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.act{text-align:left;display:flex;flex-direction:column;gap:2px;border-color:var(--line);padding:10px 12px}
+.act b{font-size:16px}.act span{font-size:13px;color:var(--muted);line-height:1.35}.act em{font-style:normal;font-size:13px;color:var(--seal);font-weight:600}
+.end{margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.log{max-height:320px;overflow:auto;font-size:15px}.log p{margin:0;padding:8px 0;border-top:1px solid var(--line)}.log p:first-child{border:0}.log .y{color:var(--seal);font-weight:700;margin-right:6px}
+.sm{font-size:13px;color:var(--muted)}.note{font-size:13px;color:var(--muted);margin-top:10px}
+#modal{position:fixed;inset:0;display:none;align-items:flex-start;justify-content:center;padding:14px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;background:rgba(15,14,12,.6);z-index:5}
+#modal .panel{background:var(--paper);color:var(--ink);border-radius:16px;width:min(640px,100%);margin:auto;display:flex;flex-direction:column;max-height:calc(100vh - 28px);max-height:calc(100dvh - 28px);padding:24px clamp(18px,4vw,32px);box-shadow:0 10px 40px rgba(0,0,0,.4)}
+#modal .mb{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;min-height:0;flex:1 1 auto}
+#modal .panel>.bt{flex:0 0 auto;margin-top:12px;padding-top:12px;border-top:1px solid rgba(0,0,0,.12)}
+#modal h2{font-size:clamp(24px,4vw,30px);line-height:1.1;margin:4px 0 8px;text-wrap:balance}
+.ey{color:var(--seal);font-weight:600;font-size:15px}
+.ch{display:grid;gap:10px;margin-top:14px}.ch button{text-align:left;border-color:var(--line)}.ch button span{display:block;font-size:14px;color:var(--muted)}
+.hist{border-left:4px solid var(--fjord);padding:6px 12px;margin:12px 0;background:color-mix(in srgb,var(--fjord) 8%,var(--paper))}
+.eff{font-weight:600}.big{font-size:40px;font-weight:700;line-height:1.1;margin:8px 0;color:var(--seal)}
+.bt{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+#mus[aria-pressed=false]{opacity:.55;text-decoration:line-through}
+@media(max-width:600px){#modal{padding:8px}#modal h2{font-size:22px;overflow-wrap:anywhere;hyphens:auto}#modal .panel{max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px)}#modal .panel{padding:18px 16px}.ch button span{font-size:13px}.wrap{padding:12px 10px 40px}}
+body.modal-open{overflow:hidden}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:10px;display:none;z-index:6;font-size:15px}
+#rg{position:fixed;inset:0;display:none;z-index:7;background:#14181d}#rgc{width:100%;height:100%;display:block;touch-action:none}#rgq{position:absolute;right:12px;bottom:14px;opacity:.85}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <header><div><h1>Kinamisjonsforbundet 1890–1904</h1><div class="sub">Et strategispill etter «China-misjonen og det ‹radikale› lekfolk», Norsk kirkehistorie bind III</div></div>
+  <div style="display:flex;gap:8px"><button id="mus" aria-pressed="true">Musikk</button><button id="help">Slik spiller du</button></div></header>
+ <div class="tl" id="tl"></div>
+ <div class="grid">
+  <div>
+   <div class="fig"><svg id="map" viewBox="0 0 640 400" role="img" aria-label="Kart over Vestlandet og provinsen Honan"></svg></div>
+   <div class="ap"><h2 id="yh">1891</h2><div style="display:flex;align-items:center;gap:8px"><span class="sub">Handlinger igjen</span><div class="dots" id="dots"></div></div></div>
+   <div class="acts" id="acts"></div>
+   <div class="end"><button class="pri" id="endy">Avslutt året</button><span class="sub" id="fore"></span></div>
+  </div>
+  <div>
+   <div class="stats" id="stats"></div>
+   <div class="card" style="margin-top:14px"><h2 style="font-size:20px;margin:0 0 6px">Årboka</h2><div class="log" id="log"></div></div>
+   <p class="note">Personer, årstall og hendelser bygger på kapitlet. Tallene for penger, venner og arbeid er spillmekanikk, ikke historiske tall. Kartet er en skisse.</p>
+  </div>
+ </div>
+</div>
+<div id="modal"><div class="panel" role="dialog" aria-modal="true"></div></div>
+<div id="toast"></div>
+<div id="rg"><canvas id="rgc"></canvas><button id="rgq">Avslutt salmen</button></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let score=0;
+/* ---------- Lyd: rolig musikk og opplesning ---------- */
+const store=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
+const AU={on:store('kmMus')!=='0',tts:store('kmTts')!=='0',ctx:null,timer:null,step:0};
+const CHORDS=[[50,57,62,66],[47,54,59,62],[43,50,55,59],[45,52,57,61],[50,57,62,66],[43,50,55,59],[47,54,59,62],[45,52,57,64]];
+const PENT=[62,64,66,69,71,74,76,78];
+function tone(m,at,dur,type,vol){const c=AU.ctx,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.value=440*2**((m-69)/12);
+  g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(vol,at+Math.min(1.4,dur*.3));g.gain.exponentialRampToValueAtTime(.0001,at+dur);o.connect(g);g.connect(AU.bus);o.start(at);o.stop(at+dur+.1)}
+function tick(){const c=AU.ctx;if(!c||!AU.on)return;const t0=c.currentTime+.05,ch=CHORDS[AU.step%CHORDS.length];
+  ch.forEach((m,i)=>{tone(i?m:m-12,t0,5.2,'sine',i?.045:.08);if(i)tone(m+.06,t0,5.2,'sine',.02)});
+  for(let k=0;k<3;k++)if(Math.random()<.55)tone(PENT[Math.floor(Math.random()*PENT.length)],t0+k*1.5+Math.random()*.2,2.8,'triangle',.03);
+  AU.step++}
+function musicStart(){if(!AU.on)return;try{if(!AU.master){const c=AU.ctx=AU.ctx||new(window.AudioContext||window.webkitAudioContext)();
+    AU.master=c.createGain();AU.master.gain.value=0;const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1500;
+    const dl=c.createDelay(),fb=c.createGain();dl.delayTime.value=.42;fb.gain.value=.38;dl.connect(fb);fb.connect(dl);
+    AU.bus=c.createGain();AU.bus.connect(lp);AU.bus.connect(dl);dl.connect(lp);lp.connect(AU.master);AU.master.connect(c.destination)}
+  AU.ctx.resume();AU.master.gain.setTargetAtTime(.7,AU.ctx.currentTime,1.2);if(!AU.timer){tick();AU.timer=setInterval(tick,4500)}}catch(e){}}
+function musicStop(){if(AU.ctx&&AU.master)AU.master.gain.setTargetAtTime(0,AU.ctx.currentTime,.4);clearInterval(AU.timer);AU.timer=null}
+function duck(on){if(AU.ctx&&AU.on&&AU.master)AU.master.gain.setTargetAtTime(on?.25:.7,AU.ctx.currentTime,.4)}
+
+
+const PN=s=>s.trim().split(/\s+/).map(x=>x.split(',').map(Number));
+const SONGS={
+ rikssak:{title:'Din rikssak, Jesus, være skal',sub:'Misjonssangen Karl Ludvig Reichelt skrev julen 1912. Den ble sunget da generalforsamlingen i 1976 vedtok arbeid i Sør-Amerika.',by:'Tekst: Karl Ludvig Reichelt (1912). Melodi: Michael Haydn. Sats: Cyber Hymnal. Fri for opphavsrett.',bpm:92,bar:4,ana:4,len:80.75,mel:PN(`0,63,0.83 1,68,1 2,68,1 3,68,1 4,72,1 5,72,1.5 6.5,70,0.5 7,70,0.83 8,73,1 9,72,1 10,73,0.5 10.5,70,0.5 11,68,1 12,67,1 13,68,2.75 16,63,0.83 17,68,1 18,68,1 19,68,1 20,72,1 21,72,1.5 22.5,70,0.5 23,70,0.83 24,73,1 25,72,1 26,73,0.5 26.5,70,0.5 27,68,1 28,67,1 29,68,2.75 32,72,0.5 32.5,68,0.5 33,63,1 34,63,1 35,63,1 36,61,1 37,61,1.5 38.5,60,0.5 39,60,0.83 40,72,0.5 40.5,68,0.5 41,63,1 42,63,1 43,63,1 44,61,1 45,61,1.5 46.5,60,0.5 47,60,0.83 48,63,0.83 49,68,1.5 50.5,68,0.5 51,68,0.5 51.5,72,0.5 52,72,0.5 52.5,75,0.5 53,75,1.5 54.5,73,0.5 55,73,0.83 56,63,0.83 57,68,1.5 58.5,68,0.5 59,68,0.5 59.5,72,0.5 60,72,0.5 60.5,75,0.5 61,75,1.5 62.5,73,0.5 63,73,0.83 64,63,0.83 65,68,2 67,66,2 69,65,2.75 72,73,0.5 72.5,70,0.5 73,68,1.5 74.5,68,0.5 75,72,0.5 75.5,70,0.5 76,68,0.5 76.5,67,0.5 77,68,3.75`),acc:[PN(`0,63,1 1,51,1 1,60,1 2,51,1 2,60,1 3,56,1 3,63,1 4,56,1 4,63,1 5,56,1.5 5,63,1.5 6.5,55,0.5 6.5,63,0.5 7,55,0.83 7,63,0.83 8,58,1 8,63,1 9,63,1 10,56,0.5 10,65,0.83 11,60,1 11,63,1 12,58,1 12,63,1 13,60,2.75 13,63,2.75 16,63,1 17,51,1 17,60,1 18,51,1 18,60,1 19,56,1 19,63,1 20,56,1 20,63,1 21,56,1.5 21,63,1.5 22.5,55,0.5 22.5,63,0.5 23,55,0.83 23,63,0.83 24,58,1 24,63,1 25,63,1 26,56,0.5 26,65,0.83 27,60,1 27,63,1 28,58,1 28,63,1 29,60,2.75 29,63,2.75 32,56,1 32,63,0.5 33,56,1 33,60,1 34,56,1 34,60,1 35,55,1 35,58,1 36,55,1 36,58,1 37,56,1.5 37,58,1.5 38.5,51,0.5 38.5,56,0.5 39,51,0.83 39,56,0.83 40,56,1 40,63,0.5 41,56,1 41,60,1 42,56,1 42,60,1 43,55,1 43,58,1 44,55,1 44,58,1 45,56,1.5 45,58,1.5 46.5,51,0.5 46.5,56,0.5 47,51,0.83 47,56,0.83 48,63,1 49,51,1.5 49,60,1.5 50.5,51,0.5 50.5,60,0.5 51,51,0.5 51,60,0.5 51.5,63,0.5 52,63,0.5 52.5,68,0.5 53,60,1.5 53,68,1.5 54.5,58,0.5 54.5,67,0.5 55,58,0.83 55,67,0.83 56,63,1 57,51,1.5 57,60,1.5 58.5,51,0.5 58.5,60,0.5 59,51,0.5 59,60,0.5 59.5,63,0.5 60,63,0.5 60.5,68,0.5 61,60,1.5 61,68,1.5 62.5,58,0.5 62.5,67,0.5 63,58,0.83 63,67,0.83 64,63,1 65,51,2 65,60,2 67,56,2 67,63,2 69,56,2.75 69,61,2.75 72,58,0.5 72,65,0.83 73,60,1.5 73,63,1.5 74.5,60,0.5 74.5,63,0.5 75,63,0.5 75,67,0.83 76,60,0.5 76,63,0.83 77,60,3.75 77,63,3.75`),[],PN(`0,51,1 1,44,1 2,44,1 3,48,1 4,44,1 5,51,1.5 6.5,51,0.5 7,51,0.83 8,55,1 9,56,1 10,49,0.83 10.5,61,0.5 11,51,1 12,51,1 13,44,2.75 16,51,1 17,44,1 18,44,1 19,48,1 20,44,1 21,51,1.5 22.5,51,0.5 23,51,0.83 24,55,1 25,56,1 26,49,0.83 26.5,61,0.5 27,51,1 28,51,1 29,44,2.75 32,44,1 32.5,60,0.5 33,44,1 34,48,1 35,51,1 36,51,1 37,44,1.5 38.5,44,0.5 39,44,0.83 40,44,1 40.5,60,0.5 41,44,1 42,48,1 43,51,1 44,51,1 45,44,1.5 46.5,44,0.5 47,44,0.83 48,51,1 49,44,1.5 50.5,44,0.5 51,44,0.83 51.5,56,0.5 52,56,0.83 52.5,60,0.5 53,51,1.5 54.5,51,0.5 55,51,0.83 56,51,1 57,44,1.5 58.5,44,0.5 59,44,0.83 59.5,56,0.5 60,56,0.83 60.5,60,0.5 61,51,1.5 62.5,51,0.5 63,51,0.83 64,51,1 65,44,2 67,48,2 69,49,2.75 72,49,0.83 72.5,61,0.5 73,51,1.5 74.5,51,0.5 75,51,0.83 75.5,61,0.5 76,51,0.83 76.5,61,0.5 77,44,3.75`)]},
+ borg:{title:"Vår Gud han er så fast en borg",sub:"Luthers store salme om Guds trofasthet. Forbundet samlet seg om den lutherske bekjennelse.",by:"Tekst og melodi: Martin Luther, 1529. Firstemt sats: J. S. Bach (BWV 302). Salmen var i bruk i Norge lenge før 1891. Salme og sats er fri for opphavsrett.",bpm:84,bar:4.0,ana:3.0,len:70.0,mel:PN(`0,74,1 1,74,1 2,74,1 3,69,0.5 3.5,71,0.5 4,73,1 5,74,0.5 5.5,73,0.5 6,71,1 7,69,1 8.75,74,1 9.75,73,1 10.75,71,1 11.75,69,1 12.75,71,1 13.75,67,0.5 14.25,66,0.5 14.75,64,1 15.75,62,1 17.5,74,1 18.5,74,1 19.5,74,1 20.5,69,0.5 21,71,0.5 21.5,73,1 22.5,74,0.5 23,73,0.5 23.5,71,1 24.5,69,1 26.25,74,1 27.25,73,1 28.25,71,1 29.25,69,1 30.25,71,1 31.25,67,0.5 31.75,66,0.5 32.25,64,1 33.25,62,1 35,62,1 36,69,1 37,71,1 38,69,1 39,68,1 40,69,2 42.75,62,1 43.75,69,1 44.75,71,1 45.75,73,1 46.75,74,1 48.5,73,1 49.5,74,0.5 50,73,0.5 50.5,71,1 51.5,69,1 53.25,71,1 54.25,71,1 55.25,69,1 56.25,71,0.5 56.75,69,0.5 57.25,67,1 58.25,66,1 60,74,1 61,73,1 62,71,1 63,69,1 64,71,0.5 64.5,69,0.5 65,67,1 66,66,1 67,64,2 69,62,1`),acc:[PN(`0,69,1 1,62,1 2,62,0.5 2.5,64,0.5 3,66,1 4,67,1 5,69,1 6,68,1 7,64,1 8.75,71,1 9.75,64,1 10.75,62,1 11.75,61,1 12.75,59,1 13.75,61,0.5 14.25,62,1 15.25,61,0.5 15.75,62,1 17.5,69,1 18.5,62,1 19.5,62,0.5 20,64,0.5 20.5,66,1 21.5,67,1 22.5,69,1 23.5,68,1 24.5,64,1 26.25,71,1 27.25,64,1 28.25,62,1 29.25,61,1 30.25,59,1 31.25,61,0.5 31.75,62,1 32.75,61,0.5 33.25,62,1 35,62,1 36,61,1 37,62,1 38,64,0.5 38.5,62,0.5 39,59,1 40,61,2 42.75,62,0.5 43.25,64,0.5 43.75,66,1 44.75,67,0.5 45.25,66,0.5 45.75,64,1 46.75,66,1 48.5,66,1 49.5,66,0.25 49.75,68,0.25 50,69,1 51,68,0.5 51.5,64,1 53.25,67,1 54.25,67,1 55.25,63,0.5 55.75,64,0.5 56.25,66,1 57.25,64,1 58.25,63,1 60,66,1 61,66,0.5 61.5,64,0.5 62,62,0.5 62.5,64,0.5 63,66,0.5 63.5,64,0.5 64,62,1 65,64,0.5 65.5,57,0.5 66,62,2 68,61,1 69,57,1`),PN(`0,66,1 1,66,1 2,59,0.5 2.5,61,0.5 3,62,1 4,64,1 5,66,1.5 6.5,64,0.25 6.75,62,0.25 7,61,1 8.75,54,0.5 9.25,56,0.5 9.75,58,1 10.75,59,1 11.75,66,0.5 12.25,64,0.5 12.75,62,1 13.75,64,0.5 14.25,57,1 15.25,55,0.5 15.75,54,1 17.5,66,1 18.5,66,1 19.5,59,0.5 20,61,0.5 20.5,62,1 21.5,64,1 22.5,66,1.5 24,64,0.25 24.25,62,0.25 24.5,61,1 26.25,54,0.5 26.75,56,0.5 27.25,58,1 28.25,59,1 29.25,66,0.5 29.75,64,0.5 30.25,62,1 31.25,64,0.5 31.75,57,1 32.75,55,0.5 33.25,54,1 35,54,0.5 35.5,55,0.5 36,57,1 37,56,0.5 37.5,54,0.5 38,52,0.5 38.5,54,0.5 39,52,1 40,52,2 42.75,57,1 43.75,62,1 44.75,62,1 45.75,57,1 46.75,57,1 48.5,57,1 49.5,59,0.5 50,64,0.5 50.5,66,0.5 51,64,0.5 51.5,61,1 53.25,64,1 54.25,62,0.5 54.75,64,0.5 55.25,66,1 56.25,59,1 57.25,59,1 58.25,59,1 60,59,1 61,57,1 62,59,0.5 62.5,61,0.5 63,62,1 64,55,0.5 64.5,54,0.5 65,52,1 66,54,0.25 66.25,55,0.25 66.5,57,0.5 67,59,1 68,57,0.5 68.5,55,0.5 69,54,1`),PN(`0,62,0.5 0.5,61,0.5 1,59,1 2,57,0.5 2.5,55,0.5 3,54,1 4,52,1 5,50,1 6,52,1 7,45,1 8.75,47,1 9.75,49,1 10.75,50,0.5 11.25,52,0.5 11.75,54,1 12.75,55,0.5 13.25,54,0.5 13.75,52,0.5 14.25,50,0.5 14.75,45,1 15.75,50,1 17.5,62,0.5 18,61,0.5 18.5,59,1 19.5,57,0.5 20,55,0.5 20.5,54,1 21.5,52,1 22.5,50,1 23.5,52,1 24.5,45,1 26.25,47,1 27.25,49,1 28.25,50,0.5 28.75,52,0.5 29.25,54,1 30.25,55,0.5 30.75,54,0.5 31.25,52,0.5 31.75,50,0.5 32.25,45,1 33.25,50,1 35,50,0.5 35.5,52,0.5 36,54,1 37,52,0.5 37.5,50,0.5 38,49,0.5 38.5,50,0.5 39,52,1 40,45,2 42.75,54,1 43.75,52,0.5 44.25,50,0.5 44.75,55,1 45.75,57,1 46.75,50,1 48.5,54,1 49.5,47,0.5 50,49,0.5 50.5,50,0.5 51,52,0.5 51.5,45,1 53.25,52,0.5 53.75,54,0.5 54.25,55,1 55.25,54,0.5 55.75,52,0.5 56.25,51,1 57.25,52,1 58.25,47,1 60,47,1 61,54,1 62,55,1 63,50,0.5 63.5,49,0.5 64,47,1 65,49,1 66,50,1 67,43,1 68,45,1 69,38,1`)]},
+ takker:{title:"Nå takker alle Gud",sub:"En takkesalme som passer når kollekten er talt opp.",by:"Tekst: Martin Rinkart, 1636. Melodi: Johann Crüger, 1647. Firstemt sats: J. S. Bach (BWV 386). Salmen var i bruk i Norge lenge før 1891. Salme og sats er fri for opphavsrett.",bpm:84,bar:4.0,ana:3.0,len:69.25,mel:PN(`0,76,1 1,76,1 2,76,1 3,78,1 4,78,1 5,76,2 8.75,73,1 9.75,74,1 10.75,73,1 11.75,71,1 12.75,73,0.75 13.5,74,0.25 13.75,71,2 15.75,69,1 17.5,76,1 18.5,76,1 19.5,76,1 20.5,78,1 21.5,78,1 22.5,76,2 26.25,73,1 27.25,74,1 28.25,73,1 29.25,71,1 30.25,73,0.75 31,74,0.25 31.25,71,2 33.25,69,1 35,71,1 36,71,1 37,71,1 38,73,1 39,73,1 40,71,2 43.75,71,1 44.75,73,0.5 45.25,75,0.5 45.75,76,1 46.75,76,1 47.75,75,1 48.75,76,2 52.5,76,1 53.5,78,1 54.5,76,1 55.5,74,1 56.5,73,1 57.5,74,2 61.25,73,1 62.25,71,1 63.25,73,0.75 64,74,0.25 64.25,71,1.5 65.75,69,0.5 66.25,69,3`),acc:[PN(`0,69,1 1,69,1 2,69,1 3,69,1 4,69,1 5,69,2 8.75,69,1 9.75,71,1 10.75,69,1 11.75,68,1 12.75,69,1.5 14.25,66,0.5 14.75,68,1 15.75,64,1 17.5,69,1 18.5,69,1 19.5,69,1 20.5,69,1 21.5,69,1 22.5,69,2 26.25,69,1 27.25,71,1 28.25,69,1 29.25,68,1 30.25,69,1.5 31.75,66,0.5 32.25,68,1 33.25,64,1 35,68,0.5 35.5,66,0.5 36,64,1 37,64,1 38,64,1 39,64,1 40,64,2 43.75,68,1 44.75,69,1 45.75,68,1 46.75,66,1 47.75,66,1 48.75,68,2 52.5,69,1 53.5,69,0.5 54,71,0.5 54.5,73,1.5 56,71,1 57,70,0.5 57.5,71,2 61.25,69,1 62.25,68,1 63.25,69,1 64.25,69,1 65.25,68,1 66.25,64,3`),PN(`0,61,1 1,61,1 2,61,1 3,62,1 4,62,1 5,61,2 8.75,66,1 9.75,64,1 10.75,64,1 11.75,64,1 12.75,64,1 13.75,64,0.5 14.25,62,0.25 14.5,61,0.25 14.75,62,1 15.75,61,1 17.5,61,1 18.5,61,1 19.5,61,1 20.5,62,1 21.5,62,1 22.5,61,2 26.25,66,1 27.25,64,1 28.25,64,1 29.25,64,1 30.25,64,1 31.25,64,0.5 31.75,62,0.25 32,61,0.25 32.25,62,1 33.25,61,1 35,59,0.5 35.5,57,0.5 36,56,0.5 36.5,57,0.5 37,59,1.5 38.5,57,0.25 38.75,56,0.25 39,57,1 40,56,2 43.75,64,1 44.75,64,1 45.75,64,1 46.75,61,1 47.75,59,1 48.75,59,2 52.5,61,1 53.5,62,1 54.5,61,1 55.5,66,1 56.5,67,0.5 57,66,0.5 57.5,66,2 61.25,64,1 62.25,64,1 63.25,64,0.5 63.75,66,0.5 64.25,66,0.5 64.75,62,0.5 65.25,59,0.75 66,64,0.25 66.25,61,3`),PN(`0,45,1 1,57,0.5 1.5,59,0.5 2,61,0.5 2.5,57,0.5 3,50,0.5 3.5,52,0.5 4,54,0.5 4.5,50,0.5 5,57,2 8.75,57,1 9.75,56,1 10.75,57,1 11.75,52,0.5 12.25,50,0.5 12.75,49,0.5 13.25,45,0.5 13.75,52,2 15.75,45,1 17.5,45,1 18.5,57,0.5 19,59,0.5 19.5,61,0.5 20,57,0.5 20.5,50,0.5 21,52,0.5 21.5,54,0.5 22,50,0.5 22.5,57,2 26.25,57,1 27.25,56,1 28.25,57,1 29.25,52,0.5 29.75,50,0.5 30.25,49,0.5 30.75,45,0.5 31.25,52,2 33.25,45,1 35,52,1 36,52,0.5 36.5,54,0.5 37,56,0.5 37.5,52,0.5 38,45,0.5 38.5,47,0.5 39,49,0.5 39.5,45,0.5 40,40,2 43.75,52,1 44.75,57,0.5 45.25,59,0.5 45.75,61,0.5 46.25,56,0.5 46.75,57,0.5 47.25,54,0.5 47.75,59,0.5 48.25,47,0.5 48.75,52,2 52.5,45,1 53.5,50,0.5 54,49,0.5 54.5,47,0.5 55,46,0.5 55.5,47,0.5 56,50,0.5 56.5,52,0.5 57,54,0.5 57.5,47,2 61.25,49,0.5 61.75,50,0.5 62.25,52,1 63.25,57,0.5 63.75,54,0.5 64.25,50,0.5 64.75,47,0.5 65.25,52,0.5 65.75,40,0.5 66.25,45,3`)]},
+ befal:{title:"Velt alle dine veie",sub:"En salme om å legge veien i Guds hånd, sunget før lange reiser.",by:"Tekst: Paul Gerhardt, 1653. Melodi: Hans Leo Hassler, 1601. Firstemt sats: J. S. Bach (BWV 270). Salmen var i bruk i Norge lenge før 1891. Salme og sats er fri for opphavsrett.",bpm:80,bar:4.0,ana:3.0,len:69.25,mel:PN(`0,66,1 1,71,1 2,69,1 3,67,1 4,66,1 5,64,2 7,66,1 8.75,73,1 9.75,74,1 10.75,74,1 11.75,73,0.5 12.25,71,0.5 12.75,73,1 13.75,71,3 17.5,66,1 18.5,71,1 19.5,69,1 20.5,67,1 21.5,66,1 22.5,64,2 24.5,66,1 26.25,73,1 27.25,74,1 28.25,74,1 29.25,73,0.5 29.75,71,0.5 30.25,73,1 31.25,71,3 35,74,1 36,73,0.5 36.5,71,0.5 37,69,1 38,71,1 39,73,1 40,74,2 42,74,1 43.75,69,1 44.75,71,1 45.75,69,1 46.75,67,0.5 47.25,66,0.5 47.75,67,1 48.75,66,3 52.5,74,1 53.5,73,0.5 54,74,0.5 54.5,76,1 55.5,74,1 56.5,73,1 57.5,71,2 59.5,73,1 61.25,66,1 62.25,67,1 63.25,66,1 64.25,64,1 65.25,69,1 66.25,66,3`),acc:[PN(`0,62,1 1,62,0.5 1.5,64,0.5 2,66,1 3,59,0.5 3.5,61,0.5 4,62,1 5,62,1 6,61,0.5 6.5,59,0.5 7,61,1 8.75,66,1 9.75,66,1 10.75,66,1 11.75,66,1.5 13.25,64,0.5 13.75,62,3 17.5,62,1 18.5,62,0.5 19,64,0.5 19.5,66,1 20.5,59,0.5 21,61,0.5 21.5,62,1 22.5,62,1 23.5,61,0.5 24,59,0.5 24.5,61,1 26.25,66,1 27.25,66,1 28.25,66,1 29.25,66,1.5 30.75,64,0.5 31.25,62,3 35,66,1 36,64,1 37,64,0.5 37.5,62,0.5 38,62,1 39,67,1 40,69,1 41,67,1 42,66,1 43.75,66,1 44.75,66,0.5 45.25,64,0.5 45.75,64,0.5 46.25,63,0.5 46.75,64,1 47.75,64,1 48.75,63,3 52.5,64,1 53.5,64,1 54.5,64,1 55.5,66,0.5 56,64,1 57,68,0.5 57.5,66,1 58.5,64,1 59.5,64,1 61.25,62,1 62.25,62,1 63.25,62,1 64.25,64,1 65.25,64,1 66.25,64,1 67.25,62,1 68.25,61,1`),PN(`0,59,1 1,59,0.5 1.5,61,0.5 2,62,1 3,62,0.5 3.5,61,0.5 4,61,0.5 4.5,59,0.5 5,59,0.5 5.5,58,0.5 6,59,1 7,58,1 8.75,58,1 9.75,59,1 10.75,59,1 11.75,59,1 12.75,58,1 13.75,54,3 17.5,59,1 18.5,59,0.5 19,61,0.5 19.5,62,1 20.5,62,0.5 21,61,0.5 21.5,61,0.5 22,59,0.5 22.5,59,0.5 23,58,0.5 23.5,59,1 24.5,58,1 26.25,58,1 27.25,59,1 28.25,59,1 29.25,59,1 30.25,58,1 31.25,54,3 35,59,0.5 35.5,57,0.5 36,55,1 37,57,1 38,55,0.5 38.5,59,0.5 39,64,1 40,62,0.5 40.5,60,0.5 41,59,1 42,57,1 43.75,62,0.5 44.25,60,0.5 44.75,59,1 45.75,60,0.5 46.25,59,0.5 46.75,59,1 47.75,59,1 48.75,59,3 52.5,59,1 53.5,57,1.5 55,56,0.5 55.5,57,0.5 56,59,0.5 56.5,61,1 57.5,62,0.5 58,59,0.5 58.5,56,1 59.5,57,1 61.25,57,1 62.25,59,1 63.25,57,1 64.25,57,1 65.25,61,1 66.25,61,0.5 66.75,58,0.5 67.25,59,0.5 67.75,56,0.5 68.25,58,1`),PN(`0,59,0.5 0.5,57,0.5 1,55,1 2,54,1 3,52,1 4,50,1 5,55,2 7,54,1 8.75,54,1 9.75,47,0.5 10.25,49,0.5 10.75,50,0.5 11.25,52,0.5 11.75,54,1 12.75,54,1 13.75,47,3 17.5,59,0.5 18,57,0.5 18.5,55,1 19.5,54,1 20.5,52,1 21.5,50,1 22.5,55,2 24.5,54,1 26.25,54,1 27.25,47,0.5 27.75,49,0.5 28.25,50,0.5 28.75,52,0.5 29.25,54,1 30.25,54,1 31.25,47,3 35,59,1 36,52,1 37,54,1 38,55,1 39,54,0.5 39.5,52,0.5 40,54,1 41,55,1 42,50,1 43.75,50,1 44.75,55,1 45.75,54,1 46.75,52,0.5 47.25,55,0.5 47.75,54,0.5 48.25,52,0.5 48.75,59,3 52.5,56,1 53.5,57,0.5 54,59,0.5 54.5,61,1 55.5,54,0.5 56,56,0.5 56.5,57,1 57.5,50,1 58.5,52,1 59.5,45,1 61.25,50,0.5 61.75,49,0.5 62.25,47,0.5 62.75,49,0.5 63.25,50,1.5 64.75,49,0.5 65.25,47,0.5 65.75,49,0.5 66.25,50,0.5 66.75,49,0.5 67.25,47,1 68.25,54,1`)]},
+ alene:{title:"Alene Gud i himmerik",sub:"En av de eldste lutherske lovsangene.",by:"Tekst og melodi: Nikolaus Decius, 1522. Firstemt sats: J. S. Bach (BWV 260). Salmen var i bruk i Norge lenge før 1891. Salme og sats er fri for opphavsrett.",bpm:88,bar:4.0,ana:3.0,len:60.5,mel:PN(`0,67,0.5 0.5,69,0.5 1,71,1 2,72,1 3,74,1 4,72,1 5,71,1 6,69,1 7,71,1 8.75,71,1 9.75,71,1 10.75,69,0.5 11.25,71,0.5 11.75,72,0.5 12.25,71,0.5 12.75,69,1 13.75,67,0.5 14.25,64,0.5 14.75,66,1 15.75,67,1 17.5,67,0.5 18,69,0.5 18.5,71,1 19.5,72,1 20.5,74,1 21.5,72,1 22.5,71,1 23.5,69,1 24.5,71,1 26.25,71,1 27.25,71,1 28.25,69,0.5 28.75,71,0.5 29.25,72,0.5 29.75,71,0.5 30.25,69,1 31.25,67,0.5 31.75,64,0.5 32.25,66,1 33.25,67,1 35,67,1 36,69,1 37,71,1 38,72,1 39,71,1 40,69,0.75 40.75,71,0.25 41,71,1 42,69,1 43.75,69,1 44.75,71,1 45.75,72,1 46.75,74,1 47.75,72,1 48.75,71,1 49.75,69,1 50.75,71,1 52.5,67,1 53.5,69,1 54.5,71,1 55.5,72,0.5 56,71,0.5 56.5,69,1 57.5,67,0.5 58,64,0.5 58.5,66,1 59.5,67,1`),acc:[PN(`0,62,1 1,67,1 2,67,1 3,66,1 4,64,0.5 4.5,66,0.5 5,67,0.5 5.5,66,0.5 6,64,1 7,63,1 8.75,64,1 9.75,62,0.5 10.25,64,0.5 10.75,66,1 11.75,67,1.5 13.25,66,0.5 13.75,67,1 14.75,62,1 15.75,62,1 17.5,62,1 18.5,67,1 19.5,67,1 20.5,66,1 21.5,64,0.5 22,66,0.5 22.5,67,0.5 23,66,0.5 23.5,64,1 24.5,63,1 26.25,64,1 27.25,62,0.5 27.75,64,0.5 28.25,66,1 29.25,67,1.5 30.75,66,0.5 31.25,67,1 32.25,62,1 33.25,62,1 35,62,0.5 35.5,64,0.5 36,66,1 37,68,1 38,69,0.5 38.5,57,0.5 39,62,0.5 39.5,64,0.5 40,57,0.5 40.5,69,1 41.5,68,0.5 42,64,1 43.75,62,1 44.75,62,1 45.75,67,1 46.75,66,0.5 47.25,68,0.5 47.75,69,1 48.75,67,0.5 49.25,66,0.5 49.75,64,1 50.75,63,1 52.5,59,0.5 53,61,0.5 53.5,62,0.5 54,64,0.5 54.5,66,1 55.5,64,1.5 57,62,0.25 57.25,60,0.25 57.5,67,1 58.5,62,1 59.5,62,1`),PN(`0,59,0.5 0.5,60,0.5 1,62,1 2,64,0.5 2.5,55,0.5 3,57,0.5 3.5,59,0.5 4,60,0.5 4.5,62,0.5 5,64,0.5 5.5,59,0.5 6,60,1 7,54,1 8.75,55,0.5 9.25,57,0.5 9.75,59,0.5 10.25,60,0.5 10.75,62,1 11.75,64,1.5 13.25,62,0.25 13.5,60,0.25 13.75,62,0.5 14.25,60,0.25 14.5,59,0.25 14.75,57,1 15.75,59,1 17.5,59,0.5 18,60,0.5 18.5,62,1 19.5,64,0.5 20,55,0.5 20.5,57,0.5 21,59,0.5 21.5,60,0.5 22,62,0.5 22.5,64,0.5 23,59,0.5 23.5,60,1 24.5,54,1 26.25,55,0.5 26.75,57,0.5 27.25,59,0.5 27.75,60,0.5 28.25,62,1 29.25,64,1.5 30.75,62,0.25 31,60,0.25 31.25,62,0.5 31.75,60,0.25 32,59,0.25 32.25,57,1 33.25,59,1 35,59,1 36,57,1 37,62,1 38,64,0.5 38.5,65,1 39.5,64,0.5 40,64,0.25 40.25,62,0.25 40.5,64,0.5 41,65,0.5 41.5,64,0.25 41.75,62,0.25 42,60,1 43.75,57,1 44.75,55,1 45.75,55,0.5 46.25,57,0.5 46.75,59,1 47.75,52,1 48.75,64,0.5 49.25,59,0.5 49.75,60,1 50.75,54,1 52.5,55,1 53.5,54,1 54.5,59,0.5 55,57,0.5 55.5,55,1.5 57,54,0.5 57.5,62,0.5 58,60,0.25 58.25,59,0.25 58.5,57,1 59.5,59,1`),PN(`0,43,1 1,55,0.5 1.5,54,0.5 2,52,1 3,50,1 4,45,1 5,52,0.5 5.5,50,0.5 6,48,1 7,47,1 8.75,52,0.5 9.25,54,0.5 9.75,55,1 10.75,54,1 11.75,52,0.5 12.25,50,0.5 12.75,48,0.5 13.25,45,0.5 13.75,47,0.5 14.25,48,0.5 14.75,50,1 15.75,43,1 17.5,43,1 18.5,55,0.5 19,54,0.5 19.5,52,1 20.5,50,1 21.5,45,1 22.5,52,0.5 23,50,0.5 23.5,48,1 24.5,47,1 26.25,52,0.5 26.75,54,0.5 27.25,55,1 28.25,54,1 29.25,52,0.5 29.75,50,0.5 30.25,48,0.5 30.75,45,0.5 31.25,47,0.5 31.75,48,0.5 32.25,50,1 33.25,43,1 35,55,1 36,50,0.5 36.5,62,0.5 37,60,0.5 37.5,59,0.5 38,57,1 39,55,1 40,53,0.5 40.5,48,0.5 41,50,0.5 41.5,52,0.5 42,45,1 43.75,54,1 44.75,55,0.5 45.25,54,0.5 45.75,52,1 46.75,47,1 47.75,48,0.5 48.25,50,0.5 48.75,52,0.5 49.25,50,0.5 49.75,48,1 50.75,47,1 52.5,52,1 53.5,50,1 54.5,51,1 55.5,52,0.5 56,50,0.5 56.5,48,0.5 57,45,0.5 57.5,47,0.5 58,48,0.5 58.5,50,1 59.5,43,1`)]},
+ hvo:{title:"Hvo ene lar den Herre råde",sub:"En salme om tillit til Gud i motgang.",by:"Tekst og melodi: Georg Neumark, 1641. Firstemt sats: J. S. Bach (BWV 434). Salmen var i bruk i Norge lenge før 1891. Salme og sats er fri for opphavsrett.",bpm:84,bar:4.0,ana:3.0,len:59.75,mel:PN(`0,64,1 1,69,1 2,71,1 3,72,1 4,71,1 5,69,1 6,71,1 7,68,1.5 8.5,66,0.5 9,64,1 10.75,67,1 11.75,67,1 12.75,65,1 13.75,64,1 14.75,69,1 15.75,69,0.5 16.25,71,0.5 16.75,68,1 17.75,69,3 21.5,64,1 22.5,69,1 23.5,71,1 24.5,72,1 25.5,71,1 26.5,69,1 27.5,71,1 28.5,68,1.5 30,66,0.5 30.5,64,1 32.25,67,1 33.25,67,1 34.25,65,1 35.25,64,1 36.25,69,1 37.25,69,0.5 37.75,71,0.5 38.25,68,1 39.25,69,3 43,71,1 44,72,1 45,74,1 46,76,1 47,76,1 48,74,0.5 48.5,76,0.25 48.75,77,0.25 49,74,1 50,72,1 51.75,76,1 52.75,74,1 53.75,72,1 54.75,71,1 55.75,69,0.5 56.25,71,0.5 56.75,72,0.5 57.25,71,0.5 57.75,71,1 58.75,69,1`),acc:[PN(`0,60,0.5 0.5,62,0.5 1,64,1 2,64,1 3,64,0.5 3.5,66,0.5 4,68,1 5,69,0.5 5.5,67,0.5 6,65,1 7,64,2 9,59,1 10.75,64,1 11.75,64,1 12.75,62,1 13.75,62,0.5 14.25,61,0.5 14.75,62,0.5 15.25,63,0.5 15.75,64,0.5 16.25,66,0.5 16.75,64,1 17.75,64,3 21.5,60,0.5 22,62,0.5 22.5,64,1 23.5,64,1 24.5,64,0.5 25,66,0.5 25.5,68,1 26.5,69,0.5 27,67,0.5 27.5,65,1 28.5,64,2 30.5,59,1 32.25,64,1 33.25,64,1 34.25,62,1 35.25,62,0.5 35.75,61,0.5 36.25,62,0.5 36.75,63,0.5 37.25,64,0.5 37.75,66,0.5 38.25,64,1 39.25,64,3 43,68,1 44,69,1 45,67,1 46,67,1 47,69,1 48,69,1 49,67,0.5 49.5,65,0.5 50,64,1 51.75,64,1 52.75,66,0.5 53.25,68,0.5 53.75,69,1 54.75,67,0.5 55.25,65,0.5 55.75,64,1 56.75,66,1 57.75,64,0.5 58.25,62,0.5 58.75,61,1`),PN(`0,57,0.5 0.5,59,0.5 1,60,0.5 1.5,59,0.5 2,57,0.5 2.5,56,0.5 3,57,1 4,50,1 5,52,0.5 5.5,64,0.5 6,62,0.5 6.5,60,0.5 7,59,1.5 8.5,57,0.5 9,56,1 10.75,59,1 11.75,60,1 12.75,62,0.5 13.25,60,0.5 13.75,59,0.5 14.25,57,0.5 14.75,57,0.5 15.25,59,0.5 15.75,60,0.5 16.25,59,1 17.25,60,0.25 17.5,62,0.25 17.75,60,3 21.5,57,0.5 22,59,0.5 22.5,60,0.5 23,59,0.5 23.5,57,0.5 24,56,0.5 24.5,57,1 25.5,50,1 26.5,52,0.5 27,64,0.5 27.5,62,0.5 28,60,0.5 28.5,59,1.5 30,57,0.5 30.5,56,1 32.25,59,1 33.25,60,1 34.25,62,0.5 34.75,60,0.5 35.25,59,0.5 35.75,57,0.5 36.25,57,0.5 36.75,59,0.5 37.25,60,0.5 37.75,59,1 38.75,60,0.25 39,62,0.25 39.25,60,3 43,64,1 44,64,1 45,62,1 46,60,1 47,60,1 48,60,1 49,59,1 50,55,1 51.75,57,1 52.75,57,0.5 53.25,64,0.5 53.75,64,0.5 54.25,63,0.5 54.75,62,1 55.75,60,0.5 56.25,59,0.5 56.75,57,1 57.75,56,1 58.75,52,1`),PN(`0,57,1 1,48,1 2,52,1 3,45,1 4,47,1 5,48,1 6,50,1 7,52,2 9,52,1 10.75,52,1 11.75,57,1 12.75,59,0.5 13.25,57,0.5 13.75,56,0.5 14.25,55,0.5 14.75,54,0.5 15.25,53,0.5 15.75,52,0.5 16.25,51,0.5 16.75,52,1 17.75,45,3 21.5,57,1 22.5,48,1 23.5,52,1 24.5,45,1 25.5,47,1 26.5,48,1 27.5,50,1 28.5,52,2 30.5,52,1 32.25,52,1 33.25,57,1 34.25,59,0.5 34.75,57,0.5 35.25,56,0.5 35.75,55,0.5 36.25,54,0.5 36.75,53,0.5 37.25,52,0.5 37.75,51,0.5 38.25,52,1 39.25,45,3 43,52,1 44,57,1 45,59,1 46,60,0.5 46.5,59,0.5 47,57,0.5 47.5,55,0.5 48,53,0.5 48.5,50,0.5 49,55,1 50,48,1 51.75,49,1 52.75,50,0.5 53.25,52,0.5 53.75,53,0.5 54.25,54,0.5 54.75,55,0.5 55.25,56,0.5 55.75,57,1 56.75,51,1 57.75,52,1 58.75,45,1`)]},
+ krist:{title:"Krist lå i dødens bånde",sub:"Luthers påskesalme om Kristi seier over døden.",by:"Tekst og melodi: Martin Luther, 1524. Firstemt sats: J. S. Bach (BWV 277). Salmen var i bruk i Norge lenge før 1891. Salme og sats er fri for opphavsrett.",bpm:88,bar:4.0,ana:3.0,len:52.75,mel:PN(`0,69,1 1,68,1 2,69,0.5 2.5,71,0.5 3,72,1 4,74,1 5,72,1 6,71,1 7,69,1 8.75,69,1 9.75,65,1 10.75,67,1 11.75,69,1 12.75,67,0.5 13.25,65,0.5 13.75,64,0.5 14.25,62,0.5 14.75,64,1 15.75,62,1 18.5,62,0.5 19,64,0.5 19.5,65,1 20.5,67,1 21.5,62,0.5 22,64,0.5 22.5,65,1 23.5,67,1 24.5,69,1 26.25,69,1 27.25,74,1 28.25,73,1 29.25,74,1 30.25,76,0.5 30.75,74,0.5 31.25,72,1 32.25,71,1 33.25,69,1 35,71,1 36,72,1 37,69,0.5 37.5,70,0.5 38,72,1 39,67,1 40,65,1 41,64,1 42,62,2 44.75,69,1 45.75,67,1 46.75,65,1 47.75,64,1 48.75,62,4`),acc:[PN(`0,65,1 1,65,0.5 1.5,64,1 2.5,68,0.5 3,69,1 4,71,1 5,71,0.5 5.5,69,1 6.5,68,0.5 7,64,1 8.75,64,1 9.75,64,0.5 10.25,62,0.5 10.75,61,0.5 11.25,62,0.5 11.75,64,1.5 13.25,62,0.5 13.75,61,0.5 14.25,62,1 15.25,61,0.5 15.75,57,1 18.5,57,1 19.5,62,1 20.5,62,0.5 21,60,0.5 21.5,58,0.5 22,60,0.5 22.5,62,0.5 23,57,0.5 23.5,62,0.5 24,60,0.5 24.5,60,1 26.25,65,0.5 26.75,67,0.5 27.25,69,0.5 27.75,70,0.5 28.25,70,0.5 28.75,69,0.5 29.25,69,1 30.25,64,1 31.25,64,0.5 31.75,65,1 32.75,64,0.5 33.25,64,1 35,65,1 36,65,0.5 36.5,64,0.5 37,65,1 38,65,1 39,64,1.5 40.5,62,1 41.5,61,0.5 42,62,2 44.75,62,1.5 46.25,64,0.5 46.75,61,0.5 47.25,62,1 48.25,61,0.5 48.75,57,4`),PN(`0,62,0.5 0.5,60,0.5 1,59,1 2,60,0.5 2.5,62,0.5 3,64,1 4,65,0.5 4.5,64,0.5 5,64,0.5 5.5,65,1 6.5,64,0.25 6.75,62,0.25 7,61,1 8.75,57,1 9.75,57,1 10.75,58,1 11.75,57,1 12.75,57,1 13.75,57,0.5 14.25,53,0.5 14.75,55,0.5 15.25,52,0.5 15.75,53,1 18.5,53,0.5 19,55,0.5 19.5,57,1 20.5,55,0.5 21,57,0.5 21.5,58,1 22.5,57,0.5 23,65,0.5 23.5,65,0.5 24,64,0.5 24.5,65,1 26.25,60,1 27.25,53,1 28.25,55,1 29.25,62,0.5 29.75,60,0.5 30.25,59,1 31.25,59,0.5 31.75,57,1 32.75,56,0.5 33.25,60,1 35,62,1 36,55,0.5 36.5,60,0.5 37,60,1 38,60,0.5 38.5,62,0.5 39,64,0.5 39.5,62,0.5 40,61,0.5 40.5,57,0.5 41,58,0.5 41.5,57,0.25 41.75,55,0.25 42,53,2 44.75,57,0.5 45.25,60,0.5 45.75,58,1 46.75,57,1 47.75,55,2 49.75,54,0.5 50.25,52,0.5 50.75,54,2`),PN(`0,50,1 1,50,1 2,48,0.5 2.5,47,0.5 3,45,0.5 3.5,57,1 4.5,56,0.5 5,57,0.5 5.5,53,0.5 6,50,0.5 6.5,52,0.5 7,45,1 8.75,49,1 9.75,50,0.5 10.25,53,0.5 10.75,52,0.5 11.25,50,0.5 11.75,49,0.5 12.25,45,0.5 12.75,50,1 13.75,57,1 14.75,45,1 15.75,50,1 18.5,50,1.5 20,48,0.5 20.5,46,0.5 21,45,0.5 21.5,43,1 22.5,50,0.5 23,48,0.5 23.5,46,0.5 24,48,0.5 24.5,41,1 26.25,53,0.5 26.75,52,0.5 27.25,50,1 28.25,52,1 29.25,54,1 30.25,56,1 31.25,57,0.5 31.75,53,0.5 32.25,50,0.5 32.75,52,0.5 33.25,45,1 35,50,1 36,48,1 37,41,0.5 37.5,43,0.5 38,45,0.5 38.5,46,0.5 39,48,0.5 39.5,46,0.5 40,45,0.5 40.5,41,0.5 41,43,0.5 41.5,45,0.5 42,46,2 44.75,42,1 45.75,43,1 46.75,45,2 48.75,38,4`)]},
+ fader:{title:"Fader vår i himmerik",sub:"Luthers salme over Fadervår, med bønnen «komme ditt rike».",by:"Tekst og melodi: Martin Luther, 1539. Firstemt sats: J. S. Bach (BWV 416). Salmen var i bruk i Norge lenge før 1891. Salme og sats er fri for opphavsrett.",bpm:88,bar:4.0,ana:3.0,len:51.75,mel:PN(`0,69,1 1,69,1 2,65,1 3,67,1 4,69,1 5,65,1 6,64,1 7,62,1 8.75,69,1 9.75,69,1 10.75,67,1 11.75,72,1 12.75,69,1 13.75,65,1 14.75,67,1 15.75,69,1 17.5,69,0.5 18,71,0.5 18.5,72,1 19.5,74,0.5 20,76,0.5 20.5,77,1 21.5,76,1 22.5,74,1 23.5,73,1 24.5,74,1 26.25,74,1 27.25,76,1 28.25,74,1 29.25,72,1 30.25,71,1 31.25,69,1 32.25,68,1 33.25,69,1 35,74,1 36,72,1 37,71,1 38,72,1 39,69,1 40,69,1 41,67,1 42,65,1 43.75,69,1 44.75,70,1 45.75,69,0.5 46.25,67,0.5 46.75,65,1 47.75,67,1 48.75,65,1 49.75,64,1 50.75,62,1`),acc:[PN(`0,65,1 1,64,1 2,62,1 3,61,1 4,62,0.5 4.5,64,0.5 5,65,1 6,61,1 7,57,1 8.75,65,1 9.75,64,1 10.75,62,1 11.75,64,1 12.75,65,1 13.75,65,1 14.75,64,0.5 15.25,62,0.5 15.75,64,1 17.5,64,1 18.5,69,1 19.5,67,1 20.5,65,1 21.5,67,1 22.5,65,0.5 23,64,0.5 23.5,64,1 24.5,65,1 26.25,65,1 27.25,64,1 28.25,71,1 29.25,64,1 30.25,64,0.5 30.75,62,0.5 31.25,60,0.5 31.75,62,0.5 32.25,64,1 33.25,64,1 35,67,1 36,67,1 37,65,1 38,67,1 39,65,1 40,65,1 41,64,1 42,60,1 43.75,62,1 44.75,62,1 45.75,64,1 46.75,62,1 47.75,62,1 48.75,62,1 49.75,61,1 50.75,57,1`),PN(`0,62,1 1,57,1 2,57,1 3,55,1 4,62,1 5,62,1 6,57,1 7,53,1 8.75,62,1 9.75,57,1 10.75,58,1 11.75,60,1 12.75,60,1 13.75,62,0.5 14.25,61,0.5 14.75,62,1 15.75,61,1 17.5,60,1 18.5,60,0.5 19,57,0.5 19.5,59,0.5 20,61,0.5 20.5,62,0.5 21,60,0.5 21.5,58,1 22.5,59,1 23.5,57,1 24.5,57,1 26.25,59,1.5 27.75,57,1 28.75,56,0.5 29.25,57,1 30.25,56,1 31.25,57,1 32.25,59,1 33.25,60,1 35,59,1 36,60,1 37,62,1 38,64,1 39,62,1 40,62,0.5 40.5,60,0.5 41,58,1 42,57,1 43.75,57,1 44.75,55,0.5 45.25,53,0.5 45.75,52,1 46.75,57,1 47.75,55,0.5 48.25,57,0.5 48.75,59,1 49.75,52,0.5 50.25,53,0.25 50.5,55,0.25 50.75,54,1`),PN(`0,50,1 1,49,1 2,50,1 3,52,1 4,53,0.5 4.5,55,0.5 5,57,1 6,45,1 7,50,1 8.75,50,1 9.75,48,1 10.75,46,1 11.75,45,0.5 12.25,48,0.5 12.75,53,1 13.75,58,1 14.75,58,1 15.75,57,1 17.5,57,0.5 18,55,0.5 18.5,53,1.5 20,52,0.5 20.5,50,1 21.5,55,1 22.5,56,1 23.5,57,1 24.5,50,1 26.25,55,1 27.25,48,1 28.25,47,1 29.25,45,1 30.25,52,1 31.25,53,1 32.25,52,1 33.25,45,1 35,55,0.5 35.5,53,0.5 36,52,1 37,50,1 38,48,1 39,50,0.5 39.5,48,0.5 40,46,1 41,48,1 42,41,1 43.75,54,1 44.75,55,1 45.75,49,1 46.75,50,0.5 47.25,48,0.5 47.75,46,0.5 48.25,45,0.5 48.75,44,1 49.75,45,1 50.75,50,1`)]},
+};
+const LANEC=['#c0392b','#d5a23a','#2d5d7b','#5d7a3a'],LANEK=['D','F','J','K'];
+function card(html,btns){modal(html,btns)}function closeCard(){close()}
+/* ---------- Rytmespill: salmer i Bachs firstemte sats ---------- */
+const DIFF={lett:{n:'Lett',win:.2,lead:2.3,rate:.85,skip:true},normal:{n:'Normal',win:.16,lead:1.9,rate:1,skip:false},vansk:{n:'Vanskelig',win:.12,lead:1.5,rate:1.25,skip:false,extra:true}};
+let diffSel=store('kmDiff')||'normal';
+const SAMP={},SN={C:0,Eb:3,Gb:6,A:9};
+const INST={organ:[1,2,3,4,5],choir:[3,4,5],piano:[3,4,5],timp:null};
+function loadSamples(){if(SAMP.p)return SAMP.p;try{AU.ctx=AU.ctx||new(window.AudioContext||window.webkitAudioContext)()}catch(e){return Promise.resolve(false)}const ac=AU.ctx;
+  const jobs=[];for(const [k,oct] of Object.entries(INST)){SAMP[k]=[];const names=oct?oct.flatMap(o=>['C','Eb','Gb','A'].map(n=>n+o)).concat(k!=='timp'?['C6']:[]):['C2','Eb2','Gb2','A2','C3','Eb3'];
+    names.forEach(nm=>{const m=12*(+nm.slice(-1)+1)+SN[nm.slice(0,-1)];jobs.push(fetch(`lyd/${k}/${nm}.mp3`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((res,rej)=>ac.decodeAudioData(b,res,rej))).then(buf=>SAMP[k].push({m,buf})))})}
+  SAMP.p=Promise.all(jobs).then(()=>{SAMP.ok=true;return true}).catch(()=>{SAMP.ok=false;return false});return SAMP.p}
+function songIntro(S,done){musicStop();
+  const dsel=()=>Object.entries(DIFF).map(([k,d])=>`<button data-d="${k}" class="${k===diffSel?'pri':''}">${d.n}</button>`).join('');
+  loadSamples();card(`<div class="ey">Rytmespill</div><h2>${esc(S.title)}</h2><p>${esc(S.sub)}</p><ul><li>Tonene kommer mot deg i fire felt. Treff dem når de når streken, så spiller du melodien. Lange toner kan holdes inne for ekstra poeng.</li><li>Tastatur: <b>D F J K</b> eller piltastene. Mobil og nettbrett: trykk på feltet.</li><li>Mange treff på rad gir multiplikator opp til ×4. Første vers spilles med orgel. I andre vers kommer koret og paukene med.</li></ul><p><b>Vanskelighetsgrad</b></p><div class="dsel" id="dsel" style="display:flex;gap:10px;flex-wrap:wrap">${dsel()}</div><p class="sm">${esc(S.by)} Lyd: orgel, kor, piano og pauker fra FluidR3 GM (Frank Wen), CC BY 3.0.</p>`,[['Spill salmen',()=>{const b=document.querySelector('#modal .bt button.pri');if(b){b.disabled=true;b.textContent='Laster instrumenter …'}loadSamples().then(()=>{closeCard();song(S,done)})},1]]);
+  const wire=()=>document.querySelectorAll('#dsel button').forEach(b=>b.onclick=()=>{diffSel=b.dataset.d;store('kmDiff',diffSel);$('#dsel').innerHTML=dsel();wire()});wire()}
+
+function song(S,done){
+  try{AU.ctx=AU.ctx||new(window.AudioContext||window.webkitAudioContext)()}catch(e){}musicStop();const ac=AU.ctx;if(!ac){done({pts:0,acc:0,stars:1});return}ac.resume();
+  const D=DIFF[diffSel]||DIFF.normal;
+  const ov=$('#rg'),cv=$('#rgc'),x=cv.getContext('2d');ov.style.display='block';
+  /* --- lydkjede: kompressor, romklang --- */
+  const comp=ac.createDynamicsCompressor();comp.threshold.value=-18;comp.ratio.value=3;comp.connect(ac.destination);
+  const out=ac.createGain();out.gain.value=.9;out.connect(comp);
+  const rev=ac.createConvolver();{const len=ac.sampleRate*2.6,ir=ac.createBuffer(2,len,ac.sampleRate);for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3.2)}rev.buffer=ir}
+  const wet=ac.createGain();wet.gain.value=.32;rev.connect(wet);wet.connect(out);
+  const bus=ac.createGain();bus.connect(out);bus.connect(rev);
+  const B=60/S.bpm;const T0=ac.currentTime+3.2;
+  const hz=m=>440*2**((m-69)/12);
+  const organW=ac.createPeriodicWave(new Float32Array([0,1,.55,.28,.32,.06,.14,0,.1]),new Float32Array(9));
+  const flueW=ac.createPeriodicWave(new Float32Array([0,1,.25,.08,.04]),new Float32Array(5));
+  const pipe=(m,at,dur,vol,wave,cut,dst=bus)=>{const o=ac.createOscillator(),o2=ac.createOscillator(),g=ac.createGain(),lp=ac.createBiquadFilter();lp.frequency.value=cut;o.setPeriodicWave(wave);o2.setPeriodicWave(wave);o.frequency.value=hz(m);o2.frequency.value=hz(m)*1.0025;
+    g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(vol,at+.045);g.gain.setValueAtTime(vol,at+Math.max(.05,dur-.06));g.gain.linearRampToValueAtTime(0,at+dur+.05);o.connect(lp);o2.connect(lp);lp.connect(g);g.connect(dst);o.start(at);o2.start(at);o.stop(at+dur+.1);o2.stop(at+dur+.1)};
+  const smp=(k,m,at,dur,vol,dst=bus,rel=.25)=>{const L=SAMP[k];if(!SAMP.ok||!L||!L.length)return false;let best=L[0];for(const z of L)if(Math.abs(z.m-m)<Math.abs(best.m-m))best=z;
+    const s=ac.createBufferSource(),g=ac.createGain();s.buffer=best.buf;s.playbackRate.value=2**((m-best.m)/12);const end=at+Math.min(dur,best.buf.duration/s.playbackRate.value-.05);
+    g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(vol,at+.012);g.gain.setValueAtTime(vol,Math.max(at+.02,end-.01));g.gain.linearRampToValueAtTime(0,end+rel);s.connect(g);g.connect(dst);s.start(at);s.stop(end+rel+.05);return true};
+  const organ=(m,at,dur,vol)=>{if(!smp('organ',m,at,dur,vol*3.2))pipe(m,at,dur,vol,organW,2200)};
+  const nb=ac.createBuffer(1,ac.sampleRate*.3,ac.sampleRate),nd=nb.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=(Math.random()*2-1)*(1-i/nd.length)**2.5;
+  const noise=(at,vol,f0,type='highpass',dst=out)=>{const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=nb;f.type=type;f.frequency.value=f0;g.gain.value=vol;s.connect(f);f.connect(g);g.connect(dst);s.start(at)};
+  const kick=(at,v=.5)=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(120,at);o.frequency.exponentialRampToValueAtTime(40,at+.16);g.gain.setValueAtTime(v,at);g.gain.exponentialRampToValueAtTime(.001,at+.28);o.connect(g);g.connect(out);o.start(at);o.stop(at+.3)};
+  const timp=(m,at,v=.3)=>{const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.setValueAtTime(hz(m)*1.03,at);o.frequency.exponentialRampToValueAtTime(hz(m),at+.08);g.gain.setValueAtTime(v,at);g.gain.exponentialRampToValueAtTime(.001,at+.9);o.connect(g);g.connect(bus);o.start(at);o.stop(at+1)};
+  /* --- «gitar»/solostemme ved treff --- */
+  const drive=ac.createWaveShaper(),cur=new Float32Array(1024);for(let i=0;i<1024;i++){const v=i/512-1;cur[i]=Math.tanh(v*2.6)}drive.curve=cur;
+  const lead=ac.createBiquadFilter();lead.type='lowpass';lead.frequency.value=3200;lead.Q.value=1.2;const lg=ac.createGain();lg.gain.value=.42;drive.connect(lead);lead.connect(lg);lg.connect(bus);
+  const pluck=(m,dur,perf)=>{const at=ac.currentTime;const g=ac.createGain();[0,-.006,.007].forEach((dt,i)=>{const o=ac.createOscillator();o.type=i?'sawtooth':'square';o.frequency.value=hz(m)*(1+dt);o.connect(g);o.start(at);o.stop(at+dur+.1)});
+    g.gain.setValueAtTime(perf?.42:.32,at);g.gain.exponentialRampToValueAtTime(perf?.28:.2,at+.12);g.gain.setValueAtTime(perf?.26:.18,at+Math.max(.13,dur*.85));g.gain.exponentialRampToValueAtTime(.001,at+dur+.08);g.connect(drive)};
+
+  /* --- noter: to vers --- */
+  const L=S.len+2,V=2,tot=L*V;
+  const mel0=S.mel.map(([b,m,d])=>({b,m,d}));
+  // feltfordeling etter melodiens kontur
+  const ps=[...new Set(mel0.map(n=>n.m))].sort((a,b)=>a-b);const rank=m=>ps.indexOf(m)/(Math.max(1,ps.length-1));
+  let pl=-1,pm=-1;mel0.forEach(n=>{let l=Math.min(3,Math.floor(rank(n.m)*4));if(pl>=0&&n.m!==pm&&l===pl)l=Math.max(0,Math.min(3,l+(n.m>pm?1:-1)));if(pl>=0&&n.m===pm)l=pl;n.l=l;pl=l;pm=n.m});
+  let notes=[];for(let v=0;v<V;v++)mel0.forEach((n,i)=>{const isDown=Math.abs(n.b-Math.round(n.b))<.01;if(D.skip&&!isDown&&n.d<1)return;notes.push({t:(n.b+v*L)*B,b:n.b+v*L,m:n.m,d:n.d*B,l:n.l,hold:n.d>=1.75,hit:0,miss:0,held:0,v})});
+  if(D.extra){const bass=S.acc[2]||[];for(let v=1;v<V;v++)bass.forEach(([b,m,d])=>{if(Math.abs(b%2)<.01&&d>=1){const t=(b+v*L)*B;const mn=notes.find(n=>Math.abs(n.t-t)<.01);if(mn){const l2=mn.l<2?3:0;notes.push({t,b:b+v*L,m:m,d:d*B,l:l2,hold:false,hit:0,miss:0,held:0,v,bass:1})}}})}
+  notes.sort((a,b)=>a.t-b.t);
+  /* --- akkompagnement --- */
+  for(let v=0;v<V;v++){const off=v*L;
+    S.acc.forEach((voice,vi)=>voice.forEach(([b,m,d])=>{const at=T0+(b+off)*B,du=d*B*.98;
+      if(vi===2){organ(m,at,du,.06);organ(m-12,at,du,.05)}else{organ(m,at,du,.045);if(v)smp('choir',m,at,du,.22)}}));
+    S.mel.forEach(([b,m,d])=>organ(m,T0+(b+off)*B,d*B*.98,.03));
+    if(v){const bars=Math.floor(S.len/S.bar);for(let k=0;k<=S.len;k++){const at=T0+(k+off+(S.bar-S.ana))*B;if(k+(S.bar-S.ana)>S.len)break;const down=(k%S.bar)===0;
+        if(down){const bn=(S.acc[2]||[]).find(n=>n[0]<=k+(S.bar-S.ana)&&n[0]+n[2]>k+(S.bar-S.ana));if(bn){let tm=bn[1];while(tm>51)tm-=12;while(tm<36)tm+=12;if(!smp('timp',tm,at,1.6,.9,out,.6))timp(tm,at,.22)}}}}}
+  // nedtelling
+  for(let i=0;i<4;i++){const at=T0-4*B+i*B;if(!smp('piano',i===3?84:79,at,.25,.35,out,.1))noise(at,i===3?.16:.11,5000)}
+  const endT=tot*B+1.2;
+  let pts=0,combo=0,best=0,hits=0,acc=0,flash=[0,0,0,0],msg='',msgT=-9,raf=0,fin=false,paused=false,pauseAt=0,parts=[],down=[0,0,0,0],holdN=[null,null,null,null];
+  const nCount=notes.length;
+  const mult=()=>Math.min(4,1+Math.floor(combo/8));
+  const press=l=>{if(fin||paused)return;const now=ac.currentTime-T0;flash[l]=1;down[l]=1;let bn=null,bd=D.win;
+    for(const n of notes)if(!n.hit&&!n.miss&&n.l===l){const d=Math.abs(n.t-now);if(d<bd){bd=d;bn=n}}
+    if(bn){bn.hit=1;hits++;combo++;best=Math.max(best,combo);const q=bd<D.win*.35?2:bd<D.win*.7?1:0;const p=[50,80,100][q];acc+=[.6,.85,1][q];pts+=p*mult();msg=['OK','Bra!','Perfekt!'][q];msgT=now;
+      {const at=ac.currentTime,du=Math.max(.3,bn.d*.95);if(!bn.bass){if(smp('choir',bn.m,at,du,q===2?.75:.6)){smp('piano',bn.m,at,Math.min(du,1.2),q===2?.5:.38);smp('organ',bn.m,at,du,.14)}else pluck(bn.m,du,q===2)}else{let tm=bn.m;while(tm>51)tm-=12;if(!smp('timp',tm,at,1.4,.9,out,.5))timp(tm,at,.35)}}if(bn.hold)holdN[l]=bn;burst(l,q)}
+    else{combo=0}};
+  const release=l=>{down[l]=0;holdN[l]=null};
+  const KM2={KeyD:0,KeyF:1,KeyJ:2,KeyK:3,ArrowLeft:0,ArrowDown:1,ArrowUp:2,ArrowRight:3,Digit1:0,Digit2:1,Digit3:2,Digit4:3};
+  const kd=e=>{if(e.code==='Escape'||e.code==='KeyP'){e.preventDefault();togglePause();return}if(e.repeat)return;if(KM2[e.code]!=null){e.preventDefault();press(KM2[e.code])}};
+  const ku=e=>{if(KM2[e.code]!=null)release(KM2[e.code])};
+  addEventListener('keydown',kd,true);addEventListener('keyup',ku,true);
+  let geo=null;const laneAt=(cx,cy)=>{if(!geo)return -1;const {W,hy,tw}=geo;const rel=(cx-(W/2-tw/2))/(tw/4);return Math.floor(rel)};
+  const ptr={};const pd=e=>{e.preventDefault();const r=cv.getBoundingClientRect(),l=laneAt(e.clientX-r.left,e.clientY-r.top);if(l>=0&&l<4){ptr[e.pointerId]=l;press(l)}};
+  const pu=e=>{const l=ptr[e.pointerId];if(l!=null){release(l);delete ptr[e.pointerId]}};
+  cv.addEventListener('pointerdown',pd);addEventListener('pointerup',pu);addEventListener('pointercancel',pu);
+  const togglePause=()=>{if(fin)return;if(!paused){paused=true;ac.suspend();pauseAt=performance.now()}else{paused=false;ac.resume()}};
+  const vis=()=>{if(document.hidden&&!paused)togglePause()};document.addEventListener('visibilitychange',vis);
+  const burst=(l,q)=>{for(let i=0;i<(q===2?16:9);i++)parts.push({l,a:Math.random()*Math.PI,s:2+Math.random()*4,life:1,c:q===2?'#f3d27a':LANEC[l]})};
+  /* --- tegning --- */
+  const F=p=>p*.55+p*p*.45;
+  const draw=()=>{raf=requestAnimationFrame(draw);const W=cv.clientWidth,H=cv.clientHeight,dpr=Math.min(devicePixelRatio,2);if(cv.width!==W*dpr||cv.height!==H*dpr){cv.width=W*dpr;cv.height=H*dpr}
+    x.setTransform(dpr,0,0,dpr,0,0);const now=ac.currentTime-T0;
+    const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0f1318');g.addColorStop(1,'#2a1b16');x.fillStyle=g;x.fillRect(0,0,W,H);
+    const tw=Math.min(520,W-20),hy=H-120,top=140,cx=W/2;geo={W,hy,tw};
+    const P=(l,p)=>{const f=F(Math.max(0,Math.min(1.08,p)));const s=.3+.7*f;return [cx+(l+.5-2)*tw/4*s,top+(hy-top)*f,s]};
+    // vei
+    const sp=mult()===4;
+    x.beginPath();const a=P(-.5,0),b=P(3.5,0),c=P(3.5,1.08),d=P(-.5,1.08);x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1]);x.lineTo(c[0],c[1]);x.lineTo(d[0],d[1]);x.closePath();
+    const rg=x.createLinearGradient(0,top,0,hy);rg.addColorStop(0,'rgba(255,255,255,.02)');rg.addColorStop(1,sp?'rgba(243,210,122,.16)':'rgba(255,255,255,.09)');x.fillStyle=rg;x.fill();
+    for(let l=0;l<=4;l++){const p0=P(l-.5,0),p1=P(l-.5,1.08);x.strokeStyle='rgba(255,255,255,.12)';x.lineWidth=1;x.beginPath();x.moveTo(p0[0],p0[1]);x.lineTo(p1[0],p1[1]);x.stroke()}
+    const bnow=now/B;for(let k=Math.ceil(bnow);k<bnow+D.lead/B+1;k++){const p=1-(k*B-now)/D.lead;if(p<0)break;const y=P(0,p)[1],s=P(0,p)[2];x.fillStyle=`rgba(255,255,255,${((k%4)===0?.14:.05)})`;x.fillRect(cx-tw/2*s,y,tw*s,1)}
+    // hold-hale
+    for(const n of notes){if(n.miss&&!n.hit)continue;const pe=1-(n.t+n.d-now)/D.lead;const pS=1-(n.t-now)/D.lead;if(!n.hold||pe>1.1||pS<-.05)continue;
+      const holding=holdN[n.l]===n&&down[n.l];if(n.hit&&!holding&&now>n.t+.1)continue;const ps0=n.hit?Math.min(1,pS):pS;
+      const a1=P(n.l,Math.max(0,pe)),a2=P(n.l,Math.min(1,ps0));x.strokeStyle=LANEC[n.l];x.globalAlpha=holding?.95:.55;x.lineWidth=10*a2[2];x.lineCap='round';x.beginPath();x.moveTo(a1[0],a1[1]);x.lineTo(a2[0],a2[1]);x.stroke();x.globalAlpha=1;
+      if(holding&&now<n.t+n.d){n.held+=1/60;pts+=Math.round(2*mult());}}
+    for(const n of notes){if(!n.hit&&!n.miss&&now-n.t>D.win){n.miss=1;combo=0;msg='Bom';msgT=now}
+      if(n.hit)continue;const p=1-(n.t-now)/D.lead;if(p<-.02||p>1.12)continue;const [nx,ny,s]=P(n.l,p);
+      x.globalAlpha=n.miss?.25:1;const rw=tw/4*.36*s,rh=12*s+3;
+      x.fillStyle='rgba(0,0,0,.35)';x.beginPath();x.ellipse(nx,ny+4*s,rw,rh,0,0,7);x.fill();
+      x.fillStyle=n.bass?'#c9c2b4':LANEC[n.l];x.beginPath();x.ellipse(nx,ny,rw,rh,0,0,7);x.fill();
+      x.fillStyle='rgba(255,255,255,.6)';x.beginPath();x.ellipse(nx,ny-rh*.3,rw*.55,rh*.35,0,0,7);x.fill();x.globalAlpha=1}
+    // treffstrek
+    for(let l=0;l<4;l++){const [hx,hy2,s]=P(l,1);x.strokeStyle=LANEC[l];x.lineWidth=3.5;x.beginPath();x.ellipse(hx,hy2,tw/4*.4,16,0,0,7);x.stroke();
+      if(down[l]||flash[l]>0){x.fillStyle=LANEC[l];x.globalAlpha=Math.max(flash[l],down[l]?.35:0)*.7;x.beginPath();x.ellipse(hx,hy2,tw/4*.4,16,0,0,7);x.fill();x.globalAlpha=1;flash[l]=Math.max(0,flash[l]-.07)}
+      x.fillStyle='rgba(255,255,255,.75)';x.font='600 15px Literata,Georgia,serif';x.textAlign='center';x.fillText(LANEK[l],hx,hy2+46)}
+    // gnister
+    parts=parts.filter(q=>q.life>0);for(const q of parts){const [hx,hy2]=P(q.l,1);const r=(1-q.life)*q.s*22;x.fillStyle=q.c;x.globalAlpha=q.life;x.beginPath();x.arc(hx+Math.cos(q.a)*r*1.4,hy2-Math.sin(q.a)*r,3,0,7);x.fill();q.life-=.035}x.globalAlpha=1;
+    // tekst
+    x.textAlign='center';x.fillStyle='#fbfaf6';x.font=`600 ${W<500?20:26}px Literata,Georgia,serif`;x.fillText(S.title,W/2,58);
+    const vn=Math.min(V,1+Math.floor(Math.max(0,now)/(L*B)));x.font='15px Literata,Georgia,serif';x.fillStyle='rgba(251,250,246,.65)';x.fillText(now<0?`${D.n} · gjør deg klar`:`Vers ${vn} av ${V}${vn===2?' · med kor og pauker':''}`,W/2,86);
+    if(now<0&&now>-4*B){x.font='700 64px Literata,Georgia,serif';x.fillStyle='rgba(251,250,246,.9)';x.fillText(String(Math.min(4,Math.ceil(-now/B))),W/2,H/2-30)}
+    x.textAlign='left';x.fillStyle='#fbfaf6';x.font='600 18px Literata,Georgia,serif';x.fillText(`${pts.toLocaleString('nb-NO')} poeng`,14,28);
+    x.textAlign='right';x.fillStyle=sp?'#f3d27a':'#fbfaf6';x.fillText(`×${mult()}  ·  ${combo} på rad`,W-14,28);
+    // multiplikatormåler
+    const mm=(combo%8)/8;for(let i=0;i<8;i++){x.fillStyle=mult()===4||i<combo%8?'#f3d27a':'rgba(255,255,255,.18)';x.fillRect(W-14-8*13+i*13,38,10,5)}
+    if(now-msgT<.55&&msg){x.textAlign='center';x.font=`700 ${24+(1-(now-msgT)/.55)*8}px Literata,Georgia,serif`;x.fillStyle=msg==='Bom'?'#e07a6e':msg==='Perfekt!'?'#f3d27a':'#cfe3ee';x.fillText(msg,W/2,hy-70)}
+    const pr=Math.max(0,Math.min(1,now/endT));x.fillStyle='rgba(255,255,255,.15)';x.fillRect(0,H-4,W,4);x.fillStyle='#c0392b';x.fillRect(0,H-4,W*pr,4);
+    if(paused){x.fillStyle='rgba(0,0,0,.6)';x.fillRect(0,0,W,H);x.fillStyle='#fbfaf6';x.textAlign='center';x.font='700 34px Literata,Georgia,serif';x.fillText('Pause',W/2,H/2-10);x.font='16px Literata,Georgia,serif';x.fillText('Trykk Esc eller P for å fortsette',W/2,H/2+22)}
+    if(now>endT&&!fin)finish()};
+  const finish=()=>{fin=true;cancelAnimationFrame(raf);removeEventListener('keydown',kd,true);removeEventListener('keyup',ku,true);cv.removeEventListener('pointerdown',pd);removeEventListener('pointerup',pu);removeEventListener('pointercancel',pu);document.removeEventListener('visibilitychange',vis);
+    if(ac.state==='suspended')ac.resume();out.gain.setTargetAtTime(0,ac.currentTime,.25);
+    ov.style.display='none';const pc=Math.round(acc/nCount*100),st=pc>=88?3:pc>=65?2:1;score+=pts;
+    card(`<div class="ey">Salmen er ferdig · ${D.n}</div><h2>${esc(S.title)}</h2><p class="big" aria-label="${st} av 3 stjerner">${'★'.repeat(st)}${'☆'.repeat(3-st)}</p><p>${pts.toLocaleString('nb-NO')} poeng · ${pc} % treffsikkerhet · lengste rekke ${best}</p>`,[['Videre',()=>{musicStart();done({pts,acc:pc,stars:st,diff:diffSel})},1],['Prøv igjen',()=>{score-=pts;closeCard();song(S,done)}]])};
+  $('#rgq').onclick=()=>{if(!fin){if(paused){paused=false;ac.resume()}notes.forEach(n=>{if(!n.hit)n.miss=1});finish()}};
+  draw()}
+
+/* ---------- Perioder (Kjebekk: Verden for Kristus, 1991) ---------- */
+const FIELDS={kina:{n:'Kina',x:520,y:150},mandsjuria:{n:'Mandsjuria',x:560,y:100},turkestan:{n:'Turkestan',x:440,y:120},
+ etiopia:{n:'Etiopia',x:388,y:215},japan:{n:'Japan',x:605,y:140},tanganyika:{n:'Tanganyika',x:372,y:300},hongkong:{n:'Hongkong',x:540,y:190},taiwan:{n:'Taiwan',x:575,y:180},
+ kenya:{n:'Kenya',x:412,y:252},indonesia:{n:'Indonesia',x:570,y:265},peru:{n:'Peru',x:145,y:280},bolivia:{n:'Bolivia',x:175,y:305},elfenben:{n:'Elfenbenskysten',x:300,y:235},mongolia:{n:'Mongolia',x:530,y:100},sentralasia:{n:'Sentral-Asia',x:455,y:125},mali:{n:'Mali',x:282,y:218},nordafrika:{n:'Nord-Afrika',x:300,y:190},tanzania:{n:'Tanzania',x:372,y:300}};
+const KJ='Bygger på Erik Kjebekk: Verden for Kristus. Norsk Luthersk Misjonssamband 1891–1991. Heimearbeidet (1991).';
+const ERAS={
+ kina:{t:'Kinamisjonsforbundet 1890–1904',sub:'Et strategispill etter «China-misjonen og det ‹radikale› lekfolk», Norsk kirkehistorie bind III',kort:'Stiftelsen og de første misjonærene til Honan',
+  years:Array.from({length:15},(_,i)=>1890+i),pre:1,org:'forbund',felt:'Honan',skole:'Framnes',songs:['borg','takker','befal','alene','hvo','krist','fader'],start:{}},
+ krig:{t:'Nye marker og krigsår 1930–1945',sub:KJ,kort:'Mandsjuria, Turkestan, okkupasjonen og kirkekampen',org:'forbund',felt:'misjonsmarkene',skole:'Misjonsskolen',fields:1,
+  years:[1930,1931,1932,1934,1936,1938,1940,1941,1942,1943,1944,1945],war:y=>y>=1940&&y<1945,songs:['borg','rikssak','takker','befal','alene','hvo','krist','fader'],
+  start:{kr:6000,venner:3500,mis:12,stas:5,kand:3,enhet:60,kirke:50,blad:true,framnes:true,started:true,fm:{kina:12},open:{kina:1}}},
+ dorer:{t:'Dører lukkes og åpnes 1946–1952',sub:KJ,kort:'Kina stenges, og nye misjonsmarker åpner seg',org:'samband',felt:'misjonsmarkene',skole:'Misjonsskolen',fields:1,
+  years:[1946,1947,1948,1949,1950,1951,1952],songs:['rikssak','borg','takker','befal','alene','hvo','krist','fader'],
+  start:{kr:9000,venner:5000,mis:16,stas:6,kand:4,enhet:65,kirke:60,blad:true,framnes:true,started:true,fm:{kina:16},open:{kina:1}}},
+ jorden:{t:'Til jordens ender 1969–1991',sub:KJ,kort:'Nye kontinenter, radio og de unådde folkeslag',org:'samband',felt:'misjonsmarkene',skole:'Misjonsskolen',fields:1,
+  years:[1969,1970,1971,1973,1975,1976,1977,1978,1982,1985,1988,1991],songs:['rikssak','borg','takker','befal','alene','hvo','krist','fader'],
+  start:{kr:12000,venner:7000,mis:25,stas:10,kand:5,enhet:65,kirke:60,blad:true,framnes:true,started:true,norea:true,fm:{etiopia:8,japan:6,tanganyika:5,hongkong:3,taiwan:3},open:{etiopia:1,japan:1,tanganyika:1,hongkong:1,taiwan:1}}}
+};
+const E=()=>ERAS[G.era||'kina'];
+const bladN=()=>G.era==='kina'||G.era==='vekst'||(G.era==='krig'&&G.year<1937)?'Kineseren':'Utsyn';
+const orgN=()=>E().org==='samband'?'Misjonssambandet':'Kinamisjonsforbundet';
+const yIdx=()=>E().years.indexOf(G.year);
+const nextYear=()=>E().years[yIdx()+1];
+const isLast=()=>yIdx()===E().years.length-1;
+function openField(f){G.open=G.open||{};G.open[f]=1;G.fm=G.fm||{};G.fm[f]=G.fm[f]||0}
+function closeField(f){const n=(G.fm&&G.fm[f])||0;if(G.open)delete G.open[f];if(G.fm)G.fm[f]=0;G.mis=Math.max(0,G.mis-n);G.kand+=n;return n}
+function sendTo(f,n){openField(f);const k=Math.min(n,G.kand);G.kand-=k;G.mis+=k;G.fm[f]+=k;return k}
+function pickField(cb){const fs=Object.keys(G.open||{});modal(`<div class="ey">Send ut misjonærer</div><h2>Hvilken misjonsmark?</h2><div class="ch">${fs.map(f=>`<button data-f="${f}"><b>${FIELDS[f].n}</b><span>${(G.fm[f]||0)} misjonærer der nå</span></button>`).join('')}</div>`,[['Avbryt',close]]);
+  document.querySelectorAll('#modal .ch button').forEach(b=>b.onclick=()=>cb(b.dataset.f))}
+
+/* hendelser for de nye periodene */
+ERAS.krig.ev={
+ 1930:{t:'En ny misjonsmark?',when:'Generalforsamlingen i Drammen, 1930',
+  txt:'Den antikristelige bølgen i Kina i 1927 tvang misjonærene til å forlate feltet en tid. Mange mener nå at forbundet bør ha mer enn én misjonsmark. Olav Espegren peker på Nord-Mandsjuria, der det nesten ikke finnes kristne misjonærer. Otto Torvik vil nå muslimene i Sentral-Asia. Misjonærene i Kina er skeptiske: arbeidet der trenger flere folk og mer penger.',
+  ch:[{l:'Undersøk både Mandsjuria og Sentral-Asia',d:'En dristig linje som åpner flere dører.',e:{enhet:-3,venner:150},h:1},
+      {l:'Undersøk bare Mandsjuria',d:'Mandsjuria hører til Kina, og mange kinesere flytter dit hvert år.',e:{enhet:2}},
+      {l:'Ingen ny misjonsmark nå',d:'Bruk kreftene på det gamle feltet i Kina.',e:{enhet:5,venner:-100}}],
+  hist:'Etter lang debatt vedtok generalforsamlingen å undersøke Mandsjuria og Sentral-Asia. Deler av forslaget ble vedtatt mot 43 og 28 stemmer.'},
+ 1931:{t:'Reisen til Nord-Mandsjuria',when:'September–desember 1931',
+  txt:'Misjonærene Espegren, Vik og Mjølve har reist rundt i Nord-Mandsjuria i over tre måneder. Rapporten deres sier: «Når det er spørsmål om åndelig mørke og nød, er det bare en mening mellom oss: Å tilrå opptak av misjonsmark i Nord-Mandchuria.» Hva gjør dere?',
+  ch:[{l:'Ta opp arbeid i Mandsjuria',d:'To misjonærer flyttes dit. Nytt felt koster penger.',e:{kr:-2500,enhet:3},go:()=>{openField('mandsjuria');const n=Math.min(2,G.fm.kina||0);G.fm.kina-=n;G.fm.mandsjuria+=n},h:1},
+      {l:'Send nye folk dit, ikke fra Kina',d:'Gamlefeltet beholder alle sine misjonærer.',e:{kr:-3500},go:()=>{sendTo('mandsjuria',2)}},
+      {l:'Vent og se',d:'Ingen ny mark ennå.',e:{enhet:-3}}],
+  hist:'Et ledermøte på Fjellhaug i januar 1932 tilrådde at forbundet tok opp arbeid i Mandsjuria, og arbeidet kunne begynne.'},
+ 1932:{t:'Kinesisk Turkestan',when:'Rådsmøtet på Fjellhaug, 27.–30. desember 1932',
+  txt:'Uzbekistan er stengt for misjon. Otto Torvik og den svenske misjonæren Carl Persson har undersøkt Kinesisk Turkestan og tilrår at forbundet tar opp arbeid der. Men veien over Russland er stengt, og økonomien er trang.',
+  ch:[{l:'Si nei, men la Torvik drive forsøksarbeid',d:'En forsiktig mellomvei.',e:{kr:-500,arbeid:5},h:1},
+      {l:'Ta opp Turkestan som ny misjonsmark',d:'Stort og dyrt, men et kall til muslimene.',e:{kr:-4000,enhet:-5},go:()=>sendTo('turkestan',1)},
+      {l:'Si helt nei',d:'Kreftene trengs i Kina og Mandsjuria.',e:{kr:300}}],
+  hist:'Rådsmøtet sa enstemmig nei til ny misjonsmark i Turkestan fordi veien var stengt og det ville bli for kostbart. Men Torvik fikk bli for å drive forsøksarbeid.'},
+ 1934:{fic:1,t:'Mange vil på misjonsskolen',when:'1934',txt:'Søknadene til misjonsskolen øker, men det er ikke plass til alle.',
+  ch:[{l:'Ta inn flere elever',d:'Trangt, men flere kandidater.',e:{kand:2,kr:-1500},r:'Klasserommene blir fulle.'},
+      {l:'Hold på opptakskravene',d:'Kvalitet framfor antall.',e:{enhet:3},r:'De som kommer inn, er godt rustet.'}]},
+ 1936:{fic:1,t:'Økonomisk motgang',when:'1936',txt:'Tidene er harde, og gavene kommer saktere inn. Kassereren ber styret om råd.',
+  ch:[{l:'Kutt i utgiftene hjemme',d:'Spar på kontor og reiser.',e:{kr:1500,venner:-100},r:'Det merkes i kretsene.'},
+      {l:'Be vennene om offer',d:'Fortell ærlig om situasjonen.',e:{kr:2000,enhet:-3},r:'Vennene gir, men noen blir slitne.'},
+      {l:'Stol på at det ordner seg',d:'Ingen endring.',e:{},r:'Kassen blir tynnere.'}]},
+ 1938:{t:'Krig i Kina',when:'Krigen i Kina',
+  txt:'Japanerne rykker fram i Kina, og misjonærene må flykte. Hva skal dere gjøre?',
+  ch:[{l:'La dem flykte og vende tilbake når det går',d:'Arbeidet står stille en tid.',e:{arbeid:-10},h:1},
+      {l:'Kall misjonærene hjem til Norge',d:'Trygt, men dyrt og langt.',e:{kr:-2000,venner:200}},
+      {l:'Be dem bli der de er',d:'Stor risiko.',e:{enhet:-5,arbeid:5}}],
+  hist:'Kjebekk nevner at misjonærene i Kina måtte flykte på grunn av japanernes framrykning.'},
+ 1940:{t:'9. april 1940',when:'Fjellhaug, 11. april 1940',
+  txt:'Norge er okkupert. På Fjellhaug sitter en flokk lærere og lytter til radioen fra Hamar. Regjeringen har fått fullmakt fra Stortinget, og Kongen har sagt nei til Quisling. Hva gjør forbundet?',
+  ch:[{l:'Hold arbeidet og møtene gående',d:'Venneflokken trenger å samles.',e:{enhet:8,venner:200},h:1},
+      {l:'Innstill alt foreløpig',d:'Vent og se hva tyskerne gjør.',e:{venner:-300,kr:1000}}],
+  hist:'Oscar Handeland forteller om nyheten: «Det var som en byrde ble tatt fra oss alle. Vi skulle ikke gi opp!» Kontakten med misjonsmarkene kom i gang igjen, og lutherske samfunn i Amerika lovet å hjelpe norske misjoner.',then:'samrad'},
+ samrad:{t:'Kristent Samråd',when:'Oslo bispegård, 25. oktober 1940',
+  txt:'Biskop Berggrav kaller kristne ledere sammen. Kristent Samråd skal samle kirken og organisasjonene mot nazismen. Ludvig Hope blir spurt om å være med, sammen med blant andre Berggrav og professor Hallesby. Johs. Solem og mange på Vestlandet er kritiske til å samarbeide med den «liberale» biskopen.',
+  ch:[{l:'La Hope gå inn i Kristent Samråd',d:'Kirken og lekfolket står sammen.',e:{kirke:15,enhet:-5},h:1},
+      {l:'Hold dere utenfor',d:'Bevar forbundets selvstendighet.',e:{enhet:5,kirke:-10}}],
+  hist:'Hope gikk inn i Kristent Samråd. Lavik i Dagen syntes det var «bemerkelsesverdig». Solem var en markant motstander, men de fleste i Kinamisjonsforbundet mente det var riktig av Hope å gå med.'},
+ 1941:{t:'Biskopenes brev',when:'Februar 1941',
+  txt:'Biskopene har skrevet til kirkedepartementet om Hirdens vold, Høyesteretts avgang og presset mot prestenes taushetsplikt. Kristne organisasjoner over hele landet gir sin støtte. Hva gjør hovedstyret?',
+  ch:[{l:'Gi full tilslutning til biskopenes brev',d:'Stå sammen med kirken, på Guds ord og bekjennelsen.',e:{kirke:10,venner:200},h:1},
+      {l:'Støtt i stillhet',d:'Ikke sett arbeidet i fare.',e:{kirke:3}},
+      {l:'Ikke bland dere',d:'Forbundet er en misjonsorganisasjon.',e:{kirke:-10,enhet:-5}}],
+  hist:'Den 3. februar 1941 vedtok hovedstyret full tilslutning til biskopenes henvendelse av 15. januar.'},
+ 1942:{t:'Fjellhaug rekvireres',when:'9. november 1942',
+  txt:'Tidligere i år la biskopene og prestene ned embetene sine i protest mot nazistyret, og Ludvig Hope takket biskopene. Nå har tyskerne rekvirert Fjellhaug. Samtidig er Drottningborg ved Grimstad til salgs.',
+  ch:[{l:'Kjøp Drottningborg',d:'Et nytt samlingssted på Sørlandet.',e:{kr:-4000,venner:300,enhet:5},h:1},
+      {l:'Lei lokaler rundt om',d:'Billigere, men spredt.',e:{kr:-1000,enhet:-3}},
+      {l:'Vent til krigen er over',d:'Spar pengene.',e:{enhet:-5}}],
+  hist:'Hovedstyret vedtok 10. desember 1942 å kjøpe Drottningborg. Allerede i februar 1943 startet bibelkurs der, med Johannes Daasvand som kursleder.'},
+ 1943:{fic:1,t:'Ungdommen strømmer til',when:'1943',txt:'Søknadene til skolen på Fjellhaug øker, selv i krigsårene, og ungdomsarbeidet vokser i kretsene.',
+  ch:[{l:'Ansett flere ungdomssekretærer',d:'Ungdommen trenger ledere.',e:{kr:-1500,venner:300,kand:1},r:'Ungdomsforeningene blomstrer.'},
+      {l:'La kretsene ordne det selv',d:'Billigere.',e:{venner:100},r:'Noen kretser gjør det godt, andre ikke.'}]},
+ 1944:{t:'Hurdal Verk',when:'Oktober 1944',
+  txt:'Det er ikke plass nok på Fjellhaug, og ungdomsskolen må flytte. Det gamle glassverket Hurdal Verk er til salgs.',
+  ch:[{l:'Kjøp Hurdal Verk til ungdomsskolen',d:'Dyrt, men et godt sted for skolen.',e:{kr:-5000,kand:2,venner:200},h:1},
+      {l:'Bygg ut Fjellhaug i stedet',d:'Nær byen, men trangt.',e:{kr:-3000,kand:1}},
+      {l:'Vent med saken',d:'Krigen er ikke slutt.',e:{enhet:-3}}],
+  hist:'Oslo krets kjøpte Hurdal Verk for rundt 500 000 kroner. Ungdomsskolen åpnet der høsten 1945. Vestfold ble egen krets fra 1. januar 1944.'},
+ 1945:{t:'Freden',when:'Mai 1945',
+  txt:'Krigen er over. Nå kan misjonærer igjen reise ut, og nye kretser dannes i Oppland, Hedmark og Nord-Norge.',
+  ch:[{l:'Send ut nye misjonærer så fort som mulig',d:'Mange har ventet.',e:{kr:-2000},go:()=>sendTo('kina',2),h:1},
+      {l:'Bygg opp kretsene hjemme først',d:'Sterkere hjemmearbeid.',e:{venner:400}}],
+  hist:'Oppland og Hedmark ble egne kretser 1. januar 1945, Helgeland samme år og Nordland i 1946.'}
+};
+ERAS.dorer.ev={
+ 1946:{t:'Et nødrop fra Etiopia',when:'Generalforsamlingen på Framnes, juli 1946',
+  txt:'Keiser Haile Selassie vil ha evangeliske misjonærer i alle landets provinser. Den svenske Evangeliska Fosterlands-Stiftelsen kan ikke klare alt og ber om hjelp. Misjonærene maner til varsomhet: glem ikke de gamle markene. Men Gabriel Eikli, nettopp hjemme fra Mandsjuria, sier: «Ta opp arbeidet i Afrika straks!»',
+  ch:[{l:'Send to menn for å undersøke',d:'Gi hovedstyret fullmakt.',e:{kr:-1500,venner:200},h:1},
+      {l:'Ta opp Etiopia straks',d:'Uten undersøkelse.',e:{kr:-3000,enhet:-5},go:()=>sendTo('etiopia',2)},
+      {l:'Hjelp svenskene med en lærer',d:'En liten innsats.',e:{kr:-800,kirke:3}}],
+  hist:'Generalforsamlingen vedtok enstemmig å gi hovedstyret fullmakt til å sende to menn til Etiopia. Misjonsfolket så nødropet «som et vink fra Gud».'},
+ 1947:{t:'Et brev fra Japan',when:'Like før jul 1947',
+  txt:'Martha og Gabriel Eikli vil reise til Japan. Pastor Yada, som de kjente fra Mandsjuria, skriver: «Nå er det vi som er makedonieren som roper på dere: Kom over og hjelp oss!» Hovedstyret er i tvil.',
+  ch:[{l:'La Eiklis reise',d:'Et forsøk, uten å binde forbundet.',e:{kand:-1,venner:100,arbeid:3},h:1},
+      {l:'Si nei',d:'Kina er fortsatt hovedfeltet.',e:{enhet:3}}],
+  hist:'Familien Eikli reiste over Amerika og kom til Japan sommeren 1949. Hovedstyret sa at det ennå ikke kunne ta stilling til misjon i Japan.'},
+ 1948:{t:'Rådsmøtet på Hurdal Verk',when:'1.–4. april 1948',
+  txt:'Olaf Lie og Tormod Vågen er hjemme fra Etiopia. Den svenske legemisjonæren Fride Hylander viste dem to provinser i sør. De foreslår ni misjonærer, et sykehus og en skole, med første stasjon i Irgalem. Hvor skal arbeidet begynne?',
+  ch:[{l:'Sidamo-Borana og Gamo-Gofa i Sør-Etiopia',d:'Slik Lie og Vågen foreslår.',e:{kr:-3000,enhet:5},go:()=>sendTo('etiopia',3),h:1},
+      {l:'Tigrai i Nord-Etiopia',d:'Den opprinnelige planen.',e:{kr:-3000},go:()=>sendTo('etiopia',2)},
+      {l:'Jubaland på Somalikysten',d:'Under britisk styre.',e:{kr:-2500,kirke:-3},go:()=>sendTo('etiopia',1)}],
+  hist:'Rådsmøtet vedtok enstemmig Sidamo-Borana og Gamo-Gofa. Før avstemningen «bøyde hver enkelt kne». De første misjonærene reiste allerede i 1948.'},
+ 1949:{t:'Kommunistene tar Kina',when:'1949',
+  txt:'Kommunistene har tatt Peking og Nanking. Misjonærenes styre i Kina sier at full evakuering må forberedes. Den 1. oktober proklamerer Mao Folkerepublikken. Hva gjør dere med misjonærene i Kina?',
+  ch:[{l:'Evakuer og finn nye oppgaver for dem',d:'Misjonærene samles i Hongkong og flyttes til nye felt.',e:{enhet:5},go:()=>{closeField('kina');openField('hongkong')},h:1},
+      {l:'Hent alle hjem til Norge',d:'Trygt, men kostbart.',e:{kr:-3000,venner:300},go:()=>closeField('kina')},
+      {l:'La de fleste bli så lenge det går',d:'Kanskje dørene åpner seg igjen.',e:{arbeid:10,enhet:-8},go:()=>{const n=closeField('kina');openField('hongkong');const k=Math.min(2,G.kand);G.kand-=k;G.mis+=k;G.fm.hongkong+=k}}],
+  hist:'Høsten 1949 ble feltene i Vest-Kina evakuert. Tiltnes kjøpte et hus i Hongkong, og i oktober 1949 holdt 25 misjonærer konferanse der. Misjonærene som kom ut av Kina, venter nå på nye oppgaver.',then:'japan'},
+ japan:{t:'Til Japan?',when:'Hovedstyret, 28.–29. juni 1949',
+  txt:'Kommunistenes framrykning kaster nytt lys over Japan. Skal Arne Tiltnes og Anders Hoaas reise dit sammen med Gabriel Eikli for å undersøke?',
+  ch:[{l:'Send dem til Japan',d:'Kanskje kan Kina-misjonærene få nye oppgaver der.',e:{kr:-1000},h:1},
+      {l:'Vent',d:'Først Etiopia.',e:{enhet:2}}],
+  hist:'Tiltnes og Hoaas kom til Japan i september 1949: «Mulighetene … synes å være ubegrenset.» I november vedtok hovedstyret å overføre ti kinamisjonærer fra Hongkong til Japan.'},
+ 1950:{t:'Japan og Tanganyika',when:'Rådsmøtet på Fjellhaug, januar 1950',
+  txt:'Rapporten fra Japan peker på Osaka, Kobe og Kyoto, og vestover mot Hiroshima og Shimane. Samtidig ber svenskene om at Misjonssambandet tar over feltet deres ved Dongobesh i Tanganyika.',
+  ch:[{l:'Ta opp både Japan og Tanganyika',d:'Mange av misjonærene fra Kina kan settes inn.',e:{kr:-3000,enhet:-3},go:()=>{sendTo('japan',4);sendTo('tanganyika',2)},h:1},
+      {l:'Bare Japan',d:'Bruk Kina-erfaringen i Asia.',e:{kr:-1500},go:()=>sendTo('japan',4)},
+      {l:'Bare Tanganyika',d:'Satse i Afrika.',e:{kr:-1500},go:()=>sendTo('tanganyika',3)}],
+  hist:'Rådsmøtet tilrådde enstemmig arbeid i Japan. De første misjonærene til Tanganyika reiste høsten 1950. Hovedstyrets formann Even Stauseth: overtakelsen «har tvunget oss til å ta vårt misjonsmotiv … opp til fornyet vurdering».'},
+ 1951:{t:'Den siste forlater Kina',when:'April 1951',
+  txt:'Sigrun Omestad ble igjen i Vest-Kina på eget ansvar. Nå må også hun forlate Kunming. Hongkong er full av flyktninger, og på Taiwan er det rundt to millioner flyktninger fra fastlandet.',
+  ch:[{l:'Send Omestad videre til Taiwan',d:'Mange der snakker mandarin, som misjonærene kan.',e:{kr:-1000},go:()=>sendTo('taiwan',1),h:1},
+      {l:'Styrk arbeidet i flyktningeleiren i Hongkong',d:'Rennie’s Mill har rundt 20 000 flyktninger.',e:{kr:-1000},go:()=>sendTo('hongkong',2)},
+      {l:'La henne reise hjem og hvile',d:'Hun har stått lenge alene.',e:{enhet:3}}],
+  hist:'Sigrun Omestad ble Misjonssambandets første misjonær på Taiwan våren 1952. Senere kom Asbjørn Aavik.'},
+ 1952:{t:'Vågens store reise',when:'September 1951–mars 1952',
+  txt:'Tormod Vågen har besøkt misjonsmarkene i Afrika og Asia. Hvor skal Misjonssambandet satse mest framover?',
+  ch:[{l:'På kinesere i Hongkong og Taiwan',d:'Kallet fra Kina lever.',e:{arbeid:10,venner:200}},
+      {l:'I Afrika',d:'«Ungdommen … drages til misjonens skoler», skriver Vågen fra Tanganyika.',e:{arbeid:10,kirke:3}},
+      {l:'Spre innsatsen på alle feltene',d:'Mange dører er åpne samtidig.',e:{arbeid:8,enhet:3},h:1}],
+  hist:'Kjebekk skriver at innsatsen blant kinesere i Hongkong og på Taiwan ble begrenset av små ressurser. Misjonssambandet var blitt en misjon med mange felt i Asia og Afrika.'}
+};
+ERAS.jorden.ev={
+ 1969:{t:'Videre ekspansjon – hvordan?',when:'Rådsmøtet på Lundeneset, høsten 1969',
+  txt:'Dørene til de fem misjonsfeltene står åpne, men det er truende skyer i Tanzania, og ingen vet hva som skjer i Etiopia når keiseren ikke er mer. Øivind Andersen foreslår en ny misjonsmark i Sør-Amerika. Misjonærene peker på store utfordringer på feltene dere allerede har.',
+  ch:[{l:'Sett ned en komité som utreder saken',d:'Rådsmøtet stemte 33 mot 29.',e:{enhet:3},h:1},
+      {l:'Gå straks inn i Sør-Amerika',d:'Dristig.',e:{kr:-3000,enhet:-8},go:()=>sendTo('peru',2)},
+      {l:'Si nei til ny mark',d:'Styrk feltene dere har.',e:{arbeid:10,venner:-200}}],
+  hist:'En komité med blant andre Øivind Andersen, Gabriel Eikli, Tormod Vågen og Asbjørn Aavik ble satt ned. Den mente kallet var sterkere enn før.'},
+ 1970:{t:'Generalforsamlingen i Trondheim',when:'1970',
+  txt:'Hovedstyret foreslår: «For tiden opptas ingen ny misjonsmark.» Men Asbjørn Aavik og Bjarne Langlo vil gå lenger, på grunn av evangeliets universelle adresse og de labile politiske forholdene.',
+  ch:[{l:'Gi hovedstyret fullmakt til ny mark',d:'Bjarne Langlos forslag.',e:{venner:300,enhet:3},h:1},
+      {l:'Følg hovedstyrets forsiktige linje',d:'Ingen ny mark nå.',e:{kr:1500}}],
+  hist:'Hovedstyret gikk over til Langlos forslag, og det ble vedtatt enstemmig.'},
+ 1971:{t:'Prosjektet i Voi',when:'Kenya, 1971',
+  txt:'Jon Jøssang vil starte et prosjekt i Voi i Kenya med litteratur og kristendomsundervisning.',
+  ch:[{l:'Støtt prosjektet',d:'Et nytt land i Øst-Afrika.',e:{kr:-1500},go:()=>sendTo('kenya',1),h:1},
+      {l:'Vent',d:'Først en plan.',e:{}}],
+  hist:'Familien Jøssang startet prosjektet i Voi mot slutten av 1971, med vekt på litteratur og undervisning.'},
+ 1973:{t:'Et dristig vedtak',when:'Generalforsamlingen 1973',
+  txt:'Hovedstyret har fire forslag: styrke arbeidet i Etiopia (blant annet i Bale), nå kinesere gjennom radiostasjonen på Cheju-øya og et senter i Singapore, utvide arbeidet i Voi, og undersøke Sør-Amerika. Olav Sæverås advarer mot å bli så mobil at det menighetsbyggende arbeidet går tapt.',
+  ch:[{l:'Vedta alle fire punktene',d:'Stort løft på mange felt.',e:{kr:-4000,venner:500},go:()=>{sendTo('etiopia',2);G.norea=true},h:1},
+      {l:'Bare Etiopia og radioen',d:'Konsentrer kreftene.',e:{kr:-2000,arbeid:10},go:()=>sendTo('etiopia',2)},
+      {l:'Utsett alt',d:'Hør på Sæverås.',e:{enhet:5}}],
+  hist:'Forslaget ble vedtatt nesten enstemmig. Misjonssambandet var blitt mer aktivt framover med nye felt i Asia, Afrika og Sør-Amerika.'},
+ 1975:{t:'Indonesia',when:'1975',
+  txt:'Etter undersøkelsesreiser i 1973 og 1974 kan arbeid i Indonesia knyttes til Indonesian Missionary Fellowship i Batu på Øst-Java. Noen er skeptiske til å binde seg til en interkonfesjonell organisasjon.',
+  ch:[{l:'Send Hans-Tore Leithe med familie',d:'Med sikte på menighetsbygging på luthersk grunn.',e:{kr:-1500},go:()=>sendTo('indonesia',1),h:1},
+      {l:'Vent til dere kan arbeide selvstendig',d:'Bekjennelsen først.',e:{enhet:3}}],
+  hist:'Familien Leithe var de første misjonærene og reiste høsten 1975.'},
+ 1976:{t:'Et nytt kontinent',when:'Generalforsamlingen i Gimlehallen, 1976',
+  txt:'Hovedstyret foreslår arbeid i Sør-Amerika: Peru, Bolivia og Paraguay, blant indianerstammene og i slummen rundt storbyene. Anders Hoaas vil samtidig styrke Hongkong, Taiwan og Japan.',
+  ch:[{l:'Vedta Sør-Amerika og styrk Asia',d:'Og så synger forsamlingen «Din rikssak, Jesus, være skal».',e:{venner:600,enhet:8},song:'rikssak',h:1},
+      {l:'Bare Sør-Amerika',d:'Ett løft om gangen.',e:{venner:300}},
+      {l:'Nei, ikke nå',d:'Økonomien er stram.',e:{kr:2000,enhet:-5}}],
+  hist:'Vedtaket ble enstemmig. Alle reiste seg, og forsamlingen sang «Din rikssak, Jesus, være skal». Misjonsstudentene gikk rundt med gavebrev, og det kom inn en «førstegåve» til det nye arbeidet.'},
+ 1977:{t:'Venter på visum',when:'1977',
+  txt:'Mette og Kjell Jaren og Solveig Bjørneberg reiste i januar til Sør-Amerika for å arbeide i Peru, men visumet lar vente på seg.',
+  ch:[{l:'Begynn i Bolivia mens dere venter',d:'Helge og Solveig Hånes kan dra til Cochabamba.',e:{kr:-2000},go:()=>{sendTo('bolivia',2);sendTo('peru',1)},h:1},
+      {l:'Vent på Peru',d:'Hold fast på planen.',e:{enhet:-2},go:()=>sendTo('peru',2)}],
+  hist:'Visumet kom først i 1978, i Arequipa i Sør-Peru. Hovedstyret bestemte seg for å begynne i Bolivia også, og Solveig og Helge Hånes kom til Cochabamba i 1977.'},
+ 1978:{t:'Kenya og Pokot-folket',when:'Etter generalforsamlingen 1976',
+  txt:'Generalforsamlingen har vedtatt menighetsbyggende arbeid i Kenya, i samarbeid med Evangelical Church of Kenya. Flere familier er klare til å reise til Pokot-folket.',
+  ch:[{l:'Send familiene til Pokot',d:'Nybrottsarbeid.',e:{kr:-3000},go:()=>sendTo('kenya',3),h:1},
+      {l:'Hold Voi-prosjektet lite',d:'Litteratur, ikke menighetsbygging.',e:{kr:500}}],
+  hist:'Familiene Karsten Valen, Torleiv Vegge, Bjarne Taranger, Asbjørn Vegge og Erling Lundeby reiste til Kenya for nybrottsarbeid blant Pokot-folket.'},
+ 1982:{t:'Vest-Afrika?',when:'Generalforsamlingen 1982',
+  txt:'En undersøkelsesreise til Vest-Afrika ble gjort høsten 1978. Mange er lunkne. Gabriel Eikli sier: «Det har ikke blitt sagt noe nytt i debatten, det er de samme argumentene hver gang det er snakk om nytt misjonsfelt.»',
+  ch:[{l:'Vurder å sende en mindre gruppe',d:'En forsiktig åpning.',e:{enhet:3},h:1},
+      {l:'Gå inn i Vest-Afrika med full styrke',d:'Mange misjonærer på en gang.',e:{kr:-4000,enhet:-6},go:()=>sendTo('elfenben',3)},
+      {l:'Si nei',d:'Nok felt allerede.',e:{kr:1500}}],
+  hist:'Generalforsamlingen ga hovedstyret fullmakt til å vurdere og eventuelt sende en mindre gruppe misjonærer til Vest-Afrika.'},
+ 1985:{t:'Den tiende misjonsmarken',when:'Elfenbenskysten, 1984–85',
+  txt:'Høsten 1984 kom ekteparene Grete og Johannes Redse og Gunhild og Dag Skinlo til Ouaninou i Touba fylke. Nå skal generalforsamlingen avgjøre om Elfenbenskysten blir nytt felt.',
+  ch:[{l:'Gjør Elfenbenskysten til nytt felt',d:'Et mindre område og en liten styrke først.',e:{kr:-2000,venner:300},go:()=>sendTo('elfenben',4),h:1},
+      {l:'La det bli et prosjekt',d:'Ikke et fullt felt.',e:{},go:()=>sendTo('elfenben',2)}],
+  hist:'Mot 10 stemmer vedtok generalforsamlingen i 1985 nytt felt i Elfenbenskysten. Misjonssambandet hadde fått sin tiende misjonsmark.'},
+ 1988:{t:'Lukkede land',when:'1987–88',
+  txt:'Mange mennesker bor i land som er stengt for vanlig misjon, men som trenger fagfolk. Rådsmøtet på Sygna foreslår teltmakermisjon, slik apostelen Paulus var teltmaker.',
+  ch:[{l:'Satse på kristne fagfolk',d:'Leger, lærere og ingeniører.',e:{kr:-2000,arbeid:15},h:1},
+      {l:'Bare radio',d:'La Norea nå de lukkede landene.',e:{kr:-1000,arbeid:8}},
+      {l:'Hold dere til de åpne feltene',d:'Ikke spre kreftene.',e:{enhet:3}}],
+  hist:'Generalforsamlingen i 1988 stadfestet teltmakerlinjen. I Kina inngikk Misjonssambandet en avtale om bistandsprosjekter.'},
+ 1991:{t:'Hundreårsjubileet',when:'1991',
+  txt:'Misjonssambandet er hundre år og har over 600 aktive misjonærer. Strategimeldingen for 1990-årene skal vedtas.',
+  ch:[{l:'Prioriter de unådde folkeslag',d:'«Å gi Guds ord til de unådde folkeslag er hovedsaken for NLM.»',e:{venner:500,enhet:5},h:1},
+      {l:'Styrk kirkene som finnes',d:'Menighetene på feltene.',e:{arbeid:20}}],
+  hist:'Strategimeldingen understreket at hovedsaken er å nå de unådde folkeslag med evangeliet.'}
+};
+
+/* ---------- Spilltilstand ---------- */
+const S0=(era='kina')=>Object.assign({era,fm:{},open:{},norea:false,war:false,year:ERAS[era].years[0],kr:3000,venner:800,enhet:60,kirke:50,kand:4,mis:0,stas:0,arbeid:0,blad:false,framnes:false,started:false,ordSet:false,pause:false,ap:3,metYear:0,emisBonus:1,foren:[],reg:{v:0,s:0,o:0,n:0},kandBonus:0,ekstra:0,lege:0,kvinner:0,log:[],last:{},hist:0,choices:0},JSON.parse(JSON.stringify(ERAS[era].start)));
+let G=S0();
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+function eff(o){const parts=[];for(const k in o){G[k]=(k==='enhet'||k==='kirke')?clamp(G[k]+o[k],0,100):Math.max(0,G[k]+o[k]);const n={kr:'kr',venner:'venner',enhet:'enhet',kirke:'forhold til kirken',mis:'misjonærer',kand:'kandidater',stas:'stasjoner',arbeid:'arbeid'}[k];if(n)parts.push((o[k]>0?'+':'')+o[k].toLocaleString('nb-NO')+' '+n)}return parts.join(', ')}
+function log(t){G.log.unshift({y:G.year,t})}
+let toastT;function toast(s){const e=$('#toast');e.textContent=s;e.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>e.style.display='none',2800)}
+function modal(html,btns){const m=$('#modal'),p=m.firstElementChild;p.innerHTML='<div class="mb">'+html+'</div><div class="bt"></div>';const bt=p.querySelector('.bt');
+  (btns||[]).forEach(([t,f,pri])=>{const b=document.createElement('button');b.textContent=t;if(pri)b.className='pri';b.onclick=f;bt.appendChild(b)});m.style.display='flex';m.scrollTop=0;p.firstElementChild.scrollTop=0;(bt.querySelector('.pri')||p.querySelector('button'))?.focus({preventScroll:true})}
+const close=()=>{$('#modal').style.display='none'};
+
+/* ---------- Historiske hendelser (fra kapitlet) ---------- */
+const EV={
+ 1894:{fic:1,t:'Et brev fra Honan',when:'1894',txt:'Misjonærene skriver hjem: dørene står åpne, men de er for få. De ber om flere arbeidere så snart som mulig.',
+  ch:[{l:'Send to nye straks',d:'Krever to kandidater og 3 000 kr.',e:{kand:-2,mis:2,kr:-3000},r:'To nye reiser ut. Kassen kjenner det.'},
+      {l:'Trykk brevet i «Kineseren»',d:'La vennene lese det selv og be om gaver.',e:{venner:250,kr:300},r:'Brevet vekker mange.'},
+      {l:'Svar at de må vente',d:'Bygg opp økonomien hjemme først.',e:{enhet:-3,kr:500},r:'Misjonærene blir skuffet, men kassen er tryggere.'}]},
+ 1895:{fic:1,t:'En stor gave med vilkår',when:'1895',txt:'En velstående giver tilbyr 4 000 kr, men vil selv bestemme hvilken misjonær som skal sendes ut neste gang.',
+  ch:[{l:'Takk ja',d:'Pengene trengs.',e:{kr:4000,enhet:-10},r:'Mange i forbundet liker ikke at én person får så mye makt.'},
+      {l:'Takk ja, men uten vilkår',d:'Be giveren stole på styret.',e:{kr:2000,enhet:3},r:'Giveren gir halvparten, uten vilkår.'},
+      {l:'Takk nei',d:'Forbundets valg skal ikke kjøpes.',e:{enhet:8},r:'Vennene står sammen om styrets frihet.'}]},
+ 1896:{fic:1,t:'Strid mellom to emissærer',when:'1896',txt:'To emissærer forkynner ulikt om hvordan en kristen skal leve, og foreningene på Sørlandet tar parti.',
+  ch:[{l:'Kall begge inn til samtale',d:'Styret mekler.',e:{enhet:6,kr:-200},r:'De forsones, i alle fall for en tid.'},
+      {l:'La styret avgjøre hvem som har rett',d:'Tydelig, men den ene parten blir såret.',e:{enhet:-4,kirke:3,venner:-100},r:'Noen foreninger trekker seg.'},
+      {l:'La det gå over av seg selv',d:'Ingen innblanding.',e:{enhet:-10},r:'Striden sprer seg.'}]},
+ 1902:{fic:1,t:'De unge vil ha egne foreninger',when:'1902',txt:'Mange unge har fått interesse for China. De vil starte egne ungdomsforeninger for misjonen.',
+  ch:[{l:'Støtt dem',d:'Gi dem plass og ansvar.',e:{venner:300,kand:1,kr:-300},r:'Ungdomsforeningene blomstrer.'},
+      {l:'La dem bli med i de vanlige foreningene',d:'Ett fellesskap for alle.',e:{venner:100,enhet:3},r:'Noen blir, andre går til NMS.'},
+      {l:'Vent og se',d:'Ikke noe nytt nå.',e:{},r:'Interessen søker andre veier.'}]},
+ 1903:{fic:1,t:'Sykdom på stasjonene',when:'1903',txt:'Feber rammer flere av misjonærene i Honan. De ber om medisiner og hjelp.',
+  ch:[{l:'Send medisiner og penger',d:'Rask hjelp.',e:{kr:-1500,enhet:4},r:'De fleste blir friske.'},
+      {l:'Kall de sykeste hjem',d:'Trygt for dem, men arbeidet svekkes.',e:{mis:-1,venner:80},r:'Den hjemkomne forteller om arbeidet på møter.'},
+      {l:'Be vennene om forbønn og gaver',d:'Samle venneflokken.',e:{enhet:6,kr:500,mis:-1},r:'Gavene kommer, men én misjonær må reise hjem.'}]},
+
+ 1890:{t:'Forhandlingsmøtet i Bethlehem',when:'Bergen, oktober 1890',
+  txt:'Til møtet i Indremisjonens lokale Bethlehem var «alle som interesserer seg for Chinamisjonen» innbudt. Johannes Brandtzæg ledet møtet og anbefalte misjon i China. Generalsekretær Lars Dahle i NMS talte sterkt imot: NMS hadde hendene fulle, China var en tung og kostbar mark, og mange av Chinamisjonens venner var ikke å stole på i forhold til Skrift og bekjennelse. Møtet ble oppløst uten vedtak. Dagen etter samlet en flokk lekfolk seg på nytt. Hva skal arbeidet bygge på?',
+  ch:[{l:'Den lutherske bekjennelse',d:'«Den nye misjonen må ha et merke det kan samles om», sier Traasdahl.',e:{enhet:10,kirke:5},h:1},
+      {l:'Tilslutning til China Inland Mission',d:'Johannes Jørgensen vil ikke kalle arbeidet luthersk.',e:{venner:100,enhet:-15,kirke:-10}},
+      {l:'Be NMS om å ta opp China likevel',d:'Prøv å overtale Dahle og vent med et eget forbund.',e:{kirke:10,enhet:-10,venner:-100}},
+      {l:'Et løst samarbeid mellom foreningene',d:'Ingen felles bekjennelse, hver forening bestemmer selv.',e:{venner:150,enhet:-20}}],
+  hist:'Flokken samlet seg om den lutherske bekjennelse. Jørgensen fikk få med seg.'},
+ 1891:{t:'Forbundet stiftes',when:'Bergen, 2. pinsedag 1891',
+  txt:'Det norske lutherske Kinamisjonsforbund stiftes, med lærer Nils Arnevedt som første formann. Prinsippet er både indre og ytre misjon: «Alt Guds rikes arbeid så vel ute som hjemme er i sin dypeste grunn dog bare ett.» Skal forbundet straks gi ut sitt eget blad?',
+  ch:[{l:'Ja, gi ut «Kineseren» fra 1. juni',d:'Koster 500 kr i året, men gir flere venner hvert år.',e:{kr:-500},blad:true,h:1},
+      {l:'Skriv heller i blader som finnes',d:'Billigere, men dere når færre. Kan ikke gi ut ekstranummer.',e:{venner:150}},
+      {l:'Vent med bladet',d:'Spar pengene foreløpig.',e:{}}],
+  hist:'Bladet «Kineseren» kom 1. juni 1891. Fra 1937 het det «Utsyn».',then:'ord'},
+ ord:{t:'Ordinasjon før utreisen?',when:'Høsten 1891',
+  txt:'De første misjonærene skal reise ut, med Brandtzæg som leder. Han søker om å bli ordinert, men får nei fra Hvoslef i Bergen, Heuch i Kristiansand og Laache i Trondheim. De syntes forbundet var for lite kjent, og fryktet splittelse og strid. Hva gjør dere?',
+  ch:[{l:'Reis uten ordinasjon',d:'Tre misjonærer reiser til Honan nå.',e:{mis:3,kand:-3,kirke:-5,kr:-1500},h:1},
+      {l:'La styret innvie dem og reis',d:'Et tydelig lekmannssvar. Vennene jubler, kirken reagerer.',e:{mis:3,kand:-3,kirke:-15,venner:200,kr:-1500}},
+      {l:'Send to nå og søk ordinasjon for flere',d:'En mellomvei. Halvparten venter hjemme.',e:{mis:2,kand:-2,kr:-1000}},
+      {l:'Vent et år og søk igjen',d:'Ingen reiser i år, men forholdet til kirken bedres.',e:{kirke:5}}],
+  hist:'Brandtzæg reiste uten ordinasjon, og arbeidet ble tatt opp i provinsen Honan.'},
+ 1892:{t:'NMS foreslår samarbeid',when:'1892',
+  txt:'NMS gjør et forsiktig fremstøt i retning av samarbeid med forbundet. Hvordan svarer dere?',
+  ch:[{l:'Gå i forhandlinger',d:'Kanskje kan forholdet bli bedre.',e:{kirke:5,enhet:-5}},
+      {l:'Foreslå delt ansvar for misjonsmarken',d:'Hver organisasjon får sitt område, men dere beholder styret selv.',e:{kirke:8,enhet:-2,kr:-300}},
+      {l:'Fortsett på egen vei',d:'Forbundet har sin egen visjon om en bibelsk menighet.',e:{enhet:5},h:1},
+      {l:'Avvis det offentlig i «Kineseren»',d:'Samler egne venner, men skaper strid.',e:{enhet:8,venner:100,kirke:-10}}],
+  hist:'Det ble ingenting av samarbeidet. Ingen hadde tro på eller lyst til et slikt samarbeid, heller ikke Dahle.'},
+ 1893:{t:'Brandtzægs helse',when:'1893',
+  txt:'Brandtzægs helse tåler ikke klimaet i China. Samtidig er ordinasjonsspørsmålet aktuelt igjen: misjonæren Masoni har fått ordinasjonstillatelse gjennom kirkedepartementet. Arnevedt er ordinert i Amerika, og J. A. O. Gotteberg ønsker også ordinasjon. Det begynner å bli broget. Hva gjør styret?',
+  ch:[{l:'Brandtzæg leder hjemme, Arnevedt blir tilsynsmann i Honan, og Masoni-saken stanses for prinsipiell drøfting',d:'Sterkere ledelse hjemme gir mer effektive emissærer.',e:{enhet:5,kirke:-5},bonus:1.3,h:1},
+      {l:'Brandtzæg leder hjemme, og Masoni ordineres',d:'Kirken blir fornøyd, men forbundet får en uavklart praksis.',e:{kirke:10,enhet:-10},bonus:1.3},
+      {l:'Brandtzæg blir i China tross helsen',d:'Arbeidet ute blir sterkere en tid, men det er en stor risiko.',e:{arbeid:20,mis:-1,enhet:-5}},
+      {l:'Kall en ny formann hjemme og send Brandtzæg på hvile',d:'Ro i saken, men emissærene får ingen ny leder.',e:{enhet:5,kr:-500}}],
+  hist:'Brandtzæg overtok ledelsen av hjemmearbeidet, og Arnevedt reiste ut som tilsynsmann. Forbundets ledelse grep inn, og Masoni ble ikke ordinert.'},
+ 1897:{t:'En skole på Framnes',when:'Framnes i Hardanger, 1897',
+  txt:'Brandtzæg er blitt økonomisk uavhengig ved ekteskapet med Thina Schou, født Heuch. Han vil åpne en ungdomsskole på Framnes i Hardanger, og året etter kan misjonsskolen få lokaler der.',
+  ch:[{l:'Støtt skolen på Framnes fullt ut',d:'Fra neste år utdannes to nye misjonskandidater hvert år.',e:{kr:-500},framnes:true,h:1},
+      {l:'Støtt bare ungdomsskolen',d:'Billigere. Gir én ny kandidat hvert år.',e:{kr:-200},kb:true},
+      {l:'Bygg en egen misjonsskole i Bergen',d:'Forbundet eier skolen selv. Dyrt, men gir to kandidater hvert år.',e:{kr:-3000,enhet:5},framnes:true},
+      {l:'Ikke nå',d:'Spar pengene.',e:{}}],
+  hist:'Brandtzæg åpnet ungdomsskolen i 1897. Misjonsskolen kom året etter, med pastor A. Leere som forstander. Blant de første elevene var Olav Espegren, Knut Samset og P. S. Eikrem.'},
+ 1898:{t:'Vestlandske Indremisjonsforbund',when:'Bergen, 19. oktober 1898',
+  txt:'Også i indremisjonen går lekfolket egne veier. Andreas Lavik spør i et skrift om indremisjonen bør innordnes under det kirkelige embete, og svarer nei. Det Vestlandske Indremisjonsforbund opprettes, med O. K. Grimnes som formann og Lavik som sekretær.',
+  ch:[{l:'Gled dere over et sterkere lekfolk',d:'Mange på Vestlandet deler forbundets syn.',e:{venner:300},h:1},
+      {l:'Samarbeid tett med det nye forbundet',d:'Del emissærer og møter. Flere venner, men kirken ser skeptisk på det.',e:{venner:500,kirke:-10}},
+      {l:'Hold en viss avstand',d:'Vis at Kinamisjonsforbundet er en misjonsorganisasjon, ikke et kirkeopprør.',e:{venner:100,kirke:5}}],
+  hist:'Med Kinamisjonsforbundet og Vestlandske Indremisjonsforbund kom en ny organisasjonstype inn i kirkebildet.'},
+ 1899:{t:'Generalforsamlingen 1899',when:'1899',
+  txt:'Ordinasjonssaken kommer opp i full bredde. De fleste misjonærene vil ha kirkelig ordinasjon. Styrets mindretall mener at «det mest naturlig og mest bibelsk» er at misjonærene innvies av tillitsmenn for venneflokken som kaller og sender dem. Overraskende har Brandtzæg nå gått over til mindretallets syn. Pastor A. Leere taler for ordinasjon. Hvordan skal utsendingene innvies?',
+  ch:[{l:'Av fellesstyret',d:'Forbundet markerer sin bibelske grunntanke, men flere misjonærer kan gå.',e:{venner:400,enhet:5,kirke:-15,mis:-3},h:1},
+      {l:'Ved kirkelig ordinasjon',d:'Misjonærene blir fornøyde, men mange venner skuffes.',e:{kirke:10,venner:-200,enhet:-10}},
+      {l:'La hver misjonær velge selv',d:'Et kompromiss som ingen er helt fornøyd med.',e:{enhet:-12,mis:-1}},
+      {l:'Utsett saken til neste år',d:'Striden fortsetter å ulme.',e:{enhet:-15}}],
+  hist:'Stort flertall vedtok innvielse ved fellesstyret. Arnevedt, Gotteberg, Arthur Hertzberg, dr. Jørgen Edvin Nilssen og pastor Leere gikk ut av forbundets tjeneste. Samme år godtok forbundet ritualer som lignet Frikirkens.'},
+ 1900:{t:'Bokseropprøret',when:'China, 1900',
+  txt:'Bokseropprøret stiller all misjon overfor store problemer. Misjonærene må reise hjem til Norge, og arbeidet i Honan stanser for en tid. Hvordan bruker dere året hjemme?',
+  ch:[{l:'La misjonærene reise rundt og tale',d:'De forteller om China på møter rundt i landet.',e:{venner:300,kr:-800},h:1},
+      {l:'Samle inn til gjenoppbyggingen',d:'Vennene gir ekstra når de hører hva som har skjedd.',e:{kr:1500,kirke:2}},
+      {l:'La dem hvile',d:'De trenger ro etter en vanskelig tid.',e:{enhet:5,kr:-800}},
+      {l:'Send dem på Framnes for mer opplæring',d:'Bedre rustet når de reiser ut igjen.',e:{arbeid:15,kr:-800}}],
+  hist:'Misjonærene kom hjem til Norge. Da de ville ta opp ordinasjonssaken igjen på neste generalforsamling, lyktes det ikke.',pause:true},
+ 1901:{t:'NMS begynner i China',when:'1901',
+  txt:'Interessen for China er mye større enn Dahle regnet med, særlig blant de unge. NMS vedtar nesten enstemmig å finne en misjonsmark i China, og tar inn misjonærer som har gått ut av forbundet. I Drammen slår forbundets generalforsamling fast at ordinasjonssaken er avgjort. Hvordan møter dere NMS?',
+  ch:[{l:'Med korrekt holdning og vennlighet',d:'Forholdet er belastet, men lederne viser forståelse.',e:{kirke:10},h:1},
+      {l:'Tilby erfaring fra Honan',d:'Del kunnskap om språk og reiser med de nye NMS-misjonærene.',e:{kirke:15,enhet:-5}},
+      {l:'Som en konkurrent',d:'Samle egne venner tettere.',e:{enhet:5,kirke:-10}}],
+  hist:'Våren 1902 begynte NMS i provinsen Hunan, snart med folk som Karl Ludvig Reichelt. Mellom Dahle og Brandtzæg synes det å ha vært adskillig forståelse og personlig sympati.'},
+ 1904:{t:'Ritualstriden',when:'Bergen, rundt nyttår 1904',
+  txt:'Sokneprest Christen Brun i Johanneskirken holder et foredrag for NMS-emissærene: forbundets ritualer er uluthersk, og en formulering om de døpte ligner metodistenes lære. Dahle roser foredraget i Norsk Misjonstidende. Hvordan svarer forbundet?',
+  ch:[{l:'Svar saklig',d:'Vis at dåpsritualet læremessig svarer til Den norske kirkes.',e:{kirke:10,enhet:5},h:1},{l:'Ti stille',d:'Unngå mer strid.',e:{kirke:-10}},{l:'Endre ritualene',d:'Gi kritikerne rett.',e:{kirke:5,enhet:-10}}],
+  hist:'Det var lett for Brandtzæg å påvise at ritualet for barnedåp svarte læremessig til Den norske kirkes. Brun og Dahle kom på vikende front.'}
+};
+
+ERAS.kina.ev=EV;
+ERAS.krig.fin='I virkeligheten: Under krigen holdt arbeidet seg gående. Forbundet kjøpte Drottningborg og Hurdal Verk, og flere nye kretser ble dannet. ';
+ERAS.dorer.fin='I virkeligheten: På få år gikk Misjonssambandet fra å være en misjon i Kina til å arbeide i Etiopia, Japan, Tanganyika, Hongkong og Taiwan. ';
+ERAS.jorden.fin='I virkeligheten: I 1985 fikk Misjonssambandet sin tiende misjonsmark, og ved hundreårsjubileet i 1991 hadde det over 600 aktive misjonærer. Strategien for 1990-årene satte de unådde folkeslag først. ';
+/* perioden 1905–1929 */
+ERAS.vekst={t:'Vekst og uro i Kina 1905–1929',sub:'Bygger på Frederick Hale i Norsk tidsskrift for misjonsvitenskap (2023), Norsk biografisk leksikon, Oslo byleksikon og Fjellhaugs eget tidsskrift Innsyn.',
+ note:'Personer, årstall og hendelser bygger på Frederick Hale (NTM 2023), Norsk biografisk leksikon, Oslo byleksikon og Innsyn. Hendelser merket «tenkt situasjon» er laget for spillet. Tallene er spillmekanikk, og kartet er en skisse.',
+ kort:'Nye stasjoner, revolusjonen, Fjellhaug og evakueringen i 1927',org:'forbund',felt:'misjonsmarkene',skole:'Misjonsskolen',fields:1,
+ years:[1905,1906,1911,1912,1914,1917,1920,1922,1925,1927,1928,1929],songs:['borg','takker','befal','alene','hvo','krist','fader'],
+ start:{kr:4000,venner:2500,mis:10,stas:4,kand:3,enhet:60,kirke:45,blad:true,framnes:true,started:true,fm:{kina:10},open:{kina:1}}};
+ERAS.vekst.ev={
+ 1905:{t:'Nordover i Honan',when:'1904–1907',
+  txt:'I 1904 reiste misjonærer til Dengzhou, Nanyang, Xichuan og Zhenping i Honan. Feltet rundt Laohokow vokser. Skal forbundet fortsette å strekke seg nordover, eller bygge opp stasjonene det allerede har?',
+  ch:[{l:'Utvid nordover',d:'Nye stasjoner koster penger, men når nye byer.',e:{kr:-1500,stas:1,arbeid:5},h:1},
+      {l:'Bygg opp stasjonene som finnes',d:'Skoler og menigheter der dere allerede er.',e:{arbeid:8,enhet:2}}],
+  hist:'Mindre enn tre år etter 1904 strakte feltet seg nordover til Lushan.'},
+ 1906:{noh:1,t:'Hope og nattverdsspørsmålet',when:'1906',
+  txt:'Lekpredikanten Ludvig Hope, en av forbundets mest kjente forkynnere, krever fri nattverd, holdt utenfor den offentlige gudstjenesten. Mange kirker og bedehus blir stengt for ham, og kirkeledere beskylder ham for kirkelig anarki. Hvordan skal forbundet forholde seg?',
+  ch:[{l:'Stå sammen med Hope',d:'Venneflokken på grasrota er med ham, men kirken reagerer.',e:{enhet:3,kirke:-8,venner:200}},
+      {l:'Be om ro og samtale',d:'Unngå at saken splitter forbundet.',e:{enhet:-2,kirke:2}},
+      {l:'Ta avstand fra kravet',d:'Godt forhold til kirken, men mange venner blir skuffet.',e:{kirke:6,enhet:-6,venner:-150}}],
+  hist:'Kildene som spillet bygger på, sier ikke hvordan forbundet som helhet stilte seg. Hope ga ut skriftene «Nattverdsspørsmålet» og «Nattverden og statskirken». I 1913 ga en kongelig resolusjon om nattverd utenfor kirkene ham i stor grad medhold. Fra 1931 til 1936 var Hope generalsekretær i forbundet.'},
+ 1911:{t:'Revolusjonen',when:'Oktober 1911',
+  txt:'10. oktober 1911 begynner et opprør i Wuchang, og revolusjonen sprer seg. Misjonær P. S. Eikrem skriver fra Dengzhou 23. oktober at soldater melder at elleve provinser har gått over til revolusjonærene. Er misjonærene trygge?',
+  ch:[{l:'Trekk misjonærene til Hankow',d:'De utenlandske konsesjonene der har vakt og er tryggere.',e:{arbeid:-5,enhet:3},h:1},
+      {l:'Bli på stasjonene',d:'Vis at dere står sammen med de kinesiske kristne.',e:{arbeid:5,enhet:-5}}],
+  hist:'1. januar 1912 ble republikken innført. Misjonen ønsket omveltningen velkommen, selv om den fryktet uro. I januar 1912 fulgte de norske misjonærene andre utenlandske misjonærer til Hankow. Da Hankow ble ødelagt i februar, var hundrevis av misjonærer med i hjelpearbeidet, og Eikrem brukte opplæringen sin i førstehjelp. 10. mars 1912 møtte han visepresident Li Yuan-hung i Wuchang.'},
+ 1912:{t:'Hovedkontoret til Østlandet?',when:'Generalforsamlingen i Kristiania, 1912',
+  txt:'Forbundet ble stiftet i Bergen og står sterkest på Vestlandet. Misjonsskolen ble flyttet fra Framnes i Hardanger til Bergen i 1911. Nå foreslås det å flytte hovedkontoret til Østlandet og kjøpe eiendommen Fjellhaug ved Sinsen, utenfor Kristiania.',
+  ch:[{l:'Flytt til Østlandet og kjøp Fjellhaug',d:'Dyrt, og mange på Vestlandet er skeptiske, men hovedstaden har mange mennesker.',e:{kr:-3000,venner:300,enhet:-4},h:1},
+      {l:'Bli i Bergen',d:'Nær de trofaste misjonsvennene på Vestlandet.',e:{enhet:4}}],
+  hist:'Generalforsamlingen i 1912 vedtok å flytte hovedkontoret til Østlandet, og eiendommen Fjellhaug ble kjøpt. Hovedsetet flyttet østover ved årsskiftet 1913–14, og misjonsskolen på Fjellhaug ble vigslet 4. januar 1914. Over inngangen står det fortsatt «Kinaforb. Missionsskole 1913».'},
+ 1914:{t:'Overfallet i Laohokow',when:'8. mars 1914',
+  txt:'En røverbande ledet av «Hvite ulv» angriper hovedstasjonen i Laohokow. Legen Tønnes Frøyland blir drept, og Ole Sama blir skutt og hardt såret. Sofie Istad blir tatt av røverne. Nyheten når Norge gjennom «Kineseren».',
+  ch:[{l:'Hold fast ved arbeidet',d:'Sorgen samler misjonsfolket.',e:{venner:300,enhet:5,arbeid:-5},h:1},
+      {l:'Trekk misjonærene ut en tid',d:'Sikkerheten først.',e:{arbeid:-15,enhet:-2}}],
+  hist:'Frøyland ble gravlagt i Laohokow 14. mars 1914. Arbeidet fortsatte, og i 1928 ble Frøylands minnesykehus i Laohokow innviet.'},
+ 1917:{t:'Gården i Grensen 19',when:'1917',
+  txt:'Forbundet trenger et eget forretningsbygg i Kristiania, med kontorer, forsamlingslokale og ekspedisjon for «Kineseren». Den store gården i Grensen 19 er til salgs. Den har leieboere, og en kafé i andre etasje.',
+  ch:[{l:'Kjøp gården gjennom et eget aksjeselskap',d:'En stor investering, men et samlingssted midt i byen.',e:{kr:-2500,venner:200},h:1},
+      {l:'Lei lokaler',d:'Billigere, men mindre synlig.',e:{kr:-500}}],
+  hist:'Våren 1917 ble aksjeselskapet Forbundsheimen dannet, og det kjøpte Grensen 19 for 825 000 kr. Kafé Norrøna ble snart overtatt av misjonen. Men på grunn av leieforholdene ble kontorene for fellesstyret og «Kineseren» ledige først i 1921, og hotelldriften kom i gang først i 1939.'},
+ 1920:{t:'En luthersk kirke for Kina',when:'August 1920',
+  txt:'Fem lutherske misjoner danner Kinas lutherske kirke på Jigongshan i Honan 22. august 1920. På forbundets felt er det nå 22 menigheter og 1 232 nattverdgjester, og to presbyterier er organisert. Skal kirken på forbundets felt gå inn?',
+  ch:[{l:'Gå inn i den nye kirken nå',d:'Sterkere luthersk fellesskap, men mindre egen styring.',e:{kirke:3,enhet:-4,arbeid:5}},
+      {l:'Stå utenfor, men samarbeid',d:'Behold egen linje inntil videre.',e:{enhet:3},h:1}],
+  hist:'Forbundet var ikke blant de fem misjonene som dannet kirken i 1920. Kirken på forbundets felt ble tatt opp som egen synode først i 1946.'},
+ 1922:{fic:1,t:'Tørke',when:'1922',txt:'Tørke har rammet nesten halve Kina i månedsvis. Folk på feltet sulter, og misjonærene ber om hjelp.',
+  ch:[{l:'Samle inn til nødhjelp',d:'Koster, men viser kjærlighet i handling.',e:{kr:-2000,arbeid:10,venner:150},r:'Gavene når fram, og mange husker hjelpen.'},
+      {l:'Hold fast ved budsjettet',d:'Pengene er bundet opp.',e:{arbeid:-5},r:'Misjonærene gjør det de kan med lite midler.'}]},
+ 1925:{t:'Det kristne rådet i Kina',when:'1925',
+  txt:'Forbundet er med i National Christian Council of China, et landsomfattende samarbeidsråd for kirker og misjoner. Mange i forbundet mener rådet er teologisk liberalt.',
+  ch:[{l:'Meld forbundet ut',d:'Klar teologisk linje.',e:{enhet:5,kirke:-2},h:1},
+      {l:'Bli med og påvirk innenfra',d:'Bredere samarbeid, men uro i venneflokken.',e:{enhet:-6,arbeid:3}}],
+  hist:'I 1925 trakk misjonen seg ut av rådet. Etterpå samarbeidet den mest med organer i Kinas lutherske kirke.'},
+ 1927:{t:'Evakueringen',when:'Mars 1927',
+  txt:'Under borgerkrigen går en antiutenlandsk og antikristelig bølge over Kina. Misjonærer fra mange misjoner må flykte.',
+  ch:[{l:'Evakuer misjonærene',d:'De kinesiske kristne må stå alene en tid.',e:{arbeid:-10,enhet:2},h:1},
+      {l:'La misjonærene bli',d:'Stor risiko for dem og for de kristne rundt dem.',e:{enhet:-8,arbeid:3}}],
+  hist:'Evakueringen begynte i midten av mars 1927. De lokale kirkerådene fortsatte arbeidet mens misjonærene var borte, og fra slutten av 1927 vendte misjonærene tilbake. Hendelsen fikk mange til å mene at forbundet burde ha mer enn én misjonsmark.'},
+ 1928:{t:'Ansvaret til de kinesiske kristne',when:'1928',
+  txt:'Etter evakueringen har de kinesiske kirkerådene vist at de kan lede arbeidet selv. Skal misjonen gi fra seg den lokale kirkelige myndigheten?',
+  ch:[{l:'Overfør ansvaret til kinesiske kristne',d:'En selvstendig kirke vokser fram.',e:{arbeid:10,kirke:2},h:1},
+      {l:'Behold ledelsen hos misjonærene',d:'Tryggere på kort sikt.',e:{arbeid:-5}}],
+  hist:'I 1928 ble den lokale kirkelige myndigheten overført til kinesiske kristne. 6. april samme år ble Frøylands minnesykehus i Laohokow innviet.'},
+ 1929:{t:'Én misjonsmark eller flere?',when:'1929',
+  txt:'Tallet på misjonærer i Kina er kommet opp i 80. Etter evakueringen i 1927 tar Henrik Seyffarth og andre opp spørsmålet om forbundet bør ha mer enn én misjonsmark.',
+  ch:[{l:'Begynn å utrede en ny misjonsmark',d:'Forbered en sak til neste generalforsamling.',e:{enhet:-2,venner:200},h:1},
+      {l:'Alle krefter til Kina',d:'Feltet er stort nok.',e:{enhet:3}}],
+  hist:'Et forslag til generalforsamlingen i Kristiansand i 1927 ble trukket tilbake. På generalforsamlingen i Drammen i 1930 ble det vedtatt å undersøke Mandsjuria og Sentral-Asia.'}
+};
+ERAS.vekst.fin='I virkeligheten: Ved slutten av 1920-årene hadde forbundet rundt 80 misjonærer i Kina, og den lokale kirken hadde fått ansvaret selv. I 1930 vedtok generalforsamlingen å undersøke en ny misjonsmark. ';
+
+/* perioden 1992–2026 */
+ERAS.nytid={t:'Mot et nytt århundre 1992–2008',sub:'Bygger på Misjonssambandets egne dokumenter og nyheter, NOKUT, Store norske leksikon, Wikipedia, Fjellhaugs Innsyn og avisoppslag.',
+ note:'Personer, årstall og hendelser bygger på kildene som er oppgitt ved hver hendelse. Hendelser merket «tenkt situasjon» er laget for spillet. Tallene er spillmekanikk, og kartet er en skisse.',
+ kort:'År for år: de unådde, Mongolia, Mali og bruddet med kirken i 2007',org:'samband',felt:'misjonsmarkene',skole:'Fjellhaug',fields:1,
+ years:Array.from({length:17},(_,i)=>1992+i),songs:['rikssak','borg','takker','befal','alene','hvo','krist','fader'],
+ start:{kr:15000,venner:9000,mis:30,stas:12,kand:6,enhet:65,kirke:55,blad:true,framnes:true,started:true,norea:true,
+  fm:{etiopia:6,japan:4,tanzania:3,kenya:4,peru:3,bolivia:3,indonesia:3,elfenben:2,taiwan:1,hongkong:1},
+  open:{etiopia:1,japan:1,tanzania:1,kenya:1,peru:1,bolivia:1,indonesia:1,elfenben:1,taiwan:1,hongkong:1}}};
+ERAS.nytid.ev={
+ 1992:{info:1,t:'Strategien for 1990-årene',when:'1992',src:'Kjebekk (1991); Innsyn 2003/2',
+  txt:'Generalforsamlingen i Bergen i 1991 vedtok en misjonsstrategi for 1990-årene. Hovedsaken er å nå de unådde folkeslag med evangeliet, og strategien sier at en misjon ikke må «gro fast» på ett sted. Generalsekretær er Egil Grandhagen, som har ledet Misjonssambandet siden 1982.'},
+ 1994:{t:'Mongolia',when:'1994',src:'NLM: Mongolia; NLM: minneord over Egil Grandhagen (2020)',
+  txt:'Etter kommunisttiden har Mongolia åpnet seg. Grandhagen har tatt med seg begrepet «de unådde» fra studier i USA og løftet fram «10/40-vinduet», området der flest mennesker ikke har hørt evangeliet.',
+  ch:[{l:'Ta opp arbeid i Mongolia',d:'Nytt land, nytt språk og nye kostnader.',e:{kr:-3000,enhet:3},go:()=>sendTo('mongolia',2),h:1,set:'mongolia'},
+      {l:'Styrk de gamle feltene',d:'Mange av dem trenger flere folk.',e:{arbeid:10},set:'ikkeMongolia'}],
+  hist:'Misjonssambandet begynte arbeid i Mongolia i 1994, og Grandhagen var selv med på å etablere det. Bibelgruppene i Ulaanbaatar og Darkhan vokste til selvstendige menigheter. Samme år begynte det teologiske seminaret SETELA i Arequipa i Peru.'},
+ 1995:{t:'Kvinner på misjonshøgskolen?',when:'1995',src:'NOKUT, akkrediteringsrapport for Fjellhaug (2017); NLM: Sør-Amerika',
+  txt:'Den fireårige teologiutdanningen på Fjellhaug har til nå vært for menn. Skal den åpnes for kvinner også?',
+  ch:[{l:'Åpne studiet for kvinner',d:'Flere kan bli utdannet til tjeneste.',e:{kand:2,enhet:-3},h:1,set:'kvinner'},
+      {l:'Behold studiet for menn',d:'Ingen endring.',e:{enhet:2}}],
+  hist:'I 1995 ble studiet åpnet for kvinner. Samme år ble den lutherske kirken i Peru, IEL-P, dannet ut fra misjonens arbeid.'},
+ 1996:{t:'Overgrep i egne rekker',when:'1990-tallet',src:'NLM: minneord over Egil Grandhagen (2020); Store norske leksikon',
+  txt:'Generalsekretær Grandhagen får høre om seksuelle overgrep begått av folk som har vært ansatt i Misjonssambandet. Hva gjør ledelsen?',
+  ch:[{l:'Lytt til de rammede og konfronter de ansvarlige',d:'Smertefullt, og det vil koste tillit på kort sikt.',e:{enhet:-5,kirke:3},h:1,fs:1,set:'apen'},
+      {l:'Hold saken internt',d:'Det kan virke tryggest, men sannheten kommer fram til slutt.',e:{enhet:-15,venner:-400},set:'skjult'}],
+  hist:'Grandhagen lyttet til dem som var rammet, konfronterte de ansvarlige og var med på å starte et oppryddingsarbeid og et mer systematisk arbeid mot overgrep. Senere ba han offentlig om unnskyldning for at saker tidligere var blitt dekket over.'},
+ 1997:{t:'Hovedkontoret til Fjellhaug',when:'1997',src:'Oslo byleksikon; NLM: Sør-Amerika',
+  txt:'I mange tiår har hovedkontoret ligget i Grensen 19 i Oslo, sammen med kafé, hotell og bokhandel. Skal hovedkontoret flytte ut til Fjellhaug?',
+  ch:[{l:'Flytt til Fjellhaug og legg ned kafé, hotell og bokhandel',d:'Samle alt på ett sted.',e:{kr:2000,enhet:-2},h:1},
+      {l:'Bli i Grensen',d:'Midt i byen, men dyrt å drive.',e:{kr:-1000}}],
+  hist:'I 1997 flyttet hovedkontoret til Fjellhaug, og kafeen, hotellet og bokhandelen ble lagt ned. Eiendommen i Grensen 19 ble solgt i 2022. Samme år, 1997, ble den lutherske kirken i Bolivia, ICEL, dannet.'},
+ 2000:{info:1,t:'«Ingen snarvei for evangeliet»',when:'Generalforsamlingen i Ålesund, 2000',src:'Innsyn 2003/2',
+  txt:'Generalforsamlingen i Ålesund samles om strategidokumentet «Ingen snarvei for evangeliet».'},
+ 2001:{t:'Avtale med Mara bispedømme',when:'2001',src:'Innsyn 2003/2; Wikipedia; NLM: minneord over Egil Grandhagen (2020)',
+  txt:'Den evangelisk-lutherske kirken i Tanzania (ELCT) ønsker en avtale med Misjonssambandet om arbeidet i Mara bispedømme. Etter avtalen skal misjonærer fra Misjonssambandet ordineres, så de kan hjelpe til med sakramentforvaltningen.',
+  ch:[{l:'Inngå avtalen',d:'Tettere samarbeid med den lokale kirken.',e:{arbeid:8,kirke:2},h:1},
+      {l:'Si nei',d:'Misjonærene beholder sin vanlige rolle.',e:{enhet:2}}],
+  hist:'Avtalen med Mara bispedømme ble inngått i 2001. Samme år gikk Egil Grandhagen av etter 19 år som generalsekretær, og Ola Tulluan tok over.'},
+ 2002:{info:1,t:'Bachelorgrad på Fjellhaug',when:'2002',src:'NOKUT, akkrediteringsrapport for Fjellhaug (2017)',
+  txt:'Misjonshøgskolen på Fjellhaug får rett til å gi bachelorgrad og korter studiet ned til tre år. Året før fikk den eksamensrett for hele det fireårige studiet.'},
+ 2003:{t:'Teltmakere og færre misjonærer',when:'Generalforsamlingen i Kristiansand, 2003',src:'Innsyn 2003/2',
+  txt:'Mange land i Sentral-Asia er stengt for vanlige misjonærer, men folk med vanlige yrker kan få bo der. Samtidig er økonomien stram.',
+  ch:[{l:'Satse på teltmakere i Sentral-Asia, og ha færre misjonærer',d:'Nye dører, men færre utsendinger totalt.',e:{kr:2000,arbeid:3},go:()=>sendTo('sentralasia',1),h:1,set:'telt'},
+      {l:'Behold antallet misjonærer',d:'Dyrt, men ingen felt mister folk.',e:{kr:-3000}}],
+  hist:'Generalforsamlingen i Kristiansand i 2003 vedtok å satse på teltmakerarbeid i Sentral-Asia. Den varslet også at antallet misjonærer ville gå ned.'},
+ 2005:{t:'Mali',when:'2005',src:'NLM: West Africa; NOKUT (2017)',
+  txt:'Misjonssambandet har arbeidet i Elfenbenskysten siden 1984. Nå åpner det seg muligheter i nabolandet Mali.',
+  ch:[{l:'Utvid arbeidet til Mali',d:'Krever folk og penger.',e:{kr:-2500,enhet:2},go:()=>sendTo('mali',2),h:1,set:'mali'},
+      {l:'Konsentrer kreftene i Elfenbenskysten',d:'Bygg videre der dere er.',e:{arbeid:6}}],
+  hist:'Misjonssambandet utvidet arbeidet til Mali i 2005. Samme år ble masterstudiet i teologi og misjon på Fjellhaug akkreditert av NOKUT.'},
+ 2007:{t:'Kirkemøtet og samlivsspørsmålet',when:'November 2007',src:'Wikipedia; NRK og Norge IDAG 30.11.2007',
+  txt:'Kirkemøtet i Den norske kirke har åpnet for at prester som lever i homofilt partnerskap, kan få tjeneste. Generalsekretær Ola Tulluan sier at Misjonssambandet kan komme til å gå ut av kirken.',
+  ch:[{l:'Ta offentlig avstand, og vis forståelse for dem som melder seg ut',d:'En tydelig reaksjon uten å bryte helt.',e:{kirke:-15,enhet:3},h:1,set:'avstand'},
+      {l:'Vent og se',d:'Ikke handle i hast.',e:{enhet:-4}},
+      {l:'Bryt med kirken straks',d:'Et dramatisk skritt.',e:{kirke:-25,enhet:-8},set:'brudd'}],
+  hist:'30. november 2007 tok Misjonssambandet offentlig avstand fra Den norske kirke etter vedtaket. Styret sa at det hadde forståelse for medlemmer som meldte seg ut av kirken.'},
+ 2008:{info:1,t:'Ung Landsmøte i Kongeparken',when:'2008',src:'Wikipedia',
+  txt:'Ung Landsmøte, Misjonssambandets store samling for ungdom, begynner å samles i Kongeparken på Ålgård hvert år.'},
+ 2009:{t:'Sju regioner',when:'Generalforsamlingen i Bergen, 2009',src:'Wikipedia; Store norske leksikon; Fædrelandsvennen 10.7.2015',
+  pre:{brudd:'Etter bruddet med kirken i 2007 venter mange på et eget kirkelig hjem.'},
+  txt:'Arbeidet i Norge er delt i 16 kretser. Forslaget er å slå dem sammen til sju regioner. Samtidig drøftes det om Misjonssambandet skal få sitt eget trossamfunn.',
+  ch:[{l:'Sju regioner, men vent med trossamfunnet',d:'Én stor endring om gangen.',e:{kr:1500,enhet:-2},h:1},
+      {l:'Sju regioner og eget trossamfunn nå',d:'Mye endring på én gang.',e:{kirke:-10,enhet:-8},set:'tross',bon:{brudd:{enhet:10}}},
+      {l:'Behold kretsene',d:'Kjent og kjært, men dyrere å drive.',e:{enhet:3,kr:-1000}}],
+  hist:'Generalforsamlingen vedtok å gjøre de 16 kretsene om til sju regioner, og omleggingen var ferdig i 2010. Spørsmålet om trossamfunn ble utsatt.'},
+ 2010:{info:1,t:'Øyvind Åsland blir generalsekretær',when:'1. september 2010',src:'Wikipedia; NLM pressemelding mai 2022',
+  txt:'Ola Tulluan går av etter ni år, og Øyvind Åsland blir ny generalsekretær. Samme år er omleggingen til sju regioner fullført.'},
+ 2012:{t:'Sammen i tjeneste',when:'November 2012',src:'NLM: «Sammen i tjeneste» (2012); NOKUT (2017)',
+  pre:{kvinner:'Siden 1995 har kvinner studert teologi på Fjellhaug, og flere av dem er nå forkynnere.'},
+  txt:'Hovedstyret skal vedta et dokument om menns og kvinners tjeneste i Misjonssambandet. Hvordan skal kvinner kunne tjene?',
+  ch:[{set:'sammen',l:'Kvinner forkynner og leder, men forsamlingsleder og eldsteråd er for menn',d:'Både likeverd og en tradisjonell forståelse av hyrdetjenesten.',e:{enhet:3},h:1},
+      {l:'Alle tjenester åpne for både kvinner og menn',d:'Et stort brudd med tidligere linje.',e:{enhet:-10,kirke:5},set:'likestilt',bon:{kvinner:{enhet:4}}},
+      {l:'Bare menn forkynner',d:'Strengere enn tidligere praksis.',e:{enhet:-8,venner:-300},bon:{kvinner:{enhet:-6}}}],
+  hist:'Dokumentet «Sammen i tjeneste» ble vedtatt 30. november 2012. Det ønsket at kvinner frimodig skulle forkynne, og de kunne lede administrativt arbeid og sitte i styrer. Rollen som forsamlingsleder og plass i et eldsteråd skulle være for menn. Samme år overtok Fjellhaug utdanningen ved Dansk Bibel-Institut i København.'},
+ 2013:{info:1,t:'Høgskolen blir eget selskap',when:'2013',src:'NOKUT (2017); Fjellhaug: Rapport og planer 2013–2014; NLM: retningslinjer (2013)',
+  pre:{apen:'Fordi overgrepssakene ble tatt på alvor på 1990-tallet, bygger de nye retningslinjene på mange års erfaring.',skjult:'Saker som ble holdt internt på 1990-tallet, kommer nå fram igjen. Tilliten svekkes.'},fx:{apen:{enhet:3},skjult:{enhet:-8,venner:-500}},
+  txt:'Høgskoledriften på Fjellhaug skilles ut i et eget aksjeselskap, og eiendommene overføres 1. januar 2013. Samme år vedtas nye retningslinjer for hvordan Misjonssambandet skal håndtere seksuelle overgrep.'},
+ 2014:{info:1,t:'Japan og Taiwan',when:'2014',src:'Japan Harvest 2014/2015; NLM: saksdokumenter GF 2018',
+  txt:'Vest-Japans evangelisk-lutherske kirke, som ble grunnlagt i 1962 ut fra Misjonssambandets arbeid, har 42 menigheter, og Misjonssambandet har 12 misjonærer i Japan. Fra 2014 har Misjonssambandet ingen fast misjonær på Taiwan.'},
+ 2015:{altIf:'tross',alt:'t2015',t:'Eget trossamfunn',when:'Generalforsamlingen, juli 2015',src:'Fædrelandsvennen 10.7.2015; Wikipedia; Store norske leksikon',
+  txt:'Mange i Misjonssambandet mener Den norske kirke er blitt for liberal, særlig i samlivsspørsmålet. Hovedstyret foreslår å opprette et eget trossamfunn for dem som ikke lenger har sitt naturlige hjem i kirken.',
+  ch:[{l:'Opprett trossamfunnet',d:'Et fullverdig alternativ for dem som har meldt seg ut.',e:{kirke:-10,enhet:-3,venner:300},h:1,set:'tross',bon:{avstand:{enhet:3},brudd:{enhet:5}}},
+      {l:'Bli i Den norske kirke',d:'Unngå et nytt brudd.',e:{kirke:5,enhet:-8},set:'blirkirke',bon:{brudd:{enhet:-6}}}],
+  hist:'Generalforsamlingen vedtok å opprette NLM trossamfunn med 548 mot 121 stemmer. Hovedstyrets leder Lars Gaute Jøssang kalte vedtaket historisk. I 2022 hadde trossamfunnet 1 381 medlemmer.'},
+ t2015:{fic:1,t:'Trossamfunnet vokser',when:'2015',txt:'I spillet opprettet du trossamfunnet allerede i 2009. Nå vil mange fellesskap bli egne menigheter med dåp og nattverd.',
+  ch:[{l:'Lær opp egne pastorer',d:'Krever folk og penger, men gir faste menigheter.',e:{kr:-2000,venner:400,kand:-1},r:'Menighetene får hyrder.'},
+      {l:'La lekfolket lede som før',d:'Billigere, men noen savner ordnet tjeneste.',e:{enhet:-2},r:'Mange fellesskap fortsetter som før.'}]},
+ 2016:{t:'125 år og Nord-Afrika',when:'2016',src:'NLM: saksdokumenter GF 2018',
+  pre:{telt:'Erfaringen med teltmakere i Sentral-Asia siden 2003 gjør det lettere å finne veien inn.'},
+  txt:'Misjonssambandet er 125 år, og jubileet feires i Oslo konserthus 21. juni. Samtidig er det mulig å sende misjonærer til Nord-Afrika.',
+  ch:[{l:'Send de første misjonærene til Nord-Afrika',d:'Et krevende felt blant de minst nådde.',e:{kr:-2500,venner:200},go:()=>sendTo('nordafrika',2),h:1,set:'nordafrika',bon:{telt:{kr:1500}}},
+      {l:'Bruk jubileumsåret til å styrke arbeidet i Norge',d:'Fest og nye venner.',e:{venner:500}}],
+  hist:'De første misjonærene kom til Nord-Afrika i 2016. Fra 1. januar samme år ble arbeidet knyttet til Kina samlet under navnet Stor-Kina.'},
+ 2017:{altIf:'ikkeMongolia',alt:'m2017',t:'Én luthersk kirke i Mongolia',when:'Oktober 2017',src:'NLM: Mongolia; NLM: saksdokumenter GF 2018; NOKUT (2017)',
+  txt:'Menighetene som vokste fram fra Misjonssambandets arbeid i Mongolia, er blitt selvstendige. Nå vil de gå sammen med andre lutherske menigheter i landet.',
+  ch:[{l:'Støtt en felles luthersk kirke',d:'Gi slipp på styringen.',e:{arbeid:10,kirke:2},h:1},
+      {l:'Behold egne menigheter',d:'Mer kontroll, men mindre fellesskap.',e:{arbeid:-3}}],
+  hist:'Den evangelisk-lutherske kirken i Mongolia (MELC) holdt sin første generalforsamling 30. oktober 2017 og ble grunnlagt 31. oktober, på reformasjonsdagen. Samme høst, 14. september, ble Fjellhaug Internasjonale Høgskole akkreditert som høgskole, og styret vedtok å legge ned Fjelltun bibelskole i Stavanger.'},
+ m2017:{fic:1,t:'Mongolia uten Misjonssambandet',when:'2017',txt:'I spillet begynte du ikke arbeid i Mongolia i 1994. Nå danner lutherske menigheter der en egen kirke uten norsk støtte. Skal dere hjelpe til likevel?',
+  ch:[{l:'Gi økonomisk støtte til lederutdanning',d:'En sen, men god start.',e:{kr:-2000,arbeid:5},r:'Den nye kirken får hjelp til å utdanne ledere.'},
+      {l:'Bruk kreftene andre steder',d:'Dere har nok å gjøre.',e:{arbeid:3},r:'Andre misjoner står sammen med kirken i Mongolia.'}]},
+ 2018:{info:1,t:'Generalforsamling på Oslofjord',when:'3.–8. juli 2018',src:'NLM: saksdokumenter GF 2018',
+  txt:'Generalforsamlingen holdes i Oslofjord Convention Center. Ved utgangen av 2017 hadde Misjonssambandet 1 898 fellesskap og 61 misjonsmenigheter i Norge. Gaveinntektene falt med 6,7 millioner kroner i perioden 2015–2017.'},
+ 2019:{info:1,t:'Protester i Hongkong og misjonærer fra Peru',when:'2019',src:'NLM: Stor-Kina; NLM: Sør-Amerika',
+  txt:'Demonstrasjonene i Hongkong preger kirkelivet der. Menigheten Levende steiner, grunnlagt av misjonær Brede Mella i 1959, er 60 år. I Peru sender kirken IEL-P sine første egne misjonærer, til Colombia.'},
+ 2020:{t:'Varslersaken',when:'August 2020',src:'NLM: «Krass kritikk av NLM» (28.8.2020)',
+  pre:{apen:'Fordi Misjonssambandet tok overgrepssakene på alvor på 1990-tallet, har mange tillit til at kritikken blir hørt.',skjult:'Minnet om saker som ble holdt internt på 1990-tallet, gjør kritikken ekstra tung.'},
+  txt:'Flere ansatte, tidligere ansatte og misjonærer kritiserer i avisene hvordan Misjonssambandet behandler varsler og personalsaker. De beskriver en lukket kultur med lite rom for intern kritikk. Samtidig har koronapandemien stengt grenser og møtelokaler.',
+  ch:[{l:'Ta kritikken alvorlig, og la kontrollkomiteen undersøke',d:'Åpenhet kan koste, men bygger tillit.',e:{enhet:-3},h:1,fs:1,set:'lytter',bon:{apen:{enhet:4}}},
+      {l:'Avvis kritikken',d:'Hold fast ved at sakene er behandlet riktig.',e:{enhet:-10,venner:-300},set:'avviste',bon:{skjult:{enhet:-6}}}],
+  hist:'Kritikken ble blant annet reist av Endre Stene i en kommentar i Dagen i august 2020. Generalsekretær Øyvind Åsland sa at han ikke kjente seg igjen i bildet av en maktkultur, men at kritikken skulle tas på alvor. Kontrollkomiteen undersøkte om hovedstyrets behandling av et varsel var kritikkverdig. I november 2020 brøt det ut krig i Tigray i Etiopia.'},
+ 2021:{info:1,t:'Kirkene står på egne ben',when:'2021',src:'NLM: Sør-Amerika; NLM: Stor-Kina',
+  pre:{avviste:'Hjemme fortsetter uroen etter at kritikken ble avvist i 2020.'},fx:{avviste:{enhet:-4}},
+  txt:'I april går ledelsen i partnerkirken på Taiwan over fra Ray Chen til Pan Li Yen. I Peru avslutter kirken IEL-P sitt eget misjonsarbeid i Colombia, og misjonærene vender hjem. I Hongkong kan menighetene igjen samles i større tall i påsken.'},
+ 2022:{noh:1,then:'g2022',t:'Kontrollkomiteens rapport',when:'Mai–juni 2022',src:'NLM pressemelding 10.5.2022; Utsyn 3.6.2022; Dagen og Vårt Land 2022 (lenket fra hvorforuro.no)',
+  txt:'15. mai går generalsekretær Øyvind Åsland av etter tolv år. Han sier han har hatt vansker med samarbeidet med hovedstyret en tid, og Birger Helland blir fungerende generalsekretær. Før generalforsamlingen legger kontrollkomiteen fram sin rapport. Den mener uroen i organisasjonen ikke ble dempet, men økte etter 2020, og at det trengs en varslingsfunksjon med tilstrekkelig avstand til ledelsen. Gjelden har også økt betydelig.',
+  pre:{lytter:'Fordi kritikken ble tatt på alvor i 2020, er mange klare for endring.',avviste:'Fordi kritikken ble avvist i 2020, har uroen vokst.'},
+  ch:[{l:'Opprett en uavhengig varslingsfunksjon',d:'Varsler skal behandles av noen med avstand til ledelsen.',e:{enhet:5,kr:-1000},fs:1,set:'varsl',bon:{lytter:{enhet:2}}},
+      {l:'Behandle varsler internt som før',d:'Ledelsen kjenner sakene best.',e:{enhet:-6},bon:{avviste:{enhet:-4}}}],
+  hist:'Komiteen foreslo blant annet å vurdere en egen ressursfunksjon for etterlevelse og varslingssaker. På generalforsamlingen hevdet tidligere styreleder Lars Gaute Jøssang at komiteen hadde gått ut over mandatet sitt. I desember 2022 beklaget informasjonsleder Espen Ottosen at kommunikasjonen etter Åslands avgang hadde vært «noe ubalansert». Høsten 2024 sa ledelsen at en ny varslingsportal var på plass.'},
+ g2022:{t:'Ny organisering og ny strategi',when:'Generalforsamlingen 2022',src:'NLM: menighetstenkning (2024); NLM pressemeldinger mai 2022; NLM: treårsmelding 2022–2024',
+  txt:'På generalforsamlingen ligger forslaget fram: Hovedstyret blir et sentralstyre der både kvinner og menn er valgbare, og et nasjonalt tilsynsråd av menn får det åndelige tilsynet. Samtidig skal strategien for 2022–2032, «Dere skal være mine vitner», vedtas.',
+  ch:[{l:'Vedta ny organisering og strategi',d:'Store endringer i styringen.',e:{enhet:-3,arbeid:5},h:1},
+      {l:'Behold dagens ordning',d:'Unngå uro.',e:{enhet:2}}],
+  hist:'Generalforsamlingen vedtok lovendringene med 82 prosent oppslutning og vedtok strategien for 2022–2032. Samme år ble Grensen 19 solgt. Krigen i Tigray roet seg mot slutten av 2022 etter fredsavtalen i Pretoria.'},
+ 2023:{then:'b2023',t:'Ny generalsekretær',when:'Februar 2023',src:'NLM: «Gunnar Bråthen blir ny generalsekretær» (7.2.2023) og «innsatt» (2.6.2023); Vårt Land 8.2.2023',
+  txt:'Hovedstyret skal ansette en ny generalsekretær for seks år. Organisasjonen trenger ro etter flere år med varslersaker. Hva slags leder bør det bli?',
+  ch:[{l:'En erfaren prost med lang fartstid i Misjonssambandet',d:'Kjenner både kirken og bedehuset.',e:{enhet:6,kirke:3},h:1},
+      {l:'En leder fra administrasjonen',d:'Kjenner organisasjonen innenfra.',e:{enhet:-2}},
+      {l:'En ung leder utenfra',d:'Nye impulser.',e:{venner:200,enhet:-4}}],
+  hist:'Hovedstyret valgte 3. februar 2023 Gunnar Bråthen. Han hadde vært tolv år i Misjonssambandet, mest som rektor på Fjellheim bibelskole, og deretter 20 år i Den norske kirke, fra 2013 som prost i Fauske. Han ble innsatt 2. juni 2023, og Birger Helland gikk av som fungerende generalsekretær. Kritikere og varslere, blant dem Endre Stene, var positive til valget.'},
+ b2023:{noh:1,t:'En beklagelse – og hva så?',when:'Juni–november 2023',src:'Vårt Land 14.6., 27.6., 18.11. og 30.11.2023; Dagen februar og juni 2023; hvorforuro.no',
+  txt:'I juni 2023 ber Misjonssambandet offentlig om unnskyldning til mennesker som har vonde erfaringer med organisasjonen, og inviterer dem til ny kontakt. Noen sier beklagelsen bare er ord, og ber om at en uavhengig tredjepart behandler sakene. Samtidig blir det kjent at tidligere generalsekretær Åsland skal bli misjonær, mens flere varsler ifølge Vårt Land står ubehandlet.',
+  pre:{varsl:'Den uavhengige varslingsfunksjonen du opprettet i 2022, kan ta imot sakene.'},
+  ch:[{l:'La den uavhengige varslingsfunksjonen gå gjennom sakene',d:'Ordningen fra 2022 er allerede på plass.',e:{enhet:6,kr:-500},fs:1,set:'tredje',need:'varsl'},
+      {l:'La en uavhengig tredjepart gå gjennom sakene',d:'Koster penger og tid, men kan gi tillit.',e:{enhet:4,kr:-1500},fs:1,set:'tredje',not:'varsl'},
+      {l:'Følg opp sakene internt',d:'Beklagelsen får tale for seg selv.',e:{enhet:-4}}],
+  hist:'Allerede i februar 2023 hadde Andreas Myklebust skrevet i Dagen at Misjonssambandet ennå ikke hadde tatt et offentlig oppgjør. Han er blant dem som står bak nettstedet hvorforuro.no, som samler kritikk og erfaringer fra uroen. Høsten 2023 strandet også en planlagt beklagelse til en av varslerne. I november skrev 24 anonyme varslere at sakene deres ikke var behandlet på en troverdig måte. Samme måned fortalte Misjonssambandet at noen tidligere misjonærbarn hadde fremmet krav om erstatning, og at et eksternt panel skulle vurdere dem.'},
+ 2024:{then:'o2024',t:'Misjonærbarna',when:'Mars–april 2024',src:'NLM: «Stadfestelse av beklagelse» (28.4.2024); NLM: pressemelding om oppreisning (2025); NLM: treårsmelding 2022–2024',
+  pre:{apen:'Erfaringen fra 1990-tallet, da overgrepssaker ble tatt på alvor, gjør det lettere å lytte.',skjult:'Mange minnes at saker ble holdt internt på 1990-tallet.'},
+  txt:'Fra 1950-tallet og inn på 2000-tallet ble mange misjonærbarn sendt på internatskoler mens foreldrene arbeidet som misjonærer. Mange har fortalt om omsorgssvikt, mobbing og alvorlige skader. Støttegruppen Sendt bort er dannet ved årsskiftet 2023/2024. En kvinne fra rettssaken i 2013 i misjonærbarnsaken venter fortsatt på en beklagelse.',
+  ch:[{l:'Be om unnskyldning, og lag en handlingsplan sammen med Sendt bort',d:'Ta ansvar, også økonomisk.',e:{kr:-3000,enhet:4,kirke:2},h:1,fs:1,set:'misbarn',bon:{apen:{enhet:3}}},
+      {l:'Hold fast ved den tidligere linjen',d:'Unngå å åpne gamle saker.',e:{enhet:-12,venner:-500}}],
+  hist:'22. mars 2024 ba Misjonssambandet om unnskyldning til kvinnen, og hun fikk 750 000 kroner i erstatning, elleve år etter rettssaken. 28. april stadfestet generalsekretær Gunnar Bråthen at «beklagelsen står fast». En handlingsplan for misjonærbarn ble vedtatt i mai 2024, og i første runde av oppreisningsordningen fikk 23 søkere fra Misjonssambandet til sammen 4,25 millioner kroner. Samme år ble barnehagene omdøpt til Preg, og i februar vedtok hovedstyret et dokument om Misjonssambandets menighetstenkning.'},
+ o2024:{noh:1,t:'Varslene som ble liggende',when:'April–november 2024',src:'Dagen og Vårt Land 2024 (lenket fra hvorforuro.no)',
+  pre:{tredje:'Den uavhengige gjennomgangen fra 2023 har allerede avsluttet mange saker på en god måte.'},
+  txt:'I april 2024 slutter informasjonsleder Espen Ottosen og kritiserer hovedstyret. Høsten 2024 sier ledelsen at det ikke finnes ubehandlede varsler, og at en ny varslingsportal er på plass. Kritikere mener at minst 16 saker er avsluttet uten å være behandlet.',
+  ch:[{l:'Gå gjennom alle gamle varsler på nytt med ekstern hjelp',d:'Ærlig, men det kan bli smertefullt.',e:{enhet:5,kr:-2000},fs:1,not:'tredje'},
+      {l:'Fullfør den uavhengige gjennomgangen og legg fram resultatet',d:'Arbeidet fra 2023 bærer frukt.',e:{enhet:7,kr:-500},fs:1,need:'tredje'},
+      {l:'Stå fast på at sakene er behandlet',d:'Unngå å åpne avsluttede saker.',e:{enhet:-8}}],
+  hist:'Debatten fortsatte i Dagen og Vårt Land. Tidligere styreleder Lars Gaute Jøssang forsvarte den tidligere ledelsens håndtering, mens andre mente at lederansvaret ikke var tatt.'},
+ 2025:{then:'a2025',t:'Forsoning i en varslersak',when:'Juni 2025',src:'Vårt Land og Dagen januar–februar 2025; NLM: «Uttalelse fra Endre Stene og Misjonssambandet» (26.6.2025); Dagen 16.7.2025; NLM: pressemelding om oppreisning',
+  pre:{tredje:'Den uavhengige gjennomgangen har gjort det lettere å se hva som gikk galt.'},
+  txt:'Tidlig i 2025 kritiserer tidligere ansatte, blant dem Siri Myklebust, i Vårt Land og Dagen hvordan Misjonssambandet håndterer varsler og klager på skolemiljø. En av de lengste varslersakene, med Endre Stene, er ennå ikke avsluttet. Våren 2025 møtes han og hovedstyret i en assistert dialog.',
+  ch:[{l:'Beklag offentlig og gi oppreisning',d:'Innrøm at saken burde vært håndtert annerledes.',e:{kr:-1500,enhet:6},h:1,fs:1},
+      {l:'Avslutt dialogen uten beklagelse',d:'Saken anses som ferdigbehandlet.',e:{enhet:-10}}],
+  hist:'26. juni 2025 la Stene og hovedstyret fram en felles uttalelse. Hovedstyret erkjente at saken burde vært håndtert annerledes, at påstander om Stene var uriktige, og beklaget belastningen for ham og familien. Samme år fikk 42 søkere fra Misjonssambandet til sammen 5 775 000 kroner i andre runde av oppreisningsordningen for misjonærbarn.'},
+ a2025:{noh:1,t:'Beklagelsen til Åsland',when:'Juli–november 2025',src:'Vårt Land 3.7.2025 og november 2025; Utsyn 5.9.2025; Store norske leksikon',
+  txt:'Hovedstyret ber også tidligere generalsekretær Øyvind Åsland om unnskyldning, og Åsland kommer med egne erkjennelser. Styreleder Knut Espeland beklager at styret ikke har klart å skape ro. Mange reagerer sterkt, blant dem et tidligere misjonærbarn som ber om at Espelands signatur trekkes fra beklagelsen hun selv fikk.',
+  ch:[{l:'Lytt til alle sider, og la det nye sentralstyret ta et samlet oppgjør',d:'Både varslere, misjonærbarn og tidligere ledere skal bli hørt.',e:{enhet:4},fs:1},
+      {l:'Sett strek og se framover',d:'Organisasjonen trenger ro.',e:{enhet:-5}}],
+  hist:'5. september 2025 møttes det nye sentralstyret for første gang, ledet av Hans Fredrik Grøvan. Han sa at varslingssystemet var i orden. I november 2025 kom en selvbiografi fra misjonærbarnet som saksøkte Misjonssambandet i 2013. Lederen i Frikirken ba henne om unnskyldning, mens Åsland sa til Vårt Land at Misjonssambandet hadde gjort sitt ytterste for å unngå rettssaken.'},
+ 2026:{info:1,t:'Femti år i Sør-Amerika',when:'2026',src:'NLM: Sør-Amerika; NLM: Stor-Kina',
+  txt:'Misjonssambandet har arbeidet i Peru og Bolivia i nesten 50 år, og de nasjonale kirkene har eksistert i rundt 30 år. I Stor-Kina har Misjonssambandet knapt noen misjonærer igjen, og arbeidet i Kina er blitt stadig vanskeligere.',then:'v2026'},
+ v2026:{fic:1,t:'Veien videre',when:'2026',txt:'Strategien fram mot 2032 ligger fast. Hva skal få mest av kreftene de neste årene?',
+  ch:[{l:'De minst nådde',d:'Nye folk og nye land.',e:{arbeid:10,kr:-2000},r:'Nye dører åpner seg.'},
+      {l:'Barn og unge i Norge',d:'Skoler, leirsteder og ungdomsarbeid.',e:{venner:400},r:'Flere unge blir med.'},
+      {l:'De lokale kirkene ute',d:'Utdanning av ledere.',e:{arbeid:6,kirke:2},r:'Kirkene står sterkere på egne ben.'}]}
+};
+ERAS.nytid.fin='I virkeligheten: Ved utgangen av 2024 hadde Misjonssambandet 124 misjonærer, og det arbeider i rundt 15 land i Afrika, Asia og Sør-Amerika i tillegg til Norge. ';
+ERAS.nytid.fin='I virkeligheten: I 2008 hadde Misjonssambandet arbeid på flere nye felt, blant dem Mongolia, Sentral-Asia og Mali, og bruddet med Den norske kirke i 2007 lå som et bakteppe for de neste årene. ';
+ERAS.ny2=Object.assign({},ERAS.nytid,{t:'Trossamfunn og uro 2009–2026',kort:'År for år: regioner, trossamfunn, varslersaker, misjonærbarna og nye ledere',
+ years:Array.from({length:18},(_,i)=>2009+i),forsoning:1,
+ start:{kr:20000,venner:15000,mis:30,stas:12,kand:6,enhet:60,kirke:40,blad:true,framnes:true,started:true,norea:true,
+  fm:{etiopia:5,japan:4,tanzania:3,kenya:4,peru:2,bolivia:2,indonesia:2,elfenben:2,taiwan:1,hongkong:1,mongolia:2,sentralasia:1,mali:1},
+  open:{etiopia:1,japan:1,tanzania:1,kenya:1,peru:1,bolivia:1,indonesia:1,elfenben:1,taiwan:1,hongkong:1,mongolia:1,sentralasia:1,mali:1},
+  flags:{mongolia:1,telt:1,mali:1,avstand:1,apen:1,kvinner:1}},
+ fin:'I virkeligheten: Ved utgangen av 2024 hadde Misjonssambandet 124 misjonærer, og det arbeider i rundt 15 land i Afrika, Asia og Sør-Amerika i tillegg til Norge. '});
+const ERA_ORDER=['kina','vekst','krig','dorer','jorden','nytid','ny2'];
+/* ---------- Handlinger ---------- */
+const REG={v:{n:'Vestlandet',d:'Bergen, Stavanger og bygdene. Her står Chinamisjonen sterkest.',base:230,c:400,pts:[[132,92],[118,150],[148,175],[112,214],[126,262],[140,120],[104,184],[160,232],[122,236],[138,196]]},
+ s:{n:'Sørlandet',d:'Mandal og Kristiansand. Laurits Nilsen og «Den lille Samler» har vakt interesse her.',base:180,c:400,pts:[[176,330],[214,352],[190,316],[236,340],[160,312],[262,356],[204,334]]},
+ o:{n:'Østlandet',d:'Hovedstaden og omegn. Færre misjonsvenner, men mange mennesker.',base:150,c:500,pts:[[250,290],[272,262],[284,300],[236,262],[262,320],[290,236]]},
+ n:{n:'Trøndelag og nordover',d:'Lang reise og spredt bosetning.',base:120,c:600,pts:[[160,40],[176,62],[150,58],[190,30],[168,24],[200,52]]}};
+const ACTS=[
+ {id:'emis',t:'Send en emissær ut',d:'Velg landsdel. Emissæren taler om misjonen og samler nye venner. Samme landsdel gir mindre for hver gang.',c:'400–600 kr',ok:()=>G.kr>=400,run:null},
+ {id:'mote',t:'Hold misjonsmøte',d:'Velg type møte og salme, og spill i rytmespillet. Én gang i året.',c:'Fire typer møter',ok:()=>G.metYear!==G.year,run:null},
+ {id:'innsam',t:'Samle inn penger',d:'Ekstragave fra foreningene, basar eller misjonsbøsser.',c:'Tre måter',ok:()=>true,run(){return eff({kr:G.foren.length*120,enhet:-3})}},
+ {id:'kand',t:'Kall og utdann en kandidat',d:'Gi en ung lekmann opplæring før utsendelsen.',c:'700 kr',ok:()=>G.kr>=700,run(){return eff({kr:-700,kand:1})}},
+ {id:'send',t:'Send ut misjonærer',d:'Forkynner, kvinnelig misjonær, lege eller ektepar.',c:'Fra 1 300 kr og 1 kandidat',ok:()=>G.started&&!G.pause&&!G.war&&G.kand>0&&G.kr>=1300,run(){return eff({kr:-1500,kand:-1,mis:1})}},
+ {id:'stas',t:'Åpne en ny stasjon',d:'I en by, på landsbygda eller som utestasjon. Krever to misjonærer per stasjon.',c:'Fra 1 200 kr',ok:()=>!G.pause&&!G.war&&G.mis>=(G.stas+1)*2&&G.kr>=1200,run(){return eff({kr:-2500,stas:1})}},
+ {id:'styrk',t:'Styrk arbeidet på stasjonene',d:'Bøker, reiser og hjelpere til misjonærene. Gir straks mer arbeid ute.',c:'1 000 kr',ok:()=>!G.pause&&G.stas>0&&G.kr>=1000,run(){return eff({kr:-1000,arbeid:G.stas*5+G.mis})}},
+ {id:'blad',get t(){return `Skriv i «${bladN()}»`},d:'Misjonærbrev, grunnlag, regnskap eller innsamlingsopprop.',c:'Fra 100 kr, krever bladet',ok:()=>G.blad&&G.kr>=100,run(){return eff({kr:-200,venner:Math.round(G.venner*.03),enhet:4})}},
+ {id:'radio',t:'Radiomisjon med Norea',d:'Sendinger til land og folk misjonærene ikke når.',c:'Fra 1 000 kr',show:()=>G.norea,ok:()=>G.norea&&G.kr>=1000},
+ {id:'styre',t:'Hold styremøte',d:'Uenighet, bønn, økonomi eller kontakt med kirken.',c:'Fire valg',ok:()=>true,run(){return eff({enhet:8})}}
+];
+function addForen(r){const R=REG[r],p=R.pts[G.reg[r]%R.pts.length];G.foren.push([p[0]+rnd(-7,7),p[1]+rnd(-7,7)])}
+function emissaer(){modal(`<div class="ey">Send en emissær ut</div><h2>Hvor skal emissæren reise?</h2><div class="ch">${Object.entries(REG).map(([k,R])=>{const est=Math.round(R.base*.82**G.reg[k]*G.emisBonus*(G.enhet<40?.6:1));return `<button data-r="${k}" ${G.kr<R.c?'disabled':''}><b>${R.n}</b><span>${R.d} ${R.c} kr. Ventet: ca. ${est} nye venner${G.reg[k]?`, ${G.reg[k]} besøk fra før`:''}.</span></button>`}).join('')}</div>`,[['Avbryt',close]]);
+  document.querySelectorAll('#modal .ch button').forEach(b=>b.onclick=()=>{const k=b.dataset.r,R=REG[k];const v=Math.round(R.base*.82**G.reg[k]*G.emisBonus*(G.enhet<40?.6:1)*(.8+Math.random()*.4));addForen(k);G.reg[k]++;G.ap--;const r=eff({kr:-R.c,venner:v});log(`Emissær til ${R.n}: ${r}.`);close();toast(r);render()})}
+
+function sub(a,title,intro,opts){modal(`<div class="ey">${esc(a.t)}</div><h2>${esc(title)}</h2>${intro?`<p>${esc(intro)}</p>`:''}<div class="ch">${opts.map((o,i)=>`<button data-i="${i}" ${o.ok&&!o.ok()?'disabled':''}><b>${esc(o.l)}</b><span>${esc(o.d)} <em style="font-style:normal;color:var(--seal);font-weight:600">${esc(o.c||'')}</em></span></button>`).join('')}</div>`,[['Avbryt',close]]);
+  document.querySelectorAll('#modal .ch button').forEach(b=>b.onclick=()=>{const o=opts[+b.dataset.i];if(o.ok&&!o.ok())return;if(o.go){o.go();return}
+    if(a.id==='send'&&E().fields){pickField(f=>{const b0=G.mis;G.ap--;const r=o.run();G.fm[f]=(G.fm[f]||0)+(G.mis-b0);log(`${o.l} til ${FIELDS[f].n}: ${r}.`);close();toast(r);render()});return}G.ap--;const r=o.run();log(`${o.l}: ${r}.`);close();toast(r);render()})}
+const SUBS={
+ send:a=>sub(a,E().felt==='Honan'?'Hvem skal reise til Honan?':'Hvem skal reise ut?','Hver misjonær koster 800 kr i året i lønn og underhold.',[
+   {l:'En forkynner',d:'En lekpredikant fra venneflokken. Gir 3 arbeid i året.',c:'1 500 kr og 1 kandidat',ok:()=>G.kand>0&&G.kr>=1500,run:()=>eff({kr:-1500,kand:-1,mis:1})},
+   {l:'En kvinnelig misjonær',d:'Kan nå kvinnene på misjonsmarken, slik Sofie Reuter og Anna Jakobsen gjorde i China fra 1884. Gir 4 arbeid i året.',c:'1 300 kr og 1 kandidat',ok:()=>G.kand>0&&G.kr>=1300,run:()=>{G.ekstra+=1;G.kvinner++;return eff({kr:-1300,kand:-1,mis:1})}},
+   {l:'En lege',d:'Dyrere å utdanne og sende, men legearbeid åpner mange dører. Gir 6 arbeid i året.',c:'3 000 kr og 1 kandidat',ok:()=>G.kand>0&&G.kr>=3000,run:()=>{G.ekstra+=3;G.lege++;return eff({kr:-3000,kand:-1,mis:1,kirke:2})}},
+   {l:'Et misjonærektepar',d:'To reiser sammen og kan bygge et hjem på stasjonen. Gir 7 arbeid i året.',c:'2 800 kr og 2 kandidater',ok:()=>G.kand>1&&G.kr>=2800,run:()=>{G.ekstra+=1;return eff({kr:-2800,kand:-2,mis:2,enhet:3})}}]),
+ stas:a=>sub(a,'Hvor skal den nye stasjonen ligge?','Krever to misjonærer per stasjon. Hver stasjon koster 400 kr i året.',[
+   {l:'I en handelsby',d:'Mange mennesker, men dyrere husleie. Gir 8 arbeid i året.',c:'3 200 kr',ok:()=>G.kr>=3200,run:()=>{G.ekstra+=2;return eff({kr:-3200,stas:1})}},
+   {l:'På landsbygda',d:'Rimeligere, og nær folk på bygdene. Gir 6 arbeid i året.',c:'2 200 kr',ok:()=>G.kr>=2200,run:()=>eff({kr:-2200,stas:1})},
+   {l:'Ved siden av en eksisterende stasjon',d:'En utestasjon som deler hus og folk. Gir 4 arbeid i året.',c:'1 200 kr',ok:()=>G.stas>0&&G.kr>=1200,run:()=>{G.ekstra-=2;return eff({kr:-1200,stas:1})}}]),
+ blad:a=>sub(a,`Hva skal stå i «${bladN()}»?`,'',[
+
+   {l:'Brev fra misjonærene',d:'Levende fortellinger gir flere venner. Krever misjonærer ute.',c:'200 kr',ok:()=>G.mis>0&&G.kr>=200,run:()=>eff({kr:-200,venner:Math.round(G.venner*.05)})},
+   {l:'Et ekstranummer om misjonens grunnlag',d:'Forklar bekjennelsen og prinsippet om indre og ytre misjon.',c:'200 kr',ok:()=>G.kr>=200,run:()=>eff({kr:-200,enhet:6,venner:Math.round(G.venner*.02)})},
+   {l:'Regnskap og takk til giverne',d:'Åpenhet om pengene gjør giverne trygge.',c:'100 kr',ok:()=>G.kr>=100,run:()=>eff({kr:-100,kirke:2,enhet:3,venner:40})},
+   {l:'Et innsamlingsopprop',d:'Be om ekstra gaver til arbeidet. Virker best med mange venner.',c:'100 kr',ok:()=>G.kr>=100,run:()=>eff({kr:Math.round(G.venner*.8)-100,enhet:-2})}]),
+ styre:a=>sub(a,'Hva skal styret gjøre?','',[
+   {l:'Snakk ut om uenigheten',d:'Lytt til alle og finn en felles linje.',c:'Gratis',run:()=>eff({enhet:8})},
+   {l:'Hold et bønnemøte for misjonen',d:'Vennene samles om det som er felles.',c:'Gratis',run:()=>eff({enhet:5,venner:30})},
+   {l:'Gå gjennom økonomien',d:'Kutt unødige utgifter og finn bedre avtaler.',c:'Gratis',run:()=>eff({kr:400,enhet:-1})},
+   {l:'Søk kontakt med prester i bygdene',d:'Forklar arbeidet for å bedre forholdet til kirken.',c:'150 kr',ok:()=>G.kr>=150,run:()=>eff({kr:-150,kirke:6,enhet:-2})}]),
+ innsam:a=>sub(a,'Hvordan skal dere samle inn?','',[
+   {l:'Ekstragave fra foreningene',d:'Gir mer jo flere foreninger dere har, men sliter litt på vennene.',c:'Krever foreninger',ok:()=>G.foren.length>0,run:()=>eff({kr:G.foren.length*120,enhet:-3})},
+   {l:'Basar i kvinneforeningene',d:'Håndarbeid selges til inntekt for misjonen.',c:'Krever foreninger',ok:()=>G.foren.length>0,run:()=>eff({kr:G.foren.length*80+200,venner:30})},
+   {l:'Misjonsbøsser i hjemmene',d:'Små gaver over tid. Gir mindre nå, men flere faste givere.',c:'100 kr',ok:()=>G.kr>=100,run:()=>eff({kr:-100,venner:Math.round(G.venner*.04)})}]),
+ radio:a=>sub(a,'Hva skal Norea sende?','',[
+   {l:'Sendinger til lukkede land',d:'Mange land er stengt for misjonærer, men ikke for radiobølger.',c:'1 500 kr',ok:()=>G.kr>=1500,run:()=>eff({kr:-1500,arbeid:10})},
+   {l:'Program på kinesisk',d:'Nå inn over Kina, slik Norea gjorde fra Sør-Korea i 1969.',c:'1 200 kr',ok:()=>G.kr>=1200,run:()=>eff({kr:-1200,arbeid:7,venner:100})},
+   {l:'«Den lutherske Time» i Japan',d:'Radioprogram over Kansai og Okayama, som fra 1968.',c:'1 000 kr',ok:()=>G.kr>=1000&&G.open.japan,run:()=>eff({kr:-1000,arbeid:6})}]),
+ mote:a=>sub(a,'Hva slags møte skal dere holde?','Du spiller salmen i rytmespillet. Godt spill gir mer i kollekten.',[
+   {l:'Møte på bedehuset',d:'Et vanlig misjonsmøte for venneflokken.',c:'Gratis',go:()=>pickSong(1,0,'Misjonsmøte på bedehuset')},
+   {l:'Stort sommerstevne',d:'Mange kommer langveisfra. Kollekten kan bli stor, men det koster å arrangere.',c:'400 kr',ok:()=>G.kr>=400,go:()=>{G.kr-=400;pickSong(1.8,80,'Sommerstevne')}},
+   {l:'Avskjedsmøte for en misjonær',d:'Sterke møter når noen skal reise. Krever en kandidat hjemme.',c:'Gratis',ok:()=>G.kand>0,go:()=>pickSong(1.3,40,'Avskjedsmøte',{enhet:4})},
+   {l:'Barne- og ungdomsmøte',d:'Mindre kollekt, men unge som får kall kan bli kandidater.',c:'Gratis',go:()=>pickSong(.6,20,'Ungdomsmøte',null,true)}])
+};
+function pickSong(mul,vb,name,extra,ung){G.metYear=G.year;G.ap--;
+  const play=s=>{close();songIntro(s,r=>{close();const m=({lett:.8,normal:1,vansk:1.3}[r.diff]||1)*mul;const kr=Math.round((150+r.acc*14)*m/50)*50;const o={kr,venner:Math.round(r.stars*20*m)+vb,...(extra||{})};if(ung&&r.stars>=2)o.kand=1;const r2=eff(o);log(`${name} med «${s.title}» (${'★'.repeat(r.stars)}): ${r2}.`);render()})};
+  modal(`<div class="ey">${esc(name)} ${G.year}</div><h2>Velg salme</h2><div class="ch">${E().songs.map(k=>[k,SONGS[k]]).map(([k,s])=>`<button data-s="${k}"><b>${esc(s.title)}</b><span>${esc(s.sub)}</span></button>`).join('')}</div>`,[]);
+  document.querySelectorAll('#modal .ch button').forEach(b=>b.onclick=()=>play(SONGS[b.dataset.s]));render()}
+
+function syncFm(){if(!E().fields)return;const ks=Object.keys(G.open);let sum=ks.reduce((a,k)=>a+(G.fm[k]||0),0);
+  while(sum>G.mis){const k=ks.sort((a,b)=>(G.fm[b]||0)-(G.fm[a]||0))[0];if(!k||!G.fm[k])break;G.fm[k]--;sum--}
+  if(sum<G.mis&&ks.length){G.fm[ks[0]]=(G.fm[ks[0]]||0)+(G.mis-sum)}}
+function playFree(s,name){songIntro(s,r=>{close();const m={lett:.8,normal:1,vansk:1.3}[r.diff]||1;const kr=Math.round((150+r.acc*14)*m*1.5/50)*50;const r2=eff({kr,venner:Math.round(r.stars*30*m)});log(`${name}: «${s.title}» (${'★'.repeat(r.stars)}): ${r2}.`);render()})}
+function saveGame(){store('kmSave',JSON.stringify(G))}
+const enc=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o))));
+const dec=t=>JSON.parse(decodeURIComponent(escape(atob(t.trim()))));
+function readJ(k){try{const v=store(k);return v?JSON.parse(v):null}catch(e){return null}}
+function startCarry(c){G=S0(c.to);const f=ERAS[c.from].years.length/15;const p=clamp(c.pts/(9000*f),.7,1.3);
+  ['kr','venner','kand','stas'].forEach(k=>G[k]=Math.round(G[k]*p));
+  for(const k in G.fm)G.fm[k]=Math.max(G.open[k]?1:0,Math.round(G.fm[k]*p));G.mis=Object.values(G.fm).reduce((a,b)=>a+b,0);
+  G.enhet=Math.round((G.enhet+c.enhet)/2);G.kirke=Math.round((G.kirke+c.kirke)/2);
+  G.tot=c.tot;G.done=c.done;if(c.flags&&ERAS[c.to].forsoning){G.flags=Object.assign({},c.flags);G.fs=c.fs||0;[['mongolia','mongolia'],['sentralasia','telt'],['mali','mali']].forEach(([f,fl])=>{if(!G.flags[fl]&&G.fm[f]!==undefined){delete G.fm[f];delete G.open[f]}});G.mis=Object.values(G.fm).reduce((a,b)=>a+b,0)}G.histTot=c.histTot;G.chTot=c.chTot;
+  const pr=Math.round(p*100);
+  modal(`<div class="ey">Lagret resultat</div><h2>Videre til ${esc(E().t)}</h2><p>Du tar med deg resultatet fra «${esc(ERAS[c.from].t)}»: ${c.pts.toLocaleString('nb-NO')} poeng.</p><p>Det gir deg <b>${pr} %</b> av de vanlige startressursene (penger, venner, misjonærer, kandidater og stasjoner). Enheten og forholdet til kirken blir et snitt av hvordan du sluttet og hvordan det sto i virkeligheten.</p><p>Samlet for alle periodene du har spilt: ${c.tot.toLocaleString('nb-NO')} poeng.</p>`,[['Begynn',()=>{close();render();startYear()},1]])}
+function codeBox(){modal(`<div class="ey">Lagringskode</div><h2>Lim inn en lagringskode</h2><p>Har du fått en kode på slutten av en periode, kan du lime den inn her for å fortsette på en annen enhet eller i en annen nettleser.</p><textarea id="codein" rows="5" style="width:100%;font:inherit;font-size:14px"></textarea><p class="sm" id="codeerr"></p>`,[['Bruk koden',()=>{try{const c=dec($('#codein').value);if(!c||!ERAS[c.to])throw 0;close();startCarry(c)}catch(e){$('#codeerr').textContent='Koden kunne ikke leses. Sjekk at hele koden er med.'}},1],['Tilbake',()=>chooseEra()]])}
+function chooseEra(){const sv=readJ('kmSave'),cy=readJ('kmCarry');
+  const extra=(sv&&ERAS[sv.era]?`<button data-x="save"><b>Fortsett lagret spill</b><span>${esc(ERAS[sv.era].t)}, år ${sv.year}</span></button>`:'')+
+    (cy&&ERAS[cy.to]?`<button data-x="carry"><b>Fortsett til neste periode</b><span>${esc(ERAS[cy.to].t)}, med resultatet fra ${esc(ERAS[cy.from].t)} (${cy.pts.toLocaleString('nb-NO')} poeng)</span></button>`:'');
+  modal(`<div class="ey">Velg periode</div><h2>Hvilken tid vil du lede arbeidet i?</h2>${extra?`<div class="ch">${extra}</div><p class="sm">Eller begynn på nytt i en periode:</p>`:''}<div class="ch">${ERA_ORDER.map(k=>[k,ERAS[k]]).map(([k,e])=>`<button data-e="${k}"><b>${esc(e.t)}</b><span>${esc(e.kort)}</span></button>`).join('')}</div><p class="sm">Når du fullfører en periode, kan du ta med resultatet videre til neste. Periodene 1930–1991 bygger på Erik Kjebekk: «Verden for Kristus. Norsk Luthersk Misjonssamband 1891–1991. Heimearbeidet» (1991). Kildene for de andre periodene står øverst på siden når du spiller dem.</p>`,[['Lim inn lagringskode',codeBox]]);
+  document.querySelectorAll('#modal .ch button[data-e]').forEach(b=>b.onclick=()=>{close();G=S0(b.dataset.e);render();startYear()});
+  document.querySelectorAll('#modal .ch button[data-x]').forEach(b=>b.onclick=()=>{close();if(b.dataset.x==='save'){G=Object.assign(S0(sv.era),sv);render();startYear()}else startCarry(cy)})}
+function drawWorld(){const m=$('#map');const fs=Object.keys(FIELDS).filter(k=>G.open[k]||G.fm[k]===0&&k in G.fm);
+  const no=[318,62];
+  m.innerHTML=`<rect width="640" height="400" fill="var(--sea)"/>
+  <path d="M250 30 C300 20 380 25 430 40 C520 30 600 50 630 80 L630 200 C600 210 590 240 560 230 C540 250 520 220 500 215 C470 200 450 215 430 200 C420 180 400 175 380 180 C360 170 330 175 300 160 C280 150 260 120 270 90 Z" fill="var(--land)" stroke="var(--line)"/>
+  <path d="M280 190 C320 175 370 180 405 200 C420 230 410 250 395 290 C380 330 360 345 345 340 C330 300 320 270 300 255 C285 240 270 215 280 190 Z" fill="var(--land)" stroke="var(--line)"/>
+  <path d="M120 230 C150 220 185 240 195 270 C200 300 185 340 165 370 C150 360 140 320 130 290 C120 270 112 250 120 230 Z" fill="var(--land)" stroke="var(--line)"/>
+  <path d="M540 245 C570 240 600 255 610 270 C590 280 560 280 540 270 Z" fill="var(--land)" stroke="var(--line)"/>
+  <circle cx="${no[0]}" cy="${no[1]}" r="7" fill="var(--ink)"/><text x="${no[0]+10}" y="${no[1]+5}" font-size="14" font-weight="700" fill="var(--ink)">Norge</text>
+  ${Object.keys(G.open).map(k=>`<path d="M${no[0]} ${no[1]} Q ${(no[0]+FIELDS[k].x)/2} ${Math.min(no[1],FIELDS[k].y)-40} ${FIELDS[k].x} ${FIELDS[k].y}" fill="none" stroke="var(--fjord)" stroke-width="2" stroke-dasharray="2 6" stroke-linecap="round"/>`).join('')}
+  ${Object.entries(FIELDS).filter(([k])=>k in G.fm).map(([k,f])=>{const op=!!G.open[k],n=G.fm[k]||0;return `<g opacity="${op?1:.45}"><circle cx="${f.x}" cy="${f.y}" r="${op?8+Math.min(10,n):6}" fill="${op?'var(--seal)':'var(--muted)'}" fill-opacity="${op?.8:.5}"/><text x="${f.x}" y="${f.y+4}" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">${op?n:''}</text><text x="${f.x}" y="${f.y-(op?14+Math.min(10,n):10)}" text-anchor="middle" font-size="13" fill="var(--ink)">${f.n}${op?'':' (stengt)'}</text></g>`}).join('')}
+  <text x="20" y="28" font-size="15" fill="var(--muted)">${Object.keys(G.open).length} misjonsmark${Object.keys(G.open).length===1?'':'er'} · tallet viser misjonærer</text>
+  ${G.war?'<text x="20" y="385" font-size="15" font-weight="700" fill="var(--seal)">Krig: ingen kan reise ut</text>':''}`}
+function doAct(a){if(G.ap<=0||!a.ok())return;
+  if(a.id==='emis'){emissaer();return}
+  if(SUBS[a.id]){SUBS[a.id](a);return}
+  if(a.id==='mote'){G.metYear=G.year;G.ap--;const play=s=>{close();songIntro(s,r=>{close();const m={lett:.8,normal:1,vansk:1.3}[r.diff]||1;const kr=Math.round((150+r.acc*14)*m/50)*50;const r2=eff({kr,venner:Math.round(r.stars*20*m)});log(`Misjonsmøte med «${s.title}» (${'★'.repeat(r.stars)}): ${r2}.`);render()})};
+    modal(`<div class="ey">Misjonsmøte ${G.year}</div><h2>Velg salme</h2><p>Venneflokken samles. Jo bedre du spiller, desto mer kommer inn i kollekten. Høyere vanskelighetsgrad gir mer.</p><div class="ch">${Object.entries(SONGS).map(([k,s])=>`<button data-s="${k}"><b>${esc(s.title)}</b><span>${esc(s.sub)}</span></button>`).join('')}</div>`,[]);
+    document.querySelectorAll('#modal .ch button').forEach(b=>b.onclick=()=>play(SONGS[b.dataset.s]));render();return}
+  G.ap--;const r=a.run();log(a.t+': '+r+'.');toast(r);render()}
+
+/* ---------- År ---------- */
+function startYear(){G.ap=3;saveGame();G.last={kr:G.kr,venner:G.venner,enhet:G.enhet,kirke:G.kirke,mis:G.mis,arbeid:G.arbeid};G.war=!!(E().war&&E().war(G.year));const e=E().ev[G.year];render();if(e)showEvent(G.year)}
+const FL=()=>(G.flags=G.flags||{});
+const preT=e=>e.pre?Object.keys(e.pre).filter(f=>FL()[f]).map(f=>`<p class="sm" style="font-style:italic">${esc(e.pre[f])}</p>`).join(''):'';
+const chOk=c=>(!c.need||FL()[c.need])&&(!c.not||!FL()[c.not]);
+function showEvent(k,after){let e=E().ev[k];if(e.altIf&&FL()[e.altIf]){k=e.alt;e=E().ev[k]}const src=e.src?`<p class="sm">Kilde: ${esc(e.src)}</p>`:'';
+  if(e.info){let fr='';if(e.fx)for(const f in e.fx)if(FL()[f])fr+=(fr?', ':'')+eff(e.fx[f]);log(`${e.t}.${fr?' ('+fr+')':''}`);modal(`<div class="ey">${esc(e.when)}</div><h2>${esc(e.t)}</h2>${preT(e)}<p>${esc(e.txt)}</p>${fr?`<p class="eff">${esc(fr)}</p>`:''}${src}`,[['Videre',()=>{close();if(e.then)showEvent(e.then);else render()},1]]);render();return}
+  modal(`<div class="ey">${esc(e.when)}${e.fic?' · tenkt situasjon':''}</div><h2>${esc(e.t)}</h2>${preT(e)}<p>${esc(e.txt)}</p><div class="ch">${e.ch.map((c,i)=>chOk(c)?`<button data-i="${i}"><b>${esc(c.l)}</b><span>${esc(c.d)}</span></button>`:'').join('')}</div>`,[]);
+  document.querySelectorAll('#modal .ch button').forEach(b=>b.onclick=()=>{const c=e.ch[+b.dataset.i];let ce={...(c.e||{})};if(c.bon)for(const f in c.bon)if(FL()[f])for(const q in c.bon[f])ce[q]=(ce[q]||0)+c.bon[f][q];const r=eff(ce);if(c.set)[].concat(c.set).forEach(f=>FL()[f]=1);if(c.blad)G.blad=true;if(c.framnes)G.framnes=true;if(c.kb)G.kandBonus=1;if(c.bonus)G.emisBonus=c.bonus;if(k===1891)G.started=true;if(e.pause)G.pause=true;if(c.go)c.go();if(c.fs)G.fs=(G.fs||0)+1;syncFm();if(!e.fic&&!e.noh){G.choices++;if(c.h)G.hist++}
+    log(`${e.t}: ${c.l}.${r?' ('+r+')':''}`);
+    modal(`<div class="ey">${esc(e.when)}</div><h2>${esc(c.l)}</h2>${r?`<p class="eff">${esc(r)}</p>`:''}${e.fic?`<p>${esc(c.r||'')}</p><div class="hist">Dette er en tenkt situasjon i spillet, ikke en historisk hendelse.</div>`:`<div class="hist"><b>${e.noh?'Slik gikk det i virkeligheten.':c.h?'Slik gikk det også i virkeligheten.':'I virkeligheten valgte de annerledes.'}</b> ${esc(e.hist)}</div>${src}`}`,[['Videre',()=>{close();if(e.then)showEvent(e.then);else if(c.song)playFree(SONGS[c.song],e.t);else render()},1]]);render()})}
+function endYear(){if(E().pre&&yIdx()===0){G.year=nextYear();startYear();return}
+  const lines=[];const gaver=Math.round(G.venner*(E().gave||3));let r=eff({kr:gaver});lines.push(`Gaver fra venneflokken: +${gaver.toLocaleString('nb-NO')} kr`);
+  if(G.blad){const v=Math.round(G.venner*(E().bladv||.04));G.kr-=500;G.venner+=v;lines.push(`«${bladN()}»: -500 kr, +${v} venner`)}
+  const lonn=G.mis*800+G.stas*400;if(lonn){G.kr-=lonn;lines.push(`Lønn og underhold for ${G.mis} misjonærer${G.stas?' og '+G.stas+' stasjoner':''}: -${lonn.toLocaleString('nb-NO')} kr`)}
+  if(G.pause){lines.push('Arbeidet i Honan står stille dette året.');G.pause=false}
+  else if(G.war&&G.mis){const a=Math.round((G.mis*3+G.stas*6)/2);G.arbeid+=a;lines.push(`Arbeidet ute går videre, men kontakten er vanskelig: +${a}`)}
+  else if(G.mis){const a=G.mis*3+G.stas*6+G.ekstra;G.arbeid+=a;lines.push(`Arbeidet ${E().felt==='Honan'?'i Honan':'på misjonsmarkene'}: +${a}`)}
+  if(G.framnes){G.kand+=2;lines.push(`${E().skole}: +2 misjonskandidater`)}else if(G.kandBonus){G.kand+=1;lines.push('Ungdomsskolen: +1 misjonskandidat')}else if(G.year%2===0){G.kand+=1;lines.push('En ny kandidat melder seg')}
+  if(G.kr<0){G.enhet=clamp(G.enhet-10,0,100);lines.push('Kassen er tom! Gjeld tærer på enheten: -10 enhet')}
+  if(G.enhet<25&&G.mis>0){G.mis--;syncFm();lines.push('Uenigheten blir for stor: én misjonær forlater arbeidet')}
+  log('Årsoppgjør: '+lines.join('; ')+'.');
+  if(isLast()){finale(lines);return}
+  modal(`<div class="ey">Årsoppgjør</div><h2>${G.year} er over</h2><ul>${lines.map(l=>`<li>${esc(l)}</li>`).join('')}</ul>`,[[`Begynn ${nextYear()}`,()=>{close();G.year=nextYear();startYear()},1]])}
+function retning(){const f=FL(),L=[];
+  L.push(f.tross?'Kirkelig: eget trossamfunn'+(f.brudd?', etter brudd med Den norske kirke i 2007':''):f.blirkirke?'Kirkelig: ble værende i Den norske kirke':'Kirkelig: uavklart');
+  L.push(f.likestilt?'Tjeneste: alle tjenester åpne for kvinner og menn':f.sammen?'Tjeneste: kvinner forkynner og leder, forstanderansvaret for menn':'Tjeneste: bare menn forkynner, eller uavklart');
+  L.push(f.varsl?'Varsling: uavhengig varslingsfunksjon fra 2022':'Varsling: behandlet internt');
+  const nye=['mongolia','sentralasia','mali','nordafrika'].filter(k=>G.fm&&k in G.fm).map(k=>FIELDS[k].n);L.push('Nye misjonsmarker: '+(nye.length?nye.join(', '):'ingen'));
+  return `<p><b>Organisasjonens retning</b></p><ul>${L.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`}
+function finale(lines){const pts=G.arbeid*10+Math.round(G.venner/5)+G.enhet*5+G.kirke*3+(G.fs||0)*500;window.__nlm&&__nlm('mot-honan',pts);
+  const fsN=G.fs||0,endTxt=!E().forsoning?'':fsN>=6&&G.enhet>=55?'<div class="hist"><b>Slutten i spillet: Det ender godt.</b> Du valgte åpenhet, lyttet til varslere og misjonærbarn og tok ansvar for gamle feil. Tilliten er gjenvunnet, misjonsfolket står samlet, og Misjonssambandet går inn i framtiden med fornyet kraft til oppdraget.</div>':fsN>=3?'<div class="hist"><b>Slutten i spillet: På rett vei.</b> Du tok flere viktige skritt mot forsoning, men noen sår er ennå ikke leget. Velg åpenhet oftere for å få den beste slutten.</div>':'<div class="hist"><b>Slutten i spillet: Uroen fortsetter.</b> Mange har mistet tilliten til ledelsen. Prøv igjen, og velg åpenhet, oppgjør og forsoning når du får sjansen.</div>';
+  const f=E().years.length/15,title=pts>6000*f?'Et arbeid med vind i seilene':pts>3500*f?'Et levedyktig arbeid':'Et arbeid i motvind';
+  const nx=ERA_ORDER[ERA_ORDER.indexOf(G.era)+1];const tot=(G.tot||0)+pts;const cy=nx?{from:G.era,to:nx,pts,enhet:G.enhet,kirke:G.kirke,tot,done:(G.done||[]).concat(G.era),histTot:(G.histTot||0)+G.hist,chTot:(G.chTot||0)+G.choices,flags:G.flags||{},fs:G.fs||0}:null;store('kmSave','');if(cy)store('kmCarry',JSON.stringify(cy));
+  modal(`<div class="ey">${G.year}: Årsoppgjør og sluttsum</div><h2>${title}</h2><p class="big">${pts.toLocaleString('nb-NO')} poeng</p><ul>${lines.map(l=>`<li>${esc(l)}</li>`).join('')}</ul><p>Arbeid ute: ${G.arbeid} · Venner: ${G.venner.toLocaleString('nb-NO')} · Enhet: ${G.enhet} · Forhold til kirken: ${G.kirke}</p><p>Du tok ${G.hist} av ${G.choices} valg slik de ble tatt i virkeligheten.</p>${E().forsoning?`<p>Valg for åpenhet og forsoning: ${fsN} av 8 mulige.</p>`+retning()+endTxt:G.era==='nytid'?retning():''}${G.tot?`<p>Samlet for alle periodene du har spilt: <b>${tot.toLocaleString('nb-NO')} poeng</b>, og ${(G.histTot||0)+G.hist} av ${(G.chTot||0)+G.choices} valg som i virkeligheten.</p>`:''}${cy?`<p><b>Neste periode:</b> ${esc(ERAS[nx].t)}. Du kan ta med deg resultatet videre. Det er lagret i denne nettleseren. Vil du fortsette på en annen enhet, kopierer du denne lagringskoden:</p><textarea readonly rows="3" style="width:100%;font-size:12px" onclick="this.select()">${enc(cy)}</textarea>`:''}<div class="hist">${E().fin||''}${G.era==='kina'?`Kinamisjonsforbundet ble eksponenten for det radikale lekfolks misjonsinteresse. Fra 1949 heter det Norsk Luthersk Misjonssamband. De frivillige organisasjonene var fra begynnelsen forskjellig profilert, og dette har vært med på å gi kristenlivet i Norge dets karakteristiske indre spenning.`:''}</div>`,[...(cy?[[`Fortsett til ${ERAS[nx].t}`,()=>{close();startCarry(cy)},1]]:[]),['Velg periode',()=>{close();chooseEra()},!cy],['Se årboka',close]])}
+
+/* ---------- Visning ---------- */
+function render(){
+  document.querySelector('h1').textContent=E().t;document.querySelector('header .sub').textContent=E().sub;document.title=E().t;document.querySelector('.note').textContent=E().note?E().note:G.era==='kina'?'Personer, årstall og hendelser bygger på kapitlet. Tallene for penger, venner og arbeid er spillmekanikk, ikke historiske tall. Kartet er en skisse.':'Personer, årstall og hendelser bygger på Erik Kjebekk: «Verden for Kristus» (1991). Hendelser merket «tenkt situasjon» er laget for spillet. Tallene er spillmekanikk, og kartet er en skisse.';
+  $('#tl').innerHTML=E().years.map(y=>`<span class="${y<G.year?'past':y===G.year?'now':''}">${String(y).slice(2)}</span>`).join('');
+  $('#yh').textContent=E().pre&&yIdx()===0?'1890: Før stiftelsen':G.year;
+  $('#dots').innerHTML=[0,1,2].map(i=>`<i class="${i<G.ap?'on':''}"></i>`).join('');
+  const d=(k)=>{const v=G[k]-(G.last[k]??G[k]);return v?`<span class="d ${v>0?'up':'dn'}">${v>0?'+':''}${v.toLocaleString('nb-NO')}</span>`:''};
+  const T=[['kr','Kassen','kr'],['venner','Venneflokken','venner'],['mis',E().felt==='Honan'?'Misjonærer i Honan':'Misjonærer ute',`${G.kand} kandidater hjemme`],['arbeid',E().felt==='Honan'?'Arbeid i Honan':'Arbeid på misjonsmarkene',`${G.stas} stasjoner`]];
+  $('#stats').innerHTML=T.map(([k,n,s])=>`<div class="st"><small>${n}</small><b>${G[k].toLocaleString('nb-NO')}${d(k)}</b><small>${s}</small></div>`).join('')+
+    [['enhet',E().org==='samband'?'Enhet i Misjonssambandet':'Enhet i forbundet'],['kirke','Forhold til kirken']].map(([k,n])=>`<div class="st"><small>${n}</small><b>${G[k]}${d(k)}</b><div class="bar"><i style="width:${G[k]}%;background:${G[k]<30?'var(--seal)':'var(--fjord)'}"></i></div></div>`).join('');
+  $('#acts').innerHTML=E().pre&&yIdx()===0?'<p class="sub">Forbundet er ikke stiftet ennå. Avslutt året for å gå videre til 1891.</p>':ACTS.map((a,i)=>a.show&&!a.show()?'':`<button class="act" data-i="${i}" ${G.ap<=0||!a.ok()?'disabled':''}><b>${a.t}</b><span>${a.d}</span><em>${a.c}</em></button>`).join('');
+  document.querySelectorAll('.act').forEach(b=>b.onclick=()=>doAct(ACTS[+b.dataset.i]));
+  $('#endy').textContent=isLast()?`Avslutt ${G.year} og se resultatet`:E().pre&&yIdx()===0?'Gå til 1891':`Avslutt ${G.year}`;
+  $('#fore').textContent=(G.war?'Krigsår: ingen nye misjonærer eller stasjoner (spillregel). ':'')+(E().pre&&yIdx()===0?'':`Neste årsoppgjør: ca. +${Math.round(G.venner*(E().gave||3)).toLocaleString('nb-NO')} kr i gaver, -${(G.mis*800+G.stas*400+(G.blad?500:0)).toLocaleString('nb-NO')} kr i utgifter`);
+  $('#log').innerHTML=G.log.length?G.log.map(l=>`<p><span class="y">${l.y}</span>${esc(l.t)}</p>`).join(''):'<p>Ingenting ennå.</p>';
+  drawMap()}
+function drawMap(){if(E().fields){drawWorld();return}const m=$('#map'),sea=getComputedStyle(document.documentElement).getPropertyValue('--sea');
+  const coast='M150 30 C135 60 120 70 128 95 C112 110 100 125 112 150 C96 170 102 190 110 205 C98 225 112 240 118 262 C112 282 130 295 140 310 C150 330 170 340 196 350 C220 360 250 365 280 368 L300 400 L0 400 L0 0 L170 0 Z';
+  const land='M150 30 C135 60 120 70 128 95 C112 110 100 125 112 150 C96 170 102 190 110 205 C98 225 112 240 118 262 C112 282 130 295 140 310 C150 330 170 340 196 350 C220 360 250 365 280 368 L300 400 L300 0 L170 0 Z';
+  const towns=[['Ålesund',140,92],['Bergen',112,212,1],['Framnes',170,214],['Stavanger',134,290],['Mandal',200,356,1],['Kristiansand',250,350]];
+  const hx=470,hy=200;const st=Array.from({length:G.stas},(_,i)=>[hx-40+(i%3)*40,hy-20+Math.floor(i/3)*36]);
+  const ms=Array.from({length:G.mis},(_,i)=>[hx-70+(i%8)*20,hy+70+Math.floor(i/8)*20]);
+  m.innerHTML=`<rect width="640" height="400" fill="var(--sea)"/>
+  <path d="${land}" fill="var(--land)" stroke="var(--line)" stroke-width="2"/>
+  <path d="M340 0 L640 0 L640 400 L360 400 C350 360 372 320 360 280 C350 240 380 200 368 160 C356 120 372 60 340 0 Z" fill="var(--land)" stroke="var(--line)" stroke-width="2"/>
+  <path d="M398 150 L520 138 L548 196 L530 262 L420 270 L392 214 Z" fill="${G.year>=1891&&G.started?'color-mix(in srgb,var(--seal) 18%,var(--land))':'var(--land)'}" stroke="var(--seal)" stroke-width="2" stroke-dasharray="5 4"/>
+  <text x="472" y="130" text-anchor="middle" font-size="18" font-weight="700" fill="var(--ink)">Honan</text>
+  <text x="600" y="380" text-anchor="end" font-size="15" fill="var(--muted)">China</text>
+  <text x="40" y="380" font-size="15" fill="var(--muted)">Norge</text>
+  <path d="M112 212 C220 220 260 120 340 170 S 420 200 440 205" fill="none" stroke="var(--fjord)" stroke-width="2.5" stroke-dasharray="2 7" stroke-linecap="round" opacity="${G.started?1:.35}"/>
+  ${G.foren.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4" fill="var(--fjord)" opacity=".7"/>`).join('')}
+  ${towns.map(([n,x,y,l])=>`<circle cx="${x}" cy="${y}" r="5" fill="var(--ink)"/><text x="${l?x-9:x+9}" y="${l?y+20:y+5}" text-anchor="${l?'end':'start'}" font-size="14" fill="var(--ink)">${n}</text>`).join('')}
+  ${G.framnes?`<rect x="162" y="222" width="16" height="12" fill="var(--seal)"/>`:''}
+  ${st.map(([x,y])=>`<g transform="translate(${x} ${y})"><path d="M-12 8 L0 -6 L12 8 Z" fill="var(--seal)"/><rect x="-9" y="8" width="18" height="12" fill="var(--paper)" stroke="var(--seal)" stroke-width="2"/></g>`).join('')}
+  ${ms.map(([x,y])=>`<g transform="translate(${x} ${y})"><circle cy="-6" r="5" fill="var(--ink)"/><path d="M-6 10 L0 -1 L6 10 Z" fill="var(--ink)"/></g>`).join('')}
+  ${G.pause?'<text x="472" y="300" text-anchor="middle" font-size="15" font-weight="700" fill="var(--seal)">Arbeidet står stille</text>':''}
+  <text x="20" y="28" font-size="15" fill="var(--muted)">${G.foren.length} forening${G.foren.length===1?"":"er"} startet av emissærer</text>`}
+
+$('#endy').onclick=()=>{if(G.ap>0&&!(E().pre&&yIdx()===0)){modal(`<h2>Avslutte ${G.year}?</h2><p>Du har ${G.ap} handling${G.ap>1?'er':''} igjen dette året.</p>`,[['Avslutt året',()=>{close();endYear()},1],['Fortsett året',close]]);return}endYear()};
+$('#help').onclick=()=>help();
+function help(first){modal(`<div class="ey">Strategispill</div><h2>Led Kinamisjonsforbundet</h2><p>Du leder forbundet fra forhandlingsmøtet i Bergen i 1890 til 1904. Hvert år har du <b>tre handlinger</b>: send emissærer ut for å vinne venner, hold misjonsmøter med salmer, samle inn penger, utdann kandidater, send misjonærer til Honan og åpne stasjoner. De fleste handlingene har flere varianter å velge mellom.</p><p>Underveis møter du de virkelige valgene fra kapitlet: bekjennelsen, ordinasjonen, Brandtzægs helse, bokseropprøret, NMS og ritualstriden. Etter hvert valg får du vite hva som skjedde i virkeligheten.</p><p>Pass på kassen. Gavene kommer fra venneflokken, mens misjonærer og stasjoner koster penger hvert år. Holder du ikke enheten oppe, kan misjonærer forlate arbeidet.</p><p>Du kan også spille tre senere perioder i NLMs historie, etter Erik Kjebekks bok «Verden for Kristus» (1991): nye marker og krigsår 1930–1945, da dørene i Kina lukket seg 1946–1952, og veien til jordens ender 1969–1991.</p><p class="sub">Musikken kan slås av og på oppe til høyre.</p>`,[[first?'Velg periode':'Lukk',()=>{close();if(first){musicStart();chooseEra()}},1]])}
+$('#mus').onclick=()=>{AU.on=!AU.on;store('kmMus',AU.on?'1':'0');AU.on?musicStart():musicStop();$('#mus').setAttribute('aria-pressed',AU.on)};
+$('#mus').setAttribute('aria-pressed',AU.on);
+render();help(true);
+addEventListener('pointerdown',()=>{if(AU.on&&!AU.timer&&$('#rg').style.display!=='block')musicStart()},true);
+}
+</script>
+<style>/* plass til tilbakeknappen */body{padding-top:52px!important}</style>
+<script src="../../nlm/config.js"></script>
+<script src="../../nlm/nlm.js"></script>
+<script src="../../nlm/bar.js"></script>
+<script>window.__nlm=(game,score)=>{try{if(window.NLM&&NLM.user()&&typeof score==='number'&&isFinite(score)&&score>0)NLM.submitScore(game,Math.round(score))}catch(e){}};</script>
+</body>
+</html>

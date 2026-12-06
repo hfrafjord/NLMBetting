@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Augustin – et rollespill</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE: varm og undrende, et pilegrimsrollespill for elever
+   IDEA: å gå i Augustins sandaler gjennom senantikkens byer, med et reisekart mellom kapitlene
+   PICTURE: 3D-byene og kartet fyller hele skjermen; tekst ligger i små kort
+   COLOUR and TYPE: oker, havblått, olivengrønt, pompeiansk rødt, mosaikkgull; Cinzel + Alegreya Sans
+   LAYOUT: status oppe til venstre, mål oppe i midten, samtaler nederst, kort midt på */
+:root{color-scheme:light dark;--paper:light-dark(#f8f5ef,#1d1b18);--ink:light-dark(#241d16,#efe7da);--mute:light-dark(#6a5e50,#b8ab98);--line:light-dark(#e2d8c8,#3a342c);--red:light-dark(#9e2b20,#e07a5f);--redbg:light-dark(#9e2b20,#b8432f);--gold:#d8a73a;--sea:#2f7fa0;--ok:light-dark(#2f6b3a,#7fc48b);--bad:light-dark(#a3271b,#ff8f7a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden}
+body{background:#a9d3e0;color:var(--ink);font:17px/1.55 "Alegreya Sans",system-ui,sans-serif;-webkit-user-select:none;user-select:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+h1,h2,h3{font-family:Cinzel,Georgia,serif;font-weight:700;line-height:1.08;margin:0;text-wrap:balance}
+button{font:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.btn{min-height:44px;padding:10px 18px;border-radius:10px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);font-weight:700}
+.btn.p{background:var(--redbg);border-color:var(--redbg);color:#fff}
+.btn:hover{filter:brightness(1.06)}
+.hide{display:none!important}
+.card{background:var(--paper);border-radius:16px;box-shadow:0 8px 30px #0004}
+.hud{position:fixed;left:14px;top:12px;padding:10px 14px;width:min(290px,calc(100vw - 28px))}
+.hud h1{font-size:22px;color:var(--red)}
+.hud .sub{color:var(--mute);font-size:14px}
+.uro{margin-top:8px;font-size:14px;display:flex;align-items:center;gap:10px}
+.uro b{white-space:nowrap}
+.bar{flex:1;height:10px;border-radius:6px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:30%;border-radius:6px;transition:width 1.4s ease,background 1.4s}
+.row{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.mini{min-height:36px;padding:4px 12px;border-radius:8px;border:1.5px solid var(--line);background:none;color:var(--ink);font-size:14px;font-weight:700}
+#goal{position:fixed;left:50%;top:12px;transform:translateX(-50%);padding:8px 16px 8px 12px;display:flex;gap:12px;align-items:center;max-width:min(520px,calc(100vw - 340px))}
+#goal .ar{width:34px;height:34px;flex:none;border-radius:50%;background:var(--redbg);display:grid;place-items:center;color:#fff;font-size:20px;line-height:1}
+#goal .ar span{display:block;transition:transform .1s linear}
+#goal small{display:block;color:var(--mute);font-size:13px}
+#goal b{font-weight:700}
+#prompt{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);min-height:48px;padding:10px 22px;border-radius:26px;border:0;background:var(--redbg);color:#fff;font-weight:700;box-shadow:0 6px 20px #0004;max-width:calc(100vw - 24px)}
+#dlg{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:min(760px,calc(100vw - 20px));padding:16px 20px 18px;max-height:60vh;overflow:auto}
+#dlg .who{display:flex;gap:10px;align-items:center;margin-bottom:6px}
+#dlg .av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-family:Cinzel,Georgia,serif;flex:none}
+#dlg .nm{font-family:Cinzel,Georgia,serif;font-weight:700;color:var(--red);font-size:18px}
+#dlg p{margin:0 0 10px;font-size:18px}
+#dlg p.nar{font-style:italic;color:var(--mute)}
+#dlg blockquote{margin:6px 0 12px;padding:10px 14px;border-left:4px solid var(--gold);background:var(--line);border-radius:0 8px 8px 0;font-style:italic}
+.ch{display:grid;gap:8px}
+.opt{text-align:left;min-height:46px;padding:9px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);display:flex;gap:10px;align-items:baseline}
+.opt:hover{border-color:var(--red)}
+.opt .n{color:var(--red);font-weight:700;flex:none}
+.nx{display:flex;justify-content:flex-end}
+.over{position:fixed;inset:0;display:grid;place-items:center;padding:14px;background:linear-gradient(180deg,#0e2f3dcc,#0e2f3d88)}
+.box{max-width:620px;width:100%;padding:26px;max-height:94vh;overflow:auto}
+.box h2{font-size:clamp(30px,5vw,44px);color:var(--red);margin-bottom:8px}
+.box .k{color:var(--red);font-weight:700;font-size:15px}
+.box p{margin:0 0 12px}
+.q{font-style:italic;font-size:19px;border-left:4px solid var(--gold);padding-left:14px;margin:14px 0}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.chs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.chs button{text-align:left;min-height:54px;padding:8px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink)}
+.chs button b{display:block;font-family:Cinzel,Georgia,serif;color:var(--red)}
+.chs button:disabled{opacity:.45;cursor:default}
+.jr{border-top:1px solid var(--line);padding:10px 0}
+.jr .v{font-weight:700}
+.jr .h{color:var(--mute);font-size:16px}
+.keys{color:var(--mute);font-size:15px}
+#cap{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);width:min(640px,calc(100vw - 24px));padding:14px 18px;font-size:18px}
+#sail{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:flex;gap:12px;align-items:center;padding:10px 12px;width:min(520px,calc(100vw - 24px))}
+#sail .bar i{background:var(--sea);transition:none}
+#sail .mid{flex:1;font-size:14px;text-align:center}
+.big{width:64px;height:64px;border-radius:14px;border:0;background:var(--redbg);color:#fff;font-size:32px;flex:none;touch-action:none}
+#joy{position:fixed;left:22px;bottom:22px;width:130px;height:130px;border-radius:50%;background:#ffffff40;border:2px solid #ffffff90;touch-action:none}
+#joy i{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:#ffffffd0;box-shadow:0 2px 8px #0004}
+#fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .25s}#fade.on{opacity:1}
+#toast{position:fixed;right:14px;top:12px;padding:10px 14px;max-width:300px;font-size:15px}
+#mg{width:min(760px,100%);max-height:94vh;overflow:auto;padding:20px 22px}
+.gh{display:flex;justify-content:space-between;gap:12px;align-items:start;margin-bottom:12px}
+.gh h3{font-size:26px;color:var(--red)}.gh p{margin:4px 0 0;color:var(--mute)}
+.skip{background:none;border:0;color:var(--mute);text-decoration:underline;min-height:44px;flex:none}
+#lc{width:100%;aspect-ratio:16/10;border-radius:12px;display:block;touch-action:none;background:#14101e}
+.stat{font-weight:700;margin:12px 0 0}
+@media(max-width:760px){
+ .hud{padding:8px 12px;width:auto;max-width:200px}.hud h1{font-size:18px}.hud .sub{font-size:12px}.uro{flex-wrap:wrap;gap:4px}.uro b{font-size:12px}
+ #goal{left:auto;right:10px;transform:none;top:10px;max-width:calc(100vw - 230px);padding:6px 10px 6px 8px;font-size:14px}#goal small{font-size:11px}#goal .ar{width:28px;height:28px}
+ #toast{top:auto;bottom:170px}
+ #dlg p{font-size:16px}#dlg{bottom:8px}
+ #prompt{bottom:30px;left:auto;right:14px;transform:none}
+ .chs{grid-template-columns:minmax(0,1fr)}
+}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<header class="hud card hide" id="hud">
+ <h1>Augustin</h1>
+ <div class="sub" id="chl">Kapittel 1</div>
+ <div class="uro"><b id="uroL">Hjertets uro</b><div class="bar"><i id="uroF"></i></div></div>
+ <div class="row"><button class="mini" id="jbtn">Bekjennelser</button><button class="mini" id="mus" aria-pressed="true">Musikk: på</button><button class="mini" id="menu">Meny</button></div>
+</header>
+<div id="goal" class="card hide"><div class="ar"><span id="arr">↑</span></div><div><small>Mål</small><b id="goalT"></b> <small id="goalD"></small></div></div>
+<button id="prompt" class="hide"></button>
+<div id="joy" class="hide"><i></i></div>
+<div id="toast" class="card hide"></div>
+<div id="fade"></div>
+<section id="dlg" class="card hide" aria-live="polite"></section>
+<div id="cap" class="card hide"></div>
+<div id="sail" class="card hide">
+ <button class="big" id="sl" aria-label="Styr mot venstre">‹</button>
+ <div class="mid"><div class="bar"><i id="sp"></i></div><div id="sh" style="margin-top:6px">Skjær truffet: 0</div></div>
+ <button class="big" id="sr" aria-label="Styr mot høyre">›</button>
+</div>
+<div id="ov" class="over"><div class="box card" id="ovb">
+ <h2>Augustin</h2>
+ <p>Laster …</p>
+</div></div>
+<div id="modal" class="over hide"><div class="card" id="mg"></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const R=window.THREE;
+const KEY={};
+const rng=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const rand=rng(11);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const mats={};const M=c=>mats[c]||(mats[c]=new R.MeshStandardMaterial({color:c,flatShading:true,roughness:.9}));
+const BOX=new R.BoxGeometry(1,1,1),ROOF=new R.ConeGeometry(.72,1,4),DOME=new R.SphereGeometry(1,14,8,0,Math.PI*2,0,Math.PI/2);
+const S={mode:'title',ch:0,step:0,uro:20,journal:[],unlocked:1,t:0,yaw:0,pitch:.42,dlg:null,busy:false};
+try{const sv=JSON.parse(localStorage.getItem('aug-rpg')||'{}');S.unlocked=sv.u||1}catch(e){}
+const save=()=>{try{localStorage.setItem('aug-rpg',JSON.stringify({u:S.unlocked}))}catch(e){}};
+let renderer,mapScene,mapCam,town=null,player,boat;
+
+/* ---------- Figurer ---------- */
+function fig(k,o={}){
+ const[cr,cm,cs,ch]=NPC[k]||NPC.man,g=new R.Group();
+ const robe=new R.Mesh(new R.ConeGeometry(.42,1.25,10),M(cr));robe.position.y=.62;
+ const mantle=new R.Mesh(new R.ConeGeometry(.3,.7,10,1,true),M(cm));mantle.position.y=.98;
+ const head=new R.Mesh(new R.SphereGeometry(.2,12,10),M(cs));head.position.y=1.42;
+ const hair=NPC[k]&&NPC[k][4]?new R.Mesh(new R.SphereGeometry(.25,12,8,0,6.3,0,1.85),M(cm)):new R.Mesh(new R.SphereGeometry(.21,12,8,0,6.3,0,1.3),M(ch));hair.position.y=1.46;
+ g.add(robe,mantle,head,hair);
+ if(o.staff){const st=new R.Mesh(new R.CylinderGeometry(.03,.03,1.7,6),M('#6b4a2b'));st.position.set(.38,.85,0);g.add(st)}
+ if(o.book){const b=new R.Mesh(BOX,M('#7a2a20'));b.scale.set(.3,.08,.22);b.position.set(0,1.05,.32);g.add(b)}
+ g.scale.setScalar(o.small?.85:1.25);g.traverse(m=>{m.castShadow=true});return g;
+}
+function label(text,size=1,col='#9e2b20'){
+ const cv=document.createElement('canvas');cv.width=512;cv.height=96;const x=cv.getContext('2d');
+ x.font='700 46px "Alegreya Sans", sans-serif';const w=Math.min(500,x.measureText(text).width+44);
+ x.fillStyle='rgba(248,245,239,.94)';x.beginPath();x.roundRect?x.roundRect((512-w)/2,14,w,68,18):x.rect((512-w)/2,14,w,68);x.fill();
+ x.fillStyle=col;x.textAlign='center';x.textBaseline='middle';x.fillText(text,256,49);
+ const sp=new R.Sprite(new R.SpriteMaterial({map:new R.CanvasTexture(cv),depthWrite:false,transparent:true}));sp.scale.set(3.6*size,.68*size,1);return sp;
+}
+
+/* ---------- Kartet ---------- */
+const K=6,LY=.7,SY=.2;
+const P=(lon,lat)=>new R.Vector3((lon-11)*K,0,-(lat-40)*K*1.3);
+const LANDS=[
+{c:'#c9a464',poly:[[1,36.6],[3,36.8],[5,36.8],[6.4,37.05],[7.8,36.97],[8.6,36.95],[9.8,37.35],[10.3,36.95],[10.9,37.1],[11.1,36.85],[10.5,36.3],[11.1,35.3],[10.2,34.4],[11.2,33.5],[12.5,32.9],[15,32.4],[20,31],[20,26],[1,26]]},
+{c:'#8fa25c',poly:[[1,43.2],[3.1,43.2],[4.8,43.4],[6.1,43.1],[7.5,43.75],[8.8,44.4],[9.8,44.05],[10.3,43.5],[10.6,42.9],[11.1,42.45],[12.2,41.8],[13,41.25],[14.2,40.85],[14.9,40.25],[15.6,40.05],[15.8,39.2],[16.1,38.6],[15.7,38],[16.1,37.95],[16.6,38.4],[17.15,39],[16.55,39.7],[16.6,40.25],[17.2,40.45],[18.5,40.15],[18,40.65],[16,41.45],[14.2,42.4],[13.6,43.5],[12.3,44.4],[12.4,45.4],[13.7,45.7],[14.2,45.3],[15,45.1],[15.5,44.2],[17,43.4],[18.5,42.5],[19.5,41.8],[20,41],[23,41],[23,49],[1,49]]},
+{c:'#93a35e',poly:[[12.4,38.05],[13.3,38.2],[15.6,38.3],[15.1,37.4],[15.1,36.7],[14.3,36.95],[12.5,37.6]]},
+{c:'#93a35e',poly:[[8.4,40.9],[9.2,41.25],[9.8,40.95],[9.65,39.2],[9.05,39.05],[8.45,39],[8.4,40]]},
+{c:'#93a35e',poly:[[8.6,42.6],[9.4,43],[9.55,42.1],[9.2,41.4],[8.8,41.65]]}];
+const CITY={tagaste:[7.95,36.29],kartago:[10.22,36.78],roma:[12.8,42.0],milano:[9.19,45.46],ostia:[12.15,41.85],hippo:[7.75,36.8]};
+const CNAME={tagaste:'Tagaste',kartago:'Kartago',roma:'Roma',milano:'Milano',ostia:'Ostia',hippo:'Hippo'};
+function pip(x,y,p){let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const[xi,yi]=p[i],[xj,yj]=p[j];if(((yi>y)!=(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi))c=!c}return c}
+const onLand=(lo,la)=>LANDS.some(L=>pip(lo,la,L.poly));
+let sea,seaBase,mapSun,mapPlayer;
+const camT=new R.Vector3(),camLook=new R.Vector3();
+function inst(sc,geo,mat,list){const m=new R.InstancedMesh(geo,mat,Math.max(1,list.length));m.count=list.length;const d=new R.Object3D();list.forEach((o,i)=>{d.position.copy(o.p);d.rotation.set(0,o.r||0,0);d.scale.set(...o.s);d.updateMatrix();m.setMatrixAt(i,d.matrix)});m.castShadow=m.receiveShadow=true;sc.add(m);return m}
+function buildMap(){
+ const sc=new R.Scene();sc.background=new R.Color('#a9d3e0');sc.fog=new R.Fog('#a9d3e0',80,190);mapScene=sc;
+ mapCam=new R.PerspectiveCamera(45,innerWidth/innerHeight,.5,500);
+ sc.add(new R.HemisphereLight('#fff7e6','#3d6f84',.55));
+ mapSun=new R.DirectionalLight('#fff0d2',.7);mapSun.castShadow=true;mapSun.shadow.mapSize.set(2048,2048);
+ const c=mapSun.shadow.camera;c.left=c.bottom=-26;c.right=c.top=26;c.near=1;c.far=120;mapSun.shadow.bias=-.0008;sc.add(mapSun,mapSun.target);
+ const sg=new R.PlaneGeometry(260,260,110,110);sg.rotateX(-Math.PI/2);
+ sea=new R.Mesh(sg,new R.MeshStandardMaterial({color:'#2f7fa0',flatShading:true,roughness:.35,metalness:.1}));sea.position.set(0,SY,15);sea.receiveShadow=true;sc.add(sea);
+ seaBase=Float32Array.from(sg.attributes.position.array);
+ for(const L of LANDS){const sh=new R.Shape(L.poly.map(([lo,la])=>{const p=P(lo,la);return new R.Vector2(p.x,-p.z)}));
+  const g=new R.ExtrudeGeometry(sh,{depth:.8,bevelEnabled:true,bevelThickness:.2,bevelSize:.35,bevelSegments:2});g.rotateX(-Math.PI/2);
+  const m=new R.Mesh(g,M(L.c));m.position.y=-.3;m.receiveShadow=true;sc.add(m)}
+ const near=(lo,la,d)=>Object.values(CITY).some(([a,b])=>Math.hypot((a-lo)*K,(b-la)*K*1.3)<d);
+ const cyp=[],rnd=[],oli=[],mtn=[],snow=[],hill=[];
+ for(let i=0;i<2600;i++){const lo=1+rand()*19,la=33+rand()*15;if(!onLand(lo,la)||near(lo,la,2.6))continue;const p=P(lo,la);p.y=LY;
+  if(la>37.9){if(la>45.8&&lo>6.3&&lo<14)continue;if(rand()<.45)cyp.push({p,s:[.28,1+rand()*.7,.28]});else if(rand()<.5)rnd.push({p,s:[.45+rand()*.3,.5+rand()*.3,.45+rand()*.3],r:rand()*6})}
+  else if(la>34.3&&rand()<.55)oli.push({p,s:[.35+rand()*.2,.3+rand()*.2,.35+rand()*.2],r:rand()*6})}
+ for(let i=0;i<90;i++){const lo=6.4+rand()*7.5,la=45.9+rand()*1.6;if(!onLand(lo,la))continue;const p=P(lo,la);p.y=LY-.1;const r=1.4+rand()*1.6,h=2.4+rand()*2.6,ro=rand()*6;mtn.push({p,s:[r,h,r],r:ro});const q=p.clone();q.y+=h*.62;snow.push({p:q,s:[r*.4,h*.38,r*.4],r:ro})}
+ for(let i=0;i<40;i++){const t=rand(),lo=9.6+t*6.4+(rand()-.5)*.8,la=44.2-t*4.4+(rand()-.5)*.6;if(!onLand(lo,la)||near(lo,la,2.4))continue;const p=P(lo,la);p.y=LY-.1;const r=1+rand(),h=.9+rand()*1.1;hill.push({p,s:[r,h,r],r:rand()*6})}
+ for(let i=0;i<70;i++){const lo=2+rand()*7.5,la=35.1+rand()*1.2;if(!onLand(lo,la)||near(lo,la,4))continue;const p=P(lo,la);p.y=LY-.1;const r=.7+rand()*.8,h=.7+rand()*1.1;hill.push({p,s:[r,h,r],r:rand()*6,a:1})}
+ const cone6=new R.ConeGeometry(1,1,6);cone6.translate(0,.5,0);const cone7=new R.ConeGeometry(1,1,7);cone7.translate(0,.5,0);const ico=new R.IcosahedronGeometry(1,0);ico.translate(0,1,0);
+ inst(sc,cone6,M('#3c5a2c'),cyp);inst(sc,ico,M('#6f8f3a'),rnd);inst(sc,ico,M('#7f8a4a'),oli);inst(sc,cone7,M('#8c8678'),mtn);inst(sc,cone7,M('#f4f4f0'),snow);
+ inst(sc,cone7,M('#a7956a'),hill.filter(h=>!h.a));inst(sc,cone7,M('#a0774a'),hill.filter(h=>h.a));
+ for(const id in CITY){const[lo,la]=CITY[id],c=P(lo,la),g=new R.Group(),r=rng(id.length*7);g.position.set(c.x,LY,c.z);
+  for(let i=0;i<10;i++){const a=r()*6.28,d=.4+r()*1.3,w=.35+r()*.45,h=.25+r()*.55,dp=.35+r()*.45;const b=new R.Mesh(BOX,M(['#efe6d4','#e6d2aa','#dcc296'][i%3]));b.scale.set(w,h,dp);b.position.set(Math.cos(a)*d,h/2,Math.sin(a)*d*.8);b.rotation.y=r()*1.5;b.castShadow=true;g.add(b);
+   if(r()<.6){const f=new R.Mesh(ROOF,M('#b5523b'));f.scale.set(w*.9,.25,dp*.9);f.position.set(b.position.x,h+.125,b.position.z);f.rotation.y=b.rotation.y+Math.PI/4;g.add(f)}}
+  sc.add(g);const lb=label(CNAME[id],1.5);lb.position.set(c.x,LY+3.8,c.z);sc.add(lb)}
+ mapPlayer=fig('aug',{staff:1});sc.add(mapPlayer);
+ boat=new R.Group();
+ const hull=new R.Mesh(new R.BoxGeometry(.9,.4,2.4),M('#6e4a2c'));hull.position.y=.15;
+ const bow=new R.Mesh(new R.ConeGeometry(.45,.9,4),M('#6e4a2c'));bow.rotation.set(-Math.PI/2,0,Math.PI/4);bow.position.set(0,.15,-1.6);bow.scale.set(1,1,.6);
+ const mast=new R.Mesh(new R.CylinderGeometry(.05,.05,2.6,6),M('#4a3220'));mast.position.y=1.5;
+ const sl=new R.Mesh(new R.PlaneGeometry(1.8,1.6,4,2),new R.MeshStandardMaterial({color:'#efe3c6',side:R.DoubleSide,flatShading:true}));sl.position.set(0,1.75,-.05);
+ const tiny=fig('aug');tiny.scale.setScalar(.85);tiny.position.set(0,.3,.7);
+ boat.add(hull,bow,mast,sl,tiny);boat.userData.sail=sl;boat.traverse(o=>{o.castShadow=true});boat.visible=false;sc.add(boat);
+ mapCam.position.set(0,120,90);camLook.copy(P(11,40));mapCam.lookAt(camLook);
+}
+const stand=id=>{const[lo,la]=CITY[id];return P(lo,la).setY(LY).add(new R.Vector3(id==='ostia'?2:0,0,id==='ostia'?.8:2.2))};
+let travelS=null,sailS=null;
+function travel(pts,mode,dur,done){const lens=[];let tot=0;for(let i=1;i<pts.length;i++){const l=pts[i].distanceTo(pts[i-1]);lens.push(l);tot+=l}travelS={pts,lens,tot,mode,dur,t:0,done};mapPlayer.visible=mode==='walk';boat.visible=mode!=='walk'}
+function stepTravel(dt){const T=travelS;T.t=Math.min(1,T.t+dt/T.dur);const e=T.t<.5?2*T.t*T.t:1-(-2*T.t+2)**2/2;let d=e*T.tot,i=0;while(i<T.lens.length-1&&d>T.lens[i]){d-=T.lens[i];i++}
+ const a=T.pts[i],b=T.pts[i+1],p=a.clone().lerp(b,Math.min(1,d/T.lens[i])),o=T.mode==='walk'?mapPlayer:boat;p.y=T.mode==='walk'?LY:SY+.05;o.position.copy(p);o.rotation.y=Math.atan2(-(b.x-a.x),-(b.z-a.z));
+ if(T.mode==='walk')mapPlayer.children[0].position.y=.62+Math.abs(Math.sin(S.t*9))*.06;
+ if(T.t>=1){travelS=null;T.done()}}
+function startSail(done){
+ const A=P(10.45,37.3),B=P(12.0,41.55),dir=B.clone().sub(A),len=dir.length();dir.normalize();const right=new R.Vector3(-dir.z,0,dir.x),rocks=[];
+ const geo=new R.DodecahedronGeometry(.8,0),mat=M('#6f6a62');
+ for(let i=0;i<30;i++){const t=.1+.84*(i/30)+rand()*.02,off=(rand()*2-1)*5;const m=new R.Mesh(geo,mat);m.position.copy(A).addScaledVector(dir,len*t).addScaledVector(right,off);m.position.y=SY;m.scale.set(.8+rand()*.6,.7+rand()*.8,.8+rand()*.6);m.rotation.set(rand()*3,rand()*3,0);m.castShadow=true;mapScene.add(m);rocks.push({m,t,off,hit:false})}
+ sailS={A,B,dir,len,right,rocks,t:0,off:0,slow:0,hits:0,done};mapPlayer.visible=false;boat.visible=true;boat.position.copy(A);
+ $('#sail').classList.remove('hide');$('#sh').textContent='Skjær truffet: 0';
+}
+function stepSail(dt){
+ const s=sailS,inp=((KEY.arrowright||KEY.d||KEY.vr)?1:0)-((KEY.arrowleft||KEY.a||KEY.vl)?1:0);
+ s.off=Math.max(-5,Math.min(5,s.off+inp*7.5*dt));s.slow=Math.max(0,s.slow-dt);s.t+=dt*(s.slow>0?1.3:3.1)/s.len;
+ for(const r of s.rocks){if(!r.hit&&Math.abs(r.t-s.t)*s.len<1.05&&Math.abs(r.off-s.off)<1.15){r.hit=true;s.hits++;s.slow=1;$('#sh').textContent='Skjær truffet: '+s.hits;r.m.material=M('#9e2b20')}}
+ boat.position.copy(s.A).addScaledVector(s.dir,s.len*Math.min(1,s.t)).addScaledVector(s.right,s.off);boat.position.y=SY+.05+Math.sin(S.t*2.2)*.06;
+ boat.rotation.set(0,Math.atan2(-s.dir.x,-s.dir.z),-inp*.18+(s.slow>0?Math.sin(S.t*30)*.08:0));
+ $('#sp').style.width=Math.min(100,s.t*100)+'%';
+ if(s.t>=1){s.rocks.forEach(r=>mapScene.remove(r.m));$('#sail').classList.add('hide');boat.visible=false;sailS=null;s.done(s.hits)}
+}
+function tickMap(dt){
+ const a=sea.geometry.attributes.position.array;for(let i=0;i<a.length;i+=3){a[i+1]=Math.sin(seaBase[i]*.35+S.t*1.1)*.09+Math.cos(seaBase[i+2]*.3+S.t*1.4)*.08}sea.geometry.attributes.position.needsUpdate=true;
+ let focus=mapPlayer.position,sdir=null;
+ if(travelS)stepTravel(dt);
+ if(sailS){sdir=sailS.dir;stepSail(dt)}
+ if(sailS){focus=boat.position}else if(boat.visible)focus=boat.position;
+ if(boat.visible)boat.userData.sail.scale.x=1+Math.sin(S.t*2)*.05;
+ if(S.mode==='title'){mapCam.position.set(Math.sin(S.t*.05)*30,95,85);camLook.copy(P(11,40.5));mapCam.lookAt(camLook)}
+ else{const des=new R.Vector3();
+  if(sailS){des.copy(focus).addScaledVector(sdir,-11).add(new R.Vector3(0,7,0));camT.copy(focus).addScaledVector(sdir,7)}
+  else{des.copy(focus).add(new R.Vector3(0,22,20));camT.copy(focus)}
+  const k=1-Math.exp(-dt*2.6);mapCam.position.lerp(des,k);camLook.lerp(camT,k);mapCam.lookAt(camLook)}
+ mapSun.position.copy(camLook).add(new R.Vector3(-22,40,14));mapSun.target.position.copy(camLook);
+ renderer.render(mapScene,mapCam);
+}
+
+/* ---------- Bygninger ---------- */
+const LM={
+ house(sc,x,z,o,cols){const w=o.w||7,d=o.d||7,h=o.h||3.2,c=o.c||'#efe6d4';
+  const g=new R.Group();g.position.set(x,0,z);
+  const b=new R.Mesh(BOX,M(c));b.scale.set(w,h,d);b.position.y=h/2;g.add(b);
+  if(o.tile){const f=new R.Mesh(ROOF,M('#b5523b'));f.scale.set(w*1.02,h*.4,d*1.02);f.position.y=h+h*.2;f.rotation.y=Math.PI/4;g.add(f)}
+  else{const f=new R.Mesh(BOX,M('#e9dcc0'));f.scale.set(w+.2,.25,d+.2);f.position.y=h+.12;g.add(f)}
+  const door=new R.Mesh(BOX,M('#5b3d26'));door.scale.set(1.1,1.9,.12);door.position.set(0,.95,d/2+.03);g.add(door);
+  if(o.win){const wn=new R.Mesh(BOX,new R.MeshBasicMaterial({color:'#ffd36e'}));wn.scale.set(1.4,1,.08);wn.position.set(w*.28,h*.62,d/2+.04);g.add(wn)}
+  if(o.awn){const a=new R.Mesh(BOX,M('#b5523b'));a.scale.set(w*.8,.12,1.6);a.position.set(0,2.3,d/2+.8);a.rotation.x=.18;g.add(a);const t=new R.Mesh(BOX,M('#8a6a44'));t.scale.set(2.4,.9,1);t.position.set(1.6,.45,d/2+1.1);g.add(t);for(let i=0;i<5;i++){const s=new R.Mesh(new R.CylinderGeometry(.08,.08,.5,6),M('#efe3c6'));s.rotation.z=Math.PI/2;s.position.set(.8+i*.4,.98,d/2+1.1);g.add(s)}}
+  g.traverse(m=>{m.castShadow=m.receiveShadow=true});sc.add(g);cols.b.push([x-w/2,x+w/2,z-d/2,z+d/2])},
+ school(sc,x,z,o,cols){LM.house(sc,x,z-1,{w:8,d:5,h:3.4,c:'#efe6d4',tile:o.tile},cols);
+  for(let i=0;i<7;i++){if(i===3)continue;const c=new R.Mesh(new R.CylinderGeometry(.16,.18,3,8),M('#f4efe4'));c.position.set(x-3.6+i*1.2,1.5,z+2.9);c.castShadow=true;sc.add(c);cols.c.push([c.position.x,c.position.z,.25])}
+  const r=new R.Mesh(BOX,M('#c9b590'));r.scale.set(8.4,.25,2.2);r.position.set(x,3.1,z+2.4);r.castShadow=true;sc.add(r)},
+ basilica(sc,x,z,o,cols){const s=o.small?.75:1,g=new R.Group();g.position.set(x,0,z);g.scale.setScalar(s);
+  const n=new R.Mesh(BOX,M('#efe6d4'));n.scale.set(6,4,9.5);n.position.y=2;
+  const r=new R.Mesh(new R.CylinderGeometry(3.5,3.5,9.8,3),M('#b5523b'));r.rotation.set(-Math.PI/2,0,0);r.scale.set(1,1,.42);r.position.y=4.74;
+  const ap=new R.Mesh(new R.CylinderGeometry(2.4,2.4,3.4,16,1,false,Math.PI/2,Math.PI),M('#e6d2aa'));ap.position.set(0,1.7,-4.75);
+  const door=new R.Mesh(BOX,M('#5b3d26'));door.scale.set(1.6,2.6,.12);door.position.set(0,1.3,4.78);
+  const cr=new R.Mesh(BOX,M('#c9962b'));cr.scale.set(.14,1,.14);cr.position.set(0,6.7,4.5);const cr2=cr.clone();cr2.scale.set(.7,.14,.14);cr2.position.y=6.85;
+  g.add(n,r,ap,door,cr,cr2);g.traverse(m=>{m.castShadow=m.receiveShadow=true});sc.add(g);
+  cols.b.push([x-3*s,x+3*s,z-4.75*s,z+4.75*s]);cols.c.push([x,z-4.75*s,2.4*s])},
+ theatre(sc,x,z,o,cols){for(let k=0;k<5;k++){const r=3+k*1.1,h=.35+k*.45;for(let a=0;a<12;a++){const an=Math.PI*(a+.5)/12;const b=new R.Mesh(BOX,M(k%2?'#e6d6b4':'#d9c59c'));b.scale.set(1.1*r*Math.PI/12+.1,h,1.1);b.position.set(x+Math.cos(an)*r,h/2,z-Math.sin(an)*r);b.rotation.y=an-Math.PI/2;b.castShadow=b.receiveShadow=true;sc.add(b);if(k>=3)cols.c.push([b.position.x,b.position.z,.9])}}
+  const st=new R.Mesh(BOX,M('#c9b590'));st.scale.set(7,.5,1.6);st.position.set(x,.25,z+1.2);sc.add(st);cols.b.push([x-3.5,x+3.5,z+.4,z+2])},
+ colosseum(sc,x,z,o,cols){const w=new R.Mesh(new R.CylinderGeometry(7.5,7.5,6,40,1,true),new R.MeshStandardMaterial({color:'#e3d3b0',side:R.DoubleSide,flatShading:true}));w.position.set(x,3,z);w.castShadow=true;
+  const i=new R.Mesh(new R.CylinderGeometry(5,7.3,2.2,40,1,true),new R.MeshStandardMaterial({color:'#cdb98f',side:R.DoubleSide,flatShading:true}));i.position.set(x,1.1,z);sc.add(w,i);
+  for(let a=0;a<24;a++){const an=a/24*Math.PI*2;for(const y of[1.3,3.4]){const ar=new R.Mesh(BOX,M('#6a5a45'));ar.scale.set(.8,1.4,.1);ar.position.set(x+Math.cos(an)*7.53,y,z+Math.sin(an)*7.53);ar.rotation.y=-an+Math.PI/2;sc.add(ar)}}
+  cols.c.push([x,z,7.9])},
+ temple(sc,x,z,o,cols){const p=new R.Mesh(BOX,M('#e9e1cf'));p.scale.set(6,1.2,8);p.position.set(x,.6,z);p.castShadow=p.receiveShadow=true;sc.add(p);
+  for(let i=0;i<6;i++)for(const zz of[3.4,-3.4]){const c=new R.Mesh(new R.CylinderGeometry(.22,.25,3.4,8),M('#f4efe4'));c.position.set(x-2.5+i,2.9,z+zz);c.castShadow=true;sc.add(c)}
+  const cel=new R.Mesh(BOX,M('#e9e1cf'));cel.scale.set(4,3.4,5);cel.position.set(x,2.9,z-.6);cel.castShadow=true;sc.add(cel);
+  const r=new R.Mesh(new R.CylinderGeometry(3.5,3.5,8.4,3),M('#d9cdb4'));r.rotation.set(-Math.PI/2,0,0);r.scale.set(1,1,.32);r.position.set(x,5.17,z);r.castShadow=true;sc.add(r);
+  const st=new R.Mesh(BOX,M('#e2d8c2'));st.scale.set(4,.6,1.2);st.position.set(x,.3,z+4.5);sc.add(st);cols.b.push([x-3,x+3,z-4,z+4])},
+ garden(sc,x,z,o,cols){for(const[dx,dz,w,d]of[[0,-4,9,.35],[-4.3,0,.35,8],[4.3,-2.5,.35,3]]){const b=new R.Mesh(BOX,M('#d9c59c'));b.scale.set(w,.8,d);b.position.set(x+dx,.4,z+dz);b.castShadow=true;sc.add(b);cols.b.push([x+dx-w/2,x+dx+w/2,z+dz-d/2,z+dz+d/2])}
+  const tx=x+(o.tx||0),tz=z+(o.tz||0);
+  const t=new R.Mesh(new R.CylinderGeometry(.22,.3,1.8,6),M('#6b4a2b'));t.position.set(tx,.9,tz);const cr=new R.Mesh(new R.IcosahedronGeometry(o.fig?1.9:1.5,0),M(o.fig?'#4f6f2a':'#6f8f3a'));cr.position.set(tx,2.5,tz);cr.scale.set(1.2,.85,1.2);t.castShadow=cr.castShadow=true;sc.add(t,cr);cols.c.push([tx,tz,.45]);
+  if(!o.fig)for(let i=0;i<10;i++){const p=new R.Mesh(new R.SphereGeometry(.14,6,5),M('#d9c24a'));const a=i*.7;p.position.set(tx+Math.cos(a)*1.4,2+Math.sin(i)*.4,tz+Math.sin(a)*1.4);sc.add(p)}
+  const bench=new R.Mesh(BOX,M('#bca57c'));bench.scale.set(2,.45,.6);bench.position.set(x+2,.23,z+2.6);sc.add(bench);cols.b.push([x+1,x+3,z+2.3,z+2.9]);
+  for(let i=0;i<4;i++){const sh=new R.Mesh(new R.IcosahedronGeometry(.6,0),M('#5f7f34'));sh.position.set(x-3.2+i*.9,.45,z-3.3);sc.add(sh)}},
+ fountain(sc,x,z,o,cols){const b=new R.Mesh(new R.CylinderGeometry(1.6,1.7,.7,20),M('#e6dcc6'));b.position.set(x,.35,z);const w=new R.Mesh(new R.CylinderGeometry(1.4,1.4,.05,20),M('#4f9ab8'));w.position.set(x,.68,z);const p=new R.Mesh(new R.CylinderGeometry(.18,.24,1.5,8),M('#e6dcc6'));p.position.set(x,1.1,z);b.castShadow=p.castShadow=true;sc.add(b,w,p);cols.c.push([x,z,1.8])},
+ lighthouse(sc,x,z,o,cols){const t=new R.Mesh(new R.CylinderGeometry(1,1.5,9,10),M('#e6d2aa'));t.position.set(x,4.5,z);t.castShadow=true;const f=new R.Mesh(new R.SphereGeometry(.7,10,8),new R.MeshBasicMaterial({color:'#ffd36e'}));f.position.set(x,9.5,z);sc.add(t,f)},
+ boat(sc,x,z){const b=boat.clone();b.visible=true;b.scale.setScalar(2.2);b.position.set(x,.15,z);b.rotation.y=Math.PI/2;sc.add(b)},
+ lectern(sc,x,z,o,cols){const p=new R.Mesh(new R.CylinderGeometry(.12,.2,1,6),M('#6b4a2b'));p.position.set(x,.5,z);const t=new R.Mesh(BOX,M('#6b4a2b'));t.scale.set(.8,.08,.6);t.position.set(x,1.05,z);t.rotation.x=-.3;const b=new R.Mesh(BOX,M('#7a2a20'));b.scale.set(.6,.1,.45);b.position.set(x,1.13,z);b.rotation.x=-.3;sc.add(p,t,b);cols.c.push([x,z,.4])},
+ bed(sc,x,z,o,cols){const b=new R.Mesh(BOX,M('#8a6a44'));b.scale.set(1.2,.5,2.4);b.position.set(x,.25,z);const m=new R.Mesh(BOX,M('#efe6d4'));m.scale.set(1.1,.2,2.2);m.position.set(x,.6,z);sc.add(b,m);cols.b.push([x-.6,x+.6,z-1.2,z+1.2])},
+ stone(sc,x,z,o,cols){const s=new R.Mesh(BOX,M('#9b9384'));s.scale.set(.5,.9,.3);s.position.set(x,.45,z);s.rotation.y=.4;sc.add(s);cols.c.push([x,z,.35])}
+};
+const NPCK=[['#cdb99a','#5d6b3a'],['#d9c9a5','#8a4a2a'],['#e6dcc6','#3e5d8a'],['#bfa88a','#6b3a2a'],['#e9dfc9','#2f5f5a'],['#d6c3a3','#7a5a2a']];
+
+/* ---------- Interiører ---------- */
+function mosaic(kind,w,d){
+ const cv=document.createElement('canvas');cv.width=cv.height=256;const x=cv.getContext('2d'),r=rng(w*13+d);
+ for(let i=0;i<32;i++)for(let j=0;j<32;j++){const v=r()*16;x.fillStyle=`rgb(${228-v},${214-v},${186-v})`;x.fillRect(i*8+.5,j*8+.5,7,7)}
+ const a=kind==='basilica'?'#8a3a2a':kind==='dark'?'#3e2f52':'#4a6a8a',b='#c9962b';
+ for(let i=0;i<32;i++){for(const[px,py]of[[i,0],[i,31],[0,i],[31,i],[i,3],[i,28],[3,i],[28,i]]){if((px===3||px===28||py===3||py===28)&&(px<3||px>28||py<3||py>28))continue;x.fillStyle=(px===0||py===0||px===31||py===31)?a:b;x.fillRect(px*8+.5,py*8+.5,7,7)}}
+ for(let i=-6;i<=6;i++){const n=6-Math.abs(i);for(let j=-n;j<=n;j++){x.fillStyle=(Math.abs(i)+Math.abs(j))%3===0?a:(Math.abs(i)+Math.abs(j))%3===1?b:'#efe3c6';x.fillRect((16+i)*8+.5,(16+j)*8+.5,7,7)}}
+ const t=new R.CanvasTexture(cv);t.wrapS=t.wrapT=R.RepeatWrapping;t.repeat.set(Math.max(1,Math.round(w/5)),Math.max(1,Math.round(d/5)));return t;
+}
+const PROP={
+ table(sc,x,z,c){const t=new R.Mesh(BOX,M('#7a5434'));t.scale.set(1.8,.12,1);t.position.set(x,.78,z);sc.add(t);for(const[a,b]of[[-.8,-.4],[.8,-.4],[-.8,.4],[.8,.4]]){const l=new R.Mesh(BOX,M('#5b3d26'));l.scale.set(.1,.75,.1);l.position.set(x+a,.37,z+b);sc.add(l)}
+  for(let i=0;i<3;i++){const b=new R.Mesh(new R.CylinderGeometry(.12,.1,.2,10),M(['#b5523b','#d9c9a5','#6f8f3a'][i]));b.position.set(x-.5+i*.5,.94,z+(i%2?.2:-.15));sc.add(b)}c.b.push([x-.95,x+.95,z-.55,z+.55])},
+ bench(sc,x,z,c,o={}){const b=new R.Mesh(BOX,M('#8a6a44'));const L=o.l||1.8;b.scale.set(L,.45,.45);b.position.set(x,.23,z);sc.add(b);c.b.push([x-L/2,x+L/2,z-.25,z+.25])},
+ bed(sc,x,z,c){const b=new R.Mesh(BOX,M('#7a5434'));b.scale.set(1.1,.5,2.3);b.position.set(x,.25,z);const m=new R.Mesh(BOX,M('#efe6d4'));m.scale.set(1,.18,2.1);m.position.set(x,.58,z);const p=new R.Mesh(BOX,M('#b5523b'));p.scale.set(.8,.16,.45);p.position.set(x,.73,z-.75);const bl=new R.Mesh(BOX,M('#3e5d8a'));bl.scale.set(1.02,.08,1.1);bl.position.set(x,.7,z+.45);sc.add(b,m,p,bl);c.b.push([x-.6,x+.6,z-1.2,z+1.2])},
+ couch(sc,x,z,c){const b=new R.Mesh(BOX,M('#6b4a2b'));b.scale.set(2.2,.5,.9);b.position.set(x,.25,z);const cu=new R.Mesh(BOX,M('#8a3a2a'));cu.scale.set(2.1,.15,.85);cu.position.set(x,.57,z);const bk=new R.Mesh(BOX,M('#6b4a2b'));bk.scale.set(.2,.6,.9);bk.position.set(x-1,.75,z);sc.add(b,cu,bk);c.b.push([x-1.1,x+1.1,z-.45,z+.45])},
+ amph(sc,x,z,c){const b=new R.Mesh(new R.SphereGeometry(.32,10,8),M('#b5683b'));b.scale.set(1,1.5,1);b.position.set(x,.48,z);const n=new R.Mesh(new R.CylinderGeometry(.09,.14,.35,8),M('#b5683b'));n.position.set(x,1.05,z);sc.add(b,n);c.c.push([x,z,.35])},
+ lamp(sc,x,z,c){const s=new R.Mesh(new R.CylinderGeometry(.04,.12,1.4,6),M('#8a7a5a'));s.position.set(x,.7,z);const f=new R.Mesh(new R.SphereGeometry(.09,8,6),new R.MeshBasicMaterial({color:'#ffcf6a'}));f.position.set(x,1.5,z);sc.add(s,f);const l=new R.PointLight('#ffb460',.55,9,2);l.position.set(x,1.7,z);sc.add(l);c.c.push([x,z,.2])},
+ shelf(sc,x,z,c,o={}){const g=new R.Group();g.position.set(x,0,z);g.rotation.y=o.r||0;const f=new R.Mesh(BOX,M('#6b4a2b'));f.scale.set(2,2.4,.5);f.position.y=1.2;g.add(f);
+  for(let s=0;s<3;s++)for(let i=0;i<6;i++){const sc2=new R.Mesh(new R.CylinderGeometry(.07,.07,.42,8),M(i%2?'#efe3c6':'#e2d2a8'));sc2.rotation.x=Math.PI/2;sc2.position.set(-.75+i*.3,.55+s*.7,.28);g.add(sc2)}sc.add(g);
+  const hw=o.r?.25:1,hd=o.r?1:.25;c.b.push([x-hw,x+hw,z-hd,z+hd])},
+ altar(sc,x,z,c){const a=new R.Mesh(BOX,M('#efe9dc'));a.scale.set(1.8,1,.9);a.position.set(x,.5,z);const cl=new R.Mesh(BOX,M('#f8f5ef'));cl.scale.set(1.9,.04,1);cl.position.set(x,1.02,z);const ch=new R.Mesh(new R.CylinderGeometry(.1,.08,.25,10),M('#d8a73a'));ch.position.set(x,1.16,z);sc.add(a,cl,ch);c.b.push([x-.95,x+.95,z-.5,z+.5])},
+ cathedra(sc,x,z,c){const st=new R.Mesh(BOX,M('#e6dcc6'));st.scale.set(2.4,.3,1.6);st.position.set(x,.15,z);const s=new R.Mesh(BOX,M('#efe9dc'));s.scale.set(.9,.5,.7);s.position.set(x,.55,z);const b=new R.Mesh(BOX,M('#efe9dc'));b.scale.set(.9,1.4,.15);b.position.set(x,1.2,z-.3);sc.add(st,s,b);c.b.push([x-1.2,x+1.2,z-.8,z+.8])},
+ desk(sc,x,z,c){PROP.table(sc,x,z,c);for(let i=0;i<4;i++){const s=new R.Mesh(new R.CylinderGeometry(.06,.06,.5,8),M('#efe3c6'));s.rotation.z=Math.PI/2;s.position.set(x-.6+i*.35,.9,z-.25);sc.add(s)}const ink=new R.Mesh(new R.CylinderGeometry(.06,.06,.12,8),M('#1e1712'));ink.position.set(x+.6,.9,z+.2);sc.add(ink)},
+ pool(sc,x,z,c){const b=new R.Mesh(BOX,M('#e6dcc6'));b.scale.set(2.4,.2,1.8);b.position.set(x,.1,z);const w=new R.Mesh(BOX,M('#4f9ab8'));w.scale.set(2,.06,1.4);w.position.set(x,.2,z);sc.add(b,w);c.b.push([x-1.2,x+1.2,z-.9,z+.9])},
+ col(sc,x,z,c,o={}){const h=o.h||6,m=new R.Mesh(new R.CylinderGeometry(.28,.32,h,10),M('#f1ebdf'));m.position.set(x,h/2,z);const cap=new R.Mesh(BOX,M('#e6dcc6'));cap.scale.set(.8,.25,.8);cap.position.set(x,h-.12,z);sc.add(m,cap);c.c.push([x,z,.4]);return m},
+ lectern(sc,x,z,c){LM.lectern(sc,x,z,{},c)},
+ loom(sc,x,z,c){for(const dx of[-.7,.7]){const p=new R.Mesh(BOX,M('#6b4a2b'));p.scale.set(.1,1.9,.1);p.position.set(x+dx,.95,z);sc.add(p)}const t=new R.Mesh(BOX,M('#6b4a2b'));t.scale.set(1.6,.1,.1);t.position.set(x,1.85,z);const cl=new R.Mesh(BOX,M('#9e3b2a'));cl.scale.set(1.3,1.2,.03);cl.position.set(x,1.1,z);sc.add(t,cl);c.b.push([x-.8,x+.8,z-.15,z+.15])}
+};
+function buildRoom(key,def){
+ const sc=new R.Scene();sc.background=new R.Color('#120d09');
+ const w=def.w,d=def.d,h=def.h||(def.kind==='basilica'?7:3.8),cols={c:[],b:[]},occ=[];
+ sc.add(new R.HemisphereLight('#fff1d8','#6a5236',def.kind==='dark'?.3:def.kind==='basilica'?.4:.5));
+ const fl=new R.Mesh(new R.PlaneGeometry(w,d),new R.MeshStandardMaterial({map:mosaic(def.kind,w,d),roughness:.8}));fl.rotation.x=-Math.PI/2;sc.add(fl);
+ const ce=new R.Mesh(new R.PlaneGeometry(w,d),M('#5b3d26'));ce.rotation.x=Math.PI/2;ce.position.y=h;sc.add(ce);occ.push(ce);
+ const low=M(def.band||(def.kind==='dark'?'#3e2f52':'#9e3b2a')),up=M(def.kind==='dark'?'#6b5a7a':'#efe3c8'),T=.3;
+ const wall=(x,z,len,rot)=>{const g=new R.Group();g.position.set(x,0,z);g.rotation.y=rot;const a=new R.Mesh(BOX,low);a.scale.set(len,1.3,T);a.position.y=.65;const b=new R.Mesh(BOX,up);b.scale.set(len,h-1.3,T);b.position.y=1.3+(h-1.3)/2;g.add(a,b);
+  if(len>3){for(let i=0;i<Math.floor(len/3);i++){const pnl=new R.Mesh(BOX,M(['#c9962b','#4a6a8a','#6f8f3a'][(i+key.length)%3]));pnl.scale.set(1.4,1,.05);pnl.position.set(-len/2+1.5+i*3,2.2,T/2+.03);if(2.2+.5<h)g.add(pnl)}}
+  sc.add(g);occ.push(a,b)};
+ wall(0,-d/2,w,0);wall(-w/2,0,d,Math.PI/2);wall(w/2,0,d,-Math.PI/2);
+ const gap=1.9,seg=(w-gap)/2;wall(-w/2+seg/2,d/2,seg,Math.PI);wall(w/2-seg/2,d/2,seg,Math.PI);
+ const li=new R.Mesh(BOX,up);li.scale.set(gap,h-2.5,T);li.position.set(0,2.5+(h-2.5)/2,d/2);sc.add(li);occ.push(li);
+ const out=new R.Mesh(new R.PlaneGeometry(gap,2.5),new R.MeshBasicMaterial({color:'#fff1c8'}));out.position.set(0,1.25,d/2+.2);out.rotation.y=Math.PI;sc.add(out);
+ cols.b.push([-w/2,w/2,-d/2-1,-d/2+.15],[-w/2-1,-w/2+.15,-d/2,d/2],[w/2-.15,w/2+1,-d/2,d/2],[-w/2,-gap/2,d/2-.15,d/2+1],[gap/2,w/2,d/2-.15,d/2+1]);
+ for(const[wx,wz,ry]of def.win||[]){const wn=new R.Mesh(new R.PlaneGeometry(1.6,1.2),new R.MeshBasicMaterial({color:'#ffe9b0'}));wn.position.set(wx,2.1,wz);wn.rotation.y=ry;sc.add(wn);const fr=new R.Mesh(BOX,M('#5b3d26'));fr.scale.set(1.8,.12,.2);fr.position.set(wx,1.45,wz);fr.rotation.y=ry;sc.add(fr);
+  const sl=new R.SpotLight('#fff0c8',.55,14,.6,.6,1);sl.position.set(wx,2.4,wz);sl.target.position.set(wx*.3,0,wz*.3);sc.add(sl,sl.target)}
+ const L=new R.PointLight('#ffd9a0',def.kind==='dark'?.45:def.kind==='basilica'?.45:.6,Math.max(w,d)*1.6,1.5);L.position.set(0,h-.6,0);sc.add(L);
+ if(def.kind==='basilica'){const L2=L.clone();L2.position.set(0,h-.6,-d/3);sc.add(L2);
+  for(let z=-d/2+3;z<d/2-2;z+=3.2)for(const x of[-w/2+2.6,w/2-2.6])PROP.col(sc,x,z,cols,{h});
+  const ap=new R.Mesh(new R.CylinderGeometry(2.6,2.6,h,20,1,true,Math.PI/2,Math.PI),new R.MeshStandardMaterial({color:'#e3c98f',side:R.DoubleSide,flatShading:true}));ap.position.set(0,h/2,-d/2+2.6);sc.add(ap);
+  const gold=new R.Mesh(new R.CylinderGeometry(2.55,2.55,2.2,20,1,true,Math.PI/2,Math.PI),new R.MeshBasicMaterial({color:'#d8a73a',side:R.DoubleSide}));gold.position.set(0,h-1.6,-d/2+2.6);sc.add(gold)}
+ for(const[t,x,z,o]of def.props||[])PROP[t](sc,x,z,cols,o||{});
+ return{key,name:def.name,sc,cols,occ,w,d,h,door:def.door};
+}
+
+/* ---------- Byer ---------- */
+const PAL={af:['#efe6d4','#e6d2aa','#dcc296','#e9dcc0','#d8c4a0'],it:['#efe6d4','#e8d6b8','#dcc296','#d9b99a','#e3c9a8']};
+function buildTown(ch){
+ const T=ch.town,sc=new R.Scene(),bg=new R.Color(T.sky||'#bfe0ea');sc.background=bg;sc.fog=new R.Fog(bg,45,120);
+ sc.add(new R.HemisphereLight('#fff4e0','#b39a70',.72));const su=new R.DirectionalLight('#fff0d2',.55);su.castShadow=true;su.shadow.mapSize.set(2048,2048);
+ const c=su.shadow.camera;c.left=c.bottom=-30;c.right=c.top=30;c.far=110;su.shadow.bias=-.0008;sc.add(su,su.target);
+ const gr=new R.Mesh(new R.CircleGeometry(160,48),M(T.ground));gr.rotation.x=-Math.PI/2;gr.receiveShadow=true;sc.add(gr);
+ const zmin=T.water?-27:-38;
+ const pv=new R.Mesh(new R.PlaneGeometry(77,38-zmin),M(T.pave));pv.rotation.x=-Math.PI/2;pv.position.set(0,.01,(38+zmin)/2);pv.receiveShadow=true;sc.add(pv);
+ const pz=new R.Mesh(new R.PlaneGeometry(22,22),M('#cdbb98'));pz.rotation.x=-Math.PI/2;pz.position.y=.02;pz.receiveShadow=true;sc.add(pz);
+ if(T.water){const w=new R.Mesh(new R.PlaneGeometry(400,150),new R.MeshStandardMaterial({color:'#2f7fa0',roughness:.3}));w.rotation.x=-Math.PI/2;w.position.set(0,-.2,-27-75);sc.add(w);
+  const q=new R.Mesh(BOX,M('#bba77e'));q.scale.set(400,1,1.2);q.position.set(0,-.2,-27.4);q.receiveShadow=true;sc.add(q)}
+ const cols={c:[],b:[]},occ=[];
+ const used=new Set(['-1,-1','0,-1','-1,0','0,0']);if(T.water)for(let b=-3;b<3;b++)used.add(b+',-3');
+ const before=sc.children.length;
+ for(const[t,bx,bz,o={}]of T.lm){const sw=o.sw||1,sh=o.sh||1;for(let i=0;i<sw;i++)for(let j=0;j<sh;j++)used.add((bx+i)+','+(bz+j));
+  const x=o.x!=null?o.x:bx*12+sw*6,z=o.z!=null?o.z:bz*12+sh*6;LM[t](sc,x,z,o,cols)}
+ const r=rng(ch.id.length*31+7),pal=PAL[T.roof==='tile'?'it':'af'],H=[];
+ for(let bx=-3;bx<3;bx++)for(let bz=-3;bz<3;bz++){if(used.has(bx+','+bz))continue;const x0=bx*12+1.5,z0=bz*12+1.5;
+  if(r()<.1){for(let i=0;i<4;i++){const t=new R.Mesh(new R.IcosahedronGeometry(1,0),M('#6f8f3a'));t.position.set(x0+1.5+r()*6,1.4,z0+1.5+r()*6);t.castShadow=true;sc.add(t);cols.c.push([t.position.x,t.position.z,.8])}continue}
+  const p=r(),parts=p<.25?[[0,0,9,9]]:p<.6?(r()<.5?[[0,0,4.4,9],[4.6,0,4.4,9]]:[[0,0,9,4.4],[0,4.6,9,4.4]]):[[0,0,4.4,4.4],[4.6,0,4.4,4.4],[0,4.6,4.4,4.4],[4.6,4.6,4.4,4.4]];
+  for(const[a,b,w,d]of parts){const h=2.4+r()*2.2;H.push({x:x0+a+w/2,z:z0+b+d/2,w,d,h,c:pal[Math.floor(r()*pal.length)],f:(b+d/2)>4.5?1:-1})}}
+ const n=H.length,body=new R.InstancedMesh(BOX,new R.MeshStandardMaterial({flatShading:true,roughness:.9}),n),top=T.roof==='tile'?new R.InstancedMesh(ROOF,M('#b5523b'),n):new R.InstancedMesh(BOX,M('#e9dcc0'),n),door=new R.InstancedMesh(BOX,M('#5b3d26'),n),win=new R.InstancedMesh(BOX,M('#4a3a2c'),n*2);
+ const d=new R.Object3D(),col=new R.Color();
+ H.forEach((h,i)=>{d.rotation.set(0,0,0);d.position.set(h.x,h.h/2,h.z);d.scale.set(h.w,h.h,h.d);d.updateMatrix();body.setMatrixAt(i,d.matrix);body.setColorAt(i,col.set(h.c));
+  if(T.roof==='tile'){d.position.set(h.x,h.h+h.h*.14,h.z);d.rotation.y=Math.PI/4;d.scale.set(h.w*1.03,h.h*.28,h.d*1.03)}else{d.position.set(h.x,h.h+.12,h.z);d.scale.set(h.w+.2,.24,h.d+.2)}d.updateMatrix();top.setMatrixAt(i,d.matrix);d.rotation.set(0,0,0);
+  d.position.set(h.x-h.w*.2,.9,h.z+h.f*(h.d/2+.04));d.scale.set(.9,1.8,.1);d.updateMatrix();door.setMatrixAt(i,d.matrix);
+  for(let k=0;k<2;k++){d.position.set(h.x+h.w*(k?.28:-.02)+.6,h.h*.68,h.z+h.f*(h.d/2+.04));d.scale.set(.55,.6,.08);d.updateMatrix();win.setMatrixAt(i*2+k,d.matrix)}
+  cols.b.push([h.x-h.w/2,h.x+h.w/2,h.z-h.d/2,h.z+h.d/2])});
+ for(const m of[body,top,door,win]){m.castShadow=m.receiveShadow=true;sc.add(m)}occ.push(body);
+ // bymur
+ const wallM=M('#cdb98f'),tw=M('#c2ad82');
+ const wall=(x1,z1,x2,z2)=>{const L=Math.hypot(x2-x1,z2-z1),m=new R.Mesh(BOX,wallM);m.scale.set(L,4,1.2);m.position.set((x1+x2)/2,2,(z1+z2)/2);m.rotation.y=-Math.atan2(z2-z1,x2-x1);m.castShadow=m.receiveShadow=true;sc.add(m)};
+ for(const s of[-1,1]){wall(s*38.5,zmin,s*38.5,38.5);wall(s*38.5,38.5,s*3.5,38.5);if(!T.water)wall(s*38.5,-38.5,s*3.5,-38.5)}
+ for(const[x,z]of[[-38.5,38.5],[38.5,38.5],[-3.5,38.5],[3.5,38.5],[-38.5,0],[38.5,0]].concat(T.water?[]:[[-38.5,-38.5],[38.5,-38.5],[-3.5,-38.5],[3.5,-38.5]])){const t=new R.Mesh(new R.CylinderGeometry(1.6,1.6,6,8),tw);t.position.set(x,3,z);t.castShadow=true;sc.add(t)}
+ // utenfor
+ const ol=new R.IcosahedronGeometry(1,0),cy=new R.ConeGeometry(.5,3,6);
+ for(let i=0;i<140;i++){const a=r()*6.28,dd=44+r()*50,x=Math.cos(a)*dd,z=Math.sin(a)*dd;if(T.water&&z<-25)continue;const t=r()<(T.roof==='tile'?.5:.2)?new R.Mesh(cy,M('#3c5a2c')):new R.Mesh(ol,M('#6f8f3a'));t.position.set(x,t.geometry===cy?1.5:1,z);t.scale.multiplyScalar(1+r()*.6);t.castShadow=true;sc.add(t)}
+ for(let i=0;i<26;i++){const a=r()*6.28,dd=110+r()*30,x=Math.cos(a)*dd,z=Math.sin(a)*dd;if(T.water&&z<-25)continue;const h=new R.Mesh(new R.ConeGeometry(14+r()*10,10+r()*12,7),M(T.hill||'#b09468'));h.position.set(x,4,z);sc.add(h)}
+ for(let i=before;i<sc.children.length;i++){const o=sc.children[i];if(o.isGroup||o.isMesh)occ.push(o)}
+ // personer og rom
+ const rooms={};for(const key in ch.rooms||{})rooms[key]=buildRoom(key,ch.rooms[key]);
+ const mk=(p,sp)=>{const tsc=sp?rooms[sp].sc:sc,g=new R.Group();g.position.set(p.x,0,p.z);let h=2.6,f=null;
+  if(!p.obj){f=fig(p.k,{small:p.small,book:p.book});f.rotation.y=p.ry!=null?p.ry:(sp?0:0);g.add(f);h=p.small?2.2:2.8;}
+  const gem=new R.Mesh(new R.OctahedronGeometry(.36,0),new R.MeshStandardMaterial({color:'#e2b54a',emissive:'#8a5a00',emissiveIntensity:.7,flatShading:true}));gem.position.y=h+.8;gem.visible=false;
+  const lb=label(p.name,sp?.45:.7);lb.position.y=h+(p.obj?.3:-.1);if(p.exit)lb.visible=false;g.add(gem,lb);tsc.add(g);return{p,g,f,gem,lb,ai:0,sp}};
+ const npcs=ch.npcs.map(p=>mk(p,p.in||null));
+ for(const key in rooms){const rm=rooms[key],[dx,dz]=rm.door;npcs.push(mk({id:'door:'+key,name:rm.name,obj:1,door:key,x:dx,z:dz},null));npcs.push(mk({id:'exit:'+key,name:'Utgang',obj:1,exit:key,x:0,z:rm.d/2-.5},key))}
+ // folk i gatene
+ const walkers=[];for(let i=0;i<12;i++){const k='w'+(i%6),wf=fig(k);const along=r()<.5,line=[-24,-12,12,24][Math.floor(r()*4)],a=-32+r()*64;wf.position.set(along?line:a,0,along?a:line);if(T.water&&wf.position.z<-25)wf.position.z=-20;sc.add(wf);walkers.push({f:wf,along,dir:r()<.5?1:-1,sp:1.2+r()*.8})}
+ const pl=fig('aug',{staff:1});const st=ch.start||[0,0,8];pl.position.set(st[0],0,st[1]);sc.add(pl);S.yaw=st[2]||0;
+ const cam=new R.PerspectiveCamera(55,innerWidth/innerHeight,.3,300);
+ town={sc,su,cols,occ,npcs,walkers,pl,cam,zmin,rooms,room:null,look:new R.Vector3(),near:null};
+ cam.position.copy(pl.position).add(new R.Vector3(0,6,8));
+}
+const ray=new R.Raycaster();
+function tickTown(dt){
+ const T=town,p=T.pl.position,RM=T.room?T.rooms[T.room]:null,SP=RM||T;
+ let ix=0,iz=0;
+ if(!S.dlg&&S.mode==='town'){const turn=((KEY.d||KEY.arrowright)?1:0)-((KEY.a||KEY.arrowleft)?1:0);S.yaw-=turn*2.3*dt;ix=JOY.x;iz=((KEY.s||KEY.arrowdown)?1:0)-((KEY.w||KEY.arrowup)?1:0)+JOY.y}
+ const m=Math.hypot(ix,iz);
+ if(m>.08){const sp=(KEY.shift?9:6)*Math.min(1,m),fx=-Math.sin(S.yaw),fz=-Math.cos(S.yaw),rx=Math.cos(S.yaw),rz=-Math.sin(S.yaw);
+  const vx=(rx*ix-fx*iz)/Math.max(1,m),vz=(rz*ix-fz*iz)/Math.max(1,m);p.x+=vx*sp*dt;p.z+=vz*sp*dt;
+  const ta=Math.atan2(vx,vz);let da=ta-T.pl.rotation.y;da=Math.atan2(Math.sin(da),Math.cos(da));T.pl.rotation.y+=da*Math.min(1,dt*12);
+  T.pl.children[0].position.y=.62+Math.abs(Math.sin(S.t*10))*.07;
+  if(Math.abs(JOY.x)>.2){let dy=Math.atan2(-vx,-vz)-S.yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));S.yaw+=dy*Math.min(1,dt*1.4*Math.abs(JOY.x))}}
+ const PR=.4;
+ for(const[cx,cz,cr]of SP.cols.c){const dx=p.x-cx,dz=p.z-cz,d=Math.hypot(dx,dz),mm=cr+PR;if(d<mm&&d>1e-4){p.x=cx+dx/d*mm;p.z=cz+dz/d*mm}}
+ for(const[x1,x2,z1,z2]of SP.cols.b){if(p.x>x1-PR&&p.x<x2+PR&&p.z>z1-PR&&p.z<z2+PR){const o=[p.x-(x1-PR),(x2+PR)-p.x,p.z-(z1-PR),(z2+PR)-p.z],mi=Math.min(...o);if(mi===o[0])p.x=x1-PR;else if(mi===o[1])p.x=x2+PR;else if(mi===o[2])p.z=z1-PR;else p.z=z2+PR}}
+ T.npcs.forEach(o=>{if(o.sp===T.room&&o.g.visible&&!o.p.obj){const dx=p.x-o.g.position.x,dz=p.z-o.g.position.z,d=Math.hypot(dx,dz),mm=.55+PR;if(d<mm&&d>1e-4){p.x=o.g.position.x+dx/d*mm;p.z=o.g.position.z+dz/d*mm}}});
+ if(RM){p.x=Math.max(-RM.w/2+.5,Math.min(RM.w/2-.5,p.x));p.z=Math.max(-RM.d/2+.5,Math.min(RM.d/2-.5,p.z))}else{p.x=Math.max(-37,Math.min(37,p.x));p.z=Math.max(T.zmin+.6,Math.min(37,p.z))}
+ // personer
+ const tgt=goalObj();let best=null,bd=2.8;
+ T.npcs.forEach(o=>{const vis=isVis(o.p);o.g.visible=vis;if(!vis||o.sp!==T.room)return;
+  const d=o.g.position.distanceTo(p);o.gem.visible=tgt===o;o.gem.rotation.y+=dt*2;o.gem.position.y+=Math.sin(S.t*2.5)*.004;
+  o.lb.visible=!o.p.exit&&(d<16||tgt===o);
+  if(o.f&&d<6){const a=Math.atan2(p.x-o.g.position.x,p.z-o.g.position.z);let da=a-o.f.rotation.y;da=Math.atan2(Math.sin(da),Math.cos(da));o.f.rotation.y+=da*Math.min(1,dt*5)}
+  const dd=d+((o.p.door||o.p.exit)?1:0);if(dd<bd&&d<((o.p.door||o.p.exit)?1.8:2.8)){bd=dd;best=o}});
+ T.near=best;
+ const pr=$('#prompt');if(best&&!S.dlg&&S.mode==='town'){pr.textContent=(best.p.door?'Gå inn: ':best.p.exit?'Gå ut':best.p.obj?'Se på ':'Snakk med ')+(best.p.exit?'':best.p.name)+(COARSE?'':' (E)');pr.classList.remove('hide')}else pr.classList.add('hide');
+ if(!RM)T.walkers.forEach(w=>{const f=w.f;if(w.along){f.position.z+=w.dir*w.sp*dt;if(Math.abs(f.position.z)>34||(f.position.z<T.zmin+2))w.dir*=-1;f.rotation.y=w.dir>0?0:Math.PI}else{f.position.x+=w.dir*w.sp*dt;if(Math.abs(f.position.x)>34)w.dir*=-1;f.rotation.y=w.dir>0?Math.PI/2:-Math.PI/2}f.children[0].position.y=.62+Math.abs(Math.sin(S.t*8+w.sp*5))*.05});
+ // mål-pil
+ if(tgt){const o=tgt;{const dx=o.g.position.x-p.x,dz=o.g.position.z-p.z,rel=Math.atan2(dx,dz),diff=rel-(S.yaw+Math.PI);$('#arr').style.transform=`rotate(${-diff}rad)`;$('#goalD').textContent=Math.round(Math.hypot(dx,dz))+' m'}}
+ // kamera
+ const head=p.clone().setY(1.7),dist=RM?4.8:7,pt=RM?Math.min(S.pitch,.34):S.pitch,des=new R.Vector3(Math.sin(S.yaw)*Math.cos(pt)*dist,Math.sin(pt)*dist,Math.cos(S.yaw)*Math.cos(pt)*dist);
+ ray.set(head,des.clone().normalize());ray.far=dist;const hit=ray.intersectObjects(SP.occ,true)[0];const dd=hit?Math.max(1.2,hit.distance-.4):dist;
+ const cp=head.clone().addScaledVector(des.normalize(),dd);if(RM){cp.y=Math.min(cp.y,RM.h-.35);cp.x=Math.max(-RM.w/2+.35,Math.min(RM.w/2-.35,cp.x));cp.z=Math.max(-RM.d/2+.35,Math.min(RM.d/2-.35,cp.z))}T.cam.position.lerp(cp,1-Math.exp(-dt*12));T.look.lerp(head,1-Math.exp(-dt*14));T.cam.lookAt(T.look);
+ T.su.position.copy(p).add(new R.Vector3(-18,34,14));T.su.target.position.copy(p);
+ renderer.render(SP.sc,T.cam);
+}
+
+/* ---------- Styring ---------- */
+const COARSE=matchMedia('(pointer:coarse)').matches;
+const JOY={x:0,y:0};
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();KEY[k]=true;
+ if(['arrowleft','arrowright','arrowup','arrowdown',' '].includes(k)&&(S.mode==='town'||S.mode==='sail'))e.preventDefault();
+ if(S.mode==='town'){if(S.dlg){if(k>='1'&&k<='4'){const b=$('#dlg').querySelectorAll('.opt')[+k-1];if(b)b.click()}else if(k===' '||k==='enter'||k==='e'){const b=$('#dlg .nx button');if(b){e.preventDefault();b.click()}}}
+  else if((k==='e'||k==='enter')&&town&&town.near)talk(town.near)}});
+addEventListener('keyup',e=>{KEY[e.key.toLowerCase()]=false});
+addEventListener('blur',()=>{for(const k in KEY)KEY[k]=false});
+{let drag=null;const cv=$('#c');
+ cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,id:e.pointerId}});
+ addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId||S.mode!=='town')return;S.yaw-=(e.clientX-drag.x)*.006;S.pitch=Math.max(.12,Math.min(1.1,S.pitch+(e.clientY-drag.y)*.004));drag.x=e.clientX;drag.y=e.clientY});
+ addEventListener('pointerup',e=>{if(drag&&drag.id===e.pointerId)drag=null});
+ cv.addEventListener('wheel',e=>{e.preventDefault()},{passive:false});
+ const j=$('#joy'),ji=j.firstElementChild;let jid=null;
+ const jm=e=>{const r=j.getBoundingClientRect();let x=(e.clientX-r.left)/r.width*2-1,y=(e.clientY-r.top)/r.height*2-1;const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}JOY.x=x;JOY.y=y;ji.style.transform=`translate(${x*37}px,${y*37}px)`};
+ j.addEventListener('pointerdown',e=>{jid=e.pointerId;j.setPointerCapture(jid);jm(e);e.stopPropagation()});
+ j.addEventListener('pointermove',e=>{if(e.pointerId===jid)jm(e)});
+ const je=()=>{jid=null;JOY.x=JOY.y=0;ji.style.transform=''};j.addEventListener('pointerup',je);j.addEventListener('pointercancel',je);
+ for(const[id,k]of[['sl','vl'],['sr','vr']]){const b=$('#'+id);b.addEventListener('pointerdown',e=>{e.preventDefault();KEY[k]=true;b.setPointerCapture(e.pointerId)});for(const ev of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>{KEY[k]=false})}
+}
+$('#prompt').onclick=()=>{if(town&&town.near)talk(town.near)};
+
+/* ---------- Musikk ---------- */
+const MOODS={calm:{sc:[0,2,3,5,7,9,10],bpm:64,den:.5,root:62,dr:[38,45]},tense:{sc:[0,1,3,5,7,8,10],bpm:82,den:.66,root:64,dr:[40,47]},sea:{sc:[0,2,3,5,7,8,10],bpm:72,den:.45,root:57,dr:[33,40],wind:1},peace:{sc:[0,2,4,5,7,9,11],bpm:54,den:.42,root:65,dr:[41,48]}};
+const MUS={ctx:null,on:true,mood:'calm',next:0,deg:4,step:0,drone:null,wind:null};
+try{MUS.on=localStorage.getItem('aug-mus')!=='0'}catch(e){}
+const mtof=m=>440*2**((m-69)/12);
+function musStart(){
+ if(!MUS.on)return;if(MUS.ctx){MUS.ctx.resume();return}
+ const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;const c=new AC();MUS.ctx=c;
+ MUS.out=c.createGain();MUS.out.gain.value=0;MUS.out.connect(c.destination);MUS.out.gain.linearRampToValueAtTime(.5,c.currentTime+3);
+ const len=c.sampleRate*3,buf=c.createBuffer(2,len,c.sampleRate);for(let ch=0;ch<2;ch++){const d=buf.getChannelData(ch);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3)}
+ MUS.rev=c.createConvolver();MUS.rev.buffer=buf;const wet=c.createGain();wet.gain.value=.55;MUS.rev.connect(wet);wet.connect(MUS.out);
+ MUS.next=c.currentTime+.3;setDrone();
+ setInterval(()=>{if(!MUS.ctx||MUS.ctx.state!=='running')return;const md=MOODS[MUS.mood];
+  while(MUS.next<MUS.ctx.currentTime+.25){if(Math.random()<md.den){MUS.deg=Math.max(0,Math.min(10,MUS.deg+[-2,-1,-1,1,1,2][Math.floor(Math.random()*6)]));
+    pluck(md.root+md.sc[MUS.deg%7]+12*Math.floor(MUS.deg/7),MUS.next,.13);if(MUS.step%8===0)pluck(md.root-12+md.sc[[0,4,3][Math.floor(Math.random()*3)]],MUS.next,.1)}
+   MUS.step++;MUS.next+=30/md.bpm}},80);
+}
+function pluck(m,t,v){const c=MUS.ctx,o=c.createOscillator(),o2=c.createOscillator(),g=c.createGain(),f=c.createBiquadFilter();
+ o.type='triangle';o.frequency.value=mtof(m);o2.type='sine';o2.frequency.value=mtof(m+12);f.type='lowpass';f.frequency.setValueAtTime(2600,t);f.frequency.exponentialRampToValueAtTime(700,t+1.2);
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.006);g.gain.exponentialRampToValueAtTime(.0008,t+1.9);
+ const g2=c.createGain();g2.gain.value=.35;o2.connect(g2);g2.connect(f);o.connect(f);f.connect(g);g.connect(MUS.out);g.connect(MUS.rev);o.start(t);o2.start(t);o.stop(t+2);o2.stop(t+2)}
+function setDrone(){const c=MUS.ctx;if(!c)return;const md=MOODS[MUS.mood],t=c.currentTime;
+ if(MUS.drone){const d=MUS.drone;d.g.gain.cancelScheduledValues(t);d.g.gain.setValueAtTime(d.g.gain.value,t);d.g.gain.linearRampToValueAtTime(0,t+2.5);d.os.forEach(o=>o.stop(t+2.6))}
+ const g=c.createGain(),f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=480;g.gain.value=0;g.gain.linearRampToValueAtTime(.07,t+3);
+ const os=md.dr.map((m,i)=>{const o=c.createOscillator();o.type=i?'triangle':'sine';o.frequency.value=mtof(m);o.detune.value=i?4:-3;o.connect(f);o.start(t);return o});
+ const lfo=c.createOscillator(),lg=c.createGain();lfo.frequency.value=.09;lg.gain.value=.025;lfo.connect(lg);lg.connect(g.gain);lfo.start(t);os.push(lfo);f.connect(g);g.connect(MUS.out);g.connect(MUS.rev);MUS.drone={g,os};
+ if(md.wind&&!MUS.wind){const n=c.createBufferSource(),b=c.createBuffer(1,c.sampleRate*2,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;n.buffer=b;n.loop=true;const bp=c.createBiquadFilter();bp.type='bandpass';bp.frequency.value=500;bp.Q.value=.7;const wg=c.createGain();wg.gain.value=0;wg.gain.linearRampToValueAtTime(.05,t+2);n.connect(bp);bp.connect(wg);wg.connect(MUS.out);n.start(t);MUS.wind={n,wg}}
+ if(!md.wind&&MUS.wind){MUS.wind.wg.gain.linearRampToValueAtTime(0,t+2);MUS.wind.n.stop(t+2.1);MUS.wind=null}}
+function setMood(m){if(!m||m===MUS.mood)return;MUS.mood=m;setDrone()}
+function musBtn(){$('#mus').textContent=MUS.on?'Musikk: på':'Musikk: av';$('#mus').setAttribute('aria-pressed',MUS.on)}
+$('#mus').onclick=()=>{MUS.on=!MUS.on;try{localStorage.setItem('aug-mus',MUS.on?'1':'0')}catch(e){}if(MUS.on){musStart();if(MUS.ctx)MUS.ctx.resume()}else if(MUS.ctx)MUS.ctx.suspend();musBtn()};
+musBtn();
+
+/* ---------- Historie ---------- */
+function setUro(v){S.uro=Math.max(0,Math.min(100,v));const f=$('#uroF');f.style.width=Math.max(3,S.uro)+'%';f.style.background=`hsl(${170-S.uro*1.6} 55% 45%)`;$('#uroL').textContent=S.uro<=0?'Hvile i Gud':'Hjertets uro'}
+const chap=()=>CH[S.ch];
+function isVis(p){if(!p.vis)return true;const[a,b]=p.vis;return S.step>=a&&S.step<=b}
+function goalObj(){const id=curTarget();if(!id||!town)return null;const o=town.npcs.find(q=>q.p.id===id);if(!o)return null;if(o.sp===town.room)return o;
+ if(town.room)return town.npcs.find(q=>q.p.exit===town.room);return town.npcs.find(q=>q.p.door===o.sp)}
+function enterRoom(key){const rm=town.rooms[key];fade(()=>{town.room=key;rm.sc.add(town.pl);town.pl.position.set(0,0,rm.d/2-1.6);town.pl.rotation.y=Math.PI;S.yaw=0;town.cam.position.set(0,2.6,rm.d/2-.4);town.look.set(0,1.7,rm.d/2-1.6);$('#chl').textContent=`Kapittel ${S.ch+1} · ${chap().place} · ${rm.name}`})}
+function exitRoom(){const key=town.room,rm=town.rooms[key];fade(()=>{town.room=null;town.sc.add(town.pl);town.pl.position.set(rm.door[0],0,rm.door[1]+1.2);town.pl.rotation.y=0;S.yaw=Math.PI;town.cam.position.set(rm.door[0],3.5,rm.door[1]+6);$('#chl').textContent=`Kapittel ${S.ch+1} · ${chap().place} · ${chap().years}`})}
+function fade(f){const e=$('#fade');e.classList.add('on');setTimeout(()=>{f();e.classList.remove('on')},260)}
+function curTarget(){const st=chap().steps[S.step];return st?st.who:null}
+function updGoal(){const st=chap().steps[S.step];if(!st){$('#goal').classList.add('hide');return}$('#goal').classList.remove('hide');$('#goalT').textContent=st.g}
+function toast(t,ms=7000){const e=$('#toast');e.innerHTML=t;e.classList.remove('hide');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.add('hide'),ms)}
+const AV={F:['Forteller','#6a5e50'],A:['Augustin','#9e2b20']};
+function talk(o){
+ if(o.p.door){enterRoom(o.p.door);return}if(o.p.exit){exitRoom();return}
+ const st=chap().steps[S.step];
+ if(st&&st.who===o.p.id){runD(st.d);return}
+ const ls=o.p.lines||['…'];const t=ls[o.ai%ls.length];o.ai++;
+ showD({s:o.p.name,t,c:null},()=>closeD());
+}
+function showD(nd,onNext){
+ S.dlg=nd;const nm=nd.s==='F'?'':nd.s==='A'?'Augustin':nd.s;const nk=(chap().npcs.find(n=>n.name===nd.s)||{}).k;const col=nd.s==='A'?'#9e2b20':nd.s==='F'?'':(NPC[nk]||[])[1]||'#6a5e50';
+ const txt=nd.t.split('\n').map(x=>x.startsWith('«Lev')?`<blockquote>${x}</blockquote>`:`<p class="${nd.s==='F'?'nar':''}">${x}</p>`).join('');
+ $('#dlg').innerHTML=(nm?`<div class="who"><div class="av" style="background:${col}">${nm[0]}</div><div class="nm">${nm}</div></div>`:'')+txt+
+  (nd.c?`<div class="ch">${nd.c.map((c,i)=>`<button class="opt" data-i="${i}"><span class="n">${i+1}</span><span>${c.t}</span></button>`).join('')}</div>`:`<div class="nx"><button class="btn p">Fortsett${COARSE?'':' ▸'}</button></div>`);
+ $('#dlg').classList.remove('hide');$('#prompt').classList.add('hide');
+ if(nd.c)$('#dlg').querySelectorAll('.opt').forEach(b=>b.onclick=()=>onNext(nd.c[+b.dataset.i]));else $('#dlg .nx button').onclick=()=>onNext(null);
+}
+function closeD(){S.dlg=null;$('#dlg').classList.add('hide')}
+function runD(id){
+ const nd=D[id];if(!nd){closeD();return}
+ if(nd.U!=null)setUro(nd.U);if(nd.u)setUro(S.uro+nd.u);if(nd.m)setMood(nd.m);
+ showD(nd,c=>{
+  if(c){if(c.U!=null)setUro(c.U);if(c.u)setUro(S.uro+c.u);if(c.r)S.journal.push({ch:S.ch,v:c.r[0],h:c.r[1]});if(c.m)setMood(c.m);if(c.n)return runD(c.n);return endD(c.x||nd.x)}
+  if(nd.n)return runD(nd.n);endD(nd.x)});
+}
+function endD(x){closeD();
+ if(x==='step')advance(1);else if(x==='skip')advance(2);else if(x==='end')chapterEnd();
+ else if(x==='light'){openLight(()=>advance(1))}}
+function advance(n){S.step+=n;updGoal();const st=chap().steps[S.step];if(st&&st.auto)runD(st.d)}
+
+/* ---------- Kapitler ---------- */
+function hideAll(){for(const id of['#hud','#goal','#prompt','#dlg','#cap','#sail','#joy','#toast'])$(id).classList.add('hide')}
+function overlay(html){$('#ovb').innerHTML=html;$('#ov').classList.remove('hide');const b=$('#ovb').querySelector('.btn.p');if(b)b.focus()}
+function title(){
+ S.mode='title';hideAll();town=null;
+ overlay(`<h2>Augustin</h2><p class="k">Et rollespill om kirkefaderen fra Nord-Afrika, 354–430</p>
+ <p>Gå i Augustins sandaler gjennom seks byer. Snakk med Monika, manikeerne, Ambrosius og mange flere, og ta valgene han sto overfor. Etter hvert kapittel får du se hvordan det egentlig gikk.</p>
+ <p class="q">«Du har skapt oss til deg, og vårt hjerte er urolig til det finner hvile i deg.»</p>
+ <p class="keys">${COARSE?'Gå med styrespaken nede til venstre, dra på skjermen for å se deg rundt, og trykk på den røde knappen for å snakke.':'Gå med W og S (eller pil opp og ned), og snu deg med A og D (eller pil venstre og høyre). Du kan også dra med musa for å se deg rundt. Hold Shift for å løpe, og trykk E for å snakke.'}</p>
+ <div class="acts"><button class="btn p" id="st">${S.unlocked>1?'Fortsett reisen':'Begynn reisen'}</button>${S.unlocked>1?'<button class="btn" id="rs">Start helt på nytt</button>':''}</div>
+ <div class="chs">${CH.map((c,i)=>`<button data-c="${i}" ${i<S.unlocked?'':'disabled'}><b>${i+1}. ${c.place}</b>${c.years} · ${c.title}</button>`).join('')}</div>`);
+ $('#st').onclick=()=>{musStart();startChapter(Math.min(S.unlocked,CH.length)-1)};
+ if($('#rs'))$('#rs').onclick=()=>{musStart();S.journal=[];startChapter(0)};
+ $('#ovb').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{musStart();startChapter(+b.dataset.c)});
+}
+function startChapter(i){
+ S.ch=i;S.step=0;const c=CH[i];S.journal=S.journal.filter(j=>j.ch<i);setUro(c.uro);setMood(c.mood);
+ overlay(`<p class="k">Kapittel ${i+1} av ${CH.length} · ${c.years}</p><h2>${c.place}</h2><h3 style="font-size:22px;margin-bottom:12px">${c.title}</h3>${c.intro}<div class="acts"><button class="btn p" id="go">Gå inn i byen</button></div>`);
+ $('#go').onclick=()=>{$('#ov').classList.add('hide');enterTown()};
+}
+function enterTown(){
+ const c=chap();buildTown(c);S.mode='town';hideAll();
+ $('#hud').classList.remove('hide');$('#chl').textContent=`Kapittel ${S.ch+1} · ${c.place} · ${c.years}`;
+ if(COARSE)$('#joy').classList.remove('hide');updGoal();
+ if(S.ch===0)toast(COARSE?'Bruk styrespaken for å gå. Følg den røde pila oppe for å finne målet.':'<b>W/S</b> eller <b>↑/↓</b> for å gå, <b>A/D</b> eller <b>←/→</b> for å snu deg, <b>E</b> for å snakke. Pila oppe viser veien til målet.',10000);
+ const st=c.steps[0];if(st&&st.auto)setTimeout(()=>runD(st.d),600);
+}
+function chapterEnd(){
+ const c=chap(),mine=S.journal.filter(j=>j.ch===S.ch);S.mode='card';hideAll();
+ S.unlocked=Math.max(S.unlocked,Math.min(CH.length,S.ch+2));save();
+ const last=S.ch===CH.length-1;
+ overlay(`<p class="k">Kapittel ${S.ch+1} fullført</p><h2>${c.place}</h2>${c.outro}${mine.length?`<h3 style="font-size:20px;margin:16px 0 4px">Dine valg og historien</h3>${mine.map(j=>`<div class="jr"><div class="v">Du ${j.v}.</div><div class="h">${j.h}</div></div>`).join('')}`:''}
+ <div class="acts"><button class="btn p" id="nx">${last?'Avslutt':'Reis videre'}</button></div>`);
+ $('#nx').onclick=()=>{$('#ov').classList.add('hide');town=null;if(last)ending();else interlude(S.ch+1)};
+}
+function interlude(i){
+ const r=ROUTES[i];S.mode='map';hideAll();$('#hud').classList.remove('hide');$('#cap').innerHTML=r.cap;$('#cap').classList.remove('hide');
+ const go=()=>setTimeout(()=>startChapter(i),900);
+ if(r.mode==='sail'){setMood('sea');mapPlayer.visible=false;startSail(h=>{$('#cap').innerHTML=`Fram til Italia med ${h} skjær truffet. ${h<=1?'Godt seilt!':''}`;go()})}
+ else if(r.mode==='boat'){setMood('sea');travel([P(12,41.55),P(10.8,39),P(7.95,37.18)],'boat',9,()=>{boat.visible=false;go()})}
+ else{mapPlayer.position.copy(stand(r.a));mapPlayer.visible=true;mapCam.position.copy(mapPlayer.position).add(new R.Vector3(0,30,28));camLook.copy(mapPlayer.position);travel([stand(r.a),stand(r.b)],'walk',6,go)}
+}
+function openJournal(){
+ const j=S.journal;$('#mg').innerHTML=`<div class="gh"><div><h3>Bekjennelser</h3><p>Valgene dine, og hva som egentlig skjedde.</p></div><button class="skip" id="jx">Lukk</button></div>${j.length?j.map(x=>`<div class="jr"><div class="k" style="color:var(--red);font-size:14px;font-weight:700">${CH[x.ch].place}</div><div class="v">Du ${x.v}.</div><div class="h">${x.h}</div></div>`).join(''):'<p>Ingen valg ennå.</p>'}`;
+ $('#modal').classList.remove('hide');$('#jx').onclick=()=>$('#modal').classList.add('hide');
+}
+$('#jbtn').onclick=openJournal;
+$('#menu').onclick=()=>{closeD();$('#modal').classList.add('hide');town=null;title()};
+function ending(){
+ S.mode='card';hideAll();setUro(0);setMood('peace');
+ overlay(`<h2>Hvile i Gud</h2><p>Augustin døde i Hippo 28. august 430, 76 år gammel. Biblioteket hans ble reddet, og skriftene hans har preget kristendommen i Vesten helt til i dag, både katolsk og luthersk.</p>
+ <p class="q">«Du har skapt oss til deg, og vårt hjerte er urolig til det finner hvile i deg.»</p>
+ <p>Du tok ${S.journal.length} valg på reisen. Les dem igjen i «Bekjennelser».</p>
+ <div class="acts"><button class="btn p" id="again">Til start</button><button class="btn" id="jj">Bekjennelser</button></div>`);
+ $('#again').onclick=title;$('#jj').onclick=openJournal;
+}
+
+/* ---------- Lys og mørke ---------- */
+function openLight(done){
+ const box=$('#mg');$('#modal').classList.remove('hide');
+ box.innerHTML=`<div class="gh"><div><h3>Lys og mørke</h3><p>Manikeerne mente verden var en kamp mellom lys og mørke, og at de troende kunne samle lyset. Fang lyset og unngå mørket! Styr med musa, fingeren eller piltastene.</p></div><button class="skip">Hopp over</button></div><canvas id="lc" width="640" height="400"></canvas><p class="stat" id="ls">Gull gir +1, mørke kuler gir −2.</p>`;
+ const cv=$('#lc'),x=cv.getContext('2d');let px=320,items=[],score=0,time=22,sp=0,run=true,last=performance.now(),flash=0,fc='';
+ const fin=()=>{run=false;$('#modal').classList.add('hide');done()};box.querySelector('.skip').onclick=fin;
+ const mv=e=>{const r=cv.getBoundingClientRect();px=(e.clientX-r.left)/r.width*640};cv.addEventListener('pointermove',mv);cv.addEventListener('pointerdown',mv);
+ function loop(now){if(!run)return;const dt=Math.min(.05,(now-last)/1000);last=now;time-=dt;sp-=dt;
+  if(sp<0){sp=.36;items.push({x:30+Math.random()*580,y:-12,v:130+Math.random()*110+(22-time)*5,l:Math.random()<.62})}
+  px+=(((KEY.arrowright||KEY.d)?1:0)-((KEY.arrowleft||KEY.a)?1:0))*460*dt;px=Math.max(40,Math.min(600,px));
+  const g=x.createLinearGradient(0,0,0,400);g.addColorStop(0,'#2a1d3f');g.addColorStop(1,'#5a3b2a');x.fillStyle=g;x.fillRect(0,0,640,400);
+  items=items.filter(o=>{o.y+=o.v*dt;if(o.y>352&&o.y<380&&Math.abs(o.x-px)<50){score+=o.l?1:-2;flash=.25;fc=o.l?'255,215,110':'120,60,160';return false}if(o.y>420)return false;
+   if(o.l){const r=x.createRadialGradient(o.x,o.y,2,o.x,o.y,16);r.addColorStop(0,'#fff8d8');r.addColorStop(.5,'#f2c14e');r.addColorStop(1,'rgba(242,193,78,0)');x.fillStyle=r;x.beginPath();x.arc(o.x,o.y,16,0,7);x.fill()}
+   else{x.fillStyle='#1a0f24';x.strokeStyle='#8a5cc2';x.lineWidth=2;x.beginPath();x.arc(o.x,o.y,12,0,7);x.fill();x.stroke()}return true});
+  x.fillStyle='#c98a3c';x.beginPath();x.moveTo(px-50,360);x.quadraticCurveTo(px,398,px+50,360);x.closePath();x.fill();x.fillStyle='#ffd36e';x.beginPath();x.ellipse(px,360,12,6,0,0,7);x.fill();
+  if(flash>0){flash-=dt;x.fillStyle=`rgba(${fc},${flash})`;x.fillRect(0,0,640,400)}
+  x.fillStyle='#fff';x.font='700 22px "Alegreya Sans",sans-serif';x.textAlign='left';x.fillText('Lys: '+score,16,32);x.textAlign='right';x.fillText(Math.ceil(Math.max(0,time))+' s',624,32);
+  if(time<=0){run=false;window.__nlm&&__nlm('augustin-lys',score);$('#ls').textContent=`Du samlet ${score} lys. Men kan mennesket bare skyve skylden over på «mørket»? Det spørsmålet slapp aldri Augustin.`;
+   const b=document.createElement('button');b.className='btn p';b.textContent='Fortsett';b.onclick=()=>{$('#modal').classList.add('hide');done()};box.appendChild(b);b.focus();return}
+  requestAnimationFrame(loop)}
+ requestAnimationFrame(loop);
+}
+
+/* ---------- Innhold ---------- */
+const NPC={aug:['#f1ebdf','#9e2b20','#b98560','#2b2118'],monika:['#ece6f2','#3e5d8a','#c99a74','#3a2a1e',1],patricius:['#e9dfc9','#7a2a20','#b98560','#5a4a3a'],
+ friend:['#d9c9a5','#6b7d3a','#c48d62','#2b2118'],friend2:['#cdb99a','#8a4a2a','#a87650','#1e1712'],teacher:['#e6dcc6','#5b4a36','#b98560','#8b8b8b'],seller:['#d8c3a5','#b5523b','#a87650','#2b2118'],
+ man:['#3e2f52','#5a3d6e','#b98560','#1e1712'],faustus:['#4a2f62','#d8a73a','#c99a74','#2b2118'],partner:['#d8c3a5','#7a4a6a','#b98560','#2b2118',1],child:['#e9dfc9','#d9a441','#c99a74','#2b2118'],
+ student:['#cdbb95','#456b5a','#c48d62','#2b2118'],host:['#3e2f52','#6b5a7a','#a87650','#3a2a1e'],symm:['#f4f1ea','#6a2a6a','#d1a37a','#8b8b8b'],amb:['#f4f1ea','#c9962b','#d1a37a','#8b8b8b'],
+ pont:['#d8cfbd','#2f5f8a','#b98560','#2b2118'],aly:['#cdbb95','#2f6b5a','#b98560','#2b2118'],sailor:['#bfa88a','#2f5f5a','#a87650','#1e1712'],val:['#f4f1ea','#d8a73a','#d1a37a','#d9d9d9'],
+ farmer:['#bfa88a','#6b5a3a','#a87650','#2b2118'],farmer2:['#cdb99a','#8a6a2a','#b98560','#5a4a3a'],don:['#2a2a2a','#5a5a5a','#b98560','#1e1712'],pel:['#e6dcc6','#3e6a8a','#d1a37a','#6a5a3a'],
+ scribe:['#d8cfbd','#5b4a36','#b98560','#4a3a2a'],refugee:['#a8987a','#6a5a4a','#c99a74','#3a2a1e'],msg:['#8a6a44','#9e2b20','#a87650','#1e1712'],woman:['#e6d6c0','#8a4a3a','#c99a74','#2b2118',1],
+ w0:['#cdb99a','#5d6b3a','#b98560','#2b2118'],w1:['#d9c9a5','#8a4a2a','#a87650','#1e1712'],w2:['#e6dcc6','#3e5d8a','#c99a74','#3a2a1e',1],w3:['#bfa88a','#6b3a2a','#b98560','#2b2118'],w4:['#e9dfc9','#2f5f5a','#c48d62','#1e1712'],w5:['#d6c3a3','#7a5a2a','#a87650','#3a2a1e',1]};
+
+const CH=[
+{id:'tagaste',place:'Tagaste',years:'370',title:'Det stjålne pæretreet',uro:30,mood:'calm',
+ intro:'<p>Augustin er 16 år. Pengene til skolen i nabobyen er brukt opp, og han må være hjemme i Tagaste et helt år mens faren sparer til mer utdannelse.</p><p>Moren, Monika, er kristen. Faren, Patricius, er hedning. Og vennene i byen har sine egne planer …</p>',
+ outro:'<p>Patricius ble døpt like før han døde. Takket være ham og en rik velgjører fra Tagaste kunne Augustin reise til storbyen Kartago for å studere, 17 år gammel.</p>',
+ town:{ground:'#cdb07a',pave:'#c4ae86',roof:'flat',lm:[['house',-2,0,{w:8,d:7,h:3.6}],['school',1,-2],['temple',0,-2],['garden',1,1],['fountain',0,0,{x:0,z:0}]]},
+ start:[-7,12,Math.PI/2],
+ rooms:{home:{name:'Familiens hus',door:[-18,10.4],w:10,d:8,props:[['table',-2,-1],['bench',-2,-2],['bed',3.8,-1.6],['amph',4.2,2.8],['amph',3.6,3.2],['lamp',-4.2,-3.2],['loom',-4.4,1.2,],['pool',0,1.6]],win:[[2,-3.84,0]]},
+  school:{name:'Skolen',door:[18,-15.6],w:10,d:7,band:'#4a6a8a',props:[['bench',-2,-.4,{l:2.4}],['bench',2,-.4,{l:2.4}],['bench',-2,1.2,{l:2.4}],['bench',2,1.2,{l:2.4}],['desk',0,-2.4],['shelf',-3.8,-3.1],['lamp',4,-3]],win:[[-4.84,0,Math.PI/2]]}},
+ npcs:[
+ {id:'monika',name:'Monika',k:'monika',x:-16,z:11.3,vis:[0,3],lines:['Herren er god, Augustin.']},
+ {id:'monika_in',name:'Monika',k:'monika',in:'home',x:-1.6,z:.2,vis:[4,9],lines:['Herren er god, Augustin.']},
+ {id:'patricius',name:'Patricius',k:'patricius',x:6,z:-10,lines:['Kartago, gutten min! Der skal du bli noe stort.']},
+ {id:'friend',name:'Kameraten',k:'friend',x:18,z:24.8,lines:['Vi ses i kveld!']},
+ {id:'friend2',name:'Vennen',k:'friend2',x:15.8,z:24.6,lines:['Ha, Augustin! Du er da ikke redd for gamle naboen?','Hjemme er det bare kjedelig.']},
+ {id:'pear',name:'Pæretreet',obj:1,x:18,z:19.5},
+ {id:'teacher',name:'Læreren',k:'teacher',in:'school',x:0,z:-1.5,lines:['Vergil, Augustin! «Om våpen og helten synger jeg …» Latin skal sitte i blodet!','Gresken din er elendig, gutt. Kanskje riset hjelper?']},
+ {id:'elev',name:'Eleven',k:'child',small:1,in:'school',x:-2,z:.3,lines:['Pst, Augustin! Kan du hjelpe meg med gresken?','Jeg liker best når vi leser om Aeneas og Dido.']},
+ {id:'naboen',name:'Naboen',k:'farmer',x:24.8,z:9,vis:[4,9],lines:['Hvem i all verden har ristet pæretreet mitt? Pærene ligger hos grisene!']},
+ {id:'w1',name:'Kvinne ved brønnen',k:'woman',x:2.5,z:3,lines:['Monika er en from kvinne. Hun ber for deg, vet du.','Varmt i dag, ikke sant?']}],
+ steps:[{g:'Snakk med mor ved huset',who:'monika',d:'t1'},{g:'Finn far på torget',who:'patricius',d:'t2'},{g:'Møt vennene ved hagen i sørøst',who:'friend',d:'t3'},{g:'Rist pæretreet',who:'pear',d:'t4'},{g:'Gå hjem til mor, inne i huset',who:'monika_in',d:'t5'}]},
+{id:'kartago',place:'Kartago',years:'371–383',title:'Visdom, lys og mørke',uro:45,mood:'tense',
+ intro:'<p>Kartago er en av de største byene i Romerriket, med teater, havn og studenter fra hele Afrika. Augustin er her for å studere talekunst (retorikk).</p><p>Han lengter etter noe, men vet ikke hva.</p>',
+ outro:'<p>Augustin var manikeer i ni år. Han ble en dyktig lærer i talekunst, men Faustus skuffet ham. I 383 forlot han Kartago og reiste til Rom, og lurte moren sin for å komme seg av sted.</p>',
+ town:{ground:'#d6bb84',pave:'#c9b38a',roof:'flat',water:1,lm:[['theatre',-3,0,{sw:2,sh:2}],['school',1,-1],['house',1,0,{w:7,d:6,h:3.2,awn:1,c:'#e6d2aa'}],['house',1,1,{w:8,d:7,h:3.4,c:'#9a8a9f'}],['basilica',-2,-2,{small:1}],['house',-1,1,{w:7,d:6,h:3}],['boat',0,-3,{x:6,z:-32}],['fountain',0,0,{x:0,z:0}]]},
+ start:[0,8,0],
+ rooms:{church:{name:'Kirken',kind:'basilica',door:[-18,-13.6],w:10,d:16,h:6,props:[['altar',0,-4.6],['lectern',1.8,-2.6],['lamp',-2,-5.5],['lamp',2,-5.5]]},
+  mhouse:{name:'Manikeernes hus',kind:'dark',door:[18,22.4],w:10,d:8,props:[['bench',-2,0,{l:2.4}],['bench',2,0,{l:2.4}],['bench',-2,1.6,{l:2.4}],['bench',2,1.6,{l:2.4}],['table',0,-2.6],['lamp',-4,-3.2],['lamp',4,-3.2]]},
+  home:{name:'Hjemmet',door:[-6,21.9],w:9,d:7,props:[['table',-1.5,-1.6],['bed',3.2,-1.2],['shelf',-3.3,1,{r:Math.PI/2}],['lamp',3.6,2.4],['amph',-3.6,-2.8]],win:[[0,-3.34,0]]}},
+ npcs:[
+ {id:'student',name:'Studentvennen',k:'student',x:-11.6,z:8,lines:['Teater i kveld, Augustin?']},
+ {id:'seller',name:'Bokhandleren',k:'seller',x:15.2,z:11.6,lines:['Cicero, Vergil, Seneca … alt en lærd mann trenger!']},
+ {id:'bible',name:'Bibelen',obj:1,in:'church',x:1.8,z:-1.7},
+ {id:'bederen',name:'Gammel kvinne',k:'woman',in:'church',x:-2,z:-2,lines:['Jeg ber for alle de unge studentene i denne byen.','Kyprian, vår store biskop, døde som martyr her i Kartago.']},
+ {id:'man',name:'Manikeeren',k:'man',in:'mhouse',x:0,z:-1.4,lines:['Lyset vil seire over mørket, broder.']},
+ {id:'elect',name:'Den utvalgte',k:'teacher',in:'mhouse',x:-2.6,z:-2.6,lines:['Jeg spiser ikke kjøtt og drikker ikke vin. Slik frigjør jeg lyset.','Dere «hørere» bringer oss mat, så kan vi frigjøre lyset i den.']},
+ {id:'partner',name:'Adeodatus’ mor',k:'partner',in:'home',x:-1.2,z:-.4,lines:['Adeodatus vokser så fort.']},
+ {id:'adeo',name:'Adeodatus',k:'child',small:1,in:'home',x:.6,z:-.8,lines:['Far, fortell om Aeneas igjen!']},
+ {id:'faustus',name:'Faustus',k:'faustus',x:5,z:5,vis:[5,9],lines:['Var ikke det en vakker tale?']},
+ {id:'monika',name:'Monika',k:'monika',x:0,z:-25.2,vis:[6,9],lines:['Augustin …']},
+ {id:'sjomann',name:'Sjømannen',k:'sailor',x:9,z:-25.4,lines:['Skipet til Rom går når vinden snur.']}],
+ steps:[{g:'Finn studentvennen ved teateret',who:'student',d:'k1'},{g:'Besøk bokhandleren i østgata',who:'seller',d:'k2'},{g:'Les i Bibelen inne i kirken i nordvest',who:'bible',d:'k3'},{g:'Finn manikeernes hus i sørøst',who:'man',d:'k4'},{g:'Gå hjem til familien',who:'partner',d:'k5'},{g:'Still Faustus spørsmålene dine på torget',who:'faustus',d:'k6'},{g:'Gå ned til havna',who:'monika',d:'k7'}]},
+{id:'roma',place:'Roma',years:'383–384',title:'Skuffelse i Rom',uro:80,mood:'tense',
+ intro:'<p>Rom, «den evige stad». Augustin håper på ære, flinke studenter og et bedre liv. Han bor hos en manikeer.</p>',
+ outro:'<p>Høsten 384 reiste Augustin til Milano, der keiseren holdt hoff. Det var den hedenske senatoren Symmachus som sendte ham dit, og der skulle han møte en mann som forandret alt: biskop Ambrosius.</p>',
+ town:{ground:'#b8a77c',pave:'#bfb196',roof:'tile',hill:'#9a8a60',lm:[['colosseum',-3,-2,{sw:2,sh:2}],['temple',1,-2],['house',-2,1,{w:7,d:6,h:3.4,tile:1}],['school',1,1,{tile:1}],['fountain',0,0,{x:0,z:0}]]},
+ start:[0,8,0],
+ rooms:{school:{name:'Skolen',door:[18,20.3],w:10,d:7,band:'#4a6a8a',props:[['bench',-2,-.4,{l:2.4}],['bench',2,-.4,{l:2.4}],['bench',-2,1.2,{l:2.4}],['desk',0,-2.4],['shelf',3.8,-3.1]],win:[[4.84,0,-Math.PI/2]]},
+  host:{name:'Vertens hus',door:[-18,21.9],w:9,d:7,props:[['bed',2.8,-1.4],['table',-1.6,-1.6],['lamp',3.6,1.6],['amph',-3.6,2.6]],win:[[0,-3.34,0]]}},
+ npcs:[
+ {id:'stud',name:'Studentene',k:'student',in:'school',x:-1,z:.4,ry:Math.PI,lines:['Kanskje vi kommer i morgen, lærer.']},
+ {id:'stud2',name:'Student',k:'friend',in:'school',x:2,z:.4,ry:Math.PI,lines:['Hysj, ikke si noe om betaling …']},
+ {id:'host',name:'Verten',k:'host',in:'host',x:.6,z:-.6,lines:['Hvil deg, Augustin.']},
+ {id:'symm',name:'Symmachus',k:'symm',x:18,z:-11,lines:['Milano trenger en god taler.']},
+ {id:'pil',name:'Pilegrimen',k:'w4',x:-12.8,z:-2,lines:['Jeg har vandret hit for å be ved apostlenes graver.','Amfiteatret er stort, men jeg liker ikke lekene der.']}],
+ steps:[{g:'Undervis studentene inne i skolen i sørøst',who:'stud',d:'r1'},{g:'Gå hjem til verten din i sørvest',who:'host',d:'r2'},{g:'Søk stillingen hos byprefekten Symmachus ved tempelet',who:'symm',d:'r3'}]},
+{id:'milano',place:'Milano',years:'384–387',title:'«Ta og les!»',uro:90,mood:'tense',
+ intro:'<p>Milano er keiserens by. Augustin er nå keiserlig lærer i talekunst, og har store planer. Men hjertet hans er uroligere enn noen gang.</p><p>Byens biskop, Ambrosius, er kjent som en mektig taler.</p>',
+ outro:'<p>Augustin omvendte seg i hagen i Milano i august 386. Påskenatten 387 ble han døpt av Ambrosius, sammen med sønnen Adeodatus og vennen Alypius.</p>',
+ town:{ground:'#9fb36c',pave:'#bfb196',roof:'tile',hill:'#7f9a5a',lm:[['basilica',0,-2],['house',-2,0,{w:7,d:6,h:3.4,tile:1}],['garden',-2,1,{fig:1}],['house',1,0,{w:8,d:7,h:3.8,tile:1,c:'#e8d6b8'}],['fountain',0,0,{x:0,z:0}]]},
+ start:[0,8,0],
+ rooms:{church:{name:'Kirken',kind:'basilica',door:[6,-12.4],w:12,d:20,h:7,props:[['altar',0,-6.4],['cathedra',0,-8.4],['lamp',-2.4,-6],['lamp',2.4,-6]]},
+  home:{name:'Augustins hus',door:[-18,9.9],w:10,d:8,props:[['couch',-2.6,-2.6],['table',-2.6,-1.2],['shelf',3.6,-3.3],['lamp',4.2,2.6],['pool',0,1.6]],win:[[-4.84,0,Math.PI/2]]}},
+ npcs:[
+ {id:'amb',name:'Ambrosius',k:'amb',in:'church',x:0,z:-4.8,lines:['Herren være med deg.']},
+ {id:'menighet',name:'Kvinne i menigheten',k:'woman',in:'church',x:-2,z:-1,ry:Math.PI,lines:['Har du hørt salmene Ambrosius har lært oss å synge? «Deus creator omnium …»']},
+ {id:'monika',name:'Monika',k:'monika',x:-4,z:6,lines:['Jeg ber for deg, sønnen min.']},
+ {id:'m2',name:'Mann i menigheten',k:'w3',in:'church',x:2.2,z:-.4,ry:Math.PI,lines:['Biskopen kan forklare Skriften som ingen annen.']},
+ {id:'m3',name:'Ung mann',k:'w4',in:'church',x:.4,z:1.6,ry:Math.PI,lines:['Jeg har hørt at man i Egypt lever som munker i ørkenen.']},
+ {id:'pont',name:'Pontianus',k:'pont',in:'home',x:.4,z:-1.2,vis:[2,2],lines:['Antonius, Augustin! Tenk på Antonius!']},
+ {id:'fig',name:'Fikentreet',obj:1,x:-18,z:19.6},
+ {id:'aly',name:'Alypius',k:'aly',x:-14.6,z:22.4,book:1,lines:['Jeg blir med deg, Augustin.']},
+ {id:'hoff',name:'Hoffmannen',k:'symm',x:12.6,z:4,lines:['Keiseren er bare et barn, men moren hans styrer med fast hånd.']}],
+ steps:[{g:'Hør biskop Ambrosius inne i kirken',who:'amb',d:'m1'},{g:'Snakk med Monika på torget',who:'monika',d:'m2'},{g:'Pontianus venter inne i huset ditt i vest',who:'pont',d:'m3'},{g:'Gå ut i hagen sør for huset, til fikentreet',who:'fig',d:'m4'},{g:'Hent boka hos Alypius',who:'aly',d:'m5'},{g:'Fortell det til Monika',who:'monika',d:'m6'}]},
+{id:'ostia',place:'Ostia',years:'387',title:'Samtalen ved vinduet',uro:20,mood:'peace',
+ intro:'<p>Augustin er døpt. Sammen med Monika, Adeodatus og vennene er han på vei hjem til Afrika. I havnebyen Ostia ved Rom venter de på skip.</p>',
+ outro:'<p>Monika døde i Ostia høsten 387, 56 år gammel. I 1945 fant noen gutter en bit av gravsteinen hennes i Ostia. Augustin skrev om henne med stor kjærlighet i «Bekjennelser».</p>',
+ town:{ground:'#c7b07c',pave:'#c4ae86',roof:'tile',water:1,lm:[['house',-2,-2,{w:8,d:7,h:3.6,tile:1,win:1}],['lighthouse',2,-3,{x:24,z:-36}],['boat',0,-3,{x:-6,z:-32}],['house',1,1,{w:7,d:6,h:3,tile:1}],['fountain',0,0,{x:0,z:0}]]},
+ start:[0,8,0],
+ rooms:{home:{name:'Huset ved havna',door:[-18,-13.6],w:10,d:8,props:[['bed',3.6,-1.4],['bench',-2,-2.9,{l:2.2}],['table',-2,-1.4],['lamp',4.2,2.6],['amph',-4.2,2.8]],win:[[-2,-3.84,0]]}},
+ npcs:[
+ {id:'adeo',name:'Adeodatus',k:'student',x:3,z:4,lines:['Jeg gleder meg til Afrika, far.']},
+ {id:'monika',name:'Monika',k:'monika',in:'home',x:-1.2,z:-2.6,ry:0,lines:['Se, så stille havet er i dag.']},
+ {id:'sailor',name:'Skipperen',k:'sailor',x:9,z:-25.2,lines:['Ingen skip i dag heller.']},
+ {id:'aly',name:'Alypius',k:'aly',x:-3,z:-25.2,lines:['Vi venter, slik Gud vil.']}],
+ steps:[{g:'Snakk med Adeodatus på torget',who:'adeo',d:'o1'},{g:'Sett deg med Monika ved vinduet, inne i huset',who:'monika',d:'o2'},{g:'Spør skipperen på kaia om skip',who:'sailor',d:'o3'},{g:'Skynd deg tilbake til Monika',who:'monika',d:'o4'}]},
+{id:'hippo',place:'Hippo',years:'391–430',title:'Biskop i Hippo',uro:15,mood:'calm',
+ intro:'<p>Tilbake i Afrika levde Augustin stille i Tagaste med noen venner. Adeodatus døde ung. I 391 kommer Augustin til havnebyen Hippo for å finne en venn som kanskje vil bli munk …</p>',
+ outro:'<p>Augustin var biskop i Hippo i 35 år. Han skrev 93 verk, hundrevis av brev og over 500 bevarte prekener. Han regnes som den viktigste kirkefaderen i Vesten.</p>',
+ town:{ground:'#cdb07a',pave:'#c4ae86',roof:'flat',water:1,lm:[['basilica',0,-2],['house',1,-1,{w:8,d:7,h:3.4}],['basilica',-2,0,{small:1}],['house',1,1,{w:7,d:6,h:3}],['fountain',0,0,{x:0,z:0}]]},
+ start:[0,8,0],
+ rooms:{church:{name:'Fredens basilika',kind:'basilica',door:[6,-12.4],w:12,d:20,h:7,props:[['altar',0,-6.4],['cathedra',0,-8.4],['lamp',-2.4,-6],['lamp',2.4,-6]]},
+  scr:{name:'Skrivestua',door:[18,21.9],w:9,d:7,band:'#4a6a8a',props:[['desk',0,-1.8],['shelf',-3.3,-3.1],['shelf',3.3,-3.1],['shelf',-4.2,.6,{r:Math.PI/2}],['lamp',2.6,1.4]],win:[[4.34,0,-Math.PI/2]]},
+  bhouse:{name:'Bispehuset',door:[18,-1.6],w:10,d:8,props:[['table',0,-1],['bench',0,-2,{l:2.4}],['bench',0,.1,{l:2.4}],['shelf',-3.8,-3.3],['lamp',4.2,-3.2],['pool',2.6,2.2]],win:[[4.84,0,-Math.PI/2]]}},
+ npcs:[
+ {id:'val',name:'Biskop Valerius',k:'val',in:'church',x:0,z:-4.8,lines:['Gud har sendt deg til oss.']},
+ {id:'crowd1',name:'Menigheten',k:'w0',in:'church',x:-1.6,z:-1,ry:Math.PI,vis:[0,0],lines:['Augustin! Augustin!']},
+ {id:'crowd2',name:'Menigheten',k:'w2',in:'church',x:1.8,z:-.6,ry:Math.PI,vis:[0,0],lines:['Han skal bli vår prest!']},
+ {id:'farm',name:'Bonden Felix',k:'farmer',x:-4,z:4,lines:['Takk, biskop.']},
+ {id:'farm2',name:'Bonden Marcus',k:'farmer2',x:-2.2,z:5.4,lines:['Hm.']},
+ {id:'don',name:'Donatisten',k:'don',x:-18,z:11.6,lines:['Vi får se, biskop.']},
+ {id:'pel',name:'Pelagianeren',k:'pel',x:11.4,z:6,lines:['Jeg må tenke over det du sa.']},
+ {id:'poss',name:'Possidius',k:'aly',in:'bhouse',x:-1.4,z:-2.6,lines:['En dag skal jeg skrive ned livet ditt, Augustin.','Her eier ingen noe privat. Vi deler alt, slik de første kristne gjorde.']},
+ {id:'munk',name:'Munken',k:'teacher',in:'bhouse',x:1.8,z:.9,lines:['Biskopen spiser enkelt. På bordet står det: Den som baktaler en fraværende, har ikke plass ved dette bordet.']},
+ {id:'scribe',name:'Skriveren',k:'scribe',in:'scr',x:0,z:-.7,lines:['Penna er klar.']},
+ {id:'ref',name:'Flyktningen',k:'refugee',x:2,z:-25.2,vis:[5,9],lines:['Alt er tapt i Rom …']},
+ {id:'msg',name:'Budbringeren',k:'msg',x:0,z:33,vis:[6,9],lines:['Vandalene!']}],
+ steps:[{g:'Gå inn i kirken ved torget',who:'val',d:'h1'},{g:'Døm i saken mellom bøndene på torget',who:'farm',d:'h2'},{g:'Møt donatisten ved kirken hans i vest',who:'don',d:'h3'},{g:'Møt pelagianeren i østgata',who:'pel',d:'h4'},{g:'Dikter for skriveren i skrivestua i sørøst',who:'scribe',d:'h5'},{g:'Det er 410. Gå ned til havna',who:'ref',d:'h6'},{g:'Det er 430. Gå til byporten i sør',who:'msg',d:'h7'}]}
+];
+
+const ROUTES=[null,
+ {mode:'walk',a:'tagaste',b:'kartago',cap:'Høsten 371 reiser den 17 år gamle Augustin til storbyen Kartago.'},
+ {mode:'sail',cap:'383: Styr skipet over Middelhavet til Italia med piltastene, A og D eller knappene. Unngå skjærene!'},
+ {mode:'walk',a:'roma',b:'milano',cap:'Høsten 384 reiser Augustin nordover til keiserhoffet i Milano.'},
+ {mode:'walk',a:'milano',b:'ostia',cap:'387: Etter dåpen drar følget sørover mot havnebyen Ostia, for å reise hjem til Afrika.'},
+ {mode:'boat',cap:'388: Augustin seiler hjem til Afrika uten Monika. Han lever stille i Tagaste med vennene, men Adeodatus dør ung. I 391 reiser han til Hippo.'}];
+
+const D={
+/* Tagaste */
+t1:{s:'Monika',t:'Augustin, gutten min. Jeg er bekymret. Du er hjemme fra skolen og vandrer rundt med vennene hele dagen. Hold deg unna dårlig selskap, og hold deg unna kvinnene.',c:[
+ {t:'Ja, mor. Jeg skal prøve.',u:-5,n:'t1b',r:['lovet mor å passe deg','Augustin skrev senere at han syntes morens formaninger var «kvinnesnakk». Han skammet seg til og med over ikke å være like vill som vennene.']},
+ {t:'Det der er bare kvinnesnakk, mor.',u:10,n:'t1b',r:['avfeide mor som «kvinnesnakk»','Akkurat slik tenkte Augustin selv. Senere forsto han at det var Gud som talte gjennom henne.']}]},
+t1b:{s:'Monika',t:'Jeg ber for deg hver eneste dag. Gå og hils på faren din på torget. Han har nyheter.',x:'step'},
+t2:{s:'Patricius',t:'Der er du! Hør her: Jeg sparer hver mynt jeg har. Snart skal du til Kartago og studere talekunst. Du skal bli en stor mann!',c:[
+ {t:'Takk, far! Jeg skal bli den beste taleren i Afrika.',u:5,n:'t2b',r:['drømte om ære som taler','Augustin var svært ærgjerrig. Talekunst var veien til makt og ære i Romerriket.']},
+ {t:'Men har vi egentlig råd til det?',n:'t2b'}]},
+t2b:{s:'Patricius',t:'Hele byen beundrer meg for det jeg ofrer for sønnen min. Gå nå, vennene dine venter på deg ved hagene i sørøst.',x:'step'},
+t3:{s:'Kameraten',t:'Augustin! Vi har en plan. Den gamle naboen har et pæretre fullt av pærer. La oss riste dem ned i kveld!',c:[
+ {t:'Jeg blir med!',u:15,n:'t3y',r:['ble med på pæretyveriet med en gang','Augustin ble med. I «Bekjennelser» bruker han mange sider på å undre seg over hvorfor.']},
+ {t:'Hvorfor det? Vi har jo bedre pærer hjemme.',u:5,n:'t3n'}]},
+t3n:{s:'Kameraten',t:'Ha! Er du feig, Augustin? Alle de andre blir med.',c:[
+ {t:'Greit, jeg blir med.',u:10,n:'t3y',r:['nølte, men ble med likevel','Augustin hadde bedre pærer hjemme. Han ble med fordi han skammet seg over å være den eneste som ikke turte.']},
+ {t:'Nei. Jeg går hjem.',u:-5,n:'t3h',r:['sa nei til pæretyveriet','Den virkelige Augustin ble med, fordi han ikke ville skille seg ut fra vennene.']}]},
+t3y:{s:'Kameraten',t:'Bra! Treet står midt i hagen. Gå og rist det!',x:'step'},
+t3h:{s:'F',t:'Du snur deg og går. Men den virkelige Augustin ble med, og angret senere bittert. Mor venter hjemme.',x:'skip'},
+t4:{s:'F',t:'Dere rister treet, og pærene hagler ned. Dere smaker på noen få og kaster resten til grisene.',n:'t4b'},
+t4b:{s:'A',t:'Jeg var ikke engang sulten. Det var bare spennende fordi det var forbudt.',c:[
+ {t:'Det var bare litt moro.',u:5,n:'t4c'},
+ {t:'Hvorfor gjør jeg noe galt bare fordi det er galt?',u:10,n:'t4c',r:['undret deg over hvorfor du gjorde det','Spørsmålet om hvor det onde kommer fra, fulgte Augustin resten av livet.']}]},
+t4c:{s:'F',t:'Det er sent. Mor venter nok hjemme.',x:'step'},
+t5:{s:'Monika',t:'Augustin … Faren din er syk. Han har bedt om å bli døpt.',n:'t5b'},
+t5b:{s:'Monika',t:'Du skal reise til Kartago likevel. Gud går med deg dit også, selv om du ikke går med ham ennå.',c:[
+ {t:'Jeg skal skrive til deg, mor.',u:-5,x:'end'},
+ {t:'Endelig! Jeg skal ut i verden.',u:5,x:'end'}]},
+/* Kartago */
+k1:{s:'Studentvennen',t:'Velkommen til Kartago, Augustin! Her er teater, fester og kjærlighet overalt. Bli med på teateret i kveld, de spiller en tragedie!',c:[
+ {t:'Gjerne! Jeg elsker å gråte over tragediene.',u:5,n:'k1b',r:['elsket teateret','Augustin gråt over sorgene på teaterscenen, men tenkte ikke over sin egen nød.']},
+ {t:'Jeg burde heller studere.',n:'k1b'}]},
+k1b:{s:'Studentvennen',t:'Du er jo den flinkeste i retorikkskolen uansett. Forresten: Bokhandleren i østgata har fått inn noe nytt av Cicero.',x:'step'},
+k2:{s:'Bokhandleren',t:'Ah, den unge retorikeren! Her er Ciceros «Hortensius». Den handler om filosofi, kjærligheten til visdom.',n:'k2b'},
+k2b:{s:'F',t:'Du leser hele natten. Plutselig virker alle drømmer om penger og ære tomme. Du vil ha sannheten!',c:[
+ {t:'Jeg vil finne visdommen, hva det enn koster!',u:10,n:'k2c',r:['ble grepet av «Hortensius»','Som 19-åring ble Augustin forvandlet av Ciceros bok. Men han savnet Kristi navn i den.']}]},
+k2c:{s:'F',t:'Men Cicero nevner ikke Kristus, han som mor alltid snakket om. Kanskje du skal se i de kristnes hellige skrift? Kirken ligger i nordvest.',x:'step'},
+k3:{s:'F',t:'Du blar i en latinsk oversettelse av Bibelen. Språket er enkelt, nesten klønete, sammenlignet med Cicero.',c:[
+ {t:'Dette er for enkelt for en dannet mann.',u:10,n:'k3b',r:['syntes Bibelen var for enkel','Akkurat slik reagerte Augustin. Han skrev senere at han var for stolt til å bøye seg for enkelheten.']},
+ {t:'Jeg leser videre likevel.',n:'k3b',r:['leste videre i Bibelen','Den virkelige Augustin la Bibelen fra seg og søkte heller til manikeerne.']}]},
+k3b:{s:'F',t:'Ved torget i sørøst sies det at manikeerne har svar på alt, uten at man må tro blindt.',x:'step'},
+k4:{s:'Manikeeren',t:'Velkommen, sannhetssøker! Vi tror ikke blindt, vi forklarer. Verden er en kamp mellom lyset og mørket. Det onde du gjør, er ikke deg, men mørket i deg.',c:[
+ {t:'Så det er ikke min skyld?',u:5,n:'k4b'},
+ {t:'Det høres fornuftig ut.',u:5,n:'k4b'}]},
+k4b:{s:'Manikeeren',t:'Nettopp! Kom, hjelp oss å samle lyset.',c:[
+ {t:'Jeg blir med.',r:['ble manikeer','Augustin var manikeer i ni år, som «hører». Bare de «utvalgte» levde fullt etter de strenge reglene.'],x:'light'}]},
+k5:{s:'Adeodatus’ mor',t:'Du kommer sent igjen. Adeodatus har spurt etter deg hele dagen.',n:'k5b'},
+k5b:{s:'Adeodatus',t:'Far! Vil du fortelle om Aeneas?',c:[
+ {t:'Kom hit, gutten min.',u:-5,n:'k5c',r:['tok deg tid til sønnen','Augustin var svært glad i Adeodatus, «Guds gave». Han fikk ham med en kvinne han levde sammen med i 15 år, men aldri giftet seg med.']},
+ {t:'Ikke nå, jeg må forberede undervisningen.',u:5,n:'k5c'}]},
+k5c:{s:'F',t:'Årene går. Du blir lærer i talekunst. Men spørsmålet om hvor det onde kommer fra, gnager. Manikeerne sier: Vent på Faustus, han kan svare. Nå er han endelig kommet. Han står på torget.',x:'step'},
+k6:{s:'Faustus',t:'Jeg er Faustus. Spør meg om hva du vil, unge mann.',c:[
+ {t:'Hvorfor stemmer ikke læren deres om himmelen med det astronomene har regnet ut?',n:'k6b'},
+ {t:'Hvis lyset er sterkest, hvorfor lar det seg fange av mørket?',n:'k6b'}]},
+k6b:{s:'Faustus',t:'Hm … Det er nok ikke min sterke side. Men var ikke det en vakker tale?',c:[
+ {t:'Jo, men det var ikke noe svar.',u:10,n:'k6c',r:['ble skuffet over Faustus','Augustin syntes Faustus var en sjarmerende taler, men uten svar. Troen på manikeismen begynte å slå sprekker.']}]},
+k6c:{s:'F',t:'Ingen her kan svare deg. Kanskje i Rom? Studentene der er visst mer disiplinerte. Mor har kommet til byen. Hun venter nede ved havna.',x:'step'},
+k7:{s:'Monika',t:'Augustin! Jeg vet hva du planlegger. Enten blir du her, eller så blir jeg med deg til Rom!',c:[
+ {t:'Jeg skal bare ta farvel med en venn på skipet. Gå og hvil deg, mor.',u:15,n:'k7b',r:['lurte Monika','Akkurat dette gjorde Augustin. Han seilte om natten mens hun ba i kapellet til minne om martyren Kyprian.']},
+ {t:'Mor, jeg reiser til Rom. Jeg må.',u:5,n:'k7b',r:['fortalte mor sannheten','Den virkelige Augustin lurte henne og seilte i hemmelighet.']}]},
+k7b:{s:'F',t:'Mens Monika ber hele natten i Kyprians kapell, blåser vinden opp. Skipet legger ut. Om morgenen står hun alene igjen på stranda.',x:'end'},
+/* Roma */
+r1:{s:'Studentene',t:'God dag, lærer! Vi er klare for timen.',n:'r1b'},
+r1b:{s:'F',t:'Du underviser i flere uker. Studentene i Rom er rolige, mye bedre enn bråkmakerne i Kartago. Så kommer betalingsdagen …',n:'r1c'},
+r1c:{s:'Studentene',t:'Betale? Nei, vi har funnet en annen lærer. Farvel!',c:[
+ {t:'Dette er urettferdig!',u:5,n:'r1d',r:['ble lurt av studentene','I Rom byttet studentene lærer når de skulle betale. Augustin ble rasende, men innså senere at han selv hadde lurt sin mor.']},
+ {t:'Nå vet jeg hvordan mor hadde det da jeg lurte henne.',u:-5,n:'r1d',r:['tenkte på hvordan du lurte mor','I «Bekjennelser» ser Augustin tilbake og ser sin egen svik i et nytt lys.']}]},
+r1d:{s:'F',t:'Du føler deg svimmel og varm. Best å gå hjem til verten din.',x:'step'},
+r2:{s:'Verten',t:'Du er glovarm, Augustin! Legg deg ned. Du har høy feber.',n:'r2b'},
+r2b:{s:'F',t:'Du er alvorlig syk i mange dager. Langt borte ber Monika for deg, uten å vite noe.',c:[
+ {t:'Hvis jeg dør nå, dør jeg udøpt …',u:5,n:'r2c',r:['fryktet å dø udøpt','Augustin skrev at morens bønner reddet ham da han var syk i Rom.']},
+ {t:'Jeg tror ikke lenger på det manikeerne sier.',u:5,n:'r2c',r:['mistet troen på manikeerne','I Rom tvilte Augustin på alt. En tid trodde han at mennesket ikke kan vite noe sikkert.']}]},
+r2c:{s:'Verten',t:'Gudene være takket, du er på bedringens vei! Forresten: Byprefekten Symmachus leter etter en lærer i talekunst til hoffet i Milano. Han er ved tempelet.',x:'step'},
+r3:{s:'Symmachus',t:'Så du vil til Milano? Hold en prøvetale for meg. Hvordan vil du begynne?',c:[
+ {t:'Med et vakkert bilde fra Vergil.',n:'r3b'},
+ {t:'Med et vittig ordspill som vekker tilhørerne.',n:'r3b'},
+ {t:'Med et spørsmål som tilhørerne ikke kan la være å tenke på.',n:'r3b'}]},
+r3b:{s:'Symmachus',t:'Utmerket! Stillingen er din. Keiserhoffet er i Milano. Der er det forresten en biskop, Ambrosius. En kristen, men en god taler.',c:[
+ {t:'Takk! Jeg reiser straks.',r:['fikk stillingen i Milano','Symmachus var hedning og ville gjerne ha en lærer som ikke var kristen. Men i Milano møtte Augustin nettopp biskop Ambrosius.'],x:'end'}]},
+/* Milano */
+m1:{s:'F',t:'Folk strømmer til kirken. Du vil egentlig bare høre om biskopen er så god en taler som de sier.',n:'m1b'},
+m1b:{s:'Ambrosius',t:'… Bokstaven slår i hjel, men Ånden gjør levende. Skriften har en dypere mening enn det man ser på overflaten.',c:[
+ {t:'Han taler godt. Nesten like godt som meg.',n:'m1c',r:['kom for talekunsten','Augustin kom for å vurdere Ambrosius som taler. Etter hvert grep innholdet ham.']},
+ {t:'Kanskje Skriften ikke er så enkel likevel?',u:-5,n:'m1c',r:['begynte å se Skriften på en ny måte','Ambrosius’ billedlige tolkning løste mange av Augustins problemer med Det gamle testamente.']}]},
+m1c:{s:'F',t:'Etterpå ser du Ambrosius lese i en bok. Han leser stille, uten å bevege leppene! Det har du aldri sett før. Mor er kommet fra Afrika. Hun venter på torget.',x:'step'},
+m2:{s:'Monika',t:'Augustin! Jeg har snakket med Ambrosius. Han er en Guds mann. Og jeg har funnet en brud til deg, fra en god familie.',n:'m2b'},
+m2b:{s:'F',t:'Kvinnen du har levd med i 15 år, må reise tilbake til Afrika. Hun lover å aldri ta en annen mann. Adeodatus blir hos deg.',c:[
+ {t:'Det river i hjertet mitt.',u:15,n:'m2c',r:['sørget over avskjeden','Augustin skrev at hjertet hans ble «såret og blødde» da hun reiste.']},
+ {t:'Det er sånn det må være, sier alle.',u:10,n:'m2c',r:['fulgte skikken uten å protestere','Augustin fulgte skikken, men skrev at hjertet hans ble «såret og blødde».']}]},
+m2c:{s:'Monika',t:'En embetsmann fra hoffet, Pontianus, vil besøke deg. Han venter ved huset ditt.',x:'step'},
+m3:{s:'Pontianus',t:'Augustin, landsmann! Har du hørt om Antonius, munken i Egypt? Han ga bort alt han eide og levde for Gud i ørkenen. To av vennene mine leste om ham og forlot alt samme dag!',c:[
+ {t:'Ulærde folk tar himmelen med storm, mens vi med all vår lærdom vasser i synd!',u:20,n:'m3b',r:['ble rystet av fortellingen om Antonius','Omtrent slik ropte Augustin til Alypius etter Pontianus’ besøk.']},
+ {t:'Det er imponerende …',u:15,n:'m3b'}]},
+m3b:{s:'F',t:'Du holder det ikke ut. Du løper ut i hagen bak huset. Alypius følger etter.',x:'step',U:100},
+m4:{s:'F',t:'Du kaster deg ned under fikentreet. Tårene renner.',n:'m4a'},
+m4a:{s:'A',t:'Hvor lenge, Herre? Hvor lenge?',c:[{t:'I morgen. I morgen skal jeg forandre meg.',n:'m4b'},{t:'Hvorfor ikke nå?',n:'m4c'}]},
+m4b:{s:'A',t:'I morgen, og atter i morgen … Hvorfor ikke nå? Hvorfor ikke i denne time en slutt på min skam?',n:'m4c'},
+m4c:{s:'F',t:'Da hører du en barnestemme fra nabohuset som synger, igjen og igjen:',n:'m4d'},
+m4d:{s:'Barnestemmen',t:'Ta og les! Ta og les!',c:[{t:'Er det en lek? Nei, det må være et bud fra Gud. Boka ligger der Alypius sitter!',x:'step'}]},
+m5:{s:'F',t:'Du griper boka med Paulus’ brev, slår opp og leser det første du ser:\n«Lev ikke i fyll og utskeielser, i strid og misunnelse. Men kle dere i Herren Jesus Kristus.»',n:'m5b'},
+m5b:{s:'F',t:'Det er som om et lys av fred strømmer inn i hjertet ditt. All tvil forsvinner.',U:15,m:'peace',n:'m5c'},
+m5c:{s:'Alypius',t:'Les videre: «Ta dere av den som er svak i troen.» Det gjelder meg. Jeg blir med deg!',c:[
+ {t:'Kom, vi må fortelle det til mor.',r:['leste i hagen: «Ta og les!»','Augustin omvendte seg i en hage i Milano i august 386, 31 år gammel.'],x:'step'}]},
+m6:{s:'Monika',t:'Hva er det, sønnen min? Du stråler!',c:[{t:'Mor, jeg tror. Jeg vil døpes.',n:'m6b'}]},
+m6b:{s:'Monika',t:'Gud har hørt bønnene mine! Han har gitt meg mer enn jeg ba om.',n:'m6c'},
+m6c:{s:'F',t:'Påskenatten 387 blir Augustin døpt av Ambrosius, sammen med Adeodatus og Alypius.',x:'end'},
+/* Ostia */
+o1:{s:'Adeodatus',t:'Far, vi venter fortsatt på skip. Jeg har tenkt på det du sa: at det egentlig er Gud som lærer oss alt, ikke lærerne.',c:[
+ {t:'Du er klokere enn mange voksne, sønn.',u:-5,n:'o1b',r:['snakket med Adeodatus om læring','Augustin skrev samtalen «Om læreren» sammen med Adeodatus. Han døde rundt 17 år gammel.']}]},
+o1b:{s:'Adeodatus',t:'Bestemor sitter ved vinduet i huset mot havna. Hun spurte etter deg.',x:'step'},
+o2:{s:'Monika',t:'Sett deg her, Augustin. Se ut på hagen og himmelen. Tenk hvordan det må være å være hos Gud …',n:'o2b'},
+o2b:{s:'F',t:'Dere snakker om de helliges evige liv. Steg for steg løfter tankene seg over alt som er skapt, og for et øyeblikk rører dere ved den evige visdommen.',c:[
+ {t:'Om bare dette øyeblikket kunne vare for alltid …',u:-5,n:'o2c',r:['opplevde samtalen ved vinduet','Samtalen ved vinduet i Ostia er en av de mest kjente scenene i «Bekjennelser».']}]},
+o2c:{s:'Monika',t:'Sønnen min. Det eneste jeg ønsket å leve for, var å se deg som kristen før jeg døde. Gud har gitt meg mer enn det. Hva gjør jeg her lenger?',x:'step'},
+o3:{s:'Skipperen',t:'Skip til Afrika? Ikke ennå. Det er krig, og havnene er stengt.',n:'o3b'},
+o3b:{s:'Skipperen',t:'Forresten, er ikke den gamle kvinnen i huset ditt syk? Jeg hørte noen rope på deg.',x:'step'},
+o4:{s:'F',t:'Monika har høy feber. Etter noen dager samler hun dere rundt seg.',n:'o4b'},
+o4b:{s:'Monika',t:'Legg dette legemet hvor som helst. Ikke bekymre dere for det. Bare dette ber jeg om: Husk meg ved Herrens alter, hvor dere enn er.',c:[
+ {t:'Det skal vi, mor.',u:10,n:'o4c',r:['tok farvel med Monika','Monika døde i Ostia i 387, 56 år gammel.']}]},
+o4c:{s:'F',t:'Ni dager senere dør Monika. Adeodatus gråter høyt. Augustin holder tårene tilbake, men om natten gråter han for henne.',x:'end'},
+/* Hippo */
+h1:{s:'F',t:'Det er 391. Du er kommet inn i kirken under gudstjenesten, uten å ane noe.',n:'h1b'},
+h1b:{s:'Biskop Valerius',t:'Mine kjære, vår menighet trenger en prest!',n:'h1c'},
+h1c:{s:'Menigheten',t:'Augustin! Augustin skal bli prest!',c:[
+ {t:'Nei! Jeg kom hit for å leve stille med Gud!',u:10,n:'h1d',r:['protesterte da menigheten grep deg','Augustin gråt da menigheten grep ham, men til slutt sa han ja.']},
+ {t:'Hvis det er Guds vilje, sier jeg ja.',n:'h1e',r:['sa ja til å bli prest','Augustin sa ja, men gråt. Mange trodde han gråt fordi han ikke fikk bli biskop med en gang!']}]},
+h1d:{s:'F',t:'Folk tror du gråter fordi du ikke får bli biskop med en gang! Til slutt gir du etter.',n:'h1e'},
+h1e:{s:'Biskop Valerius',t:'Takk, min sønn. Jeg er greker og snakker dårlig latin. Du skal preke for folket.',n:'h1f'},
+h1f:{s:'F',t:'Noen år senere, i 395, blir du selv biskop i Hippo. En dag kommer to bønder kranglende inn på torget.',x:'step'},
+h2:{s:'Bonden Felix',t:'Biskop! Marcus har flyttet grensesteinen min!',n:'h2b',k:'farmer'},
+h2b:{s:'Bonden Marcus',t:'Løgn! Den har alltid stått der!',c:[
+ {t:'Vi går ut og ser på steinen sammen, og spør de eldste i landsbyen.',u:-5,n:'h2c',r:['dømte i biskopens rett','Augustin brukte mange timer nesten hver dag som dommer i slike saker.']},
+ {t:'Del jorda i to, så er saken ferdig.',n:'h2d'}]},
+h2d:{s:'Bonden Felix',t:'Men da får jo han det han stjal!',c:[{t:'Du har rett. Vi undersøker saken skikkelig.',n:'h2c',r:['lot deg overtale til å undersøke saken','Augustin brukte mange timer nesten hver dag som dommer i slike saker.']}]},
+h2c:{s:'F',t:'Saken blir avgjort, og bøndene går hjem. Men i byen er det en annen strid: den med donatistene. Deres kirke ligger i vest.',x:'step'},
+h3:{s:'Donatisten',t:'Din kirke er uren! Prestene dine stammer fra forrædere som ga fra seg De hellige skrifter under forfølgelsen. Bare vår kirke er ren!',c:[
+ {t:'Kirken er hellig fordi Kristus er hellig, ikke fordi prestene er feilfrie.',u:-5,n:'h3w',r:['svarte donatistene','Slik argumenterte Augustin. I 411 møttes 286 katolske og 279 donatistiske biskoper i Kartago, og keiserens utsending ga Augustin medhold.']},
+ {t:'Du har nok rett. Vi er urene.',n:'h3l'}]},
+h3l:{s:'F',t:'Augustin mente tvert imot at sakramentene virker i kraft av Kristus, ikke i kraft av presten. Prøv igjen.',n:'h3'},
+h3w:{s:'Donatisten',t:'Hm. Det skal jeg tenke over, biskop.',x:'step'},
+h4:{s:'Pelagianeren',t:'Biskop, du ber: «Gi hva du befaler, og befal hva du vil.» Men Gud har gitt oss fri vilje! Et menneske kan leve uten synd hvis det bare virkelig vil.',c:[
+ {t:'Uten Guds nåde kan ingen gjøre det gode. Alt er gave.',u:-5,n:'h4w',r:['svarte Pelagius’ tilhengere','Striden med pelagianerne preget Augustins siste tjue år. Pelagius’ lære ble fordømt i 418.']},
+ {t:'Du har rett, viljen er nok.',n:'h4l'}]},
+h4l:{s:'F',t:'Augustin mente at synden har bundet viljen, så mennesket trenger Guds nåde. Prøv igjen.',n:'h4'},
+h4w:{s:'Pelagianeren',t:'Så alt er nåde? Det må jeg grunne på.',x:'step'},
+h5:{s:'Skriveren',t:'Jeg er klar, biskop. Hvordan skal den nye boka om livet ditt begynne?',c:[
+ {t:'«Stor er du, Herre … Du har skapt oss til deg, og vårt hjerte er urolig til det finner hvile i deg.»',u:-10,n:'h5w',r:['dikterte «Bekjennelser»','«Bekjennelser» ble skrevet rundt år 400. Hele boka er en bønn til Gud.']},
+ {t:'«Jeg, Aurelius Augustinus, ble født i Tagaste i år 354.»',n:'h5l'}]},
+h5l:{s:'Skriveren',t:'En god begynnelse på en vanlig bok, biskop. Men skulle ikke denne boka være en bønn?',n:'h5'},
+h5w:{s:'F',t:'Årene går. I 410 kommer det skremmende nyheter fra havna.',x:'step'},
+h6:{s:'Flyktningen',t:'Biskop! Rom er falt! Gotene har plyndret den evige stad! Folk sier det er de kristnes skyld, fordi vi forlot de gamle gudene.',c:[
+ {t:'Jordiske riker faller, men Guds stat består for evig.',u:-5,n:'h6w',r:['begynte på «Guds stat»','Etter Roms fall i 410 skrev Augustin «Guds stat», 22 bøker, gjennom mer enn 13 år.']},
+ {t:'Kanskje de har rett …',n:'h6l'}]},
+h6l:{s:'F',t:'Augustin svarte tvert imot: Rom hadde falt også før de kristne kom. Prøv igjen.',n:'h6'},
+h6w:{s:'F',t:'Mange år senere, i 430, kommer en budbringer løpende fra byporten i sør.',x:'step',u:15},
+h7:{s:'Budbringeren',t:'Biskop! Vandalene har krysset havet fra Spania. Nå står de utenfor murene!',n:'h7b'},
+h7b:{s:'F',t:'Augustin er 76 år og syk. Han ber om å få botssalmene skrevet opp på veggen ved senga, så han kan lese dem.',c:[
+ {t:'Herre, la meg finne hvile i deg.',U:0,m:'peace',n:'h7c'}]},
+h7c:{s:'F',t:'I beleiringens tredje måned, 28. august 430, dør Augustin. Biblioteket hans blir reddet, og skriftene hans lever videre til i dag.',x:'end'}
+};
+
+/* ---------- Løkke ---------- */
+function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);mapCam.aspect=w/h;mapCam.updateProjectionMatrix();if(town){town.cam.aspect=w/h;town.cam.updateProjectionMatrix()}}
+try{
+ if(!R)throw new Error('three');
+ renderer=new R.WebGLRenderer({canvas:$('#c'),antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=R.PCFSoftShadowMap;
+ buildMap();resize();addEventListener('resize',resize);
+ let last=performance.now();
+ renderer.setAnimationLoop(now=>{const dt=Math.min(.05,(now-last)/1000);last=now;S.t+=dt;
+  if(town&&(S.mode==='town'))tickTown(dt);else tickMap(dt)});
+ title();
+}catch(err){$('#ovb').innerHTML='<h2>Augustin</h2><p>Klarte ikke å starte 3D-visningen i denne nettleseren.</p>';console.error(err)}
+}
+</script>
+<script src="../../nlm/config.js"></script>
+<script src="../../nlm/nlm.js"></script>
+<script src="../../nlm/bar.js"></script>
+<script>window.__nlm=(game,score)=>{try{if(window.NLM&&NLM.user()&&typeof score==='number'&&isFinite(score)&&score>0)NLM.submitScore(game,Math.round(score))}catch(e){}};</script>
+</body>
+</html>

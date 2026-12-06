@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bekkarfjord Experience</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: koselig, varm og rolig – en nordnorsk vinterkveld med kaffe på termosen
+IDEA: et spillkabinett i drivved, et vindu ut mot fjorden i mørketida
+PICTURE: selve spillet – pikselgård, fjord, Lebesby og nordlys
+COLOUR and TYPE: fjordnatt #0d1b2e, snøhvit, låverød #a8322d, sydvest-gul #f2c230; Fredoka + Nunito
+LAYOUT: tittel øverst, spillvindu sentrert (maks 1000px), statuslinje over og hint under, touchkontroller på mobil */
+:root{color-scheme:dark;--bg:#0d1b2e;--ink:#eef3f8;--yel:#f2c230;--red:#a8322d;--wood:#5a3f2b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(ellipse at 50% -10%,#24476d,#0d1b2e 62%) fixed;color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;min-height:100vh;overflow-x:clip}
+header{max-width:1000px;margin:0 auto;padding:18px 16px 10px;display:flex;align-items:baseline;gap:6px 16px;flex-wrap:wrap}
+h1{font:600 clamp(28px,5vw,44px)/1.05 Fredoka,system-ui,sans-serif;margin:0;color:#fff;text-wrap:balance}
+header p{margin:0;color:#b8c7d9}
+#wrap{max-width:1000px;margin:0 auto;padding:0 10px 28px}
+#frame{background:#3b2a1e;border:6px solid var(--wood);border-radius:14px;padding:6px;box-shadow:0 24px 60px #0009,inset 0 0 0 2px #7a5a3e}
+#hud,#bar{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;justify-content:space-between;font:700 16px/1.3 Nunito,system-ui,sans-serif;color:#fbefd9;padding:6px 8px}
+#hud b{color:#fff;font-weight:600}
+#hgoal{color:#f2d27a;flex:1 1 220px;text-align:center}
+.st{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.en{display:inline-block;width:90px;height:12px;background:#2a1d12;border:2px solid #7a5a3e;border-radius:4px;overflow:hidden;vertical-align:middle}
+.en i{display:block;height:100%;background:linear-gradient(#8fe07a,#3f9e4f);width:100%}
+#stage{position:relative;aspect-ratio:5/3;width:100%;overflow:hidden;border-radius:6px;background:#0b1422}
+canvas{width:100%;height:100%;display:block;image-rendering:pixelated;image-rendering:crisp-edges}
+#toasts{position:absolute;left:8px;top:8px;display:flex;flex-direction:column;gap:4px;pointer-events:none;max-width:70%}
+#toasts div{background:#13263ff0;border:2px solid #f2c230;color:#fff;border-radius:6px;padding:4px 10px;font:700 15px/1.3 Nunito,system-ui,sans-serif;animation:tin .25s ease-out}
+@keyframes tin{from{transform:translateY(-6px);opacity:0}}
+#hint{color:#fff}
+#bar button,#title button,#pad button{font:600 15px Fredoka,system-ui,sans-serif;min-height:40px;padding:6px 14px;border-radius:8px;border:2px solid #c9a97e;background:#f6efe2;color:#2a1d12;cursor:pointer}
+#bar button:focus-visible,#card button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+#title{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;background:linear-gradient(#0d1b2e00,#0d1b2ecc);padding:16px}
+#title[hidden]{display:none}
+#title h2{font:600 clamp(30px,6vw,56px)/1.02 Fredoka,system-ui,sans-serif;margin:0;color:#fff;text-shadow:0 3px 0 #0d1b2e}
+#title p{margin:0 0 6px;color:#dfe9f3;max-width:30em}
+#title .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+#title button.pri{background:var(--yel);border-color:#b8860b}
+#ov{position:fixed;inset:0;display:grid;place-items:end center;padding:16px;background:#050a1488;z-index:10}
+#ov[hidden]{display:none}
+#card{width:100%;max-width:640px;max-height:84vh;overflow:auto;background:#f6efe2;color:#2a1d12;border:4px solid #6b4a32;border-radius:12px;padding:16px 20px;box-shadow:0 18px 50px #000a,inset 0 0 0 2px #e2cfa8}
+#card .who{font:600 15px Fredoka,system-ui,sans-serif;color:var(--red)}
+#card h2{font:600 26px/1.1 Fredoka,system-ui,sans-serif;margin:2px 0 8px}
+#card .txt{font-size:17px;margin:0 0 10px}
+#card .ch{display:grid;gap:8px;margin-top:10px}
+#card button{font:inherit;font-weight:700;min-height:44px;padding:8px 12px;text-align:left;background:#fff8ea;border:2px solid #c9a97e;border-radius:8px;color:#2a1d12;cursor:pointer}
+#card button:hover:not(:disabled){background:#ffe9b8}
+#card button:disabled{opacity:.45;cursor:default}
+#card button b{display:inline-block;min-width:1.4em;color:var(--red)}
+.big{width:100%;text-align:center!important;font-size:18px!important;background:var(--yel)!important;border-color:#b8860b!important;user-select:none;touch-action:none}
+.list{display:grid;gap:6px;margin:6px 0}
+.row{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;border-bottom:1px solid #e2cfa8;padding:4px 0}
+.row span{flex:1 1 160px}.row small{display:block;color:#6b5843;font-size:14px}
+.row button{min-height:40px!important;padding:4px 12px!important;text-align:center!important}
+.pr{white-space:nowrap;font-weight:700}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.tabs button{padding:4px 14px!important;min-height:40px}
+.tabs button.on{background:#2a1d12!important;color:#fff!important;border-color:#2a1d12!important}
+.done{color:#3f8f4f}.hl{font-weight:700}
+#card input{font:16px Nunito,sans-serif;width:100%;min-height:44px;padding:6px 10px;border:2px solid #c9a97e;border-radius:8px;background:#fff;color:#2a1d12;margin-top:2px}
+#card label{display:block;font-weight:700;margin-bottom:8px}
+.cc{display:flex;gap:16px;align-items:center;flex-wrap:wrap}.cc canvas{width:200px;height:110px;image-rendering:pixelated;border:3px solid #6b4a32;border-radius:8px;background:#cfe3ef}.ccf{flex:1 1 220px}
+.sw{display:flex;gap:6px;flex-wrap:wrap}.sw button{width:44px;height:44px;padding:0!important;border-radius:50%!important;border:3px solid #fff8ea!important;box-shadow:0 0 0 2px #c9a97e}.sw button.on{box-shadow:0 0 0 3px #2a1d12}
+.sw button.txtb{width:auto;border-radius:8px!important;padding:4px 12px!important;background:#fff8ea}.sw button.txtb.on{background:#2a1d12!important;color:#fff!important}
+h3{font:600 18px Fredoka,system-ui,sans-serif;margin:12px 0 4px}
+.mg{position:relative;height:46px;background:linear-gradient(#2a6a94,#173f60);border-radius:8px;margin:12px 0;overflow:hidden}
+.zone{position:absolute;top:4px;bottom:4px;background:#f2c2308c;border:2px solid #f2c230;border-radius:6px}
+.fish{position:absolute;top:50%;width:24px;height:12px;margin:-6px 0 0 -12px;background:#dfe9ee;border-radius:50%}
+.fish:after{content:'';position:absolute;right:-9px;top:1px;border:5px solid transparent;border-left:9px solid #dfe9ee}
+.float{position:absolute;left:50%;top:14px;width:10px;height:14px;margin-left:-5px;background:linear-gradient(#e33 50%,#fff 50%);border-radius:5px;transition:transform .1s}
+.chest{position:absolute;top:50%;width:18px;height:14px;margin:-7px 0 0 -9px;background:#a8743f;border:2px solid #f2c230;border-radius:3px}.chest.got{background:#f2c230}
+.fish.in{background:#fff;box-shadow:0 0 8px #f2c230}.mtx{margin:0 0 8px;font-weight:700;color:#6b4a32}.ch2 i{background:#d8a52a!important}
+.prog{height:14px;background:#d8cbb4;border-radius:7px;overflow:hidden;margin-bottom:10px}
+.prog i{display:block;height:100%;background:#3f8f4f;width:30%}
+.nap{color:var(--red);font:600 24px Fredoka,system-ui,sans-serif}
+.lane{position:relative;height:56px;background:#2b2140;border-radius:8px;overflow:hidden;margin:12px 0}
+.lane .ln{position:absolute;left:12%;top:0;bottom:0;width:4px;background:var(--yel)}
+.note{position:absolute;top:50%;transform:translate(-50%,-50%);font:600 28px Fredoka,system-ui,sans-serif;color:#fff}
+.note.hit{color:#7ee08a}.note.miss{opacity:.25}
+#pad{display:none;justify-content:space-between;align-items:center;padding:10px 4px 0;gap:12px}
+.dp{display:grid;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(2,52px);gap:6px}
+.dp button{font-size:20px!important;padding:0!important;touch-action:none;user-select:none}
+.dp [data-k=up]{grid-column:2}.dp [data-k=left]{grid-column:1;grid-row:2}.dp [data-k=down]{grid-column:2;grid-row:2}.dp [data-k=right]{grid-column:3;grid-row:2}
+#act{width:84px;height:84px;border-radius:50%!important;font-size:24px!important;background:var(--yel)!important;touch-action:none}
+@media (hover:none),(max-width:700px){#pad{display:flex}}
+footer{max-width:1000px;margin:0 auto;padding:4px 16px 30px;color:#9fb2c7;font-size:15px}
+footer a{color:#f2d27a}
+@media(max-width:600px){#hud,#bar{font-size:14px}.en{width:60px}#card{padding:14px}#card h2{font-size:22px}}
+@media(prefers-reduced-motion:reduce){#toasts div{animation:none}}
+</style>
+</head>
+<body>
+<header><h1>Bekkarfjord Experience</h1><p>Melkegård, fjordfiske og fellesskap innerst i Laksefjorden</p></header>
+<div id="wrap">
+ <div id="frame">
+  <div id="hud">
+   <div class="st"><b id="hdate">–</b><span id="htime">06:00</span><span id="hwx"></span></div>
+   <div id="hgoal"></div>
+   <div class="st"><span id="hmoney"></span><span title="Energi"><span class="en"><i id="hen"></i></span></span><span id="hkv"></span></div>
+  </div>
+  <div id="stage">
+   <canvas id="cv" width="1200" height="720" aria-label="Spillverdenen"></canvas>
+   <div id="toasts" aria-live="polite"></div>
+   <div id="title">
+    <h2>Bekkarfjord<br>Experience</h2>
+    <p>Et koselig fiskerbonde-spill. Driv et av verdens nordligste melkebruk, fisk torsk og kveite for kongekrabbekvoten, og kjør inn til Lebesby for klubbkveld og gudstjeneste.</p>
+    <div class="row"><button id="bnew" class="pri">Nytt spill</button><button id="bcont" hidden>Fortsett</button></div>
+   </div>
+  </div>
+  <div id="bar"><span id="hint">Piltaster eller WASD for å gå. E eller mellomrom for å gjøre ting.</span><button id="bag">Sekk og mål (I)</button></div>
+ </div>
+ <div id="pad"><div class="dp"><button data-k="up" aria-label="Opp">▲</button><button data-k="left" aria-label="Venstre">◀</button><button data-k="down" aria-label="Ned">▼</button><button data-k="right" aria-label="Høyre">▶</button></div><button id="act" aria-label="Handling">E</button></div>
+</div>
+<footer>Et fritt oppdiktet spill inspirert av stemningen hos <a href="https://bekkarfjordexperience.mypixieset.com">Bekkarfjord Experience</a>. Spillet lagres i nettleseren din hver gang du sover. Båtkartet over Laksefjorden og Bekkarfjorden bygger på kartdata fra © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap-bidragsytere</a> (ODbL).</footer>
+<div id="ov" hidden><div id="card" role="dialog" aria-modal="true"></div></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const cv=$('#cv');let ctx=cv.getContext('2d');const SC=3;const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TS=16,VW=400,VH=240;
+const rnd=(a,b)=>a+Math.random()*(b-a),ri=(a,b)=>Math.floor(rnd(a,b+1)),pick=a=>a[Math.floor(Math.random()*a.length)];
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const hash=(x,y=0)=>{const n=Math.sin(x*127.1+y*311.7)*43758.5453;return n-Math.floor(n)};
+const DAYS=['Mandag','Tirsdag','Onsdag','Torsdag','Fredag','Lørdag','Søndag'];
+const SEAS=['Vinter','Vår','Sommer','Høst'];
+const G=0,D=1,R=2,B=3,W=4,P=5,M=6,T=7,F=8,L=9,I=10,X=11,C=12,A=13,Q=14;
+const SOLIDT=new Set([W,M,T,F,X]);
+const ITEMS={
+ for:{n:'Kraftfôr'},teine:{n:'Krabbeteine'},
+ lefse:{n:'Lefse',food:25,p:15},kaffe:{n:'Termos kaffe',food:15},vaffel:{n:'Vaffel',food:30,p:10},
+ melk:{n:'Melk',p:35},melk2:{n:'Melk ★',p:50},melk3:{n:'Melk ★★',p:70},
+ torsk:{n:'Torsk',p:55,fish:1},skrei:{n:'Skrei',p:90,fish:1},hyse:{n:'Hyse',p:40,fish:1},sei:{n:'Sei',p:30,fish:1},
+ kveite:{n:'Kveite',p:320,fish:1},krabbe:{n:'Kongekrabbe',p:450,fish:1},tare:{n:'Tare',p:2},
+ stein:{n:'Malt stein fra Elle'},egg:{n:'Egg',p:15},ost:{n:'Gårdsost',p:260},torrfisk:{n:'Tørrfisk',p:280},multer:{n:'Multer',p:60,food:10},
+ multekrem:{n:'Multekrem',food:50,p:160},lapskaus:{n:'Lapskaus',food:70,p:190},agn:{n:'Sild (agn)'},steinbit:{n:'Steinbit',p:120,fish:1},uer:{n:'Uer',p:140,fish:1},glasskule:{n:'Gammel glasskule',p:250},
+ suppe:{n:'Fiskesuppe',food:60,p:110},grot:{n:'Rømmegrøt',food:45,p:80},krabbemat:{n:'Kongekrabbe med smør og loff',food:100,p:600}
+};
+const UPG=[
+ {k:'pickup',n:'Ny pickup',p:3500,d:'Turen til Lebesby tar 15 minutter i stedet for 30.',g:'Gården'},
+ {k:'automat',n:'Fôrautomat i fjøset',p:5000,d:'Fyller fôrbrettet automatisk hver morgen fra fôrlageret.',g:'Fjøset'},
+ {k:'fjos',n:'Fjøsutvidelse',p:6000,d:'Plass til 8 kyr i stedet for 4.',g:'Fjøset'},
+ {k:'robot',n:'Melkerobot',p:9000,d:'Melker alle mette kyr automatisk om natta.',g:'Fjøset'},
+ {k:'stang',n:'Karbonstang',p:1500,d:'Bredere fangstsone når du sveiver inn fisk.',g:'Fisket'},
+ {k:'ekkolodd',n:'Ekkolodd',p:2500,d:'Raskere napp og bedre sjanse for kveite og skrei.',g:'Fisket'},
+ {k:'motor',n:'Ny motor i sjarken',p:4000,d:'Sjarken går 50 % fortere på fjorden.',g:'Fisket'},
+ {k:'krabbekar',n:'Krabbekar på dekk',p:3000,d:'Teinene gir flere kongekrabber per trekk.',g:'Fisket'},
+ {k:'garn',n:'Fiskegarn',p:2500,d:'Sett garn på Torskefeltet og trekk det dagen etter – mange fisk på én gang.',g:'Fisket'},
+ {k:'hjell',n:'Tørrfiskhjell',p:3500,d:'Heng opp torsk og skrei. Etter 7 dager er det blitt verdifull tørrfisk.',g:'Fisket'},
+ {k:'honsehus',n:'Hønsehus med fire høner',p:4000,d:'Ferske egg hver morgen.',g:'Gården'},
+ {k:'vanning',n:'Vanningsanlegg i kjøkkenhagen',p:3000,d:'Vanner alle vekstene automatisk hver morgen.',g:'Gården'},
+ {k:'drivhus',n:'Drivhus',p:8000,d:'15 ekstra dyrkingsruter under glass – vekstene gror hele året, også i mørketida.',g:'Gården'},
+ {k:'badstue',n:'Badstue i fjæra',p:5000,d:'Badstue og kaldt dukkert i fjorden: +50 energi én gang om dagen.',g:'Gården'},
+ {k:'ysteri',n:'Gårdsysteri',p:6000,d:'Gjør tre melk om til en gårdsost over natta.',g:'Fjøset'},
+ {k:'kalveboks',n:'Kalveboks',p:3000,d:'Kyr med 8+ hjerter kan få kalv når årstida skifter.',g:'Fjøset'}
+];
+const SKIN=['#f1c9a5','#e0ac80','#c68a5e','#8d5a3b','#5c3a24'],HAIR=['#2a1f1a','#6b4a32','#a0652d','#e0b060','#d9d4cc','#b0352b'],
+ CLOTH=['#e8b31c','#a8322d','#2f6f9f','#3e6b4f','#5b4a8a','#e9e4da','#2b2f3a','#d1603d'],PANTS=['#2f4a7a','#2b2f3a','#5a4632','#3e6b4f','#7a3a2a','#6b7078'],
+ HATS=[['sydvest','Sydvest'],['lue','Strikkelue'],['caps','Caps'],['ingen','Ingen']];
+const WALLS={panel:{n:'Hvitmalt panel',p:0,c:'#e9e4d8',l:'#d3cbb9',pat:'v'},blomst:{n:'Blomstertapet',p:400,c:'#ecd3c8',l:'#b0352b',pat:'dots'},stripe:{n:'Blå stripetapet',p:400,c:'#a9c2d8',l:'#7f9fbd',pat:'v2'},gronn:{n:'Grønn mønstertapet',p:450,c:'#9ab894',l:'#6f8f6a',pat:'dia'},tommer:{n:'Laftet tømmervegg',p:800,c:'#a0703f',l:'#7a5230',pat:'h'}};
+const FLOORS={planke:{n:'Slitte planker',p:0,c:'#a07a52',l:'#8b6643'},eik:{n:'Lyse eikeplanker',p:600,c:'#d4b383',l:'#bf9d6c'},flis:{n:'Rutete flis',p:500,c:'#e6e2da',l:'#4a4f57',pat:'check'},parkett:{n:'Mørkt parkett',p:700,c:'#6b4a32',l:'#573b27',pat:'fish'}};
+const FURN=[{k:'kjokken',n:'Nytt kjøkken',p:2500,d:'Blanke fronter og ny komfyr. +30 maks energi og ny oppskrift: kongekrabbe med smør.'},
+ {k:'seng',n:'Dobbeltseng med lappeteppe',p:1200,d:'Sov som en stein. +10 maks energi.'},{k:'ovn',n:'Ny vedovn med glassdør',p:1500,d:'Lun varme hele natta. +10 maks energi.'},
+ {k:'sofa',n:'Sofa med strikkepledd',p:900,d:'Perfekt etter en lang dag i fjøset.'},{k:'stol',n:'Lenestol',p:700,d:'Godstolen ved vinduet.'},{k:'teppe',n:'Filleryer på gulvet',p:300,d:'Vevd av gamle klær.'},
+ {k:'stuebord',n:'Stuebord med duk',p:500,d:'Med kaffekopp og lysestake.'},{k:'bord',n:'Spisebord med stoler',p:800,d:'Plass til hele klubben (nesten).'},{k:'hylle',n:'Bokhylle',p:600,d:'Salmebok, fiskebøker og gamle årbøker.'},
+ {k:'planter',n:'Potteplanter',p:200,d:'Grønt inne gjennom mørketida.'},{k:'maleri',n:'Nordlysmaleri',p:1000,d:'Malt av en lokal kunstner.'},{k:'skip',n:'Skipsmodell',p:800,d:'En liten sjark i flaske-størrelse.'},
+ {k:'steinhylle',n:'Hylle til Elles stein',p:0,d:'Krever den malte steinen fra Elle (formingsverksted på klubben).',need:'stein'}];
+const CROPS={potet:{n:'Potet',s:[1,2],d:7,p:45,seed:15,sn:'Settepoteter',col:'#e9d9a6'},gulrot:{n:'Gulrot',s:[1,2,3],d:5,p:35,seed:10,col:'#e8742a'},kalrot:{n:'Kålrot',s:[2,3],d:9,p:80,seed:25,col:'#8e5aa8'},
+ rabarbra:{n:'Rabarbra',s:[1,2],d:8,re:4,p:70,seed:30,col:'#c23a4a'},jordbaer:{n:'Jordbær',s:[2],d:6,re:3,p:60,seed:35,col:'#e0303a'}};
+for(const k in CROPS){const c=CROPS[k];ITEMS[k]={n:c.n,p:c.p};ITEMS['fr_'+k]={n:c.sn||'Frø: '+c.n}}
+const inGH=(x,y)=>S.up.drivhus&&x>=30&&x<=34&&y>=15&&y<=17;
+const BUNDLES=[{k:'fisk',n:'Fiskebunten',it:[['torsk',2],['hyse',1],['sei',1],['kveite',1]],rew:'2 000 kr og 5 krabbeteiner',give:()=>{S.money+=2000;give('teine',5)}},
+ {k:'gard',n:'Gårdsbunten',it:[['melk2',3],['egg',3],['ost',1]],rew:'Fôrautomat gratis (eller 5 000 kr)',give:()=>{if(S.up.automat)S.money+=5000;else S.up.automat=1}},
+ {k:'hage',n:'Hagebunten',it:[['potet',3],['gulrot',3],['kalrot',2]],rew:'Vanningsanlegg gratis (eller 3 000 kr)',give:()=>{if(S.up.vanning)S.money+=3000;else S.up.vanning=1}},
+ {k:'baer',n:'Bærbunten',it:[['multer',5],['jordbaer',3],['rabarbra',2]],rew:'+20 maks energi for alltid',give:()=>{S.bonusE=(S.bonusE||0)+20}},
+ {k:'vinter',n:'Vinterbunten',it:[['torrfisk',2],['vaffel',2],['lefse',2],['krabbe',1]],rew:'5 000 kr og bygdefest i Lebesby',give:()=>{S.money+=5000;S.fest=1}}];
+const QUESTS=[['ingrid','melk',3,'til kirkekaffen'],['siri','egg',4,'til vaffelrøra på klubben',()=>S.up.honsehus],['oddvar','torsk',3,'til en kunde i butikken'],['hilde','for',5,'– hun er tom for kraftfôr'],
+ ['oddvar','ost',1,'til ostedisken',()=>S.up.ysteri],['ingrid','suppe',1,'til en syk eldre i bygda'],['elle','multer',3,'til multekrem på bursdagen',()=>multeSeason()],['mathias','gulrot',3,'til snømannen sin (!)',()=>season()>0],
+ ['oddvar','kveite',1,'til en restaurant'],['siri','vaffel',2,'til basaren'],['hilde','potet',4,'til middag – hennes egne frøs i hjel',()=>season()>0],['jonas','sei',2,'til katten hans'],['oddvar','torrfisk',1,'til eksport',()=>S.up.hjell]];
+const multeSeason=()=>(season()===2&&dom()>=14)||(season()===3&&dom()<=12);
+const COWNAMES=['Fagerros','Snøfrid','Litjrosa','Kvitlin','Brura','Morild','Solvei','Kjerstimor'];
+const WXT={klart:'klart og stille',sno:'snøbyger',regn:'regn og grått',storm:'storm'};
+const WXN={klart:'Klart',sno:'Snø',regn:'Regn',storm:'Storm'};
+let S=null,running=false;
+const season=()=>Math.floor(S.day/28)%4,wday=()=>S.day%7,week=()=>Math.floor(S.day/7),dom=()=>S.day%28+1,year=()=>Math.floor(S.day/112)+1;
+const hhmm=t=>String(Math.floor(t/60)%24).padStart(2,'0')+':'+String(Math.floor(t%60/10)*10).padStart(2,'0');
+const kr=n=>Math.round(n).toLocaleString('nb-NO')+' kr';
+const dateStr=()=>`${DAYS[wday()]} ${dom()}. ${SEAS[season()].toLowerCase()}, år ${year()}`;
+const maxCows=()=>S.up.fjos?8:4;
+function defaults(s){s.look=s.look||{name:'',farm:'Bekkarfjord',skin:SKIN[0],hair:HAIR[1],hat:'sydvest',hatCol:'#f2c230',jacket:'#e8b31c',pants:'#2f4a7a'};
+ s.home=s.home||{wall:'panel',floor:'planke',f:{}};s.home.f=s.home.f||{};if(s.up&&s.up.kjokken)s.home.f.kjokken=1;s.log=s.log||{};s.crops=s.crops||{};s.multer=s.multer||[];s.carAt=s.carAt||'gard';s.boatAt=s.boatAt||'gard';s.up=s.up||{};return s}
+function calcMaxE(){const f=S.home.f;S.maxE=100+(S.bonusE||0)+(f.kjokken?30:0)+(f.seng?10:0)+(f.ovn?10:0)+Math.floor(hygge()/4)*5}
+function hygge(){return FURN.filter(x=>S.home.f[x.k]).length+(S.home.wall!=='panel'?1:0)+(S.home.floor!=='planke'?1:0)}
+const pname=()=>esc(S.look.name||'nabo');
+function newState(){return{day:0,time:360,money:600,energy:100,maxE:100,inv:{for:8,teine:2,lefse:2,agn:5},
+ cows:[{n:'Dagros',h:220},{n:'Stjerna',h:150},{n:'Rosa',h:260}].map(c=>({...c,fed:false,milked:false,pet:false})),
+ kvote:0,kp:0,teiner:{set:0,day:-1},ship:{},friends:{},talked:{},up:{},
+ stats:{milk:0,torsk:0,kveite:0,krabbe:0,klubb:0,kirke:0,fish:0},klubbWeek:-1,kirkeWeek:-1,weather:'klart',tut:{},scene:'gard'}}
+
+/* ---------- kart ---------- */
+function mk(w,h,f){return{w,h,t:new Uint8Array(w*h).fill(f),objs:[],zones:[]}}
+function st(m,x,y,v){if(x>=0&&y>=0&&x<m.w&&y<m.h)m.t[y*m.w+x]=v}
+function rc(m,x,y,w,h,v){for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)st(m,i,j,v)}
+function ob(m,o){o.solid=o.solid!==false;m.objs.push(o);return o}
+function bake(m){m.sol=new Uint8Array(m.w*m.h);for(let i=0;i<m.w*m.h;i++)m.sol[i]=m.boat?(m.t[i]!==W?1:0):(SOLIDT.has(m.t[i])?1:0);
+ for(const o of m.objs)if(o.solid&&(!o.on||(S&&o.on())))for(let j=o.y;j<o.y+o.h;j++)for(let i=o.x;i<o.x+o.w;i++)if(i>=0&&j>=0&&i<m.w&&j<m.h)m.sol[j*m.w+i]=1}
+const MAPS={};
+function buildFarm(){const m=mk(40,26,G);m.out=1;m.name='Gården';
+ for(let x=0;x<40;x++)rc(m,x,0,1,2+(hash(x,1)>.55?1:0),M);
+ rc(m,0,20,40,1,B);rc(m,0,21,40,5,W);
+ for(let x=0;x<40;x++)if(hash(x,9)>.75&&(x<22||x>27))st(m,x,19,B);
+ rc(m,24,19,2,5,P);
+ rc(m,27,6,11,9,L);for(let x=27;x<38;x++){st(m,x,6,F);st(m,x,14,F)}for(let y=6;y<15;y++){st(m,27,y,F);st(m,37,y,F)}st(m,27,10,L);st(m,27,11,L);
+ rc(m,0,13,20,1,R);rc(m,18,10,1,3,R);rc(m,8,9,1,4,D);rc(m,20,13,5,1,D);rc(m,24,14,1,5,D);rc(m,25,10,2,2,D);
+ [[1,4],[3,4],[1,8],[2,10],[12,3],[13,9],[25,4],[38,4],[38,9],[39,12],[38,16],[5,17],[2,17],[21,16],[11,6]].forEach(([x,y])=>st(m,x,y,T));
+ ob(m,{k:'house',x:6,y:5,w:5,h:4,hint:'Gå inn i huset',act:()=>go('hus',8*TS,9*TS+4,1)});
+ ob(m,{k:'barn',x:14,y:4,w:8,h:6,hint:'Gå inn i fjøset',act:()=>go('fjos',13*TS+8,9*TS-2,1)});
+ ob(m,{k:'silo',x:22,y:4,w:2,h:5,hint:'Siloen',act:()=>dlg({who:'Siloen',text:'Høyet fra sommeren ligger lagret her. Kraftfôret til kyrne står i fôrkassa inne i fjøset.'})});
+ ob(m,{k:'box',x:11,y:11,w:1,h:1,hint:'Leveringskassa (selges i natt)',act:shipMenu});
+ ob(m,{k:'car',x:3,y:14,w:2,h:1,solid:false,on:()=>S.carAt==='gard',hint:'Kjør bilen til Lebesby',act:()=>drive('lebesby')});
+ ob(m,{k:'boat',x:26,y:22,w:2,h:1,on:()=>S.boatAt==='gard',hint:'Ta sjarken ut på fjorden',act:toSea});
+ rc(m,8,15,8,4,A);
+ ob(m,{k:'honsehus',x:0,y:15,w:3,h:2,on:()=>S.up.honsehus,hint:'Hønsehuset',act:eggs});
+ ob(m,{k:'hjell',x:17,y:17,w:3,h:1,on:()=>S.up.hjell,hint:'Tørrfiskhjellen',act:hjell});
+ ob(m,{k:'badstue',x:36,y:17,w:2,h:2,on:()=>S.up.badstue,hint:'Badstua i fjæra',act:sauna});
+ ob(m,{k:'drivhus',x:30,y:15,w:5,h:3,solid:false,on:()=>S.up.drivhus,z:99999});
+ ob(m,{k:'sign',x:6,y:12,w:1,h:1,hint:'Les skiltet',act:()=>dlg({who:'Skilt',title:esc(S.look.farm||'Bekkarfjord'),text:'Bekkarfjord, innerst i en arm av Laksefjorden, Lebesby kommune.<br>Hjem til verdens tre nordligste melkebruk.'})});
+ ob(m,{k:'lamp',x:13,y:12,w:1,h:1,solid:false});
+ bake(m);return m}
+function buildFjos(){const m=mk(28,11,C);m.name='Fjøset';
+ rc(m,0,0,28,2,X);rc(m,0,0,1,11,X);rc(m,27,0,1,11,X);rc(m,0,10,28,1,X);st(m,13,10,D);st(m,14,10,D);
+ ob(m,{k:'stall',x:1,y:2,w:26,h:3,z:-1});
+ ob(m,{k:'feed',x:25,y:6,w:2,h:2,hint:'Fyll fôrbrettet',act:feed});
+ ob(m,{k:'ysteri',x:4,y:7,w:2,h:2,on:()=>S.up.ysteri,hint:'Ysteriet',act:ysteri});
+ ob(m,{k:'tank',x:1,y:7,w:2,h:2,hint:'Melketanken',act:()=>dlg({who:'Melketanken',text:`Du har melket ${S.stats.milk} ganger. Melka du tapper legges i sekken – legg den i leveringskassa ute, så henter tankbilen den i natt.`+(S.up.robot?'<br><br>Melkerobot: installert. Den melker alle mette kyr om natta.':'')})});
+ m.zones.push({x:13,y:10,w:2,h:1,enter:()=>go('gard',18*TS+8,10*TS+10,0)});
+ bake(m);return m}
+function buildHus(){const m=mk(16,11,I);m.name='Huset';m.home=1;
+ rc(m,0,0,16,2,X);rc(m,0,0,1,11,X);rc(m,15,0,1,11,X);rc(m,0,10,16,1,X);st(m,7,10,D);st(m,8,10,D);
+ const F=(k,x,y,w,h,o={})=>ob(m,{k:'f_'+k,fk:k,x,y,w,h,on:o.always?null:()=>!!S.home.f[k],solid:o.solid!==false,z:o.z,hint:o.hint,act:o.act});
+ F('teppe',2,6,4,3,{solid:false,z:-1});
+ F('seng',1,2,2,3,{always:1,hint:'Sengen: sov til i morgen',act:houseMenu});
+ F('maleri',3,1,2,1,{solid:false,z:-1});F('steinhylle',6,1,1,1,{solid:false,z:-1});F('skip',9,1,1,1,{solid:false,z:-1});
+ F('ovn',5,2,1,2,{always:1,hint:'Vedovnen',act:()=>toast(S.home.f.ovn?'Flammene danser bak glassdøra. Så lunt!':'Den gamle ovnen knirker og ryker litt, men varmer.')});
+ F('hylle',7,2,2,1);F('speil',10,1,1,1,{always:1,solid:false,z:-1});
+ F('kjokken',11,2,4,1,{always:1,hint:'Kjøkkenet: lag mat',act:cook});
+ F('bord',10,5,2,2);F('stol',1,6,1,1);F('stuebord',3,7,2,1);F('sofa',2,9,3,1);F('planter',14,9,1,1);
+ F('katalog',13,7,2,1,{always:1,hint:'Oppussingskatalogen',act:()=>reno('wall')});
+ ob(m,{k:'none',x:10,y:2,w:1,h:1,solid:false,hint:'Speilet: endre utseende',act:()=>creator(()=>toast('Ny stil!'))});
+ m.zones.push({x:7,y:10,w:2,h:1,enter:()=>go('gard',8*TS+8,10*TS+6,0)});
+ bake(m);return m}
+const OSMRLE='39~16.r2~r4.5rv11.9v4.3v4.|38~17.3r9.3r8.4v2.3v8.2v.2v|38~39.2v6.2v9.4v|38~33.v4.2v19.2v.|37~3.2l28.2v4.v20.2v.|37~33.7v21.2v|37~35.4v22.2v|37~62.v|37~47.2l14.|37~24.l37.v|37~62.v|37~63.|37~43.3l17.|37~59.4v|37~59.3v.|38~62.|39~61.|40~60.|42~12.2v44.|43~10.5v42.|43~9.2v2.3v41.|44~8.2v4.2v16.l23.|45~8.v46.|45~4.3~2v46.|54~38.l7.|55~45.|56~10.2l32.|57~9.2l4.3l25.|59~13.3lv16.l7.|60~11.v3.v24.|61~6.5v28.|29~3.30~4.2v32.|27~6.2~.26~.4v15.v17.|25~12.26~2v17.2v16.|25~10.28~19.2v16.|26~8.31~17.v17.|28~5.3~.31~14.v17.|11~.17~3.3~3.31~12.2v4.5r8.|10~3.15~4r2~5r31~9.3v2l11r5.|9~4.15~r2.6r.2r32~6.2v2.l2rl4.3l5r2.|8~6.13~2r3.r7.r33~.4v3.2r3l3.6l4r|8~6.7~2r2~3r12.2r33~v5.2r.2l4.9lr|9~4.8~5r15.4r30~6.2r9.5l.l.|10~2.8~r24.2r28~6.2r10.2l3.l.|19~r27.3r26~5.3r14.2l|18~2r29.v4r23~4.2r14.v2l|18~2r29.v5.4r3~2r12~5.r13.3v2.|17~.2r13.2l14.v9.3r2.2r11~3.2r10.3l5.|16~.2r14.3l10.4v16.r10~2.2r19.|16~.2r14.3l9.3v19.3r8~2.r19.|14~3.r10.2l4.3l6.3v23.2r8~.2r18.|14~2.2r10.l5.3l5.3v25.2r7~.5r15.|14~2.2r23.2v28.r7~3.4r14.|14~3.r23.v30.r6~5.2r3v11.|13~4.2r21.2v19.v11.r11~2r.5v7.|10~7.2r21.v19.5v9.r11~r13.|10~8.2r19.2v22.4v8.r9~r10.2v2.|10~9.r18.2v26.2v8.9rv11.2v.|~4.6~8.r17.2v28.2v4.v7r4.v12.v.|~3.8~6.2r25.l22.5v2r4v6.v13.v|11~7.2r25.l6.l17.2v5.v7.2v12.v|11~7.2r32.l24.v7.v13.v|11~7.2r56.2v22.|10~9.2r55.2v8.v13.|8~11.2r54.2v9.v13.|8~11.3r52.2v10.v13.|10~8.5r50.2v25.|12~6.2~4r41.l7.v26.|21~3rv35.v12.2v25.|21~r9v11.3v12.4v5.v4.2v14.v12.|21~r9.2v4.10v7.4v7.7v15.v12.|21~r10.8v6.9v9.2v.5v28.|21~r26.5v18.2v14.2v11.|21~r49.3v12.2v12.|21~r34.4v12.3v11.2v12.|7~2.12~2r32.2v17.2v8.v.v13.|2~8.13~r31.2v18.v24.|3~7.13~r50.2v24.|4~6.13~r31.l18.v25.|6~4.11~2r50.2v25.|19~2r51.2v26.|16~.3r52.v27.|14~.3r53.2v13.2l12.|10~4.3r54.v14.2l12.|8~4.3r56.v14.l13.|8~4.r58.2v27.|8~2.3r19.4v36.v27.|9~.2r19.2v39.v27.|10~2r18.2v40.v27.|10~.2r16.2v40.2v27.';
+function buildFjord(){const rows=OSMRLE.split('|').map(l=>l.replace(/(\d*)(\D)/g,(_,n,c)=>c.repeat(n?+n:1)));const m=mk(100,90,W);m.out=1;m.boat=1;m.big=1;m.name='Laksefjorden og Bekkarfjorden';
+ for(let y=0;y<90;y++)for(let x=0;x<100;x++){const c=rows[y][x];st(m,x,y,c==='~'||c==='l'?W:c==='r'?R:c==='v'?Q:(hash(x*3,y*5)>.92?T:G))}
+ const sea=(x,y)=>x>=0&&y>=0&&x<100&&y<90&&m.t[y*100+x]===W;
+ for(let y=0;y<90;y++)for(let x=0;x<100;x++){const v=m.t[y*100+x];if((v===G||v===T)&&(sea(x+1,y)||sea(x-1,y)||sea(x,y+1)||sea(x,y-1)))st(m,x,y,B)}
+ ob(m,{k:'kai',x:83,y:53,w:4,h:4,solid:false,hint:'Legg til kai hjemme i Bekkarfjord',act:()=>{S.boatAt='gard';go('gard',25*TS+8,22*TS+8,1)}});
+ ob(m,{k:'kai',x:17,y:65,w:4,h:3,solid:false,hint:'Legg til kai i Lebesby',act:()=>{S.boatAt='lebesby';go('lebesby',31*TS+8,23*TS+8,3)}});
+ m.spots=[{id:'torsk',n:'Torskefeltet',x:1,y:44,w:14,h:12},{id:'kveite',n:'Kveitebanken',x:3,y:2,w:20,h:12},{id:'teine',n:'Teinefeltet',x:48,y:39,w:14,h:6}];
+ m.places=[['Lebesby',20,63,9,1],['Bekkarfjord',87,51,6,0],['Kalak',32,36,5,0],['Tordenvik',46,20,3,0],['Storeng',59,26,3,0]];
+ m.water=[['LAKSEFJORDEN',14,30],['BEKKARFJORDEN',62,47]];
+ m.decor=fjordDecor;bake(m);return m}
+function buildLebesby(){const m=mk(40,26,G);m.out=1;m.name='Lebesby';
+ for(let x=0;x<40;x++)rc(m,x,0,1,2+(hash(x,7)>.6?1:0),M);
+ rc(m,0,21,40,1,B);rc(m,0,22,40,4,W);rc(m,30,20,2,5,P);
+ rc(m,0,12,40,1,R);rc(m,7,10,1,2,D);rc(m,16,10,1,2,D);rc(m,26,10,1,2,D);rc(m,30,13,1,7,D);rc(m,31,19,4,1,D);
+ [[1,4],[2,7],[12,4],[21,4],[31,8],[38,5],[38,10],[2,18],[6,19],[14,20],[22,20],[27,19],[38,15]].forEach(([x,y])=>st(m,x,y,T));
+ ob(m,{k:'church',x:4,y:4,w:6,h:6,hint:'Lebesby kirke',act:church});
+ ob(m,{k:'hall',x:13,y:5,w:7,h:5,hint:'Menighetshuset (klubb onsdag)',act:klubb});
+ ob(m,{k:'shop',x:23,y:5,w:7,h:5,hint:'Landhandelen',act:shop});
+ ob(m,{k:'house2',x:33,y:4,w:4,h:4,col:'#c94f3d'});ob(m,{k:'house2',x:9,y:15,w:4,h:4,col:'#e2c35a'});
+ ob(m,{k:'house2',x:17,y:15,w:4,h:4,col:'#5a87a8'});ob(m,{k:'house2',x:23,y:15,w:4,h:3,col:'#e9e4da'});
+ ob(m,{k:'mottak',x:33,y:16,w:4,h:3,hint:'Fiskemottaket (selg fisk nå)',act:mottak});
+ ob(m,{k:'car',x:1,y:13,w:2,h:1,solid:false,on:()=>S.carAt==='lebesby',hint:'Kjør hjem til Bekkarfjord',act:()=>drive('gard')});
+ ob(m,{k:'boat',x:32,y:23,w:2,h:1,on:()=>S.boatAt==='lebesby',hint:'Ta sjarken ut på fjorden (hjem eller fiske)',act:toSea});
+ [3,11,21,31].forEach(x=>ob(m,{k:'lamp',x,y:11,w:1,h:1,solid:false}));
+ ob(m,{k:'board',x:22,y:10,w:1,h:1,hint:'Oppslagstavla: oppdrag og dugnad',act:()=>board('q')});
+ bake(m);return m}
+
+/* ---------- personer ---------- */
+const NPCS=[
+ {id:'hilde',name:'Hilde',hat:'lue',sc:'gard',tx:15,ty:15,home:[15,13,5,2],pal:{h:'#b0352b',c:'#3e6b4f',p:'#3a3a44'},on:()=>S.time>=480&&S.time<1200&&wday()!==6,
+  lines:()=>[`Morn, ${pname()}! Visste du at vi her i Bekkarfjord har verdens tre nordligste melkebruk? Det er noe å være stolt av.`,'Husk å fylle fôrbrettet før du melker. Ei sulten ku gir ingen melk.','Torsken og kveita gir deg kongekrabbekvote. Fem kvotepoeng blir én krabbe, og kveita teller mest!','Jo mer du klapper kyrne, jo bedre melk. De merker forskjell, skal du se.','Oppgraderinger får du hos Oddvar på Landhandelen. En melkerobot sparer mange morgentimer!','Kjøkkenhagen din er god jord. Poteter i mai, og du har mat hele vinteren!','Har du sett oppslagstavla i Lebesby? Bygda samler inn til dugnad.',
+   ...(season()===0?['Mørketida er lang, men se på nordlyset i kveld. Det er gratis kino!']:[]),
+   ...(season()===2?['Nå går kyrne på beite. Midnattssola gjør at gresset gror natt og dag.']:[]),
+   ...(wday()===5?['Ses vi på kirkekaffen i Lebesby i morgen?']:[])]},
+ {id:'ingrid',name:'Ingrid',sc:'lebesby',tx:8,ty:11,home:[3,10,10,2],pal:{h:'#6b4a32',c:'#2b2f3a',p:'#2b2f3a'},on:()=>S.time>=540&&S.time<1260,
+  lines:()=>['Velkommen til Lebesby! Gudstjeneste hver søndag klokka elleve, og alltid kaffe etterpå.','Peter var også fisker, vet du. Det er godt selskap å være i.','Takk for at du stiller opp på klubben. Ungene snakker om deg hele uka.',
+   ...(season()===0?['Når sola er borte, er det fint å tenne lys for hverandre.']:['Det er godt å se deg i bygda. Hvordan går det med kyrne?'])]},
+ {id:'siri',name:'Siri',sc:'lebesby',tx:17,ty:11,home:[12,10,9,2],pal:{h:'#e8c25a',c:'#d1603d',p:'#33415c'},on:()=>S.time>=720&&S.time<1260,
+  lines:()=>['Klubben er hver onsdag kl. 17 i menighetshuset. Kom gjerne litt før!','Jeg har allerede vaffelrøra klar til onsdag. Hemmeligheten er kardemomme.','Ungene elsker når du forteller om kyrne. Mathias vil bli bonde nå.']},
+ {id:'oddvar',name:'Oddvar',sc:'lebesby',tx:27,ty:11,home:[22,10,9,2],pal:{h:'#b8bcc2',c:'#4a6d8c',p:'#3a3a44'},on:()=>S.time>=480&&S.time<1200&&wday()!==6,
+  lines:()=>['Trenger du kraftfôr, teiner eller en ny motor? Landhandelen har det meste – og det vi ikke har, bestiller vi.','Kongekrabbe fra Laksefjorden går til restauranter langt sørover. Fint at det blir verdier her hjemme.','Fiskemottaket nede ved kaia betaler kontant for fisken din.']},
+ {id:'elle',name:'Elle',kid:1,sc:'lebesby',tx:20,ty:14,home:[13,13,16,2],pal:{h:'#2a1f1a',c:'#8e44ad',p:'#2f3b55'},on:()=>kidsOn(),
+  lines:()=>['Jeg tegnet en ku som ligner på Dagros! Eller… kanskje det ble en elg.','Kan vi ha formingsverksted på onsdag? Jeg har samlet fine steiner i fjæra.']},
+ {id:'mathias',name:'Mathias',kid:1,sc:'lebesby',tx:23,ty:13,home:[13,13,16,2],pal:{h:'#8a5a2b',c:'#2f9e5a',p:'#2f3b55'},on:()=>kidsOn(),
+  lines:()=>['Innebandy på onsdag! Jeg skal score fem mål.','Pappa sier kveita i fjorden er like stor som ei dør. Er det sant?']},
+ {id:'jonas',name:'Jonas',kid:1,sc:'lebesby',tx:18,ty:14,home:[13,13,16,2],pal:{h:'#e0b060',c:'#d94040',p:'#2f3b55'},on:()=>kidsOn(),
+  lines:()=>['Får jeg bli med på sjarken en dag? Jeg lover å ha på redningsvest!','Jeg kan synge «Deilig er jorden» baklengs. Nesten.']}
+];
+const FRIENDS=[['hilde','Hilde, nabo'],['ingrid','Ingrid, sokneprest'],['siri','Siri, klubbleder'],['oddvar','Oddvar, Landhandelen'],['elle','Elle, 12 år'],['mathias','Mathias, 10 år'],['jonas','Jonas, 8 år']];
+function kidsOn(){const t=S.time,w=wday();if(w===6)return t>=600&&t<1080;return t>=840&&t<1200}
+const PAL0={s:'#f1c9a5',k:'#2a1d12',b:'#1d1d1d'};
+NPCS.forEach(n=>{n.pal={...PAL0,...n.pal};n.pal.a=n.pal.h;n.x=n.tx*TS+8;n.y=n.ty*TS+8;n.dir=0;n.walk=0;n.wait=rnd(0,3)});
+const npcsHere=()=>NPCS.filter(n=>n.sc===S.scene&&n.on());
+let CE=[];
+function refreshCows(){const sum=season()===2;CE=S.cows.map((c,i)=>{if(sum){const x=(28+Math.random()*8)*TS,y=(7.5+Math.random()*6)*TS;return{cow:c,sc:'gard',x,y,dir:3,walk:0,wait:rnd(0,3),home:[28,7,9,7]}}return{cow:c,sc:'fjos',x:(2+3*i)*TS+16,y:4*TS+12,dir:3,walk:0,fixed:1}})}
+const cowsHere=()=>CE.filter(c=>c.sc===S.scene);
+
+/* ---------- sprites ---------- */
+const SPC={};let SPN=0;
+function shade(hex,amt){const n=parseInt(hex.slice(1),16);let R=n>>16,G=n>>8&255,B=n&255;const t=amt<0?0:255,k=Math.abs(amt);R=Math.round(R+(t-R)*k);G=Math.round(G+(t-G)*k);B=Math.round(B+(t-B)*k);return '#'+((1<<24)+(R<<16)+(G<<8)+B).toString(16).slice(1)}
+function spr(rows,pal,flip){const key=rows.join('/')+'|'+Object.entries(pal).join()+flip;let c=SPC[key];if(c)return c;if(++SPN>600){for(const k in SPC)delete SPC[k];SPN=0}
+ const w=rows[0].length,h=rows.length;c=document.createElement('canvas');c.width=(w+2)*SC;c.height=(h+2)*SC;const g=c.getContext('2d');g.scale(SC,SC);g.translate(1,1);
+ const px=(fn)=>{for(let j=0;j<h;j++){const r=rows[j];for(let i=0;i<r.length;i++){const ch=r[i];if(ch==='.')continue;fn(flip?w-1-i:i,j,ch)}}};
+ g.fillStyle='rgba(24,16,12,.8)';for(const [ox,oy] of [[-1/3,0],[1/3,0],[0,-1/3],[0,1/3]])px((i,j)=>g.fillRect(i+ox,j+oy,1,1));
+ px((i,j,ch)=>{g.fillStyle=pal[ch]||'#f0f';g.fillRect(i,j,1,1)});
+ g.fillStyle='rgba(255,255,255,.18)';px((i,j)=>{const up=j>0&&rows[j-1][flip?w-1-i:i]!=='.';if(!up)g.fillRect(i,j,1,1/3)});
+ return SPC[key]=c}
+function sp(x,y,rows,pal,flip){const c=spr(rows,pal,flip);ctx.drawImage(c,x-1,y-1,c.width/SC,c.height/SC)}
+const BODY=['..cccccd..','.ecccccdd.','.ecccccdd.','.sccccdds.','..ccccdd..','..ppppqq..'];
+const HD=['...hhhh...','..hhhhhh..','..hssssh..','..skssks..','..ssssss..','...ssss...'];
+const HU=['...hhhh...','..hhhhhh..','..hhhhhh..','..hhhhhh..','..hhhhhh..','...ssss...'];
+const HS=['...hhhh...','..hhhhhh..','..hhhsss..','..hhssks..','..hsssss..','...ssss...'];
+const LEGS=[['..pp..qq..','..pp..qq..','..bb..bb..'],['..pp..qq..','..pp..bb..','..bb......'],['..pp..qq..','..bb..qq..','......bb..']];
+let PPC=null,PPK='';const ppal=()=>{const l=S.look,k=JSON.stringify(l);if(k!==PPK){PPK=k;PPC={...PAL0,s:l.skin,h:l.hair,a:l.hatCol,c:l.jacket,p:l.pants}}return PPC};
+function headFor(dir,st){const r=(dir===1?HU:dir===0?HD:HS).slice();if(!st||st==='ingen')return r;r[0]='...aaaa...';r[1]=st==='sydvest'?'.aaaaaaaa.':(st==='caps'&&dir===3?'..aaaaaaaa':st==='caps'&&dir===2?'aaaaaaaa..':'..aaaaaa..');if(st==='sydvest'&&dir!==1)r[2]='.a'+r[2].slice(2,8)+'a.';return r}
+function person(x,y,pal,dir,walk,kid,hat){const head=headFor(dir,hat);const lf=walk>0?1+Math.floor(walk*8)%2:0;
+ let r=head.concat(BODY,LEGS[lf]);if(kid)r=r.filter((_,i)=>i!==7&&i!==8&&i!==12);
+ ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(x,y,5.5,1.8,0,0,7);ctx.fill();
+ const P2=pal.d?pal:{...pal,d:shade(pal.c,-.25),e:shade(pal.c,.18),q:shade(pal.p,-.3)};if(!pal.d){pal.d=P2.d;pal.e=P2.e;pal.q=P2.q}
+ sp(Math.round(x)-5,Math.round(y)-r.length,r,pal,dir===2&&hat!=='caps')}
+const COW=['..............w.w.','.............rrrr.','.rrrwwwrrrrrrrkrr.','trrwwwwwrrrrrrwwpp','t.rwwwwrrrrwwrrwpp','t.rrwwrrrrwwwwrr..','..rrrrrrwwwwrrr...','..WWRRRRRRWWWRR...','...WWWWWppWWWW....','...ww..pp...ww....','...ww.......ww....','...kk.......kk....'];
+const COWPAL={r:'#a3402e',w:'#f4efe6',k:'#1a1a1a',p:'#e9a0a0',t:'#7a2e20',R:'#83301f',W:'#d9d2c6'};
+function cowD(c,t){const x=Math.round(c.x),y=Math.round(c.y);ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(x,y,9,2.2,0,0,7);ctx.fill();sp(x-9,y-12,COW,COWPAL,c.dir===2);
+ const k=c.cow,b=Math.round(Math.sin(t*3)*1.5);
+ if(!k.fed){ctx.fillStyle='#fff';ctx.fillRect(x-4,y-18+b,8,5);ctx.fillStyle='#a3402e';ctx.fillRect(x-3,y-16+b,1,1);ctx.fillRect(x-1,y-16+b,1,1);ctx.fillRect(x+1,y-16+b,1,1)}
+ else if(!k.milked){ctx.fillStyle='#fff';ctx.fillRect(x-1,y-19+b,2,1);ctx.fillRect(x-2,y-18+b,4,3);ctx.fillStyle='#bfe0f2';ctx.fillRect(x-1,y-17+b,1,1)}}
+const BOAT=['........kk................','........kk................','.....wwwwwwww.............','.....wybwbbww.............','.....wbbwbbww.............','.....wwwwwwww.............','wwwwwwwwwwwwwwwwwwwwwwwwww','.wwwwwwwwwwwwwwwwwwwwwwww.','.ssssssssssssssssssssssss.','..wwwwwwwwwwwwwwwwwwwwww..','...rrrrrrrrrrrrrrrrrrrr...','....rrrrrrrrrrrrrrrrrr....'];
+function boatD(x,y,t,flip){const b=Math.round(Math.sin(t*2)*1);const pal={w:'#f2f0ea',b:'#7fb4d6',y:'#f2c230',s:S.up.motor?'#a8322d':'#2a5d8f',r:'#a8322d',k:'#333'};
+ ctx.fillStyle='rgba(255,255,255,.25)';ctx.fillRect(Math.round(x)-14,Math.round(y)+1,28,1);sp(Math.round(x)-13,Math.round(y)-11+b,BOAT,pal,flip)}
+
+/* ---------- tegning av fliser ---------- */
+const LAYER={};
+function layer(m){const key=S.scene+':'+season()+(S.up.drivhus?'g':'')+(m.home?S.home.wall+S.home.floor:'');if(LAYER[key])return LAYER[key];const c=document.createElement('canvas');const ls=m.big?2:SC;c.width=m.w*TS*ls;c.height=m.h*TS*ls;const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.scale(ls,ls);
+ for(let y=0;y<m.h;y++)for(let x=0;x<m.w;x++)tileD(g,m,x,y,m.t[y*m.w+x],season(),1);
+ for(let y=0;y<m.h;y++)for(let x=0;x<m.w;x++)tileD(g,m,x,y,m.t[y*m.w+x],season(),2);
+ return LAYER[key]=c}
+function tileD(g,m,x,y,v,s,pass){const px=x*TS,py=y*TS,h=hash(x,y);const f=(c,a,b,w,hh)=>{g.fillStyle=c;g.fillRect(px+a,py+b,w,hh)};
+ const el=(c,cx,cy,rx,ry)=>{g.fillStyle=c;g.beginPath();g.ellipse(px+cx,py+cy,rx,ry,0,0,7);g.fill()};
+ const grass=(lm)=>{const base=lm?['#e3eaf2','#90a55e','#6aa752','#b5933f'][s]:['#e8eef4','#8a9b5c','#5e9b4a','#b08d3c'][s];const dk=['#c6d3e1','#6f7f48','#477f38','#8f6f2c'][s],lt=['#ffffff','#a6b874','#79b85f','#cba54e'][s];f(base,0,0,16,16);
+  g.globalAlpha=.35;el(lt,4+h*8,4+hash(x+1,y)*8,4,2.5);g.globalAlpha=.25;el(dk,4+hash(y,x+2)*8,4+hash(x,y+2)*8,3.5,2);g.globalAlpha=1;
+  if(s===0){for(let k=0;k<7;k++)f(k%2?'#ffffff':'#bccbdd',hash(x*5+k,y)*15.6,hash(x,y*5+k)*15.6,1/3,1/3);for(let k=0;k<2;k++)f('#d3dee9',hash(x+k*3,y*7)*12,hash(x*7,y+k)*14,2,1/3)}
+  else{for(let k=0;k<16;k++){const bx=hash(x*7+k,y)*15.6,by=hash(x,y*7+k)*14.5;f(k%3?dk:lt,bx,by,1/3,.8+hash(k,x)*.9)}
+   if(s===3)for(let k=0;k<5;k++)f(['#c4632b','#e0a030','#a83a20'][k%3],hash(x*9+k,y)*15,hash(x,y*9+k)*15,2/3,2/3)}
+  if(s===1&&h>.62){el('#e8eef4',6+h*4,7,4,2.5);f('#ffffff',5+h*4,6,1/3,1/3)}
+  if(s===2&&h>.8){const fc=pick2(['#f4e04d','#e86a8a','#ffffff','#9b7fe0'],h);for(let k=0;k<3;k++){const fx=3+hash(x+k,y*2)*10,fy=3+hash(x*2,y+k)*10;f('#3f7a32',fx+.33,fy+.6,1/3,1.3);f(fc,fx,fy,1,1);f('#fff7b0',fx+1/3,fy+1/3,1/3,1/3)}}};
+ const tat=(i,j)=>(i<0||j<0||i>=m.w||j>=m.h)?-1:m.t[j*m.w+i];
+ if(pass===2){
+  if(v===T){g.globalAlpha=.22;el('#000',9,15,7,2.4);g.globalAlpha=1;
+   f('#eeeae0',7,1,2,14);f('#cfc8b8',8.33,1,2/3,14);f('#2a2a2a',7,5,1.3,.6);f('#2a2a2a',7.6,9,1.4,.6);f('#2a2a2a',7,12,1,.5);
+   if(s===0){g.strokeStyle='#7d756b';g.lineWidth=.6;g.beginPath();for(const [a1,b1,a2,b2] of [[8,4,3,-2],[8,6,13,0],[8,2,6,-5],[8,3,11,-4]]){g.moveTo(px+a1,py+b1);g.lineTo(px+a2,py+b2)}g.stroke();
+    for(const [a1,b1] of [[3,-2.6],[12.4,-.6],[5.6,-5.6],[10.6,-4.6]])f('#ffffff',a1-.6,b1,1.6,.7)}
+   else{const cd=['','#5f8f3f','#33682a','#a9581c'][s],cm=['','#8cc063','#4f8a3a','#e0a030'][s],cl=['','#b5dc8a','#6fae55','#f2c55a'][s];
+    el(cd,8,1,8,6);el(cd,3.5,3,4,3.5);el(cd,12.5,3,4,3.5);el(cm,8,-1,7,5);el(cm,4.5,0,3.5,3);el(cm,11.5,-.5,3.5,3);el(cl,6,-3,3,2);el(cl,10.5,-4,2,1.4);
+    for(let k=0;k<8;k++)f(k%2?cl:cd,2+hash(x+k,y)*12,-5+hash(x,y+k)*9,2/3,2/3)}}
+  if(v===M){const sn=s===0?1:s===2?0:.5;
+   if(tat(x,y+1)!==M&&tat(x,y+1)!==-1){g.globalAlpha=.22;f('#000',0,16,16,3);g.globalAlpha=1}
+   for(let k=0;k<3;k++){const cx=3+hash(x+k,y*3)*10,cy=4+hash(x*3,y+k)*9,rr=5+hash(k,x+y)*4;el('#3f474f',cx,cy+1,rr,rr*.8);el('#5d6872',cx-.5,cy-.3,rr*.9,rr*.7);el('#7b8791',cx-rr*.35,cy-rr*.35,rr*.4,rr*.3);
+    if(sn&&hash(x+k,y+k)<sn+.2){el('#e9eff5',cx-.3,cy-rr*.45,rr*.75,rr*.38);el('#ffffff',cx-rr*.4,cy-rr*.55,rr*.3,rr*.15)}}}
+  return}
+ switch(v){
+  case G:case T:grass(0);break;
+  case L:grass(1);break;
+  case D:f(s===0?'#d7dde5':'#9b7b55',0,0,16,16);for(let k=0;k<3;k++)f(s===0?'#bcc6d1':'#7d6142',Math.floor(hash(x+k,y*2)*15),Math.floor(hash(x*2,y+k)*15),2,1);break;
+  case R:f(s===0?'#cfd4da':'#8c8a86',0,0,16,16);for(let k=0;k<14;k++)f(k%3?(s===0?'#b3bac2':'#6f6d69'):(s===0?'#ffffff':'#a9a7a2'),hash(x+k*7,y)*15.6,hash(x,y+k*5)*15.6,k%4?1/3:2/3,1/3);
+   if(tat(x,y-1)!==R&&tat(x,y+1)!==R){f(s===0?'#bcc4cd':'#7a7873',0,4,16,1);f(s===0?'#bcc4cd':'#7a7873',0,11,16,1)}else{f(s===0?'#bcc4cd':'#7a7873',4,0,1,16);f(s===0?'#bcc4cd':'#7a7873',11,0,1,16)}break;
+  case B:f('#7d8288',0,0,16,16);for(let k=0;k<4;k++){g.fillStyle=k%2?'#a3a8ad':'#666b70';g.beginPath();g.ellipse(px+2+hash(x+k,y)*12,py+2+hash(x,y+k)*12,3,2,0,0,7);g.fill()}if(s===0)f('#e8eef4',0,0,16,6+Math.floor(h*4));break;
+  case W:{let near=0;for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){const tt=tat(x+dx,y+dy);if(tt!==W&&tt!==P&&tt!==-1)near=Math.max(near,3-Math.max(Math.abs(dx),Math.abs(dy)))}
+   f(['#173f60','#1f4f74','#286283','#337592'][near],0,0,16,16);for(let k=0;k<4;k++){g.fillStyle=k%2?'rgba(255,255,255,.07)':'rgba(0,20,40,.12)';g.fillRect(px+hash(x+k,y)*11,py+k*4+hash(x,y+k)*3,3+hash(k,y)*4,1/3)}
+   const up=tat(x,y-1);if(up!==W&&up!==P&&up!==-1){f('#e3f1f8',0,0,16,2/3);f('rgba(227,241,248,.45)',0,2/3,16,1)}break}
+  case P:f('#8b6a49',0,0,16,16);for(let k=0;k<16;k+=4){f('#5e4430',0,k,16,2/3);f('#a8845e',0,k+2/3,16,1/3);f('#3a2a1c',2+(k%8),k+2,1/3,1/3);f('#3a2a1c',13-(k%8),k+2,1/3,1/3)}if(s===0){f('#eef2f6',0,0,16,1.3);f('#ffffff',0,0,16,1/3)}break;
+  case M:f('#59636d',0,0,16,16);f('#6e7882',2+Math.floor(h*6),2,6,5);f('#48515a',Math.floor(hash(y,x)*8),9,7,5);break;
+  case F:grass(m.t.length&&x>27&&x<37&&y>6&&y<14?1:0);f('#7a5636',0,5,16,2);f('#7a5636',0,10,16,2);f('#5e4027',7,3,2,12);if(s===0)f('#ffffff',7,2,2,1);break;
+  case I:if(m.home){const fl=FLOORS[S.home.floor];f(fl.c,0,0,16,16);
+    if(fl.pat==='check'){if((x+y)%2)f(fl.l,0,0,16,16)}else if(fl.pat==='fish'){for(let k=0;k<4;k++)f(fl.l,(k*4+(y%2)*2)%16,k*4,4,1),f(fl.l,(k*4+8)%16,k*4+2,1,3)}
+    else{f(fl.l,0,7,16,1);f(fl.l,0,15,16,1);f(fl.l,(x*5)%16,0,1,7);f(fl.l,(x*5+8)%16,8,1,7)}break}
+   f('#a07a52',0,0,16,16);f('#8b6643',0,7,16,1);f('#8b6643',0,15,16,1);break;
+  case X:if(m.home){if(y<=1&&x>0&&x<m.w-1){const wl=WALLS[S.home.wall];f(wl.c,0,0,16,16);
+     if(wl.pat==='v')for(let k=0;k<16;k+=4)f(wl.l,k,0,1,16);if(wl.pat==='v2')for(let k=0;k<16;k+=8)f(wl.l,k,0,3,16);
+     if(wl.pat==='dots')for(let k=0;k<4;k++)f(wl.l,(k*5+y*3)%14+1,k*4+1,2,2);if(wl.pat==='dia')for(let k=0;k<8;k++)f(wl.l,k*2,(k<4?k:7-k)*2+4,2,2);
+     if(wl.pat==='h')for(let k=0;k<16;k+=5){f(wl.l,0,k,16,1);f('#b88450',0,k+1,16,1)}
+     if(y===1)f('#6b4a32',0,13,16,3);if(y===0)f('rgba(0,0,0,.12)',0,0,16,3)}else{f('#5a3f2b',0,0,16,16);f('#4a3323',0,0,16,1)}break}
+   f('#7a3a2a',0,0,16,16);f('#69301f',5,0,1,16);f('#69301f',11,0,1,16);if(y===1)f('#5a2618',0,13,16,3);break;
+  case A:if(s===0&&!inGH(x,y)){f('#e8eef4',0,0,16,16);f('#cbd6e2',0,5,16,1/3);f('#cbd6e2',0,11,16,1/3);break}f('#6b4a32',0,0,16,16);for(let k=2;k<16;k+=5){f('#58391f',0,k,16,1.3);f('#86603f',0,k+1.3,16,1/3)}for(let k=0;k<6;k++)f('#3f2a18',hash(x+k,y)*15,hash(x,y+k)*15,1/3,1/3);break;
+  case Q:{grass(0);const tat2=(i,j)=>{const v=tat(i,j);return v===Q||v===W};g.fillStyle=s===0?'#bcd3e6':'#3d7fa6';g.fillRect(px+5,py+5,6,6);if(tat2(x+1,y))g.fillRect(px+8,py+5,8,6);if(tat2(x-1,y))g.fillRect(px,py+5,8,6);if(tat2(x,y+1))g.fillRect(px+5,py+8,6,8);if(tat2(x,y-1))g.fillRect(px+5,py,6,8);break}
+  case C:f('#a2a39e',0,0,16,16);for(let k=0;k<4;k++)f('#cdb46a',Math.floor(hash(x+k,y)*14),Math.floor(hash(x,y+k)*15),3,1);break;
+ }}
+function pick2(a,h){return a[Math.floor(h*97)%a.length]}
+
+/* ---------- objekter ---------- */
+let DARK=0;const LIGHTS=[];
+const snowy=()=>season()===0||(season()===1&&dom()<12)||(season()===3&&dom()>22);
+let NOW=0;
+function smoke(x,y){for(let i=0;i<6;i++){const ph=(NOW*.35+i/6)%1,sx=x+Math.sin(ph*5+i)*2.5+ph*10,sy=y-ph*26,rr=1.5+ph*4.5;ctx.fillStyle=`rgba(150,160,175,${.5*(1-ph)})`;ctx.beginPath();ctx.ellipse(sx,sy,rr,rr*.8,0,0,7);ctx.fill()}}
+function bld(o,wall,roof,door,opt={}){const x=o.x*TS,y=o.y*TS,w=o.w*TS,h=o.h*TS,rh=Math.round(h*(opt.rr||.46)),wy=y+rh;
+ ctx.fillStyle='rgba(0,0,0,.22)';ctx.beginPath();ctx.ellipse(x+w/2+3,y+h,w/2+5,4,0,0,7);ctx.fill();
+ ctx.fillStyle=wall;ctx.fillRect(x,wy,w,h-rh);ctx.fillStyle='rgba(0,0,0,.09)';for(let j=wy+3;j<y+h;j+=3)ctx.fillRect(x,j,w,2/3);ctx.fillStyle='rgba(255,255,255,.08)';for(let j=wy+3.67;j<y+h;j+=3)ctx.fillRect(x,j,w,1/3);
+ ctx.fillStyle='rgba(0,0,0,.12)';ctx.fillRect(x+w*.62,wy,w*.38,h-rh);
+ ctx.fillStyle=opt.trim||'#f4f1ea';ctx.fillRect(x,wy,2,h-rh);ctx.fillRect(x+w-2,wy,2,h-rh);
+ ctx.fillStyle='#6e7276';ctx.fillRect(x-1,y+h-3,w+2,3);ctx.fillStyle='#8d9296';for(let i=x;i<x+w;i+=5)ctx.fillRect(i,y+h-3,4,1);
+ ctx.fillStyle='rgba(0,0,0,.28)';ctx.fillRect(x,wy,w,2.5);
+ ctx.save();ctx.beginPath();ctx.moveTo(x-4,wy+1);ctx.lineTo(x+6,y-4);ctx.lineTo(x+w-6,y-4);ctx.lineTo(x+w+4,wy+1);ctx.closePath();ctx.fillStyle=roof;ctx.fill();ctx.clip();
+ for(let j=y-4,k=0;j<wy;j+=3,k++){ctx.fillStyle='rgba(0,0,0,.22)';ctx.fillRect(x-4,j,w+8,1/3);ctx.fillStyle='rgba(0,0,0,.12)';for(let i=x-4+(k%2)*3;i<x+w+4;i+=6)ctx.fillRect(i,j,1/3,3)}
+ const rg=ctx.createLinearGradient(0,y-4,0,wy);rg.addColorStop(0,'rgba(255,255,255,.14)');rg.addColorStop(1,'rgba(0,0,0,.18)');ctx.fillStyle=rg;ctx.fillRect(x-4,y-4,w+8,rh+5);
+ if(snowy()){ctx.fillStyle='#eef3f8';ctx.fillRect(x-4,y-4,w+8,Math.round(rh*.55));ctx.fillStyle='#ffffff';ctx.fillRect(x-4,y-4,w+8,1);for(let i=x;i<x+w;i+=7)ctx.fillRect(i,y-4+Math.round(rh*.55),3,1+((i/7)%2))}ctx.restore();
+ ctx.fillStyle='rgba(255,255,255,.25)';ctx.fillRect(x+6,y-4,w-12,1/3);
+ if(opt.chim){ctx.fillStyle='#6b3b2b';ctx.fillRect(x+w-16,y-10,6,10);ctx.fillStyle='#4a281d';ctx.fillRect(x+w-16,y-10,6,1.3);ctx.fillStyle='rgba(0,0,0,.2)';ctx.fillRect(x+w-12,y-10,2,10);if(snowy()){ctx.fillStyle='#fff';ctx.fillRect(x+w-16.5,y-11,7,1.3)}smoke(x+w-13,y-12)}
+ const cx=x+Math.floor(w/2);
+ if(door){ctx.fillStyle='#9aa0a6';ctx.fillRect(cx-7,y+h-1,14,2.5);ctx.fillStyle='#f4f1ea';ctx.fillRect(cx-6,y+h-15,12,15);ctx.fillStyle=door;ctx.fillRect(cx-5,y+h-14,10,14);ctx.fillStyle='rgba(0,0,0,.18)';ctx.fillRect(cx-4,y+h-12,3.5,5);ctx.fillRect(cx+.5,y+h-12,3.5,5);ctx.fillRect(cx-4,y+h-6,8,4);ctx.fillStyle='#f2c230';ctx.fillRect(cx+2.5,y+h-7,1,1);
+  if(DARK>.15){ctx.fillStyle='#ffd77a';ctx.fillRect(cx-1,y+h-18,2,1.5);LIGHTS.push({x:cx,y:y+h-14,r:22})}}
+ if(opt.win!==0)for(let wx=x+6;wx<x+w-12;wx+=18){if(Math.abs(wx+5-cx)<12)continue;win(wx,wy+5)}
+ return{wy,cx}}
+function win(x,y){const lit=DARK>.15;ctx.fillStyle='rgba(0,0,0,.2)';ctx.fillRect(x,y+9,12,1.2);ctx.fillStyle='#f4f1ea';ctx.fillRect(x-1,y-1,12,10);
+ const g=ctx.createLinearGradient(0,y,0,y+8);if(lit){g.addColorStop(0,'#ffe9a8');g.addColorStop(1,'#f0b54a')}else{g.addColorStop(0,'#cfe6f5');g.addColorStop(1,'#6f97b5')}ctx.fillStyle=g;ctx.fillRect(x,y,10,8);
+ ctx.fillStyle=lit?'#d9895a':'#e9e4da';ctx.fillRect(x,y,2,8);ctx.fillRect(x+8,y,2,8);if(!lit){ctx.fillStyle='rgba(255,255,255,.55)';ctx.fillRect(x+3,y+1,1/3,3);ctx.fillRect(x+6.5,y+5,1/3,2)}
+ ctx.fillStyle='#f4f1ea';ctx.fillRect(x+5,y,2/3,8);ctx.fillRect(x,y+4,10,2/3);ctx.fillStyle='#d8d2c4';ctx.fillRect(x-1.5,y+9,13,1.3);if(snowy()){ctx.fillStyle='#fff';ctx.fillRect(x-1.5,y+8.6,13,.7)}
+ if(lit)LIGHTS.push({x:x+5,y:y+4,r:28})}
+function label(x,y,txt,bg){ctx.font='800 7px Nunito,system-ui,sans-serif';const w=Math.ceil(ctx.measureText(txt).width)+8;ctx.fillStyle=bg||'#2a1d12';ctx.fillRect(Math.round(x-w/2),y,w,10);ctx.fillStyle='#fff7e6';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(txt,x,y+5.5);ctx.textAlign='left';ctx.textBaseline='alphabetic'}
+function nameTag(x,y,txt){ctx.font='800 7px Nunito,system-ui,sans-serif';const w=Math.ceil(ctx.measureText(txt).width)+8;ctx.fillStyle='rgba(20,30,50,.85)';ctx.fillRect(Math.round(x-w/2),y,w,10);ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(txt,x,y+5.5);ctx.textAlign='left';ctx.textBaseline='alphabetic'}
+const DRAW={
+ house:o=>bld(o,'#f1ede4','#3b3f47','#a8322d',{chim:1}),
+ house2:o=>bld(o,o.col,'#3b3f47','#5a3a26',{chim:1}),
+ barn:o=>{const r=bld(o,'#a8322d','#4a4f57',null,{trim:'#f1ede4',win:0});const x=o.x*TS,y=o.y*TS,w=o.w*TS,h=o.h*TS,dx=r.cx-14;
+  ctx.fillStyle='#8e2a25';ctx.fillRect(dx,y+h-24,28,24);ctx.strokeStyle='#f1ede4';ctx.lineWidth=1;ctx.strokeRect(dx+.5,y+h-23.5,27,23);ctx.beginPath();ctx.moveTo(dx,y+h-24);ctx.lineTo(dx+14,y+h);ctx.moveTo(dx+28,y+h-24);ctx.lineTo(dx+14,y+h);ctx.moveTo(dx+14,y+h-24);ctx.lineTo(dx+14,y+h);ctx.stroke();
+  win(x+8,r.wy+8);win(x+w-18,r.wy+8)},
+ silo:o=>{const x=o.x*TS,y=o.y*TS,w=o.w*TS,h=o.h*TS;ctx.fillStyle='#b9bec4';ctx.fillRect(x+2,y+4,w-4,h-4);ctx.fillStyle='#9aa1a8';for(let j=y+10;j<y+h;j+=8)ctx.fillRect(x+2,j,w-4,1);ctx.fillStyle=snowy()?'#f4f7fa':'#7d848c';ctx.beginPath();ctx.ellipse(x+w/2,y+5,w/2-2,6,0,Math.PI,0);ctx.fill()},
+ church:o=>{const r=bld(o,'#f4f2ec','#3a3d44','#6b4a32',{rr:.5,win:0});const x=o.x*TS,y=o.y*TS,w=o.w*TS,lit=DARK>.15;
+  for(const wx of [x+8,x+w-14]){ctx.fillStyle=lit?'#ffd77a':'#7fa6c4';ctx.fillRect(wx,r.wy+6,6,14);ctx.fillRect(wx+1,r.wy+5,4,1);if(lit)LIGHTS.push({x:wx+3,y:r.wy+12,r:24})}
+  const tx=r.cx-7;ctx.fillStyle='#f4f2ec';ctx.fillRect(tx,y-16,14,r.wy-y+10);ctx.fillStyle='#2a2d33';ctx.fillRect(tx+5,y-10,4,6);
+  ctx.fillStyle='#3a3d44';ctx.beginPath();ctx.moveTo(tx-2,y-15);ctx.lineTo(tx+7,y-40);ctx.lineTo(tx+16,y-15);ctx.fill();
+  ctx.fillStyle='#d8b54a';ctx.fillRect(tx+6,y-48,2,8);ctx.fillRect(tx+4,y-46,6,2)},
+ hall:o=>{const r=bld(o,'#e3cf94','#4a4f57','#2f5d8a');label(r.cx,r.wy+1,'MENIGHETSHUS')},
+ shop:o=>{const r=bld(o,'#4f7591','#3b3f47','#e8e2d0',{trim:'#e8e2d0'});label(r.cx,r.wy+1,'LANDHANDEL')},
+ mottak:o=>{const r=bld(o,'#8d99a6','#4a4f57','#2a5d8a',{win:0});label(r.cx,r.wy+1,'FISKEMOTTAK')},
+ honsehus:(o,t)=>{const r=bld(o,'#a8322d','#4a4f57','#5a2618',{win:0,trim:'#f1ede4'});const x=o.x*TS,y=o.y*TS;for(let i=0;i<4;i++){const hx=x+6+((t*6+i*13)%40),hy=y+o.h*TS+5+Math.sin(t*2+i)*2,pk=Math.sin(t*6+i*2)>.6?1:0;
+   ctx.fillStyle='rgba(0,0,0,.2)';ctx.fillRect(hx-2,hy+2,5,1);ctx.fillStyle=i%2?'#f4efe6':'#a8642e';ctx.fillRect(hx-2,hy-2,5,4);ctx.fillRect(hx+2,hy-4+pk,2,3);ctx.fillStyle='#d9342b';ctx.fillRect(hx+2.3,hy-5+pk,1.3,1);ctx.fillStyle='#f2c230';ctx.fillRect(hx+4,hy-3+pk,1,.8)}
+   if(S.eggs){ctx.fillStyle='#fff7e6';ctx.fillRect(r.cx-1,y-8,3,4)}},
+ hjell:(o,t)=>{const x=o.x*TS,y=o.y*TS,w=o.w*TS;ctx.fillStyle='rgba(0,0,0,.2)';ctx.fillRect(x,y+14,w,3);ctx.fillStyle='#6b4a32';for(const px of [x+2,x+w/2,x+w-4])ctx.fillRect(px,y-10,2,26);ctx.fillRect(x,y-10,w,2);ctx.fillRect(x,y-4,w,1.3);
+   const n=(S.hjell||[]).length;for(let i=0;i<Math.min(n,14);i++){const fx=x+3+(i%7)*6.4,fy=y-8+Math.floor(i/7)*6+Math.sin(t*1.5+i)*.4,old=S.day-S.hjell[i]>=7;ctx.fillStyle=old?'#c9b48a':'#cfd6dc';ctx.fillRect(fx,fy,2.4,6);ctx.fillStyle=old?'#8a7350':'#8d99a6';ctx.fillRect(fx-.5,fy+5,3.4,1.3)}},
+ badstue:(o,t)=>{bld(o,'#5a3f2b','#3b3f47','#3a2a1c',{chim:1,win:0,trim:'#4a3323'});},
+ drivhus:o=>{const x=o.x*TS,y=o.y*TS,w=o.w*TS,h=o.h*TS;ctx.fillStyle='rgba(200,235,255,.16)';ctx.fillRect(x,y-6,w,h+6);ctx.fillStyle='#e9eef2';ctx.fillRect(x,y-6,w,1.3);ctx.fillRect(x,y+h-1,w,1.3);ctx.fillRect(x,y-6,1.3,h+6);ctx.fillRect(x+w-1.3,y-6,1.3,h+6);
+   ctx.fillStyle='rgba(233,238,242,.6)';for(let i=x+16;i<x+w;i+=16)ctx.fillRect(i,y-6,2/3,h+6);ctx.fillStyle='rgba(255,255,255,.25)';ctx.fillRect(x+3,y-4,10,1/3);ctx.fillRect(x+20,y+2,14,1/3)},
+ ysteri:o=>{const x=o.x*TS,y=o.y*TS;ctx.fillStyle='#c3c8cd';ctx.fillRect(x+2,y+6,20,14);ctx.fillStyle='#f4ecd0';ctx.fillRect(x+4,y+8,16,4);for(let i=0;i<(S.yst?S.yst.n:2)&&i<3;i++){ctx.fillStyle='#e8c25a';ctx.fillRect(x+22+(i%2)*5,y+14-i*3,6,4);ctx.fillStyle='#c79a2e';ctx.fillRect(x+22+(i%2)*5,y+17-i*3,6,1)}label(x+16,y-6,'YSTERI')},
+ board:o=>{const x=o.x*TS,y=o.y*TS;ctx.fillStyle='#6b4a32';ctx.fillRect(x+2,y-2,2,18);ctx.fillRect(x+12,y-2,2,18);ctx.fillStyle='#8b6a49';ctx.fillRect(x-1,y-8,18,12);ctx.fillStyle='#fff7e6';ctx.fillRect(x+1,y-6,5,6);ctx.fillRect(x+8,y-5,6,4);ctx.fillStyle=S.quest&&S.qday===S.day?'#d9342b':'#f2c230';ctx.fillRect(x+3,y-6,1.3,1.3)},
+ box:o=>{const x=o.x*TS,y=o.y*TS;ctx.fillStyle='#8b5e34';ctx.fillRect(x+1,y+3,14,12);ctx.fillStyle='#a8743f';ctx.fillRect(x,y+1,16,4);ctx.fillStyle='#6b4527';ctx.fillRect(x+1,y+9,14,1);ctx.fillRect(x+7,y+5,1,10);if(Object.keys(S.ship).length){ctx.fillStyle='#f2c230';ctx.fillRect(x+6,y-3,4,3)}},
+ car:o=>{const x=o.x*TS,y=o.y*TS;const col=S.up.pickup?'#a8322d':'#2f6f9f';ctx.fillStyle='rgba(0,0,0,.22)';ctx.fillRect(x+2,y+14,28,3);ctx.fillStyle=col;ctx.fillRect(x+2,y+5,28,9);ctx.fillRect(x+8,y-1,14,7);ctx.fillStyle='#bfe0f2';ctx.fillRect(x+10,y+1,5,4);ctx.fillRect(x+16,y+1,5,4);ctx.fillStyle='#1d1d1d';ctx.fillRect(x+5,y+12,6,5);ctx.fillRect(x+21,y+12,6,5);ctx.fillStyle='#ffe28a';ctx.fillRect(x+28,y+7,2,2);if(snowy()){ctx.fillStyle='#fff';ctx.fillRect(x+8,y-2,14,2)}},
+ boat:(o,t)=>boatD(o.x*TS+16,o.y*TS+12,t,0),
+ sign:o=>{const x=o.x*TS,y=o.y*TS;ctx.fillStyle='#6b4a32';ctx.fillRect(x+7,y+5,2,11);ctx.fillStyle='#8b6a49';ctx.fillRect(x,y,16,8);ctx.fillStyle='#3a2a1c';ctx.fillRect(x+2,y+2,12,1);ctx.fillRect(x+2,y+5,8,1)},
+ lamp:o=>{const x=o.x*TS,y=o.y*TS;ctx.fillStyle='#3b3f47';ctx.fillRect(x+7,y-12,2,26);ctx.fillRect(x+7,y-12,6,2);ctx.fillStyle=DARK>.15?'#ffe7a0':'#c9c9c0';ctx.fillRect(x+11,y-10,3,2);if(DARK>.15)LIGHTS.push({x:x+12,y:y-4,r:44})},
+ stall:o=>{const x=o.x*TS,y=o.y*TS,w=o.w*TS;const fed=S.cows.some(c=>c.fed);ctx.fillStyle='#c9b06a88';ctx.fillRect(x,y+TS,w,2*TS);ctx.fillStyle='#6b4a32';ctx.fillRect(x,y+2,w,11);ctx.fillStyle=fed?'#d9c26a':'#3a2a1c';ctx.fillRect(x+2,y+4,w-4,6);
+  for(let i=0;i<=maxCows();i++){const rx=(1+3*i)*TS+8;ctx.fillStyle='#9aa0a6';ctx.fillRect(rx,y+TS,2,2*TS-2)}ctx.fillStyle='#9aa0a6';ctx.fillRect(x,y+TS,(3*maxCows()+1)*TS-TS+10,2);
+  if(!S.up.fjos){ctx.fillStyle='#5a2618';ctx.fillRect(14*TS,y+TS-2,12*TS,2*TS+2);label(20*TS,y+TS+10,'Stengt: kjøp fjøsutvidelse på Landhandelen','#7a3a2a')}
+  if(S.up.automat){ctx.fillStyle='#c3c8cd';ctx.fillRect(x+2,y-10,w-4,4);ctx.fillStyle='#8b9096';for(let i=x+8;i<x+w;i+=24)ctx.fillRect(i,y-6,2,8)}},
+ feed:o=>{const x=o.x*TS,y=o.y*TS;ctx.fillStyle='#8b6a49';ctx.fillRect(x+2,y+4,28,26);ctx.fillStyle='#a8845e';ctx.fillRect(x,y+2,32,6);label(x+16,y+12,'FÔRKASSE')},
+ tank:o=>{const x=o.x*TS,y=o.y*TS;ctx.fillStyle='#c3c8cd';ctx.fillRect(x+2,y+4,28,26);ctx.fillStyle='#e6e9ec';ctx.fillRect(x+5,y+6,4,22);ctx.fillStyle='#8b9096';ctx.fillRect(x+2,y+4,28,2);label(x+16,y-8,'MELKETANK');
+  if(S.up.robot){ctx.fillStyle='#2f6f9f';ctx.fillRect(x+34,y+6,14,22);ctx.fillStyle='#7ee08a';ctx.fillRect(x+38,y+9,6,2)}}
+};
+
+function furnD(o){const x=o.x*TS,y=o.y*TS,w=o.w*TS,h=o.h*TS,f=S.home.f,R=(c,a,b,ww,hh)=>{ctx.fillStyle=c;ctx.fillRect(x+a,y+b,ww,hh)};
+ switch(o.fk){
+ case 'teppe':for(let i=0;i<6;i++)R(['#b0352b','#e8c25a','#2f6f9f','#e9e4da','#3e6b4f','#d1603d'][i],2,2+i*7,w-4,7);break;
+ case 'seng':if(f.seng){R('#6b4a32',0,0,32,46);R('#f4f1ea',3,3,26,10);R('#fff',5,4,9,7);R('#fff',18,4,9,7);for(let i=0;i<4;i++)for(let j=0;j<3;j++)R(['#b0352b','#2f6f9f','#e8c25a','#3e6b4f'][(i+j)%4],3+i*6.5,15+j*9,7,9)}
+   else{R('#8b6a49',4,0,22,46);R('#f4f1ea',6,3,18,9);R('#7f9fbd',6,14,18,30)}break;
+ case 'maleri':R('#6b4a32',0,2,32,12);R('#0d1b2e',2,4,28,8);R('#6fe0a8',4,6,24,2);R('#a78bfa',10,8,14,1);R('#e8eef4',2,10,28,2);break;
+ case 'steinhylle':R('#6b4a32',2,10,12,2);R('#7d8288',4,5,8,5);R('#b0352b',6,6,4,3);break;
+ case 'skip':R('#6b4a32',0,11,16,2);R('#f2f0ea',3,7,10,3);R('#2a5d8f',3,9,10,1);R('#f2f0ea',6,3,3,4);break;
+ case 'speil':R('#c9a97e',2,1,12,14);R('#bfe0f2',4,3,8,10);R('#fff',5,4,2,5);break;
+ case 'ovn':if(f.ovn){R('#2a2d33',1,4,14,26);R('#ff9a3c',4,12,8,10);R('#ffd77a',6,16,4,5);R('#3b3f47',6,-18,4,22);LIGHTS.push({x:x+8,y:y+16,r:30})}else{R('#3b3f47',2,6,12,24);R('#a8322d',5,14,6,6);R('#3b3f47',6,-18,4,24)}break;
+ case 'hylle':R('#6b4a32',0,-8,32,24);for(let j=0;j<3;j++){R('#4a3323',2,-6+j*7,28,6);for(let i=0;i<7;i++)R(['#a8322d','#2f6f9f','#e8c25a','#3e6b4f','#e9e4da'][(i+j)%5],3+i*4,-5+j*7,3,5)}break;
+ case 'kjokken':if(f.kjokken){R('#e9e4da',0,-6,64,22);R('#9cb8d1',2,-2,60,10);R('#2a2d33',40,-4,14,4);R('#c3c8cd',8,0,12,5);R('#3e6b4f',58,-12,4,6)}else{R('#8b6a49',0,-4,64,20);R('#a07a52',0,-6,64,4);R('#3b3f47',42,-5,12,3);R('#c3c8cd',8,-3,10,5)}break;
+ case 'bord':R('#6b4a32',-4,6,6,10);R('#6b4a32',w-2,6,6,10);R('#8b5e34',0,0,w,h-4);R('#f4f1ea',3,3,w-6,h-10);R('#fff',10,8,4,3);break;
+ case 'stol':R('#2f6f9f',1,-4,14,18);R('#244f75',1,-4,14,5);R('#6b4a32',2,14,2,2);R('#6b4a32',12,14,2,2);break;
+ case 'stuebord':R('#8b5e34',2,2,28,10);R('#f4f1ea',6,4,20,6);R('#e8c25a',14,0,2,5);LIGHTS.push({x:x+15,y:y,r:16});break;
+ case 'sofa':R('#3e6b4f',0,-6,48,20);R('#4f8a5f',2,-2,44,8);R('#e8c25a',30,-4,12,10);break;
+ case 'planter':for(const px of [x+2,1*TS+2]){ctx.fillStyle='#a8322d';ctx.fillRect(px,y+8,10,8);ctx.fillStyle='#4f8a3a';ctx.fillRect(px-1,y-2,12,10);ctx.fillStyle='#6aa84f';ctx.fillRect(px+2,y-4,5,6)}break;
+ case 'katalog':R('#8b5e34',0,0,32,14);R('#f4f1ea',6,-3,14,6);R('#b0352b',8,-2,10,4);label(x+16,y-14,'OPPUSSING');break;
+ }}
+/* ---------- fjorden ---------- */
+function fjordDecor(t){const m=MAPS.fjord;
+ for(const z of m.spots){const cx=(z.x+z.w/2)*TS,top=z.y*TS+4;label(cx,top,z.n.toUpperCase())}label(85*TS,57*TS+4,'KAI: BEKKARFJORD','#2a5d8f');label(19*TS,69*TS+4,'KAI: LEBESBY','#2a5d8f');
+ for(const [kx,ky] of [[85,55],[20,67]]){ctx.fillStyle='#8b6a49';ctx.fillRect(kx*TS,ky*TS+4,16,8);ctx.fillStyle='#5e4430';for(let i=0;i<16;i+=4)ctx.fillRect(kx*TS+i,ky*TS+4,1/3,8)}
+ for(const [n,px,py,cnt,ch] of m.places){for(let i=0;i<cnt;i++){const hx=Math.round((px-2+hash(i,px)*5)*TS),hy=Math.round((py+1+hash(py,i)*4)*TS),tt=m.t[Math.floor(hy/TS)*m.w+Math.floor(hx/TS)];if(tt===W)continue;
+   const col=['#c94f3d','#f1ede4','#e2c35a','#5a87a8','#a8322d'][i%5];ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(hx+1,hy+9,12,2);ctx.fillStyle=col;ctx.fillRect(hx,hy+3,12,7);ctx.fillStyle=snowy()?'#eef3f8':'#3b3f47';ctx.beginPath();ctx.moveTo(hx-1,hy+4);ctx.lineTo(hx+6,hy-2);ctx.lineTo(hx+13,hy+4);ctx.fill();
+   const lit=DARK>.15;ctx.fillStyle=lit?'#ffd77a':'#8fb3cc';ctx.fillRect(hx+2,hy+5,2,2);ctx.fillRect(hx+8,hy+5,2,2);if(lit)LIGHTS.push({x:hx+6,y:hy+6,r:18})}
+  if(ch){const cx=px*TS,cy=(py+1)*TS;ctx.fillStyle='#f4f2ec';ctx.fillRect(cx,cy,10,9);ctx.fillRect(cx+3,cy-8,4,8);ctx.fillStyle='#3a3d44';ctx.beginPath();ctx.moveTo(cx+2,cy-8);ctx.lineTo(cx+5,cy-15);ctx.lineTo(cx+8,cy-8);ctx.fill();ctx.fillStyle='#d8b54a';ctx.fillRect(cx+4.5,cy-19,1,4);ctx.fillRect(cx+3.5,cy-18,3,1)}
+  nameTag(px*TS,(py-1)*TS,n)}
+ ctx.font='800 9px Nunito,system-ui,sans-serif';ctx.textAlign='center';ctx.fillStyle='rgba(220,236,248,.55)';for(const [n,wx,wy] of m.water)ctx.fillText(n,wx*TS,wy*TS);ctx.textAlign='left';
+ const z=m.spots[0],cx=(z.x+z.w/2)*TS,cy=(z.y+z.h/2)*TS+8;
+ ctx.strokeStyle='rgba(220,240,255,.35)';ctx.lineWidth=1;for(let i=0;i<3;i++){const r=((t*.6+i/3)%1)*16;ctx.beginPath();ctx.ellipse(cx+(i-1)*30,cy+(i%2)*14,r,r/2,0,0,7);ctx.stroke()}
+ ctx.fillStyle='#f4f4f4';for(let i=0;i<4;i++){const a=t*.6+i*1.6,bx=Math.round(cx+Math.cos(a)*34),by=Math.round(cy-14+Math.sin(a)*12),wg=Math.sin(t*8+i)>0?1:0;ctx.fillRect(bx-3,by-wg,3,1);ctx.fillRect(bx,by,1,1);ctx.fillRect(bx+1,by-wg,3,1)}
+ const k=m.spots[1],kx=Math.round((k.x+k.w/2)*TS),ky=Math.round((k.y+k.h/2)*TS+Math.sin(t*2));ctx.fillStyle='#333';ctx.fillRect(kx,ky-14,1,14);ctx.fillStyle='#f2c230';ctx.fillRect(kx+1,ky-14,6,4);ctx.fillStyle='#e8b31c';ctx.fillRect(kx-3,ky-2,7,4);
+ const tz=m.spots[2];for(let i=0;i<S.teiner.set;i++){const bx=tz.x*TS+18+(i%4)*22,by=Math.round(tz.y*TS+30+Math.floor(i/4)*20+Math.sin(t*2+i));ctx.fillStyle='#ef6a2a';ctx.fillRect(bx-2,by-2,5,4);ctx.fillStyle='#fff';ctx.fillRect(bx-1,by-2,3,1)}
+ if(DARK>.2)LIGHTS.push({x:pl.x,y:pl.y-8,r:36})}
+
+/* ---------- spiller og bevegelse ---------- */
+const pl={x:8*TS+8,y:10*TS+6,dir:0,walk:0,flip:0};
+const K={up:0,down:0,left:0,right:0};
+const MAP=()=>MAPS[S.scene];
+function solidAt(m,px,py){const tx=Math.floor(px/TS),ty=Math.floor(py/TS);if(tx<0||ty<0||tx>=m.w||ty>=m.h)return 1;return m.sol[ty*m.w+tx]}
+function blockedBox(m,x,y,hw,up,dn){return solidAt(m,x-hw,y-up)||solidAt(m,x+hw,y-up)||solidAt(m,x-hw,y+dn)||solidAt(m,x+hw,y+dn)}
+function blocked(m,x,y){return m.boat?blockedBox(m,x,y,10,6,5):blockedBox(m,x,y,5,4,2)}
+function wander(e,dt,m,spd){if(e.wait>0){e.wait-=dt;e.walk=0;return}
+ if(e.gx==null){e.gx=(e.home[0]+Math.random()*e.home[2])*TS;e.gy=(e.home[1]+Math.random()*e.home[3])*TS+8}
+ const dx=e.gx-e.x,dy=e.gy-e.y,d=Math.hypot(dx,dy);if(d<2){e.gx=null;e.wait=rnd(1.5,5);e.walk=0;return}
+ const vx=dx/d*spd*dt,vy=dy/d*spd*dt;if(blockedBox(m,e.x+vx,e.y+vy,5,3,1)){e.gx=null;e.wait=rnd(.5,2);return}
+ e.x+=vx;e.y+=vy;e.walk+=dt;e.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?3:2):(dy>0?0:1)}
+function update(dt){
+ S.time+=dt*10/7;
+ if(S.time>=1440){passOut();return}
+ const m=MAP();let vx=(K.right?1:0)-(K.left?1:0),vy=(K.down?1:0)-(K.up?1:0);
+ const spd=m.boat?(S.up.motor?120:80):70;
+ if(vx||vy){const l=Math.hypot(vx,vy);vx/=l;vy/=l;pl.dir=Math.abs(vx)>Math.abs(vy)?(vx>0?3:2):(vy>0?0:1);if(vx)pl.flip=vx<0?1:0;
+  const nx=pl.x+vx*spd*dt;if(!blocked(m,nx,pl.y))pl.x=nx;const ny=pl.y+vy*spd*dt;if(!blocked(m,pl.x,ny))pl.y=ny;pl.walk+=dt}else pl.walk=0;
+ if(m.out&&!m.boat&&snowy()&&(vx||vy)){if(!lastFoot||Math.hypot(pl.x-lastFoot.x,pl.y-lastFoot.y)>5){const side=(FOOT.length%2?1.6:-1.6);lastFoot={x:pl.x,y:pl.y};FOOT.push({x:pl.x+(pl.dir<2?side:0),y:pl.y+(pl.dir>=2?side*.5:0),sc:S.scene,t:performance.now()/1000});if(FOOT.length>160)FOOT.shift()}}
+ const tx=Math.floor(pl.x/TS),ty=Math.floor(pl.y/TS);
+ for(const z of m.zones)if(tx>=z.x&&tx<z.x+z.w&&ty>=z.y&&ty<z.y+z.h){z.enter();return}
+ for(const n of npcsHere())wander(n,dt,m,26);
+ for(const c of cowsHere())if(!c.fixed)wander(c,dt,m,10);
+ if(m.out&&!S.tut.aurora&&season()===0&&DARK>.45&&S.weather==='klart'){S.tut.aurora=1;toast('Nordlyset danser over fjorden…')}
+}
+
+/* ---------- samhandling ---------- */
+function target(){const m=MAP();const r=m.boat?20:12;const d=[[0,1],[0,-1],[-1,0],[1,0]][pl.dir];const fx=pl.x+d[0]*r,fy=pl.y-4+d[1]*r;
+ if(!m.boat){for(const n of npcsHere())if(Math.abs(n.x-fx)<10&&Math.abs(n.y-6-fy)<12)return{hint:'Snakk med '+n.name,act:()=>talk(n)};
+  for(const c of cowsHere())if(Math.abs(c.x-fx)<14&&Math.abs(c.y-6-fy)<12)return{hint:`${c.cow.n} (${!c.cow.fed?'sulten':c.cow.milked?'melket i dag':'klar til melking'})`,act:()=>cowAct(c)}}
+ if(S.scene==='gard'){const tx=Math.floor(fx/TS),ty=Math.floor(fy/TS);const tt=m.t[ty*m.w+tx];if(tt===A||inGH(tx,ty))return fieldTarget(tx,ty);
+  for(const [mx,my] of (S.multer||[]))if(Math.abs(mx*TS+8-fx)<11&&Math.abs(my*TS+8-fy)<11)return{hint:'Plukk multer',act:()=>{S.multer=S.multer.filter(q=>q[0]!==mx||q[1]!==my);give('multer',ri(1,3));S.time+=5;toast('Gyldne multer i kurven!')}}}
+ for(const o of m.objs)if(o.act&&(!o.on||o.on())&&fx>=o.x*TS-2&&fx<=(o.x+o.w)*TS+2&&fy>=o.y*TS-2&&fy<=(o.y+o.h)*TS+2)return{hint:o.hint,act:o.act};
+ if(m.boat){const sp=spotAt();if(sp&&sp.id==='teine'){const n=S.teiner.set;return{hint:n?(S.day>S.teiner.day?'Trekk teinene':'Teinene står i sjøen til i morgen'):'Sett ut krabbeteiner',act:teinerAct}}
+  if(sp&&sp.id==='torsk'&&S.up.garn)return{hint:'Fisk, eller sett/trekk garn',act:garnMenu};
+  return{hint:'Fisk her'+(sp?' på '+sp.n:' (åpen fjord)'),act:fishStart}}
+ return null}
+function spotAt(){const m=MAPS.fjord,tx=pl.x/TS,ty=pl.y/TS;return m.spots.find(z=>tx>=z.x&&tx<z.x+z.w&&ty>=z.y&&ty<z.y+z.h)}
+function interact(){const t=target();if(t&&t.act)t.act()}
+const FLOAT=[];
+function talk(n){if(!S.talked[n.id]){S.talked[n.id]=1;bump(n.id,25)}n.wait=4;n.dir=pl.dir===0?1:pl.dir===1?0:pl.dir===2?3:2;
+ dlg({who:`${n.name}  ${hearts(S.friends[n.id]||0)}`,text:pick(n.lines())})}
+function hearts(v){const h=Math.floor(v/100);return '♥'.repeat(h)+'♡'.repeat(10-h)}
+function bump(id,n){S.friends[id]=Math.min(1000,(S.friends[id]||0)+n)}
+function give(k,n=1){S.inv[k]=(S.inv[k]||0)+n}
+function take(k,n=1){S.inv[k]=Math.max(0,(S.inv[k]||0)-n);if(!S.inv[k])delete S.inv[k]}
+function use(e,min){if(S.energy<e){toast('Du er for sliten. Spis noe eller gå og legg deg.');return false}S.energy=Math.max(0,S.energy-e);S.time+=min;return true}
+function addKP(n){S.kp+=n;while(S.kp>=5){S.kp-=5;S.kvote++;toast('+1 kongekrabbe i kvoten!')}}
+function cowAct(e){const c=e.cow;let msg='';
+ if(!c.pet){c.pet=true;c.h=Math.min(1000,c.h+15);FLOAT.push({x:e.x,y:e.y-16,t:0,s:'♥'});msg=`Du klapper ${c.n}. `}
+ if(c.milked){toast(msg+`${c.n} er allerede melket i dag.`);return}
+ if(!c.fed){toast(msg+`${c.n} rauter sultent. Fyll fôrbrettet først.`);return}
+ if(!use(4,10))return;c.milked=true;c.h=Math.min(1000,c.h+5);const q=c.h>=750?'melk3':c.h>=400?'melk2':'melk';give(q);S.stats.milk++;toast(msg+`Du melket ${c.n}: +1 ${ITEMS[q].n}`)}
+function feed(){if(season()===2)return dlg({who:'Fôrkassa',text:'Det er sommer, og kyrne går på beite ute og spiser gress. Ingen fôring i dag!'});
+ const need=S.cows.filter(c=>!c.fed);if(!need.length)return dlg({who:'Fôrkassa',text:'Fôrbrettet er allerede fullt. Kyrne tygger fornøyd.'});
+ const have=S.inv.for||0;if(!have)return dlg({who:'Fôrkassa',text:'Fôrkassa er tom! Kjøp kraftfôr på Landhandelen i Lebesby.'});
+ if(!use(3,10))return;const n=Math.min(have,need.length);need.slice(0,n).forEach(c=>c.fed=true);take('for',n);S.tut.feed=1;
+ toast(n<need.length?`Fôret rakk bare til ${n} kyr. Kjøp mer kraftfôr!`:`Du fylte fôrbrettet (${n} fôr brukt).`)}
+function shipMenu(){const ks=Object.keys(S.inv).filter(k=>ITEMS[k].p&&S.inv[k]>0);const pend=Object.entries(S.ship).reduce((a,[k,n])=>a+ITEMS[k].p*n,0);
+ dlg({who:'Leveringskassa',title:'Legg varer i kassa',text:'Tankbilen og fiskebilen henter i natt, og pengene kommer i morgen tidlig.',
+  html:`<div class=list>${ks.length?ks.map(k=>`<div class=row><span>${ITEMS[k].n} ×${S.inv[k]}</span><span class=pr>${kr(ITEMS[k].p)} stk</span><button data-ship="${k}">Legg i alle</button></div>`).join(''):'<p>Du har ingenting å selge akkurat nå.</p>'}</div><p class=hl>I kassa nå: ${kr(pend)}</p>`,choices:[{t:'Ferdig'}]})}
+function doShip(k){const n=S.inv[k]||0;if(!n)return;S.ship[k]=(S.ship[k]||0)+n;delete S.inv[k];S.tut.ship=1}
+function houseMenu(){dlg({who:'Sengen',title:'Legge seg?',text:`Klokka er ${hhmm(S.time)}. Spillet lagres når du sover.`,choices:[{t:'Sov til i morgen',f:()=>endDay(false)},{t:'Ikke ennå'}]})}
+const takeMilk=()=>{for(const k of ['melk','melk2','melk3'])if(S.inv[k]){take(k);return 1}return 0};
+const milkN=()=>(S.inv.melk||0)+(S.inv.melk2||0)+(S.inv.melk3||0);
+const anyFish=()=>['torsk','hyse','sei','skrei'].find(k=>S.inv[k]);
+const RECIPES=[{k:'suppe',n:'Fiskesuppe',need:'1 torsk, hyse, sei eller skrei + 1 melk',ok:()=>anyFish()&&milkN()>=1,make:()=>{take(anyFish());takeMilk()}},
+ {k:'grot',n:'Rømmegrøt',need:'2 melk',ok:()=>milkN()>=2,make:()=>{takeMilk();takeMilk()}},
+ {k:'vaffel',n:'Vafler (2 stk)',need:'1 egg + 1 melk',ok:()=>S.inv.egg&&milkN()>=1,make:()=>{take('egg');takeMilk();give('vaffel')}},
+ {k:'multekrem',n:'Multekrem',need:'2 multer + 1 melk',ok:()=>(S.inv.multer||0)>=2&&milkN()>=1,make:()=>{take('multer',2);takeMilk()}},
+ {k:'lapskaus',n:'Lapskaus',need:'1 potet + 1 gulrot + 1 kålrot',ok:()=>S.inv.potet&&S.inv.gulrot&&S.inv.kalrot,make:()=>{take('potet');take('gulrot');take('kalrot')}},
+ {k:'krabbemat',n:'Kongekrabbe med smør og loff',need:'1 kongekrabbe (krever nytt kjøkken)',ok:()=>S.home.f.kjokken&&S.inv.krabbe,make:()=>take('krabbe')}];
+function cook(){dlg({who:'Kjøkkenet',title:'Hva skal du lage?',text:'Matlaging tar 20 minutter. Maten havner i sekken og gir mye energi.',
+ html:`<div class=list>${RECIPES.map(r=>`<div class=row><span><b>${r.n}</b> <small>${r.need} · +${ITEMS[r.k].food} energi</small></span><button data-cook="${r.k}" ${r.ok()?'':'disabled'}>Lag</button></div>`).join('')}</div>`,choices:[{t:'Ferdig'}]})}
+function doCook(k){const r=RECIPES.find(x=>x.k===k);if(!r||!r.ok())return;r.make();give(k);S.time+=20;toast(`Du laget ${r.n.toLowerCase()}!`)}
+function reno(tab){const sec=[['wall','Tapet'],['floor','Gulv'],['furn','Møbler og kjøkken']];let h=`<div class=tabs>${sec.map(([k,n])=>`<button data-reno="${k}" class="${k===tab?'on':''}">${n}</button>`).join('')}</div>`;
+ const row=(id,n,d,p,own,sel)=>`<div class="row ${own?'done':''}"><span><b>${n}</b>${d?` <small>${d}</small>`:''}</span><span class=pr>${p?kr(p):'Gratis'}</span>${sel}</div>`;
+ if(tab==='wall'||tab==='floor'){const L=tab==='wall'?WALLS:FLOORS,cur=S.home[tab];h+=`<div class=list>${Object.entries(L).map(([k,v])=>{const own=S.home.owned&&S.home.owned[tab+k]||!v.p;return row(k,v.n,'',v.p,k===cur,k===cur?'<button disabled>I bruk</button>':`<button data-rbuy="${tab}:${k}" ${!own&&S.money<v.p?'disabled':''}>${own?'Bruk':'Kjøp'}</button>`)}).join('')}</div>`}
+ else h+=`<div class=list>${FURN.map(u=>{const own=S.home.f[u.k],can=u.need?S.inv[u.need]:S.money>=u.p;return row(u.k,u.n,u.d,u.p,own,`<button data-rbuy="f:${u.k}" ${own||!can?'disabled':''}>${own?'Har':'Kjøp'}</button>`)}).join('')}</div>`;
+ dlg({who:'Oppussingskatalogen',title:'Pusse opp huset',text:`Du har <b>${kr(S.money)}</b>. Hyggefaktor: <b>${hygge()}</b> (hver 4. gir +5 maks energi). Maks energi nå: ${S.maxE}.`,html:h,choices:[{t:'Lukk katalogen'}]})}
+function renoBuy(v){const [a,k]=v.split(':');S.home.owned=S.home.owned||{};
+ if(a==='f'){const u=FURN.find(x=>x.k===k);if(S.home.f[k])return;if(u.need){if(!S.inv[u.need])return;take(u.need)}else{if(S.money<u.p)return;S.money-=u.p}S.home.f[k]=1;bake(MAPS.hus);toast(`${u.n} er på plass!`)}
+ else{const L=a==='wall'?WALLS:FLOORS,v2=L[k],own=S.home.owned[a+k]||!v2.p;if(!own){if(S.money<v2.p)return;S.money-=v2.p;S.home.owned[a+k]=1}S.home[a]=k;Object.keys(LAYER).forEach(x=>delete LAYER[x])}
+ const old=S.maxE;calcMaxE();if(S.maxE>old)S.energy+=S.maxE-old}
+function creator(done){const l=S.look;const sw=(key,arr)=>`<div class=sw>${arr.map(c=>`<button data-look="${key}:${c}" class="${l[key]===c?'on':''}" style="background:${c}" aria-label="${c}"></button>`).join('')}</div>`;
+ DL={creator:1,choices:[{t:'Ferdig',f:done}]};ov.hidden=false;opened=performance.now();
+ card.innerHTML=`<div class=who>Karakter</div><h2>Lag din fiskerbonde</h2><div class=cc><canvas id=pv width=40 height=22></canvas><div class=ccf><label>Navn<input id=cn maxlength=16 autocomplete=off value="${esc(l.name)}" placeholder="Hva heter du?"></label><label>Gårdsnavn<input id=cf maxlength=22 autocomplete=off value="${esc(l.farm)}"></label></div></div>
+ <h3>Hudfarge</h3>${sw('skin',SKIN)}<h3>Hårfarge</h3>${sw('hair',HAIR)}<h3>Hodeplagg</h3><div class=sw>${HATS.map(([k,n])=>`<button data-look="hat:${k}" class="txtb ${l.hat===k?'on':''}">${n}</button>`).join('')}</div>
+ <h3>Farge på hodeplagg</h3>${sw('hatCol',['#f2c230',...CLOTH.slice(1)])}<h3>Jakke</h3>${sw('jacket',CLOTH)}<h3>Bukse</h3>${sw('pants',PANTS)}<div class=ch><button data-i="0">Ferdig</button></div>`;drawPv()}
+function drawPv(){const c=$('#pv');if(!c)return;const old=ctx;ctx=c.getContext('2d');ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,40,22);ctx.fillStyle='#cfe3ef';ctx.fillRect(0,0,40,22);
+ person(7,20,ppal(),0,0,0,S.look.hat);person(20,20,ppal(),3,0,0,S.look.hat);person(33,20,ppal(),1,0,0,S.look.hat);ctx=old}
+function drive(to){const min=S.up.pickup?15:30;if(!use(2,min))return;S.carAt=to;if(to==='lebesby')go('lebesby',4*TS+8,14*TS+8,0);else go('gard',6*TS,15*TS+4,0);toast(`Du kjørte i ${min} minutter langs fjorden.`)}
+function toSea(){if(S.weather==='storm')return dlg({who:'Sjarken',text:'Det er storm på fjorden i dag. Bølgene slår over kaia – sjarken blir liggende.'});
+ const fromL=S.scene==='lebesby';S.boatAt='sea';if(fromL)go('fjord',17*TS+8,68*TS+8,2);else go('fjord',82*TS+8,55*TS+8,2);if(!S.tut.sea){S.tut.sea=1;dlg({who:'Hilde roper fra land',title:'Ute på fjorden',text:'Styr sjarken med piltastene. Trykk E for å fiske hvor som helst – men <b>Torskefeltet</b> gir mest torsk og <b>Kveitebanken</b> kan gi kveite.<br><br>Hver torsk eller skrei gir 1 kvotepoeng, kveite gir 4. Fem poeng gir én kongekrabbe i kvoten. Sett teinene på <b>Teinefeltet</b> og trekk dem dagen etter!<br><br>Kartet er tegnet etter ekte kartdata: Du starter innerst i Bekkarfjorden. Teinefeltet ligger ute i Bekkarfjorden, og Torskefeltet og Kveitebanken ligger ute i Laksefjorden. Vil du til Lebesby, følger du fjorden ut og svinger sørover til <b>Kai: Lebesby</b>. Trykk I og velg «Kart» for å se oversikten.'})}}
+let fade=0;
+function go(sc,x,y,dir){S.scene=sc;pl.x=x;pl.y=y;pl.dir=dir;fade=1;K.up=K.down=K.left=K.right=0}
+
+/* ---------- hage, dyr og nye mekanismer ---------- */
+function applyFarm(){const m=MAPS.gard;rc(m,30,15,5,3,S.up.drivhus?A:G);bake(m);bake(MAPS.fjos);bake(MAPS.lebesby);Object.keys(LAYER).forEach(x=>delete LAYER[x])}
+function cropOk(k,x,y){return inGH(x,y)||CROPS[k].s.includes(season())}
+function fieldTarget(x,y){const key=x+','+y,c=S.crops[key];
+ if(!c){if(season()===0&&!inGH(x,y))return{hint:'Frossen jord (dyrk i drivhus om vinteren)',act:()=>toast('Jorda er frossen og dekket av snø. Vent til våren – eller kjøp drivhus.')}
+  return{hint:'Så noe her',act:()=>plantMenu(x,y)}}
+ const cr=CROPS[c.c];if(c.g>=cr.d)return{hint:`Høst ${cr.n.toLowerCase()}`,act:()=>{give(c.c,c.c==='potet'?ri(2,4):1);S.stats.harvest=(S.stats.harvest||0)+1;if(cr.re)c.g=cr.d-cr.re;else delete S.crops[key];S.time+=5;toast(`Du høstet ${cr.n.toLowerCase()}!`)}};
+ if(!c.w)return{hint:`Vann ${cr.n.toLowerCase()}`,act:()=>{if(!use(1,3))return;c.w=1;FLOAT.push({x:x*TS+8,y:y*TS,t:0,s:'~'})}};
+ return{hint:`${cr.n}: ${cr.d-c.g} dager igjen (vannet)`,act:()=>toast(`${cr.n} gror. Moden om ${cr.d-c.g} dager.`)}}
+function plantMenu(x,y){const seeds=Object.keys(CROPS).filter(k=>S.inv['fr_'+k]);
+ if(!seeds.length)return dlg({who:'Kjøkkenhagen',text:'Du har ingen frø eller settepoteter. Kjøp på Landhandelen i Lebesby.'});
+ dlg({who:'Kjøkkenhagen',title:'Hva vil du så?',text:'Husk å vanne hver dag (regn vanner for deg).',choices:[...seeds.map(k=>({t:`${CROPS[k].n} (${S.inv['fr_'+k]} igjen, ${CROPS[k].d} dager)${cropOk(k,x,y)?'':' – feil årstid'}`,dis:!cropOk(k,x,y),f:()=>{if(!use(2,5))return;take('fr_'+k);S.crops[x+','+y]={c:k,g:0,w:0};S.tut.plant=1;}})),{t:'Avbryt'}]})}
+function cropsD(t){for(const key in S.crops){const [x,y]=key.split(',').map(Number),c=S.crops[key],cr=CROPS[c.c],st=Math.min(3,Math.floor(c.g/cr.d*3)),px=x*TS,py=y*TS;
+  if(c.w){ctx.fillStyle='rgba(30,15,5,.35)';ctx.fillRect(px,py,16,16)}
+  const R=(col,a,b,w,h)=>{ctx.fillStyle=col;ctx.fillRect(px+a,py+b,w,h)},sw=Math.sin(t*2+x)*.4;
+  if(st===0){R('#5f9a48',7,9,2/3,4);R('#7cc45a',5.5+sw,8,2,1);R('#7cc45a',8.5+sw,7.5,2,1)}
+  else if(st<3){R('#3f7a32',7.5,6,1,7);R('#5f9a48',4+sw,6,4,2.5);R('#5f9a48',8+sw,5,4,2.5);R('#7cc45a',6+sw,3,4,2);if(c.c==='rabarbra')R('#c23a4a',7,8,1,5)}
+  else{ctx.fillStyle='rgba(0,0,0,.2)';ctx.beginPath();ctx.ellipse(px+8,py+13,6,2,0,0,7);ctx.fill();
+   if(c.c==='gulrot'){R('#3f7a32',6,3,4,6);R('#7cc45a',5+sw,1,6,3);R(cr.col,6,9,4,4);R('#f29a52',6.5,9,1,3)}
+   else if(c.c==='kalrot'){R('#5f9a48',2+sw,3,12,5);R('#7cc45a',4+sw,1,8,3);R(cr.col,5,7,6,6);R('#e9d9a6',5,10,6,3)}
+   else if(c.c==='potet'){R('#3f7a32',3,5,10,7);R('#5f9a48',2+sw,3,12,5);for(const [a,b] of [[4,3],[9,2],[11,6]])R('#ffffff',a,b,1.5,1.5);R(cr.col,4,12,3,2);R(cr.col,9,12,3,2)}
+   else if(c.c==='rabarbra'){R('#c23a4a',5,6,1,7);R('#c23a4a',9,5,1,8);R('#4f8a3a',1+sw,1,8,6);R('#5f9a48',7+sw,0,8,6)}
+   else{R('#3f7a32',3,6,10,6);R('#5f9a48',2+sw,4,12,4);for(const [a,b] of [[4,8],[8,9],[11,7],[6,11]])R(cr.col,a,b,2,2)}
+   ctx.fillStyle='#fff7b0';ctx.fillRect(px+13,py+1+Math.sin(t*4)*1,1.3,1.3)}}}
+function eggs(){const n=S.eggs||0;if(!n)return dlg({who:'Hønsehuset',text:'Hønene kakler fornøyd. Ingen nye egg før i morgen tidlig.'});give('egg',n);S.eggs=0;S.time+=5;toast(`Du plukket ${n} egg!`)}
+function sauna(){if(S.sauna===S.day)return dlg({who:'Badstua',text:'Du har allerede badet i dag. Badstua er fortsatt god og varm.'});
+ dlg({who:'Badstua i fjæra',title:'Fyre opp badstua?',text:'Bjørkeved, damp på steinene og et iskaldt dukkert i fjorden etterpå.',choices:[{t:'Bad og dukkert (+50 energi, 40 min)',f:()=>{S.sauna=S.day;S.energy=Math.min(S.maxE,S.energy+50);S.time+=40;S.stats.sauna=(S.stats.sauna||0)+1;dlg({who:'Badstua',text:season()===0?'Du løper ut i snøen og hopper i den iskalde fjorden mens nordlyset blafrer. Du har aldri følt deg mer levende!':'Fjorden er kald selv om sommeren, men kroppen sitrer av ny energi.'})}},{t:'Ikke nå'}]})}
+function ysteri(){const y=S.yst;if(y&&y.day<S.day){give('ost',y.n);S.yst=null;S.stats.ost=(S.stats.ost||0)+y.n;return toast(`${y.n} gårdsost er ferdig modnet!`)}
+ if(y)return dlg({who:'Ysteriet',text:`${y.n} oster står og modner. De er klare i morgen.`});const can=Math.floor(milkN()/3);
+ if(!can)return dlg({who:'Ysteriet',text:'Du trenger tre melk for å lage én gårdsost.'});
+ dlg({who:'Ysteriet',title:'Lage ost?',text:`Du har melk til ${can} ost${can>1?'er':''}. Ostene er ferdige i morgen.`,choices:[{t:`Lag ${can} ost${can>1?'er':''}`,f:()=>{if(!use(5,30))return;for(let i=0;i<can*3;i++)takeMilk();S.yst={n:can,day:S.day}}},{t:'Ikke nå'}]})}
+function hjell(){S.hjell=S.hjell||[];const ready=S.hjell.filter(d=>S.day-d>=7).length;if(ready){S.hjell=S.hjell.filter(d=>S.day-d<7);give('torrfisk',ready);S.stats.torrfisk=(S.stats.torrfisk||0)+ready;toast(`Du tok ned ${ready} tørrfisk!`)}
+ const have=(S.inv.torsk||0)+(S.inv.skrei||0),room=20-S.hjell.length;
+ dlg({who:'Tørrfiskhjellen',text:`${S.hjell.length} fisk henger og tørker i vinden. Det tar 7 dager før de blir tørrfisk.`,choices:[{t:`Heng opp ${Math.min(have,room)} torsk/skrei`,dis:!have||!room,f:()=>{let n=Math.min(have,room);while(n-->0){take(S.inv.skrei?'skrei':'torsk');S.hjell.push(S.day)}S.time+=15}},{t:'Ferdig'}]})}
+function garnMenu(){const g=S.garn||{set:0};dlg({who:'Torskefeltet',text:g.set?(S.day>g.day?'Garnet har stått over natta.':'Garnet står ute til i morgen.'):'Du har garnet om bord.',choices:[{t:'Fisk med snøre',f:fishStart},
+ g.set?{t:'Trekk garnet',dis:S.day<=g.day,f:()=>{if(!use(10,40))return;const n=ri(3,7);const got={};let kp=0;for(let i=0;i<n;i++){const f=rollFish({id:'torsk'});if(f==='steinbit'||f==='tare')continue;give(f);got[f]=(got[f]||0)+1;if(f==='torsk'||f==='skrei'){kp++;S.stats.torsk++}}S.stats.fish+=n;addKP(kp);S.garn={set:0};
+   dlg({who:'Garnet',title:'Garnet er trukket',text:'I garnet: '+Object.entries(got).map(([k,v])=>`${v} ${ITEMS[k].n.toLowerCase()}`).join(', ')+(kp?` (+${kp} kvotepoeng)`:'')})}}:{t:'Sett garnet',f:()=>{if(!use(6,20))return;S.garn={set:1,day:S.day};toast('Garnet er satt. Trekk det i morgen!')}},{t:'Ingenting'}]})}
+function board(tab){if(S.quest&&S.quest.until<S.day){toast('Oppdraget gikk ut på tid.');S.quest=null}
+ if(!S.quest&&S.qday!==S.day){const ok=QUESTS.filter(q=>!q[4]||q[4]());const q=pick(ok);S.quest={who:q[0],k:q[1],n:q[2],why:q[3],rew:Math.round((ITEMS[q[1]].p||20)*q[2]*1.8+100),until:S.day+3};S.qday=S.day}
+ const tabs=`<div class=tabs><button data-board="q" class="${tab==='q'?'on':''}">Dagens oppdrag</button><button data-board="d" class="${tab==='d'?'on':''}">Dugnad for bygda</button></div>`;let h=tabs;
+ if(tab==='q'){const q=S.quest;if(q){const nm=FRIENDS.find(f=>f[0]===q.who)[1].split(',')[0];h+=`<div class=row><span><b>${nm}</b> trenger ${q.n} ${ITEMS[q.k].n.toLowerCase()} ${q.why}. <small>Frist: ${q.until-S.day<=0?'i dag':`om ${q.until-S.day} dager`} · du har ${S.inv[q.k]||0}</small></span><span class=pr>${kr(q.rew)}</span><button data-qdone="1" ${(S.inv[q.k]||0)>=q.n?'':'disabled'}>Lever</button></div>`}else h+='<p>Ingen nye lapper i dag. Kom tilbake i morgen!</p>';h+=`<p>Fullførte oppdrag: <b>${S.stats.quests||0}</b></p>`}
+ else{S.bund=S.bund||{};h+='<p>Bygdefolket samler inn varer til felles. Lever alt i en bunt for å få belønningen.</p>'+BUNDLES.map(b=>{const st=S.bund[b.k]||{};const done=st.done;
+  return `<h3>${done?'✓ ':''}${b.n}</h3><div class=list>${b.it.map(([k,n])=>`<div class="row ${(st[k]||0)>=n?'done':''}"><span>${ITEMS[k].n} <small>${st[k]||0}/${n} levert · du har ${S.inv[k]||0}</small></span>${!done&&(st[k]||0)<n?`<button data-bund="${b.k}:${k}" ${S.inv[k]?'':'disabled'}>Lever</button>`:''}</div>`).join('')}<div class=row><span><small>Belønning: ${b.rew}</small></span></div></div>`}).join('')}
+ dlg({who:'Oppslagstavla i Lebesby',html:h,choices:[{t:'Lukk'}]})}
+function qDone(){const q=S.quest;if(!q||(S.inv[q.k]||0)<q.n)return;take(q.k,q.n);S.money+=q.rew;bump(q.who,80);S.stats.quests=(S.stats.quests||0)+1;S.quest=null;toast(`Takk! +${kr(q.rew)}`)}
+function bund(v){const [bk,k]=v.split(':');const b=BUNDLES.find(x=>x.k===bk);S.bund[bk]=S.bund[bk]||{};const st=S.bund[bk];const need=b.it.find(i=>i[0]===k)[1];const n=Math.min(S.inv[k]||0,need-(st[k]||0));if(n<=0)return;take(k,n);st[k]=(st[k]||0)+n;
+ if(b.it.every(([kk,nn])=>(st[kk]||0)>=nn)){st.done=1;b.give();calcMaxE();applyFarm();toast(`${b.n} er fullført! Belønning: ${b.rew}`);if(BUNDLES.every(x=>S.bund[x.k]&&S.bund[x.k].done))setTimeout(()=>dlg({title:'Bygdefest i Lebesby!',text:'Alle buntene er levert. Hele bygda samles i menighetshuset med kaker, sang og felemusikk. Ingrid holder tale og takker deg for alt du har gjort for fellesskapet. Bekkarfjord er stolt av deg!'}),50)}}
+/* ---------- butikk og mottak ---------- */
+const SHOP=[{k:'for',p:15,d:'Én dagsrasjon til én ku'},{k:'agn',p:8,d:'Sild som agn: raskere napp og større fisk'},{k:'teine',p:150,d:'Til kongekrabbefisket'},{k:'lefse',p:35,d:'+25 energi'},{k:'kaffe',p:25,d:'+15 energi'}];
+function shop(){const t=S.time;if(wday()===6)return dlg({who:'Landhandelen',text:'«Stengt på søndager» står det på et håndskrevet skilt i døra.'});
+ if(t<540||t>=1080)return dlg({who:'Landhandelen',text:'Åpningstider: 09–18, mandag til lørdag.'});
+ const cowFull=S.cows.length>=maxCows();
+ const ups=UPG.map(u=>`<div class=row><span>${S.up[u.k]?'✓ ':''}<b>${u.n}</b> <small>${u.g}: ${u.d}</small></span><span class=pr>${kr(u.p)}</span><button data-buy="${u.k}" ${S.up[u.k]||S.money<u.p?'disabled':''}>${S.up[u.k]?'Kjøpt':'Kjøp'}</button></div>`).join('');
+ dlg({who:'Oddvar på Landhandelen',title:'Landhandelen',text:`Du har <b>${kr(S.money)}</b>.`,
+  html:`<h3>Varer</h3><div class=list>${SHOP.map(s=>`<div class=row><span>${ITEMS[s.k].n} <small>${s.d}${S.inv[s.k]?` · du har ${S.inv[s.k]}`:''}</small></span><span class=pr>${kr(s.p)}</span><button data-buy="${s.k}" ${S.money<s.p?'disabled':''}>Kjøp 1</button>${s.k==='for'||s.k==='agn'?`<button data-buy="${s.k}" data-n="10" ${S.money<s.p*10?'disabled':''}>Kjøp 10</button>`:''}</div>`).join('')}
+   ${Object.entries(CROPS).map(([k,c])=>`<div class=row><span>${ITEMS['fr_'+k].n} <small>${c.d} dager · ${c.s.map(i=>SEAS[i].toLowerCase()).join(', ')}${c.re?' · bærer flere ganger':''}${S.inv['fr_'+k]?` · du har ${S.inv['fr_'+k]}`:''}</small></span><span class=pr>${kr(c.seed)}</span><button data-buy="fr_${k}" ${S.money<c.seed?'disabled':''}>Kjøp 1</button><button data-buy="fr_${k}" data-n="5" ${S.money<c.seed*5?'disabled':''}>Kjøp 5</button></div>`).join('')}
+   <div class=row><span>Ny NRF-ku <small>Til fjøset (${S.cows.length}/${maxCows()} plasser)</small></span><span class=pr>${kr(3000)}</span><button data-buy="ku" ${cowFull||S.money<3000?'disabled':''}>${cowFull?'Fullt fjøs':'Kjøp'}</button></div></div>
+   <h3>Oppgraderinger</h3><div class=list>${ups}</div>`,choices:[{t:'Takk, ha det!'}]})}
+function buy(k,n){if(k==='ku'){if(S.money<3000||S.cows.length>=maxCows())return;S.money-=3000;const nm=COWNAMES.find(x=>!S.cows.some(c=>c.n===x))||'Ku';S.cows.push({n:nm,h:100,fed:season()===2,milked:false,pet:false});refreshCows();toast(`${nm} er levert til fjøset!`);return}
+ const u=UPG.find(x=>x.k===k);if(u){if(S.up[k]||S.money<u.p)return;S.money-=u.p;S.up[k]=1;applyFarm();if(k==='honsehus')S.eggs=4;toast(`Oppgradert: ${u.n}!`);return}
+ if(k.startsWith('fr_')){const c=CROPS[k.slice(3)];if(S.money<c.seed*n)return;S.money-=c.seed*n;give(k,n);return}
+ const s=SHOP.find(x=>x.k===k);if(!s||S.money<s.p*n)return;S.money-=s.p*n;give(k,n)}
+function mottak(){if(wday()===6)return dlg({who:'Fiskemottaket',text:'Stengt på søndager.'});
+ const ks=Object.keys(S.inv).filter(k=>ITEMS[k].fish);
+ dlg({who:'Fiskemottaket',title:'Selg fangsten',text:'Fisken veies, og pengene kommer rett på konto.',html:`<div class=list>${ks.length?ks.map(k=>`<div class=row><span>${ITEMS[k].n} ×${S.inv[k]}</span><span class=pr>${kr(ITEMS[k].p*S.inv[k])}</span><button data-sell="${k}">Selg</button></div>`).join(''):'<p>Du har ingen fisk eller krabbe i sekken.</p>'}</div>`,choices:[{t:'Ferdig'}]})}
+function sellFish(k){const n=S.inv[k]||0;S.money+=ITEMS[k].p*n;delete S.inv[k];toast(`Solgt for ${kr(ITEMS[k].p*n)}`)}
+
+/* ---------- fiske ---------- */
+const FISH={torsk:{d:1,b:'smooth',kg:[2,8],t:'Det rykker jevnt i snøret.'},skrei:{d:1.25,b:'smooth',kg:[4,14],t:'En tung og sterk fisk!'},hyse:{d:.8,b:'lazy',kg:[1,3],t:'Et forsiktig napp.'},
+ sei:{d:1.1,b:'dart',kg:[1,5],t:'Den piler fram og tilbake!'},kveite:{d:1.9,b:'dive',kg:[12,70],t:'Det drar kraftig nedover – kan det være kveite?!'},steinbit:{d:1.5,b:'dart',kg:[3,12],t:'Noe som biter og vrir seg!'},uer:{d:1.4,b:'smooth',kg:[1,4],t:'En rødlig skygge i dypet.'}};
+function rollFish(sp){const s=season(),r=Math.random(),id=sp&&sp.id,e=(S.up.ekkolodd?.08:0)+(S.inv.agn?.04:0);
+ if(id==='torsk'){if(r<.06)return 'steinbit';if(s<2)return r<.5+e?'skrei':r<.74?'torsk':r<.88?'hyse':'sei';return r<.55?'torsk':r<.8?'hyse':'sei'}
+ if(id==='kveite'){const k=(s===2?.36:.24)+e;return r<k?'kveite':r<k+.12?'uer':r<k+.45?'torsk':'sei'}
+ return r<.34?'sei':r<.58?'torsk':r<.72?'hyse':r<.8?'steinbit':'tare'}
+let mg=null,DL=null,opened=0;
+const ov=$('#ov'),card=$('#card');
+function mgOpen(html){DL={mg:1};ov.hidden=false;card.innerHTML=html}
+function fishStart(){if(!use(3,5))return;const sp=spotAt();const bait=!!S.inv.agn;if(bait)take('agn');
+ mgOpen(`<div class=who>Fiske${bait?` · agn på kroken (${S.inv.agn||0} igjen)`:''}</div><h2>${sp?sp.n:'Åpen fjord'}</h2><p class=txt id=fst>Du slipper snøret ned i det kalde vannet og venter på napp…</p><div class=mg><div class=float id=flt></div></div><button class=big id=reel>Dra! (mellomrom)</button>`);
+ let t=0,phase=0;const bite=(S.up.ekkolodd?rnd(.8,2):rnd(1.2,3.4))*(bait?.7:1);const flt=$('#flt');
+ mg={update(dt){t+=dt;if(phase===0){flt.style.transform=`translateY(${Math.sin(t*3)*2+(t>bite-.6&&Math.random()<.3?3:0)}px)`;if(t>=bite){phase=1;t=0;flt.style.transform='translateY(10px)';$('#fst').innerHTML='<span class=nap>NAPP!</span> Trykk nå!'}}else if(phase===1&&t>1.1)fishEnd(null,'Fisken slapp agnet. Du drar opp et tomt snøre.')},
+  key(c,d){if(!d||!['Space','KeyE','Enter'].includes(c))return;if(phase===1){const f=rollFish(sp);if(f==='tare'){give('tare');fishEnd(null,'Bare en stor tare på kroken. Den kan i det minste selges for et par kroner.')}else reelGame(f,bait)}else if(phase===0)fishEnd(null,'For tidlig! Fisken ble skremt bort.')}}}
+function reelGame(f,bait){const F=FISH[f],diff=F.d,zw=S.up.stang?.36:.26;let z=.35,zv=0,fx=.5,ft=.5,tm=0,p=.3,hold=false,perfect=true,dive=rnd(2,4),tt=0;
+ const chest=Math.random()<.18?{x:rnd(.1,.9),p:0,got:false}:null;
+ card.innerHTML=`<div class=who>Fiske</div><h2>${F.t}</h2><p class=txt>Hold <b>mellomrom</b>, <b>E</b> eller knappen for å dra den gule sonen mot høyre – slipp for å la den gli tilbake. Hold fisken inne i sonen til linja er full.${chest?' <b>En skattekiste glimter i dypet!</b> Hold sonen over den samtidig for å få den med.':''}</p>
+  <div class=mg><div class=zone id=mz></div>${chest?'<div class=chest id=mc></div>':''}<div class=fish id=mf></div></div><div class=prog><i id=mp></i></div>${chest?'<div class="prog ch2"><i id=mcp></i></div>':''}<p id=mtx class=mtx>Linja er stram…</p><button class=big id=reel>Sveiv! (hold)</button>`;
+ const mz=$('#mz'),mf=$('#mf'),mp=$('#mp'),mtx=$('#mtx');mz.style.width=zw*100+'%';if(chest)$('#mc').style.left=chest.x*100+'%';
+ mg={update(dt){tt+=dt;zv+=(hold?2.2:-2.2)*dt;zv*=Math.pow(.25,dt);z+=zv*dt;if(z<0){z=0;zv=Math.max(0,zv)*-.3}if(z>1-zw){z=1-zw;zv=Math.min(0,zv)*-.3}
+   tm-=dt;let spd=1.3*diff;
+   if(F.b==='dart'){if(tm<=0){ft=clamp(fx+rnd(-.35,.35),.03,.97);tm=rnd(.25,.7)}spd*=1.8}
+   else if(F.b==='lazy'){if(tm<=0){ft=rnd(.15,.85);tm=rnd(1,2.2)}spd*=.7}
+   else{if(tm<=0){ft=rnd(.04,.96);tm=rnd(.5,1.5)/diff}}
+   if(F.b==='dive'){dive-=dt;if(dive<=0){ft=Math.random()<.5?.03:.97;tm=1.2;spd*=3;dive=rnd(2.5,4.5);mtx.textContent='Den dykker! Hold igjen!'}}
+   fx+=(ft-fx)*Math.min(1,dt*spd);
+   const inZ=fx>=z&&fx<=z+zw;if(!inZ)perfect=false;p+=(inZ?.3:-.17*Math.sqrt(diff))*dt;
+   if(chest&&!chest.got){if(chest.x>=z&&chest.x<=z+zw){chest.p+=dt/1.4}if(chest.p>=1){chest.got=true;$('#mc').classList.add('got')}$('#mcp').style.width=clamp(chest.p,0,1)*100+'%'}
+   mz.style.left=z*100+'%';mf.style.left=fx*100+'%';mf.classList.toggle('in',inZ);mp.style.width=clamp(p,0,1)*100+'%';mp.style.background=inZ?'#3f8f4f':'#c2552d';
+   if(tt>.4&&mtx.textContent!=='Den dykker! Hold igjen!'||tt>2.5)mtx.textContent=inZ?(perfect?'Perfekt så langt!':'Bra – hold den der!'):'Linja slakker…';
+   if(p>=1)fishEnd(f,null,{perfect,chest:chest&&chest.got,bait});else if(p<=0)fishEnd(null,'Linja slakket – fisken rømte ned i dypet.',{chest:chest&&chest.got})},
+  key(c,d){if(['Space','KeyE','Enter'].includes(c))hold=d}}}
+function fishEnd(f,msg,o={}){mg=null;S.time+=10;let text=msg||'';
+ if(f){give(f);S.stats.fish++;const kgv=rnd(...FISH[f].kg)*(o.bait?1.15:1);const kg=kgv.toFixed(1).replace('.',',');let kp=0;
+  const e=S.log[f]=S.log[f]||{n:0,max:0};e.n++;const rec=kgv>e.max&&e.n>1;e.max=Math.max(e.max,kgv);
+  if(f==='torsk'||f==='skrei'){S.stats.torsk++;kp=1}if(f==='kveite'){S.stats.kveite++;kp=4}if(o.perfect){S.stats.perfect=(S.stats.perfect||0)+1;kp*=2}if(kp)addKP(kp);
+  text=`Du fikk ${f==='kveite'?'en svær':'en fin'} <b>${ITEMS[f].n.toLowerCase()}</b> på ${kg} kg!`+(rec?' <b>Ny rekord!</b>':'')+(o.perfect?' <b>Perfekt fangst</b> – du slapp den aldri ut av sonen!':'')+(kp?` (+${kp} kvotepoeng)`:'')+(f==='skrei'?' Skreien er torsken som kommer inn til kysten for å gyte om vinteren – den er ekstra verdifull.':'')}
+ if(o.chest){S.stats.chest=(S.stats.chest||0)+1;const r=Math.random();let g;if(r<.3){const m=ri(100,400);S.money+=m;g=`${kr(m)} i gamle mynter`}else if(r<.55){give('agn',6);g='6 sild til agn'}else if(r<.75){give('teine');g='en krabbeteine'}else{give('glasskule');g='en gammel glasskule fra et garn'}text+=`<br><br>Skattekista inneholdt <b>${g}</b>!`}
+ if(f)S.log[f]=S.log[f];
+ DL=null;dlg({who:'Fiske',title:f?'Fisk!':'Ingen fangst',text,choices:[{t:'Fisk igjen',f:fishStart},{t:'Ferdig for nå'}]})}
+function teinerAct(){if(S.teiner.set>0){if(S.day<=S.teiner.day)return dlg({who:'Teinefeltet',text:`${S.teiner.set} teiner står i sjøen. De må stå over natta før du kan trekke dem.`});
+  if(!use(12,40))return;let caught=0;for(let i=0;i<S.teiner.set;i++)caught+=ri(0,S.up.krabbekar?4:3);const keep=Math.min(caught,S.kvote),rel=caught-keep;
+  S.kvote-=keep;if(keep){give('krabbe',keep);const e=S.log.krabbe=S.log.krabbe||{n:0,max:0};e.n+=keep;e.max=Math.max(e.max,rnd(1.5,4.5))}S.stats.krabbe+=keep;give('teine',S.teiner.set);const n=S.teiner.set;S.teiner={set:0,day:-1};
+  dlg({who:'Teinefeltet',title:'Teinene er trukket',text:`Du vinsjer opp ${n} teiner. ${caught?`Det kryr av kongekrabber – ${caught} stykker!`:'Dessverre tomme denne gangen.'} ${keep?`${keep} går i kassa på dekk.`:''} ${rel?`${rel} må slippes ut igjen fordi kvoten er brukt opp. Fisk mer torsk og kveite for å få større kvote.`:''}`})}
+ else{const have=S.inv.teine||0;if(!have)return dlg({who:'Teinefeltet',text:'Du har ingen teiner om bord. Kjøp krabbeteiner på Landhandelen i Lebesby.'});
+  if(S.kvote<=0)return dlg({who:'Teinefeltet',text:`Du har ingen kongekrabbekvote ennå. Fisk torsk og kveite for å tjene opp kvote – du har ${S.kp} av 5 poeng til neste krabbe.`});
+  dlg({who:'Teinefeltet',text:`Du har ${have} teiner og kvote på ${S.kvote} kongekrabber. Teinene må stå over natta.`,choices:[{t:`Sett ut ${have} teiner`,f:()=>{if(!use(8,30))return;S.teiner={set:have,day:S.day};take('teine',have);S.tut.teiner=1;toast('Teinene er satt. Trekk dem i morgen!')}},{t:'Ikke nå'}]})}}
+
+/* ---------- klubb ---------- */
+function klubb(){const w=wday(),t=S.time;
+ if(w!==2)return dlg({who:'Menighetshuset',text:'Døra er låst. Barne- og ungdomsklubben er hver onsdag kl. 17–19.'});
+ if(S.klubbWeek===week())return dlg({who:'Menighetshuset',text:'Klubbkvelden er over for i dag. Det lukter fortsatt vafler.'});
+ if(t<960)return dlg({who:'Siri',text:'Hei! Vi starter klokka 17. Kom tilbake litt før, så rigger vi sammen!'});
+ if(t>1140)return dlg({who:'Menighetshuset',text:'Klubben er ferdig for i kveld. Lysene er slukket.'});
+ S.time=Math.max(S.time,1020);const s=season();
+ const acts=[s===0?{t:'Akebakke og kakao',kid:'jonas',r:'Dere drar akebrett opp bakken bak menighetshuset i blått mørketidslys. Jonas setter rekord – og havner rett i en snøfonn. Kakaoen smaker himmelsk etterpå.'}:
+  s===2?{t:'Bål og pinnebrød i fjæra',kid:'jonas',r:'Midnattssola står lavt over fjorden mens pinnebrødet blir gyllent. Jonas brenner sitt, men spiser det med stolthet.'}:
+  {t:'Bål og pinnebrød bak menighetshuset',kid:'jonas',r:'Det knitrer i bålet, og alle får hver sin pinne. Jonas forteller vitser som bare han selv ler av – til slutt ler alle.'},
+  {t:'Innebandy i gymsalen',kid:'mathias',r:'Mathias scorer tre mål og feirer som om det var VM-finale. Du redder et skudd med støvelen og blir kåret til kveldens keeper.'},
+  {t:'Formingsverksted: male steiner fra fjæra',kid:'elle',stein:1,r:'Elle maler en kongekrabbe med glitter på en flat stein. «Den skal du få,» sier hun og gir den til deg.'}];
+ dlg({who:'Siri',title:'Klubbkveld i Lebesby',text:'Menighetshuset fylles av snødekte jakker, latter og lukten av nystekte vafler. «Så bra at du kom!» sier Siri. «Hva skal vi starte med i dag?»',
+  choices:acts.map(a=>({t:a.t,f:()=>{bump(a.kid,60);if(a.stein)give('stein');dlg({who:'Aktivitet',title:a.t,text:a.r,choices:[{t:'Videre til sangstund',f:klubbSong}]})}}))})}
+function klubbSong(){const songs=season()===0?['Jeg er så glad hver julekveld','Deilig er jorden','Nå takker alle Gud']:['Deilig er jorden','Alltid freidig når du går','Nå takker alle Gud'];
+ dlg({who:'Sangstund',title:'Hvilken sang skal dere synge?',text:'Alle samles i ring på gulvet. Siri finner fram gitaren.',choices:songs.map(n=>({t:n,f:()=>songGame(n)}))})}
+function songGame(name){const N=8,notes=[];let t=0,hits=0;for(let k=0;k<N;k++)notes.push({t:1.2+k*.7+(k%3===2?.35:0)});
+ mgOpen(`<div class=who>Sangstund</div><h2>${name}</h2><p class=txt>Trykk <b>mellomrom</b>, <b>E</b> eller knappen når notene treffer den gule streken.</p><div class=lane id=lane><div class=ln></div>${notes.map((n,i)=>`<span class=note id=n${i}>♪</span>`).join('')}</div><button class=big id=reel>Syng!</button>`);
+ notes.forEach((n,i)=>n.el=$('#n'+i));
+ mg={update(dt){t+=dt;for(const n of notes){n.el.style.left=(12+(n.t-t)*42)+'%';if(!n.hit&&!n.miss&&t-n.t>.22){n.miss=1;n.el.classList.add('miss')}}
+   if(t>notes[N-1].t+.8){mg=null;DL=null;bump('siri',30);['elle','mathias','jonas'].forEach(k=>bump(k,20));
+    const r=hits>=7?'Det løftet taket! Til og med Mathias sang med på refrenget.':hits>=4?'En varm og litt sprikende sang – akkurat sånn den skal være på klubben.':'Du kom litt i utakt, men ungene lo godt og sang enda høyere.';
+    dlg({who:'Sangstund',title:`${hits} av ${N} toner traff`,text:r,choices:[{t:'Videre til andakt',f:klubbAndakt}]})}},
+  key(c,d){if(!d||!['Space','KeyE','Enter'].includes(c))return;let best=null;for(const n of notes)if(!n.hit&&!n.miss&&Math.abs(n.t-t)<.2&&(!best||Math.abs(n.t-t)<Math.abs(best.t-t)))best=n;if(best){best.hit=1;hits++;best.el.classList.add('hit')}}}}
+const ANDAKT=[
+ {t:'Den store fiskefangsten (Luk 5)',x:'Du forteller om Peter og vennene som hadde fisket hele natta uten å få noe. Jesus sa: «Kast garnet en gang til.» De gjorde det – og garnet ble så fullt at det holdt på å revne. Vi har også netter der vi strever uten å få til noe. Men Jesus ser oss, og han gir mer enn vi tror.',r:'Mathias rekker opp hånda: «Kan Jesus hjelpe med kveita også?» Alle ler, og Siri sier at det er lov å be om det meste.',kid:'mathias'},
+ {t:'Jesus stiller stormen (Mark 4)',x:'Du forteller om disiplene som var livredde da stormen kastet båten rundt. Jesus reiste seg og sa til vinden: «Vær stille!» Og det ble blikkstille. Når livet stormer, er han i båten sammen med oss.',r:'Jonas hvisker at han var redd i båten til onkelen en gang. Elle legger armen rundt ham.',kid:'jonas'},
+ {t:'Den bortkomne sauen (Luk 15)',x:'Du forteller om gjeteren som hadde hundre sauer, men da én ble borte, lette han helt til han fant den. Hos Gud er ingen glemt – ikke engang én.',r:'Det blir helt stille i rommet. Så sier Elle: «Da er det plass til alle her.»',kid:'elle'}];
+function klubbAndakt(){dlg({who:'Andakt',title:'Hva vil du fortelle om i kveld?',text:'Lysene dempes, og Siri tenner et stearinlys midt i ringen.',choices:ANDAKT.map(a=>({t:a.t,f:()=>{bump(a.kid,40);dlg({who:'Andakt',title:a.t,text:a.x+'<br><br><i>'+a.r+'</i>',choices:[{t:'Be fadervår sammen og avslutt',f:klubbEnd}]})}}))})}
+function klubbEnd(){S.klubbWeek=week();S.stats.klubb++;give('vaffel',2);bump('siri',30);S.time=Math.max(S.time,1170);S.energy=Math.max(0,S.energy-8);
+ dlg({who:'Siri',title:'Takk for i kveld!',text:'Foreldrene henter ungene i bilene sine, og frontlysene glir bortover veien. Siri gir deg to vafler i matpapir. «Ses neste onsdag?» (+2 vafler)'})}
+
+/* ---------- gudstjeneste ---------- */
+const SERM=[
+ {t:'Lyset skinner i mørket',x:'«Her hos oss går sola ned i november og kommer ikke tilbake før i januar. Likevel er det aldri helt mørkt – det blå lyset midt på dagen, nordlyset om kvelden, lysene i vinduene. Johannes skriver at lyset skinner i mørket, og mørket har ikke overvunnet det. Det gjelder i livene våre også.»'},
+ {t:'Sola er tilbake',x:'«Den første dagen sola kom over fjellet, sto halve bygda ute og så på den. Slik var det for kvinnene ved graven påskemorgen også: Det de trodde var slutten, var en begynnelse. Det er håp for alt som har vært mørkt.»'},
+ {t:'Se på liljene på marken',x:'«Jesus sier: Se på blomstene på marken. De strever ikke, og likevel kles de i prakt. Midt i travle sommerdøgn med midnattssol, slått og fiske, får vi lov å hvile. Vi bærer ikke alt alene.»'},
+ {t:'Takk for høsten',x:'«Fryseren er full av fisk, høyet er i hus, og multene er plukket. Alt vi har, er gaver. Takknemlighet gjør oss ikke rikere på penger, men på glede – og den kan vi dele ut uten at den tar slutt.»'}];
+function church(){const w=wday(),t=S.time;
+ if(w!==6)return dlg({who:'Lebesby kirke',text:'Kirkedøra er stengt. Gudstjeneste hver søndag kl. 11 – alle er velkommen.'});
+ if(S.kirkeWeek===week())return dlg({who:'Lebesby kirke',text:'Gudstjenesten er over. Noen står fortsatt og prater på kirketrappa.'});
+ if(t<600)return dlg({who:'Ingrid',text:'God morgen! Gudstjenesten begynner klokka 11. Kirkeklokkene ringer en halvtime før.'});
+ if(t>750)return dlg({who:'Lebesby kirke',text:'Du kom for sent – gudstjenesten er over for i dag. Neste søndag!'});
+ S.time=Math.max(S.time,660);
+ dlg({who:'Lebesby kirke',title:'Gudstjeneste',text:'Kirkeklokkene ringer over bygda. Du finner plass i en benk mens orgelet spiller preludiet. Gjennom vinduene ligger fjorden helt stille.',choices:[{t:'Lytt til prekenen',f:preken}]})}
+function preken(){const s=SERM[season()];dlg({who:'Sokneprest Ingrid',title:s.t,text:s.x,choices:[
+ {t:'Legg 50 kr i kollekten til barne- og ungdomsarbeidet',dis:S.money<50,f:()=>{S.money-=50;bump('ingrid',30);kirkekaffe('Du legger en lapp i kollektkurven. ')}},
+ {t:'Bli sittende stille og lytte til postludiet',f:()=>kirkekaffe('')}]})}
+function kirkekaffe(pre){dlg({who:'Kirkekaffe',title:'Kaffe og bløtkake',text:pre+'Etterpå er det kaffe, bløtkake og prat i menighetshuset. Hvem vil du sette deg sammen med?',choices:[
+ {t:'Hilde og Oddvar – prat om vær, fôr og fiskepriser',f:()=>kkEnd(['hilde','oddvar'])},
+ {t:'Siri og ungene – planlegg neste klubbkveld',f:()=>kkEnd(['siri','elle','mathias','jonas'])},
+ {t:'Ingrid – en rolig samtale ved vinduet',f:()=>kkEnd(['ingrid'])}]})}
+function kkEnd(ids){FRIENDS.forEach(([k])=>bump(k,ids.includes(k)?60:15));S.kirkeWeek=week();S.stats.kirke++;S.energy=S.maxE;S.time=Math.max(S.time,810);
+ dlg({who:'Søndag',title:'Fred i sinnet',text:'Du går ut i søndagslufta med varmen fra fellesskapet i kroppen. Energien er helt fylt opp.'})}
+
+/* ---------- dag og natt ---------- */
+function rollWeather(){const s=season(),r=Math.random();
+ if(s===0)return r<.45?'klart':r<.9?'sno':'storm';if(s===1)return r<.5?'klart':r<.7?'sno':r<.95?'regn':'storm';
+ if(s===2)return r<.65?'klart':r<.95?'regn':'storm';return r<.38?'klart':r<.8?'regn':'storm'}
+function passOut(){S.time=1440;K.up=K.down=K.left=K.right=0;mg=null;dlg({title:'Klokka er blitt midnatt',text:'Du er så trøtt at du nesten sovner der du står. Hilde ser lyset ditt og følger deg hjem.',choices:[{t:'Sov',f:()=>endDay(true)}]})}
+const SEASONMSG=['Vinteren og mørketida har senket seg over Bekkarfjord. Sola er borte, men nordlyset danser.','Våren er kommet! Sola er tilbake over fjellet, og skreien står fortsatt i fjorden.','Sommer! Midnattssola skinner hele døgnet, og kyrne går ut på beite.','Høsten farger bjørkelia gul og rød. Kveita biter fortsatt, men stormene kommer.'];
+function endDay(out){let earn=0,robot=0;for(const k in S.ship)earn+=ITEMS[k].p*S.ship[k];S.money+=earn;S.ship={};window.__nlm&&__nlm('bekkarfjord',S.money);
+ if(S.up.robot)S.cows.forEach(c=>{if(c.fed&&!c.milked){const q=c.h>=750?'melk3':c.h>=400?'melk2':'melk';give(q);S.stats.milk++;robot++}});
+ S.cows.forEach(c=>{if(!c.pet)c.h=Math.max(0,c.h-10);c.fed=false;c.milked=false;c.pet=false});S.carAt='gard';S.boatAt='gard';calcMaxE();
+ let grew=0;for(const key in S.crops){const c=S.crops[key];if(c.w){c.g++;grew++}c.w=0}
+ const prevS=season();S.talked={};S.day++;S.time=360;S.energy=out?Math.round(S.maxE*.6):S.maxE;S.weather=rollWeather();
+ let auto=0;if(season()===2)S.cows.forEach(c=>c.fed=true);else if(S.up.automat){S.cows.forEach(c=>{if((S.inv.for||0)>0){c.fed=true;take('for');auto++}})}
+ const Lx=[];
+ if(season()!==prevS){let dead=0;for(const key in S.crops){const [x,y]=key.split(',').map(Number);if(!cropOk(S.crops[key].c,x,y)){delete S.crops[key];dead++}}if(dead)Lx.push(`Årstida skiftet, og ${dead} vekster i kjøkkenhagen visnet.`);
+  if(S.up.kalveboks){const nm=[];for(const c of S.cows.slice())if(c.h>=800&&S.cows.length<maxCows()&&Math.random()<.6){const n=COWNAMES.find(x=>!S.cows.some(q=>q.n===x))||'Kalven';S.cows.push({n,h:300,fed:false,milked:false,pet:false});nm.push(n)}if(nm.length)Lx.push(`<b>Det er kommet kalv i fjøset!</b> Velkommen, ${nm.join(' og ')}.`)}}
+ if(S.weather==='regn'||S.weather==='storm'||S.up.vanning)for(const key in S.crops){const [x,y]=key.split(',').map(Number);if(S.up.vanning||!inGH(x,y))S.crops[key].w=1}
+ if(S.up.honsehus)S.eggs=Math.min(12,(S.eggs||0)+4);
+ S.multer=[];if(multeSeason()){const m=MAPS.gard;let tries=0;while(S.multer.length<5&&tries++<200){const x=ri(1,38),y=ri(4,18);if(m.t[y*m.w+x]===G&&!m.sol[y*m.w+x]&&!(x>=29&&x<=35&&y>=14))S.multer.push([x,y])}}
+ refreshCows();save();
+ S.scene='hus';pl.x=3*TS+8;pl.y=5*TS+8;pl.dir=0;fade=1;
+ const w=wday(),Lm=[];if(out)Lm.push('Du sov dårlig etter en altfor lang dag og våkner litt sliten.');
+ if(earn)Lm.push(`Tankbilen og fiskebilen har vært innom: <b>+${kr(earn)}</b> fra leveringskassa.`);
+ if(robot)Lm.push(`Melkeroboten melket ${robot} kyr i natt. Melka ligger i sekken din.`);
+ if(auto)Lm.push(`Fôrautomaten fylte fôrbrettet (${auto} fôr brukt${auto<S.cows.length?' – fôret er tomt, kjøp mer!':''}).`);
+ if(S.day%28===0)Lm.push('<b>'+SEASONMSG[season()]+'</b>');
+ Lm.push('Været i dag: '+WXT[S.weather]+'.');
+ if(w===2)Lm.push('<b>Onsdag:</b> klubbkveld i menighetshuset i Lebesby kl. 17–19.');
+ if(w===6)Lm.push('<b>Søndag:</b> gudstjeneste i Lebesby kirke kl. 11, med kirkekaffe etterpå.');
+ Lm.push(...Lx);if(S.teiner.set)Lm.push('Krabbeteinene har stått over natta og kan trekkes.');
+ if(S.up.vanning&&Object.keys(S.crops).length)Lm.push('Vanningsanlegget har vannet kjøkkenhagen.');else if((S.weather==='regn'||S.weather==='storm')&&Object.keys(S.crops).length)Lm.push('Regnet vanner kjøkkenhagen for deg i dag.');
+ if(S.multer.length)Lm.push('Det lyser oransje i lyngen – multene er modne! Se etter dem rundt gården.');
+ if(S.eggs)Lm.push(`Hønene har lagt egg (${S.eggs} i hønsehuset).`);
+ if(S.weather==='storm')Lm.push('Det er storm på fjorden – sjarken blir liggende i dag.');
+ dlg({title:dateStr(),text:Lm.join('<br><br>'),choices:[{t:'God morgen!'}]})}
+function darkness(){const m=MAP();if(!m.out)return 0;const t=S.time/60,s=season();
+ if(s===0){if(t<9||t>=15)return .66;return .66-.34*Math.sin((t-9)/6*Math.PI)}
+ if(s===2)return 0;const a=s===1?6:8,b=s===1?21.5:18.5;
+ if(t<a-1.5||t>b+1.5)return .58;if(t<a)return .58*(a-t)/1.5;if(t>b)return .58*(t-b)/1.5;return 0}
+
+/* ---------- dialog og meny ---------- */
+function dlg(o){DL=o;ov.hidden=false;opened=performance.now();const ch=o.choices||[{t:'OK'}];
+ card.innerHTML=(o.who?`<div class=who>${o.who}</div>`:'')+(o.title?`<h2>${o.title}</h2>`:'')+(o.text?`<p class=txt>${o.text}</p>`:'')+(o.html||'')+
+  `<div class=ch>${ch.map((c,i)=>`<button data-i="${i}" ${c.dis?'disabled':''}>${ch.length>1?`<b>${i+1}</b>`:''}${c.t}</button>`).join('')}</div>`;card.scrollTop=0}
+function closeDlg(){DL=null;ov.hidden=true;card.innerHTML=''}
+function choose(i){const ch=(DL.choices||[{t:'OK'}])[i];if(!ch||ch.dis)return;closeDlg();if(ch.f)ch.f()}
+const GOALS=[['Fyll fôrbrettet i fjøset',()=>S.tut.feed],['Melk en ku',()=>S.stats.milk>=1],['Legg melk i leveringskassa ved fjøset',()=>S.tut.ship],
+ ['Ta sjarken ut og fang en torsk',()=>S.stats.torsk>=1],['Tjen opp krabbekvote og sett teiner',()=>S.tut.teiner],['Bli med på klubbkveld i Lebesby (onsdag kl. 17)',()=>S.stats.klubb>=1],
+ ['Gå på gudstjeneste i Lebesby (søndag kl. 11)',()=>S.stats.kirke>=1],['Så noe i kjøkkenhagen (vår til høst)',()=>S.tut.plant],['Kjøp din første oppgradering',()=>Object.keys(S.up).length>=1],['Lever et oppdrag fra oppslagstavla i Lebesby',()=>S.stats.quests>=1],['Fang en kveite',()=>S.stats.kveite>=1],['Fang 10 kongekrabber',()=>S.stats.krabbe>=10],
+ ['Melk 50 ganger',()=>S.stats.milk>=50],['Ha 6 kyr i fjøset',()=>S.cows.length>=6],['Installer melkerobot',()=>S.up.robot],['Vær med på 4 klubbkvelder',()=>S.stats.klubb>=4],['Høst 30 grønnsaker',()=>(S.stats.harvest||0)>=30],['Lag 5 gårdsoster',()=>(S.stats.ost||0)>=5],['Fullfør en dugnadsbunt',()=>BUNDLES.some(b=>S.bund&&S.bund[b.k]&&S.bund[b.k].done)],['Fullfør alle dugnadsbuntene',()=>BUNDLES.every(b=>S.bund&&S.bund[b.k]&&S.bund[b.k].done)],['Spar opp 20 000 kr',()=>S.money>=20000]];
+function menu(tab='sekk'){const tabs=[['sekk','Sekk'],['mal','Mål'],['folk','Folk og dyr'],['kart','Kart'],['logg','Fangstlogg'],['gard','Gården'],['hjelp','Hjelp']];let h=`<div class=tabs>${tabs.map(([k,n])=>`<button data-tab="${k}" class="${k===tab?'on':''}">${n}</button>`).join('')}</div>`;
+ if(tab==='sekk'){const ks=Object.keys(S.inv);h+=`<p>Energi: <b>${Math.round(S.energy)} / ${S.maxE}</b> · Penger: <b>${kr(S.money)}</b> · Krabbekvote: <b>${S.kvote}</b> (${S.kp}/5 poeng)</p><div class=list>${ks.length?ks.map(k=>`<div class=row><span>${ITEMS[k].n} ×${S.inv[k]}${ITEMS[k].p?` <small>${kr(ITEMS[k].p)} stk</small>`:''}</span>${ITEMS[k].food?`<button data-eat="${k}">Spis (+${ITEMS[k].food})</button>`:''}</div>`).join(''):'<p>Sekken er tom.</p>'}</div>`}
+ if(tab==='mal')h+=`<div class=list>${GOALS.map(([n,f])=>`<div class="row ${f()?'done':''}"><span>${f()?'✓':'○'} ${n}</span></div>`).join('')}</div>`;
+ if(tab==='folk')h+=`<h3>Folk</h3><div class=list>${FRIENDS.map(([k,n])=>`<div class=row><span>${n}</span><span class=pr>${hearts(S.friends[k]||0)}</span></div>`).join('')}</div><h3>Kyrne</h3><div class=list>${S.cows.map(c=>`<div class=row><span>${c.n} <small>${c.fed?'mett':'sulten'} · ${c.milked?'melket':'ikke melket'} · ${c.pet?'klappet':'ikke klappet'} i dag</small></span><span class=pr>${hearts(c.h)}</span></div>`).join('')}</div>`;
+ if(tab==='kart')h+=`<canvas id=mm width=500 height=450 style="width:100%;height:auto;border-radius:8px;border:3px solid #6b4a32;image-rendering:pixelated"></canvas><p><small>Kartet bygger på kartdata fra © OpenStreetMap-bidragsytere (ODbL). Rød prikk: deg. Rundt 150 meter per rute i båtkartet.</small></p>`;
+ if(tab==='logg'){const sp=['torsk','skrei','hyse','sei','kveite','steinbit','uer','krabbe'];h+=`<p>Fisk fanget: <b>${S.stats.fish}</b> · Perfekte fangster: <b>${S.stats.perfect||0}</b> · Skattekister: <b>${S.stats.chest||0}</b></p><div class=list>${sp.map(k=>{const e=S.log[k];return `<div class="row ${e?'done':''}"><span>${e?ITEMS[k].n:'???'} <small>${e?`${e.n} fanget`:'Ikke fanget ennå'}</small></span><span class=pr>${e&&e.max?'Rekord '+e.max.toFixed(1).replace('.',',')+' kg':''}</span></div>`}).join('')}</div>`}
+ if(tab==='gard')h+=`<p>Hyggefaktor i huset: <b>${hygge()}</b> · Maks energi: <b>${S.maxE}</b>. Oppussing gjør du i katalogen hjemme. Oppgraderinger til gården og fisket kjøper du hos Oddvar på Landhandelen.</p><div class=list>${UPG.map(u=>`<div class="row ${S.up[u.k]?'done':''}"><span>${S.up[u.k]?'✓':'○'} <b>${u.n}</b> <small>${u.g}: ${u.d}</small></span><span class=pr>${kr(u.p)}</span></div>`).join('')}</div>`;
+ if(tab==='hjelp')h+=`<div class=txt><p><b>Styring:</b> piltaster eller WASD for å gå. E, mellomrom eller Enter for å snakke og gjøre ting. I eller Tab åpner sekken. Tall velger svar i dialoger. På mobil bruker du knappene under spillet.</p><p><b>Melkegården:</b> Fyll fôrbrettet i fjøset hver dag (kraftfôr fra Landhandelen), klapp og melk kyrne, og legg melka i leveringskassa. Glade kyr gir bedre melk. Om sommeren går kyrne på beite og trenger ikke fôr.</p><p><b>Fiske:</b> Ta sjarken fra kaia. Torsk og skrei gir 1 kvotepoeng, kveite gir 4. 5 poeng gir 1 kongekrabbe i kvoten. Sett teiner på Teinefeltet og trekk dem neste dag. Storm stopper alt fiske.</p><p><b>Kjøkkenhagen:</b> Kjøp frø på Landhandelen, så i den brune åkeren sør for huset (vår til høst), vann hver dag med E og høst når det glitrer over planta. Regn vanner for deg. Drivhus lar deg dyrke om vinteren.</p><p><b>Oppslagstavla</b> ved Landhandelen har daglige oppdrag og dugnadsbunter for bygda med fine belønninger.</p><p><b>Lebesby:</b> Kjør bilen fra gården. Klubbkveld onsdag kl. 17–19 i menighetshuset, gudstjeneste søndag kl. 11. Landhandelen selger varer og oppgraderinger, og fiskemottaket kjøper fisk med en gang.</p><p><b>Dagen:</b> Gå og legg deg i huset før midnatt. Spillet lagres hver natt.</p></div>`;
+ dlg({html:h,choices:[{t:'Lukk'}]});if(tab==='kart')drawMini()}
+function drawMini(){const c=$('#mm');if(!c)return;const g=c.getContext('2d'),m=MAPS.fjord,k=5,s=season();
+ for(let y=0;y<m.h;y++)for(let x=0;x<m.w;x++){const v=m.t[y*m.w+x];g.fillStyle=v===W?'#2a6283':v===R?'#b9a27a':v===Q?'#5aa0c8':v===B?'#a8a49a':v===T?(s===0?'#cfd8e2':'#4f7f3f'):(s===0?'#eef2f6':s===3?'#b5933f':'#7aa35e');g.fillRect(x*k,y*k,k,k)}
+ g.font='700 13px Nunito,sans-serif';g.textAlign='center';for(const [n,px,py] of m.places){g.fillStyle='#a8322d';g.fillRect(px*k-3,(py+2)*k-3,6,6);g.fillStyle='#1b1410';g.fillText(n,px*k,(py-.5)*k)}
+ g.fillStyle='rgba(255,255,255,.8)';g.font='italic 700 14px Nunito,sans-serif';for(const [n,wx,wy] of m.water)g.fillText(n.charAt(0)+n.slice(1).toLowerCase(),wx*k,wy*k);
+ for(const z of m.spots){g.strokeStyle='#f2c230';g.lineWidth=2;g.setLineDash([4,3]);g.strokeRect(z.x*k,z.y*k,z.w*k,z.h*k);g.setLineDash([]);g.fillStyle='#f2c230';g.font='700 12px Nunito,sans-serif';g.fillText(z.n,(z.x+z.w/2)*k,(z.y+z.h/2)*k+4)}
+ const me=S.scene==='fjord'?[pl.x/TS,pl.y/TS]:S.scene==='lebesby'?[20,66]:[86,54];g.fillStyle='#e8303a';g.beginPath();g.arc(me[0]*k,me[1]*k,6,0,7);g.fill();g.strokeStyle='#fff';g.lineWidth=2;g.stroke()}
+function eat(k){const it=ITEMS[k];if(!it.food||!S.inv[k])return;if(S.energy>=S.maxE)return toast('Du er ikke sulten nå.');S.energy=Math.min(S.maxE,S.energy+it.food);take(k);toast(`Mmm, ${it.n.toLowerCase()}! +${it.food} energi`)}
+card.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;
+ if(d.i!=null)return choose(+d.i);if(d.tab)return menu(d.tab);if(d.ship){doShip(d.ship);return shipMenu()}
+ if(d.buy){buy(d.buy,+(d.n||1));return shop()}if(d.cook){doCook(d.cook);return cook()}if(d.board)return board(d.board);if(d.qdone){qDone();return board('q')}if(d.bund){bund(d.bund);return board('d')}if(d.reno)return reno(d.reno);if(d.rbuy){renoBuy(d.rbuy);return reno(d.rbuy.startsWith('f:')?'furn':d.rbuy.split(':')[0])}
+ if(d.look){const [k,v]=d.look.split(':');S.look[k]=v;b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));return drawPv()}if(d.sell){sellFish(d.sell);return mottak()}if(d.eat){eat(d.eat);return menu('sekk')}});
+card.addEventListener('input',e=>{if(e.target.id==='cn')S.look.name=e.target.value.slice(0,16).trim();if(e.target.id==='cf')S.look.farm=e.target.value.slice(0,22).trim()||'Bekkarfjord'});
+const mgBtn=down=>e=>{if(mg&&e.target.closest('#reel')){e.preventDefault();mg.key('Space',down)}};
+card.addEventListener('pointerdown',mgBtn(true));card.addEventListener('pointerup',mgBtn(false));card.addEventListener('pointerleave',e=>{if(mg)mg.key('Space',false)},true);
+function toast(s){const d=document.createElement('div');d.textContent=s;$('#toasts').appendChild(d);setTimeout(()=>d.remove(),3800);const all=$('#toasts').children;if(all.length>4)all[0].remove()}
+
+/* ---------- input ---------- */
+const KEYMAP={ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right'};
+addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input,textarea'))return;const c=e.code,k=KEYMAP[c];
+ if(DL&&!mg&&document.activeElement&&card.contains(document.activeElement)&&(c==='Enter'||c==='Space'))return;
+ if(k||c==='Space'||(c==='Tab'&&running&&!DL))e.preventDefault();
+ if(mg){e.preventDefault();if(!e.repeat)mg.key(c,true);return}
+ if(DL){if(e.repeat||performance.now()-opened<200)return;const dm=/^Digit([1-9])$/.exec(c);if(dm)return choose(+dm[1]-1);
+  const ch=DL.choices||[{t:'OK'}];if(['Space','KeyE','Enter','Escape'].includes(c)&&ch.length===1)choose(0);return}
+ if(!running)return;if(k){K[k]=1;return}if(e.repeat)return;
+ if(c==='Space'||c==='KeyE'||c==='Enter')interact();if(c==='KeyI'||c==='Tab')menu()});
+addEventListener('keyup',e=>{const k=KEYMAP[e.code];if(k)K[k]=0;if(mg)mg.key(e.code,false)});
+addEventListener('blur',()=>{K.up=K.down=K.left=K.right=0});
+document.querySelectorAll('.dp button').forEach(b=>{const k=b.dataset.k;b.addEventListener('pointerdown',e=>{e.preventDefault();K[k]=1});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>K[k]=0))});
+$('#act').addEventListener('pointerdown',e=>{e.preventDefault();if(mg)return mg.key('Space',true);if(DL){const ch=DL.choices||[];if(ch.length===1)choose(0);return}if(running)interact()});
+$('#act').addEventListener('pointerup',()=>{if(mg)mg.key('Space',false)});
+$('#bag').addEventListener('click',()=>{if(running&&!DL)menu()});
+
+/* ---------- lagring og start ---------- */
+const KEY='bekkarfjord-fiskerbonde-v1';
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function loadSave(){try{const s=localStorage.getItem(KEY);return s?JSON.parse(s):null}catch(e){return null}}
+function startGame(st,fresh){S=defaults(st);calcMaxE();applyFarm();if(fresh)S.energy=S.maxE;running=true;$('#title').hidden=true;Object.keys(LAYER).forEach(x=>delete LAYER[x]);bake(MAPS.hus);refreshCows();S.scene='hus';pl.x=8*TS;pl.y=8*TS+8;pl.dir=1;fade=1;S.carAt=S.carAt||'gard';
+ if(fresh)dlg({title:`Velkommen hjem, ${pname()}!`,text:`Du har tatt over ${esc(S.look.farm)}, småbruket innerst i fjordarmen: tre NRF-kyr i det røde fjøset, en gammel sjark ved kaia og en bil som nesten alltid starter.<br><br>Det er mørketid. Sola kommer ikke over fjellet før i januar, men midt på dagen lyser alt blått, og om kvelden kan nordlyset danse over fjorden.<br><br>Du står i ditt eget hus. Oppussingskatalogen ligger på pulten, og speilet på veggen lar deg endre utseende.`,
+  choices:[{t:'Videre',f:()=>dlg({who:'Hilde, nabo',text:`Hei, ${pname()}! Velkommen! Start i fjøset: fyll fôrbrettet og melk kyrne, og legg melka i leveringskassa ved fjøsveggen – tankbilen henter i natt.<br><br>Ta sjarken ut og fisk torsk, så tjener du opp kongekrabbekvote. Og på onsdag er det klubbkveld i Lebesby – Siri trenger en hjelpende hånd!`,
+   choices:[{t:'Videre',f:()=>dlg({title:'Slik spiller du',text:'<b>Piltaster/WASD</b> for å gå. <b>E</b> eller <b>mellomrom</b> for å snakke og gjøre ting. <b>I</b> åpner sekken, målene og hjelpen. Følg «Neste:» øverst i bildet.<br><br>Gå og legg deg i huset før midnatt – spillet lagres hver natt.',choices:[{t:'Sett i gang!'}]})}]})}]})}
+$('#bnew').addEventListener('click',()=>{const s=defaults(newState());s.weather='klart';S=s;creator(()=>startGame(s,true))});
+$('#bcont').addEventListener('click',()=>{const s=loadSave();if(s)startGame(s,false)});
+if(loadSave())$('#bcont').hidden=false;
+
+/* ---------- tegneløkke ---------- */
+const PART=[];for(let i=0;i<130;i++)PART.push({x:Math.random()*VW,y:Math.random()*VH,v:rnd(.6,1.4),o:Math.random()*6});
+let camX=0,camY=0,hintT=0,lastHint='';
+const FOOT=[];let lastFoot=null,VIG=null;
+function render(t,dt){NOW=t;const m=MAP();ctx.setTransform(SC,0,0,SC,0,0);ctx.imageSmoothingEnabled=false;ctx.fillStyle='#0b1422';ctx.fillRect(0,0,VW,VH);
+ const mw=m.w*TS,mh=m.h*TS;camX=Math.round(mw<VW?-(VW-mw)/2:clamp(pl.x-VW/2,0,mw-VW));camY=Math.round(mh<VH?-(VH-mh)/2:clamp(pl.y-8-VH/2,0,mh-VH));
+ DARK=darkness();LIGHTS.length=0;
+ ctx.save();ctx.translate(-camX,-camY);ctx.drawImage(layer(m),0,0,m.w*TS,m.h*TS);
+ const x0=Math.max(0,Math.floor(camX/TS)),y0=Math.max(0,Math.floor(camY/TS));ctx.fillStyle='rgba(220,240,255,.55)';
+ for(let y=y0;y<Math.min(m.h,y0+VH/TS+2);y++)for(let x=x0;x<Math.min(m.w,x0+VW/TS+2);x++)if(m.t[y*m.w+x]===W&&hash(x,y+Math.floor(t*1.3))>.9)ctx.fillRect(x*TS+Math.floor(hash(y,x)*12),y*TS+Math.floor(hash(x+3,y)*14),3,1);
+ for(let y=y0;y<Math.min(m.h,y0+VH/TS+2);y++)for(let x=x0;x<Math.min(m.w,x0+VW/TS+2);x++)if(m.t[y*m.w+x]===W&&y>0){const u=m.t[(y-1)*m.w+x];if(u!==W&&u!==P){const o=1.2+Math.sin(t*1.6+x*.7)*1;ctx.fillStyle=`rgba(235,246,252,${.35+.25*Math.sin(t*1.6+x*.7)})`;ctx.fillRect(x*TS,y*TS+o,16,1/3);ctx.fillRect(x*TS+hash(x,y)*8,y*TS+o+1,5,1/3)}}
+ for(const fp of FOOT)if(fp.sc===S.scene){const a=clamp(1-(t-fp.t)/40,0,1);if(a<=0)continue;ctx.fillStyle=`rgba(120,140,170,${.45*a})`;ctx.fillRect(fp.x-1,fp.y-.5,2,1);ctx.fillStyle=`rgba(90,110,140,${.3*a})`;ctx.fillRect(fp.x-.67,fp.y-.2,1.33,1/3)}
+ if(m.decor)m.decor(t);
+ if(S.scene==='gard'){cropsD(t);for(const [mx,my] of (S.multer||[])){const px=mx*TS,py=my*TS;ctx.fillStyle='#4f8a3a';ctx.fillRect(px+4,py+8,8,5);ctx.fillStyle='#6aa84f';ctx.fillRect(px+5,py+6,6,3);ctx.fillStyle='#f0a030';ctx.fillRect(px+6,py+5,3,3);ctx.fillStyle='#ffd27a';ctx.fillRect(px+6.5,py+5.3,1,1)}}
+ const list=[];for(const o of m.objs)if(o.fk?(!o.on||o.on()):DRAW[o.k]&&(!o.on||o.on()))list.push({z:o.z!=null?o.z:(o.y+o.h)*TS,f:()=>o.fk?furnD(o):DRAW[o.k](o,t)});
+ for(const n of npcsHere())list.push({z:n.y,f:()=>person(n.x,n.y,n.pal,n.dir,n.walk,n.kid,n.hat)});
+ for(const c of cowsHere())list.push({z:c.y,f:()=>cowD(c,t)});
+ if(running)list.push({z:pl.y,f:()=>m.boat?boatD(pl.x,pl.y,t,pl.flip):person(pl.x,pl.y,ppal(),pl.dir,pl.walk,0,S.look.hat)});
+ list.sort((a,b)=>a.z-b.z).forEach(d=>d.f());
+ if(m.out&&DARK<.35&&S.weather!=='storm'){const mw2=m.w*TS;for(let i=0;i<3;i++){const gx=((t*16+i*260)%(mw2+120))-60,gy=50+i*110+Math.sin(t*.6+i*2)*24,wg=Math.sin(t*7+i*1.7);
+   ctx.fillStyle='rgba(0,0,0,.12)';ctx.beginPath();ctx.ellipse(gx+8,gy+40,3,1,0,0,7);ctx.fill();
+   ctx.fillStyle='#f6f6f2';ctx.fillRect(gx-1,gy,3,1.3);ctx.fillStyle='#e9e9e4';ctx.fillRect(gx-4,gy-wg*1.6,3.2,.8);ctx.fillRect(gx+2,gy-wg*1.6,3.2,.8);ctx.fillStyle='#3a3a3a';ctx.fillRect(gx-4.3,gy-wg*1.6,.8,.8);ctx.fillRect(gx+4.6,gy-wg*1.6,.8,.8);ctx.fillStyle='#f2c230';ctx.fillRect(gx+2,gy+.2,.8,.5)}}
+ if(running&&!m.boat){for(const c of cowsHere())if(Math.hypot(c.x-pl.x,c.y-pl.y)<56)nameTag(c.x,c.y-31,`${c.cow.n}: ${!c.cow.fed?'sulten':c.cow.milked?'melket':'klar til melking'}`);
+  for(const n of npcsHere())if(Math.hypot(n.x-pl.x,n.y-pl.y)<56)nameTag(n.x,n.y-(n.kid?25:29),n.name)}
+ ctx.font='600 10px Fredoka,system-ui,sans-serif';for(let i=FLOAT.length-1;i>=0;i--){const f=FLOAT[i];f.t+=dt;ctx.fillStyle=`rgba(232,72,90,${1-f.t})`;ctx.fillText(f.s,f.x-3,f.y-f.t*14);if(f.t>1)FLOAT.splice(i,1)}
+ ctx.restore();
+ if(DARK>0){ctx.fillStyle=`rgba(6,12,34,${DARK})`;ctx.fillRect(0,0,VW,VH);ctx.globalCompositeOperation='lighter';
+  if(DARK>.3&&m.out&&!m.boat)LIGHTS.push({x:pl.x,y:pl.y-8,r:30});
+  for(const l of LIGHTS){const x=l.x-camX,y=l.y-camY;if(x<-l.r||y<-l.r||x>VW+l.r||y>VH+l.r)continue;const g=ctx.createRadialGradient(x,y,0,x,y,l.r);g.addColorStop(0,`rgba(255,190,110,${.6*DARK})`);g.addColorStop(1,'rgba(255,190,110,0)');ctx.fillStyle=g;ctx.fillRect(x-l.r,y-l.r,l.r*2,l.r*2)}
+  if(m.out&&DARK>.4&&S.weather==='klart'&&season()!==2){const k=clamp((DARK-.4)/.2,0,1);for(let x=0;x<VW;x+=4){const yy=14+12*Math.sin(x*.012+t*.25)+8*Math.sin(x*.031-t*.4),hh=46+18*Math.sin(x*.02+t*.3);const g=ctx.createLinearGradient(0,yy,0,yy+hh);g.addColorStop(0,'rgba(80,255,170,0)');g.addColorStop(.35,`rgba(80,255,170,${.2*k})`);g.addColorStop(1,'rgba(140,80,255,0)');ctx.fillStyle=g;ctx.fillRect(x,yy,4,hh)}}
+  ctx.globalCompositeOperation='source-over'}
+ if(m.out&&season()===2&&(S.time>=1320||S.time<240)){ctx.fillStyle='rgba(255,140,90,.13)';ctx.fillRect(0,0,VW,VH)}
+ const w=S.weather;if(m.out&&w!=='klart'){const snow=w==='sno'||(w==='storm'&&season()===0),n=w==='storm'?130:70;if(w==='storm'){ctx.fillStyle='rgba(60,70,90,.18)';ctx.fillRect(0,0,VW,VH)}ctx.fillStyle=snow?'rgba(255,255,255,.85)':'rgba(180,210,240,.55)';
+  for(let i=0;i<n;i++){const p=PART[i];if(snow){p.y+=dt*22*p.v*(w==='storm'?2.2:1);p.x+=dt*(Math.sin(t+p.o)*8+(w==='storm'?-50:0))}else{p.y+=dt*220*p.v;p.x-=dt*(w==='storm'?90:25)}
+   if(p.y>VH){p.y=-4;p.x=Math.random()*VW}if(p.x<-4)p.x+=VW+8;if(p.x>VW+4)p.x-=VW+8;if(snow)ctx.fillRect(p.x|0,p.y|0,p.v>1?2:1,p.v>1?2:1);else ctx.fillRect(p.x|0,p.y|0,1,4)}}
+ if(m.out){const tt=S.time/60,ss=season();let tc=null,ta=0;if(ss===0&&Math.abs(tt-12)<3){tc='255,150,190';ta=.09*(1-Math.abs(tt-12)/3)}else if(ss!==0&&tt>=16&&tt<21){tc='255,170,90';ta=.12*Math.sin((tt-16)/5*Math.PI)}else if(ss!==0&&tt>=6&&tt<9){tc='255,190,200';ta=.08*(1-(tt-6)/3)}if(tc){ctx.fillStyle=`rgba(${tc},${ta})`;ctx.fillRect(0,0,VW,VH)}}
+ if(!VIG){VIG=ctx.createRadialGradient(VW/2,VH/2,VH*.38,VW/2,VH/2,VW*.72);VIG.addColorStop(0,'rgba(8,10,28,0)');VIG.addColorStop(1,'rgba(8,10,28,.38)')}ctx.fillStyle=VIG;ctx.fillRect(0,0,VW,VH);
+ if(fade>0){ctx.fillStyle=`rgba(0,0,0,${fade})`;ctx.fillRect(0,0,VW,VH);fade=Math.max(0,fade-dt*2.5)}}
+function hud(){const set=(id,v)=>{const e=$(id);if(e.textContent!==v)e.textContent=v};
+ set('#hdate',`${DAYS[wday()].slice(0,3)} ${dom()}. ${SEAS[season()].toLowerCase()}`);set('#htime',hhmm(S.time));set('#hwx',WXN[S.weather]);
+ set('#hmoney',kr(S.money));set('#hkv',`Krabbekvote ${S.kvote} (${S.kp}/5)`);$('#hen').style.width=clamp(S.energy/S.maxE*100,0,100)+'%';
+ const g=GOALS.find(([n,f])=>!f());set('#hgoal',running&&g?'Neste: '+g[0]:'');
+ if(running&&!DL){const tg=target();const h=tg&&tg.hint?'E: '+tg.hint:MAP().name+' · '+(MAP().boat?'Styr sjarken med piltastene':'I: sekk og mål');if(h!==lastHint){lastHint=h;$('#hint').textContent=h}}}
+MAPS.hus=buildHus();MAPS.gard=buildFarm();MAPS.fjos=buildFjos();MAPS.fjord=buildFjord();MAPS.lebesby=buildLebesby();
+S=defaults(newState());S.time=1200;refreshCows();
+let last=performance.now(),hudT=0;
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;const t=now/1000;
+ try{if(mg)mg.update(dt);else if(running&&!DL)update(dt);render(t,dt);hudT-=dt;if(hudT<=0){hudT=.12;hud()}}catch(err){console.error(err)}
+ requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+}
+</script>
+<style>/* plass til tilbakeknappen */body{padding-top:52px!important}</style>
+<script src="../../nlm/config.js"></script>
+<script src="../../nlm/nlm.js"></script>
+<script src="../../nlm/bar.js"></script>
+<script>window.__nlm=(game,score)=>{try{if(window.NLM&&NLM.user()&&typeof score==='number'&&isFinite(score)&&score>0)NLM.submitScore(game,Math.round(score))}catch(e){}};</script>
+</body>
+</html>
