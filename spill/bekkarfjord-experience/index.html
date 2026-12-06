@@ -291,7 +291,7 @@ function buildLebesby(){const m=mk(40,26,G);m.out=1;m.name='Lebesby';
  rc(m,0,12,40,1,R);rc(m,7,10,1,2,D);rc(m,16,10,1,2,D);rc(m,26,10,1,2,D);rc(m,30,13,1,7,D);rc(m,31,19,4,1,D);
  [[1,4],[2,7],[12,4],[21,4],[31,8],[38,5],[38,10],[2,18],[6,19],[14,20],[22,20],[27,19],[38,15]].forEach(([x,y])=>st(m,x,y,T));
  ob(m,{k:'church',x:4,y:4,w:6,h:6,hint:'Lebesby kirke',act:church});
- ob(m,{k:'hall',x:13,y:5,w:7,h:5,hint:'Menighetshuset (klubb onsdag)',act:klubb});
+ ob(m,{k:'hall',x:13,y:5,w:7,h:5,hint:'Lebesby skole (klubb onsdag)',act:klubb});
  ob(m,{k:'shop',x:23,y:5,w:7,h:5,hint:'Landhandelen',act:shop});
  ob(m,{k:'house2',x:33,y:4,w:4,h:4,col:'#c94f3d'});ob(m,{k:'house2',x:9,y:15,w:4,h:4,col:'#e2c35a'});
  ob(m,{k:'house2',x:17,y:15,w:4,h:4,col:'#5a87a8'});ob(m,{k:'house2',x:23,y:15,w:4,h:3,col:'#e9e4da'});
@@ -313,7 +313,7 @@ const NPCS=[
   lines:()=>['Velkommen til Lebesby! Gudstjeneste hver søndag klokka elleve, og alltid kaffe etterpå.','Peter var også fisker, vet du. Det er godt selskap å være i.','Takk for at du stiller opp på klubben. Ungene snakker om deg hele uka.',
    ...(season()===0?['Når sola er borte, er det fint å tenne lys for hverandre.']:['Det er godt å se deg i bygda. Hvordan går det med kyrne?'])]},
  {id:'siri',name:'Siri',sc:'lebesby',tx:17,ty:11,home:[12,10,9,2],pal:{h:'#e8c25a',c:'#d1603d',p:'#33415c'},on:()=>S.time>=720&&S.time<1260,
-  lines:()=>['Klubben er hver onsdag kl. 17 i menighetshuset. Kom gjerne litt før!','Jeg har allerede vaffelrøra klar til onsdag. Hemmeligheten er kardemomme.','Ungene elsker når du forteller om kyrne. Mathias vil bli bonde nå.']},
+  lines:()=>['Klubben er hver onsdag kl. 17 på skolen. Kom gjerne litt før!','Jeg har allerede vaffelrøra klar til onsdag. Hemmeligheten er kardemomme.','Ungene elsker når du forteller om kyrne. Mathias vil bli bonde nå.']},
  {id:'oddvar',name:'Oddvar',sc:'lebesby',tx:27,ty:11,home:[22,10,9,2],pal:{h:'#b8bcc2',c:'#4a6d8c',p:'#3a3a44'},on:()=>S.time>=480&&S.time<1200&&wday()!==6,
   lines:()=>['Trenger du kraftfôr, teiner eller en ny motor? Landhandelen har det meste – og det vi ikke har, bestiller vi.','Kongekrabbe fra Laksefjorden går til restauranter langt sørover. Fint at det blir verdier her hjemme.','Fiskemottaket nede ved kaia betaler kontant for fisken din.']},
  {id:'elle',name:'Elle',kid:1,sc:'lebesby',tx:20,ty:14,home:[13,13,16,2],pal:{h:'#2a1f1a',c:'#8e44ad',p:'#2f3b55'},on:()=>kidsOn(),
@@ -465,7 +465,7 @@ const DRAW={
   const tx=r.cx-7;ctx.fillStyle='#f4f2ec';ctx.fillRect(tx,y-16,14,r.wy-y+10);ctx.fillStyle='#2a2d33';ctx.fillRect(tx+5,y-10,4,6);
   ctx.fillStyle='#3a3d44';ctx.beginPath();ctx.moveTo(tx-2,y-15);ctx.lineTo(tx+7,y-40);ctx.lineTo(tx+16,y-15);ctx.fill();
   ctx.fillStyle='#d8b54a';ctx.fillRect(tx+6,y-48,2,8);ctx.fillRect(tx+4,y-46,6,2)},
- hall:o=>{const r=bld(o,'#e3cf94','#4a4f57','#2f5d8a');label(r.cx,r.wy+1,'MENIGHETSHUS')},
+ hall:o=>{const r=bld(o,'#e3cf94','#4a4f57','#2f5d8a');label(r.cx,r.wy+1,'LEBESBY SKOLE')},
  shop:o=>{const r=bld(o,'#4f7591','#3b3f47','#e8e2d0',{trim:'#e8e2d0'});label(r.cx,r.wy+1,'LANDHANDEL')},
  mottak:o=>{const r=bld(o,'#8d99a6','#4a4f57','#2a5d8a',{win:0});label(r.cx,r.wy+1,'FISKEMOTTAK')},
  honsehus:(o,t)=>{const r=bld(o,'#a8322d','#4a4f57','#5a2618',{win:0,trim:'#f1ede4'});const x=o.x*TS,y=o.y*TS;for(let i=0;i<4;i++){const hx=x+6+((t*6+i*13)%40),hy=y+o.h*TS+5+Math.sin(t*2+i)*2,pk=Math.sin(t*6+i*2)>.6?1:0;
@@ -679,7 +679,7 @@ function board(tab){if(S.quest&&S.quest.until<S.day){toast('Oppdraget gikk ut p�
  dlg({who:'Oppslagstavla i Lebesby',html:h,choices:[{t:'Lukk'}]})}
 function qDone(){const q=S.quest;if(!q||(S.inv[q.k]||0)<q.n)return;take(q.k,q.n);S.money+=q.rew;bump(q.who,80);S.stats.quests=(S.stats.quests||0)+1;S.quest=null;toast(`Takk! +${kr(q.rew)}`)}
 function bund(v){const [bk,k]=v.split(':');const b=BUNDLES.find(x=>x.k===bk);S.bund[bk]=S.bund[bk]||{};const st=S.bund[bk];const need=b.it.find(i=>i[0]===k)[1];const n=Math.min(S.inv[k]||0,need-(st[k]||0));if(n<=0)return;take(k,n);st[k]=(st[k]||0)+n;
- if(b.it.every(([kk,nn])=>(st[kk]||0)>=nn)){st.done=1;b.give();calcMaxE();applyFarm();toast(`${b.n} er fullført! Belønning: ${b.rew}`);if(BUNDLES.every(x=>S.bund[x.k]&&S.bund[x.k].done))setTimeout(()=>dlg({title:'Bygdefest i Lebesby!',text:'Alle buntene er levert. Hele bygda samles i menighetshuset med kaker, sang og felemusikk. Ingrid holder tale og takker deg for alt du har gjort for fellesskapet. Bekkarfjord er stolt av deg!'}),50)}}
+ if(b.it.every(([kk,nn])=>(st[kk]||0)>=nn)){st.done=1;b.give();calcMaxE();applyFarm();toast(`${b.n} er fullført! Belønning: ${b.rew}`);if(BUNDLES.every(x=>S.bund[x.k]&&S.bund[x.k].done))setTimeout(()=>dlg({title:'Bygdefest i Lebesby!',text:'Alle buntene er levert. Hele bygda samles på skolen med kaker, sang og felemusikk. Ingrid holder tale og takker deg for alt du har gjort for fellesskapet. Bekkarfjord er stolt av deg!'}),50)}}
 /* ---------- butikk og mottak ---------- */
 const SHOP=[{k:'for',p:15,d:'Én dagsrasjon til én ku'},{k:'agn',p:8,d:'Sild som agn: raskere napp og større fisk'},{k:'teine',p:150,d:'Til kongekrabbefisket'},{k:'lefse',p:35,d:'+25 energi'},{k:'kaffe',p:25,d:'+15 energi'}];
 function shop(){const t=S.time;if(wday()===6)return dlg({who:'Landhandelen',text:'«Stengt på søndager» står det på et håndskrevet skilt i døra.'});
@@ -752,17 +752,17 @@ function teinerAct(){if(S.teiner.set>0){if(S.day<=S.teiner.day)return dlg({who:'
 
 /* ---------- klubb ---------- */
 function klubb(){const w=wday(),t=S.time;
- if(w!==2)return dlg({who:'Menighetshuset',text:'Døra er låst. Barne- og ungdomsklubben er hver onsdag kl. 17–19.'});
- if(S.klubbWeek===week())return dlg({who:'Menighetshuset',text:'Klubbkvelden er over for i dag. Det lukter fortsatt vafler.'});
+ if(w!==2)return dlg({who:'Lebesby skole',text:'Døra er låst. Barne- og ungdomsklubben er hver onsdag kl. 17–19.'});
+ if(S.klubbWeek===week())return dlg({who:'Lebesby skole',text:'Klubbkvelden er over for i dag. Det lukter fortsatt vafler.'});
  if(t<960)return dlg({who:'Siri',text:'Hei! Vi starter klokka 17. Kom tilbake litt før, så rigger vi sammen!'});
- if(t>1140)return dlg({who:'Menighetshuset',text:'Klubben er ferdig for i kveld. Lysene er slukket.'});
+ if(t>1140)return dlg({who:'Lebesby skole',text:'Klubben er ferdig for i kveld. Lysene er slukket.'});
  S.time=Math.max(S.time,1020);const s=season();
- const acts=[s===0?{t:'Akebakke og kakao',kid:'jonas',r:'Dere drar akebrett opp bakken bak menighetshuset i blått mørketidslys. Jonas setter rekord – og havner rett i en snøfonn. Kakaoen smaker himmelsk etterpå.'}:
+ const acts=[s===0?{t:'Akebakke og kakao',kid:'jonas',r:'Dere drar akebrett opp bakken bak skolen i blått mørketidslys. Jonas setter rekord – og havner rett i en snøfonn. Kakaoen smaker himmelsk etterpå.'}:
   s===2?{t:'Bål og pinnebrød i fjæra',kid:'jonas',r:'Midnattssola står lavt over fjorden mens pinnebrødet blir gyllent. Jonas brenner sitt, men spiser det med stolthet.'}:
-  {t:'Bål og pinnebrød bak menighetshuset',kid:'jonas',r:'Det knitrer i bålet, og alle får hver sin pinne. Jonas forteller vitser som bare han selv ler av – til slutt ler alle.'},
+  {t:'Bål og pinnebrød bak skolen',kid:'jonas',r:'Det knitrer i bålet, og alle får hver sin pinne. Jonas forteller vitser som bare han selv ler av – til slutt ler alle.'},
   {t:'Innebandy i gymsalen',kid:'mathias',r:'Mathias scorer tre mål og feirer som om det var VM-finale. Du redder et skudd med støvelen og blir kåret til kveldens keeper.'},
   {t:'Formingsverksted: male steiner fra fjæra',kid:'elle',stein:1,r:'Elle maler en kongekrabbe med glitter på en flat stein. «Den skal du få,» sier hun og gir den til deg.'}];
- dlg({who:'Siri',title:'Klubbkveld i Lebesby',text:'Menighetshuset fylles av snødekte jakker, latter og lukten av nystekte vafler. «Så bra at du kom!» sier Siri. «Hva skal vi starte med i dag?»',
+ dlg({who:'Siri',title:'Klubbkveld i Lebesby',text:'Skolens aula fylles av snødekte jakker, latter og lukten av nystekte vafler. «Så bra at du kom!» sier Siri. «Hva skal vi starte med i dag?»',
   choices:acts.map(a=>({t:a.t,f:()=>{bump(a.kid,60);if(a.stein)give('stein');dlg({who:'Aktivitet',title:a.t,text:a.r,choices:[{t:'Videre til sangstund',f:klubbSong}]})}}))})}
 function klubbSong(){const songs=season()===0?['Jeg er så glad hver julekveld','Deilig er jorden','Nå takker alle Gud']:['Deilig er jorden','Alltid freidig når du går','Nå takker alle Gud'];
  dlg({who:'Sangstund',title:'Hvilken sang skal dere synge?',text:'Alle samles i ring på gulvet. Siri finner fram gitaren.',choices:songs.map(n=>({t:n,f:()=>songGame(n)}))})}
@@ -798,7 +798,7 @@ function church(){const w=wday(),t=S.time;
 function preken(){const s=SERM[season()];dlg({who:'Sokneprest Ingrid',title:s.t,text:s.x,choices:[
  {t:'Legg 50 kr i kollekten til barne- og ungdomsarbeidet',dis:S.money<50,f:()=>{S.money-=50;bump('ingrid',30);kirkekaffe('Du legger en lapp i kollektkurven. ')}},
  {t:'Bli sittende stille og lytte til postludiet',f:()=>kirkekaffe('')}]})}
-function kirkekaffe(pre){dlg({who:'Kirkekaffe',title:'Kaffe og bløtkake',text:pre+'Etterpå er det kaffe, bløtkake og prat i menighetshuset. Hvem vil du sette deg sammen med?',choices:[
+function kirkekaffe(pre){dlg({who:'Kirkekaffe',title:'Kaffe og bløtkake',text:pre+'Etterpå er det kaffe, bløtkake og prat i kirkestua. Hvem vil du sette deg sammen med?',choices:[
  {t:'Hilde og Oddvar – prat om vær, fôr og fiskepriser',f:()=>kkEnd(['hilde','oddvar'])},
  {t:'Siri og ungene – planlegg neste klubbkveld',f:()=>kkEnd(['siri','elle','mathias','jonas'])},
  {t:'Ingrid – en rolig samtale ved vinduet',f:()=>kkEnd(['ingrid'])}]})}
@@ -831,7 +831,7 @@ function endDay(out){let earn=0,robot=0;for(const k in S.ship)earn+=ITEMS[k].p*S
  if(auto)Lm.push(`Fôrautomaten fylte fôrbrettet (${auto} fôr brukt${auto<S.cows.length?' – fôret er tomt, kjøp mer!':''}).`);
  if(S.day%28===0)Lm.push('<b>'+SEASONMSG[season()]+'</b>');
  Lm.push('Været i dag: '+WXT[S.weather]+'.');
- if(w===2)Lm.push('<b>Onsdag:</b> klubbkveld i menighetshuset i Lebesby kl. 17–19.');
+ if(w===2)Lm.push('<b>Onsdag:</b> klubbkveld på skolen i Lebesby kl. 17–19.');
  if(w===6)Lm.push('<b>Søndag:</b> gudstjeneste i Lebesby kirke kl. 11, med kirkekaffe etterpå.');
  Lm.push(...Lx);if(S.teiner.set)Lm.push('Krabbeteinene har stått over natta og kan trekkes.');
  if(S.up.vanning&&Object.keys(S.crops).length)Lm.push('Vanningsanlegget har vannet kjøkkenhagen.');else if((S.weather==='regn'||S.weather==='storm')&&Object.keys(S.crops).length)Lm.push('Regnet vanner kjøkkenhagen for deg i dag.');
@@ -861,7 +861,7 @@ function menu(tab='sekk'){const tabs=[['sekk','Sekk'],['mal','Mål'],['folk','Fo
  if(tab==='kart')h+=`<canvas id=mm width=500 height=450 style="width:100%;height:auto;border-radius:8px;border:3px solid #6b4a32;image-rendering:pixelated"></canvas><p><small>Kartet bygger på kartdata fra © OpenStreetMap-bidragsytere (ODbL). Rød prikk: deg. Rundt 150 meter per rute i båtkartet.</small></p>`;
  if(tab==='logg'){const sp=['torsk','skrei','hyse','sei','kveite','steinbit','uer','krabbe'];h+=`<p>Fisk fanget: <b>${S.stats.fish}</b> · Perfekte fangster: <b>${S.stats.perfect||0}</b> · Skattekister: <b>${S.stats.chest||0}</b></p><div class=list>${sp.map(k=>{const e=S.log[k];return `<div class="row ${e?'done':''}"><span>${e?ITEMS[k].n:'???'} <small>${e?`${e.n} fanget`:'Ikke fanget ennå'}</small></span><span class=pr>${e&&e.max?'Rekord '+e.max.toFixed(1).replace('.',',')+' kg':''}</span></div>`}).join('')}</div>`}
  if(tab==='gard')h+=`<p>Hyggefaktor i huset: <b>${hygge()}</b> · Maks energi: <b>${S.maxE}</b>. Oppussing gjør du i katalogen hjemme. Oppgraderinger til gården og fisket kjøper du hos Oddvar på Landhandelen.</p><div class=list>${UPG.map(u=>`<div class="row ${S.up[u.k]?'done':''}"><span>${S.up[u.k]?'✓':'○'} <b>${u.n}</b> <small>${u.g}: ${u.d}</small></span><span class=pr>${kr(u.p)}</span></div>`).join('')}</div>`;
- if(tab==='hjelp')h+=`<div class=txt><p><b>Styring:</b> piltaster eller WASD for å gå. E, mellomrom eller Enter for å snakke og gjøre ting. I eller Tab åpner sekken. Tall velger svar i dialoger. På mobil bruker du knappene under spillet.</p><p><b>Melkegården:</b> Fyll fôrbrettet i fjøset hver dag (kraftfôr fra Landhandelen), klapp og melk kyrne, og legg melka i leveringskassa. Glade kyr gir bedre melk. Om sommeren går kyrne på beite og trenger ikke fôr.</p><p><b>Fiske:</b> Ta sjarken fra kaia. I Bekkarfjorden er det mest kveite og sei (Kveitebanken og Seifeltet). Det beste torskefisket er ute ved Kjøllefjord: seil nordover ut Laksefjorden (ca. 1 time, 40 min med ny motor). Torsk og skrei gir 1 kvotepoeng, kveite gir 4. 5 poeng gir 1 kongekrabbe i kvoten. Sett teiner på Teinefeltet og trekk dem neste dag. Storm stopper alt fiske.</p><p><b>Kjøkkenhagen:</b> Kjøp frø på Landhandelen, så i den brune åkeren sør for huset (vår til høst), vann hver dag med E og høst når det glitrer over planta. Regn vanner for deg. Drivhus lar deg dyrke om vinteren.</p><p><b>Oppslagstavla</b> ved Landhandelen har daglige oppdrag og dugnadsbunter for bygda med fine belønninger.</p><p><b>Lebesby:</b> Kjør bilen fra gården – turen går langs den ekte veien via Kalak. Klubbkveld onsdag kl. 17–19 i menighetshuset, gudstjeneste søndag kl. 11. Landhandelen selger varer og oppgraderinger, og fiskemottaket kjøper fisk med en gang.</p><p><b>Dagen:</b> Gå og legg deg i huset før midnatt. Spillet lagres hver natt.</p></div>`;
+ if(tab==='hjelp')h+=`<div class=txt><p><b>Styring:</b> piltaster eller WASD for å gå. E, mellomrom eller Enter for å snakke og gjøre ting. I eller Tab åpner sekken. Tall velger svar i dialoger. På mobil bruker du knappene under spillet.</p><p><b>Melkegården:</b> Fyll fôrbrettet i fjøset hver dag (kraftfôr fra Landhandelen), klapp og melk kyrne, og legg melka i leveringskassa. Glade kyr gir bedre melk. Om sommeren går kyrne på beite og trenger ikke fôr.</p><p><b>Fiske:</b> Ta sjarken fra kaia. I Bekkarfjorden er det mest kveite og sei (Kveitebanken og Seifeltet). Det beste torskefisket er ute ved Kjøllefjord: seil nordover ut Laksefjorden (ca. 1 time, 40 min med ny motor). Torsk og skrei gir 1 kvotepoeng, kveite gir 4. 5 poeng gir 1 kongekrabbe i kvoten. Sett teiner på Teinefeltet og trekk dem neste dag. Storm stopper alt fiske.</p><p><b>Kjøkkenhagen:</b> Kjøp frø på Landhandelen, så i den brune åkeren sør for huset (vår til høst), vann hver dag med E og høst når det glitrer over planta. Regn vanner for deg. Drivhus lar deg dyrke om vinteren.</p><p><b>Oppslagstavla</b> ved Landhandelen har daglige oppdrag og dugnadsbunter for bygda med fine belønninger.</p><p><b>Lebesby:</b> Kjør bilen fra gården – turen går langs den ekte veien via Kalak. Klubbkveld onsdag kl. 17–19 på skolen, gudstjeneste søndag kl. 11. Landhandelen selger varer og oppgraderinger, og fiskemottaket kjøper fisk med en gang.</p><p><b>Dagen:</b> Gå og legg deg i huset før midnatt. Spillet lagres hver natt.</p></div>`;
  dlg({html:h,choices:[{t:'Lukk'}]});if(tab==='kart')drawMini()}
 function drawMini(){const c=$('#mm');if(!c)return;const g=c.getContext('2d'),m=MAPS.fjord,k=5,s=season();
  for(let y=0;y<m.h;y++)for(let x=0;x<m.w;x++){const v=m.t[y*m.w+x];g.fillStyle=v===W?'#2a6283':v===R?'#b9a27a':v===Q?'#5aa0c8':v===B?'#a8a49a':v===T?(s===0?'#cfd8e2':'#4f7f3f'):(s===0?'#eef2f6':s===3?'#b5933f':'#7aa35e');g.fillRect(x*k,y*k,k,k)}
