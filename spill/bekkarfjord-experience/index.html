@@ -28,6 +28,7 @@ header p{margin:0;color:#b8c7d9}
 .en i{display:block;height:100%;background:linear-gradient(#8fe07a,#3f9e4f);width:100%}
 #stage{position:relative;aspect-ratio:5/3;width:100%;overflow:hidden;border-radius:6px;background:#0b1422}
 canvas{width:100%;height:100%;display:block;image-rendering:pixelated;image-rendering:crisp-edges}
+#mus{margin-left:auto}#mus.off{opacity:.6}
 #toasts{position:absolute;left:8px;top:8px;display:flex;flex-direction:column;gap:4px;pointer-events:none;max-width:70%}
 #toasts div{background:#13263ff0;border:2px solid #f2c230;color:#fff;border-radius:6px;padding:4px 10px;font:700 15px/1.3 Nunito,system-ui,sans-serif;animation:tin .25s ease-out}
 @keyframes tin{from{transform:translateY(-6px);opacity:0}}
@@ -112,7 +113,7 @@ footer a{color:#f2d27a}
     <div class="row"><button id="bnew" class="pri">Nytt spill</button><button id="bcont" hidden>Fortsett</button></div>
    </div>
   </div>
-  <div id="bar"><span id="hint">Piltaster eller WASD for å gå. E eller mellomrom for å gjøre ting.</span><button id="bag">Sekk og mål (I)</button></div>
+  <div id="bar"><span id="hint">Piltaster eller WASD for å gå. E eller mellomrom for å gjøre ting.</span><button id="mus" title="Musikk av/på (M)">♪ Musikk</button><button id="bag">Sekk og mål (I)</button></div>
  </div>
  <div id="pad"><div class="dp"><button data-k="up" aria-label="Opp">▲</button><button data-k="left" aria-label="Venstre">◀</button><button data-k="down" aria-label="Ned">▼</button><button data-k="right" aria-label="Høyre">▶</button></div><button id="act" aria-label="Handling">E</button></div>
 </div>
@@ -1161,6 +1162,35 @@ function hud(){const set=(id,v)=>{const e=$(id);if(e.textContent!==v)e.textConte
  if(running&&!DL){const tg=car?null:target();const h=car?'Kjører langs den ekte veien · E: hopp over':tg&&tg.hint?'E: '+tg.hint:MAP().name+' · '+(MAP().boat?'Styr sjarken med piltastene':'I: sekk og mål');if(h!==lastHint){lastHint=h;$('#hint').textContent=h}}}
 MAPS.hus=buildHus();MAPS.gard=buildFarm();MAPS.fjos=buildFjos();MAPS.fjord=buildFjord();MAPS.lebesby=buildLebesby();MAPS.kjolle=buildKjolle();MAPS.vidda=buildVidda();MAPS.lakselv=buildLakselv();
 S=defaults(newState());S.time=1200;refreshCows();
+/* ---------- musikk (original, generert med Web Audio) ---------- */
+const MUS=(()=>{let ac=null,master=null,on=localStorage.getItem('bf-musikk')!=='av',next=0,step=0,cur=-1,timer=null;
+ const N=n=>440*Math.pow(2,(n-69)/12);
+ const SONGS=[
+  {bpm:64,root:62,scale:[0,2,3,5,7,8,10],prog:[[0,3,7],[-4,0,3],[3,7,10],[-2,2,5]],mel:'celesta',bass:.5,seed:11},
+  {bpm:80,root:67,scale:[0,2,4,5,7,9,11],prog:[[0,4,7],[-3,0,4],[-7,-3,0],[2,6,9]],mel:'flute',bass:.6,seed:23},
+  {bpm:92,root:62,scale:[0,2,4,5,7,9,11],prog:[[0,4,7],[7,11,14],[-3,0,4],[-5,-1,2]],mel:'fiddle',bass:.7,seed:37},
+  {bpm:72,root:69,scale:[0,2,3,5,7,8,10],prog:[[0,3,7],[-4,0,3],[3,7,10],[-2,2,5]],mel:'warm',bass:.6,seed:51}];
+ let mel=[];function rng(seed){let x=seed;return()=>(x=(x*16807)%2147483647)/2147483647}
+ function compose(sg){const r=rng(sg.seed);mel=[];let deg=4;for(let bar=0;bar<8;bar++)for(let i=0;i<8;i++){const rest=(i%2===1&&r()<.45)||(bar%4===3&&i>4);if(rest){mel.push(null);continue}deg=Math.max(0,Math.min(11,deg+[-2,-1,-1,0,1,1,2][Math.floor(r()*7)]));mel.push(deg)}}
+ function tone(f,t,d,type,vol,att=.02,cut=2400){const o=ac.createOscillator(),g=ac.createGain(),fl=ac.createBiquadFilter();o.type=type;o.frequency.value=f;fl.type='lowpass';fl.frequency.value=cut;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+att);g.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(fl);fl.connect(g);g.connect(master);o.start(t);o.stop(t+d+.05);
+  if(type==='sawtooth'||type==='triangle'){const v=ac.createOscillator(),vg=ac.createGain();v.frequency.value=5;vg.gain.value=f*.004;v.connect(vg);vg.connect(o.frequency);v.start(t);v.stop(t+d)}}
+ function sched(){const si=S?season():0;if(si!==cur){cur=si;compose(SONGS[si]);step=0}const sg=SONGS[si],spb=60/sg.bpm/2,night=S&&(S.time>1260||S.time<360)?.6:1;
+  while(next<ac.currentTime+.3){const bar=Math.floor(step/8)%8,i=step%8,ch=sg.prog[bar%4],t=next;
+   if(i===0){ch.forEach(c=>tone(N(sg.root-12+c),t,spb*8,'sine',.05*night,.6,900));tone(N(sg.root-24+ch[0]),t,spb*4,'triangle',.09*sg.bass*night,.02,500);tone(N(sg.root-24+ch[0]+7),t+spb*4,spb*4,'triangle',.07*sg.bass*night,.02,500)}
+   if((i%2===0&&sg.mel!=='celesta')||(sg.mel==='celesta'&&i%4===2)){const c=ch[(i/2|0)%3];tone(N(sg.root+c),t,spb*2,'sine',.035*night,.005,1800)}
+   const d=mel[(bar*8+i)%mel.length];if(d!=null){const oct=Math.floor(d/7),n=sg.root+12*oct+sg.scale[d%7];
+    if(sg.mel==='celesta'){tone(N(n+12),t,spb*3,'sine',.06*night,.003,5000);tone(N(n+24),t,spb*1.5,'sine',.015*night,.003,6000)}
+    else if(sg.mel==='flute')tone(N(n+12),t,spb*1.8,'triangle',.05*night,.06,2600);
+    else if(sg.mel==='fiddle')tone(N(n+12),t,spb*1.6,'sawtooth',.022*night,.05,1900);
+    else tone(N(n),t,spb*2.2,'triangle',.06*night,.03,1600)}
+   next+=spb;step++}}
+ function start(){if(!on||timer)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(!master){master=ac.createGain();master.gain.value=.55;master.connect(ac.destination)}ac.resume();next=ac.currentTime+.1;timer=setInterval(sched,100)}catch(e){}}
+ function stop(){clearInterval(timer);timer=null;if(ac)ac.suspend()}
+ function btn(){const b=$('#mus');if(b){b.textContent=on?'♪ Musikk på':'♪ Musikk av';b.classList.toggle('off',!on)}}
+ function toggle(){on=!on;localStorage.setItem('bf-musikk',on?'på':'av');btn();on?start():stop()}
+ addEventListener('pointerdown',()=>{if(running)start()},{passive:true});addEventListener('keydown',e=>{if(e.code==='KeyM'&&!(e.target.closest&&e.target.closest('input,textarea'))){toggle();return}if(running)start()});
+ setTimeout(btn,0);return{toggle,start}})();
+$('#mus').addEventListener('click',e=>{e.stopPropagation();MUS.toggle()});
 let last=performance.now(),hudT=0;
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;const t=now/1000;
  try{if(mg)mg.update(dt);else if(running&&!DL)update(dt);render(t,dt);hudT-=dt;if(hudT<=0){hudT=.12;hud()}}catch(err){console.error(err)}
