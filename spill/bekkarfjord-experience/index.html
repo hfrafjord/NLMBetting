@@ -1146,7 +1146,7 @@ function render(t,dt){NOW=t;const m=MAP();ctx.setTransform(SC,0,0,SC,0,0);ctx.im
  if(!VIG){VIG=ctx.createRadialGradient(VW/2,VH/2,VH*.38,VW/2,VH/2,VW*.72);VIG.addColorStop(0,'rgba(8,10,28,0)');VIG.addColorStop(1,'rgba(8,10,28,.38)')}ctx.fillStyle=VIG;ctx.fillRect(0,0,VW,VH);
  if(fade>0){ctx.fillStyle=`rgba(0,0,0,${fade})`;ctx.fillRect(0,0,VW,VH);fade=Math.max(0,fade-dt*2.5)}}
 function hud(){const set=(id,v)=>{const e=$(id);if(e.textContent!==v)e.textContent=v};
- set('#hdate',`${DAYS[wday()].slice(0,3)} ${dom()}. ${SEAS[season()].toLowerCase()}`);set('#htime',hhmm(S.time));set('#hwx',WXN[S.weather]);
+ set('#hdate',`${DAYS[wday()].slice(0,3)} ${dom()}. ${SEAS[season()].toLowerCase()} · År ${year()}`);set('#htime',hhmm(S.time));set('#hwx',WXN[S.weather]);
  set('#hmoney',kr(S.money));set('#hkv',`Krabbekvote ${S.kvote} (${S.kp}/5)`);$('#hen').style.width=clamp(S.energy/S.maxE*100,0,100)+'%';
  const g=GOALS.find(([n,f])=>!f());set('#hgoal',running&&g?'Neste: '+g[0]:'');
  if(running&&!DL){const tg=car?null:target();const h=car?'Kjører langs den ekte veien · E: hopp over':tg&&tg.hint?'E: '+tg.hint:MAP().name+' · '+(MAP().boat?'Styr sjarken med piltastene':'I: sekk og mål');if(h!==lastHint){lastHint=h;$('#hint').textContent=h}}}
