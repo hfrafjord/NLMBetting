@@ -149,6 +149,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
       <div class="row"><label for="drums">Trommer</label><input type="checkbox" id="drums"></div>
       <div class="row"><label for="lyrc">Vis sangtekst (1. vers)</label><input type="checkbox" id="lyrc" checked></div>
       <div class="row"><label for="spd">Notefart</label><input type="range" id="spd" min="0.6" max="1.8" step="0.1" value="1"></div>
+      <div class="row"><label for="lite">Ytelsesmodus (enklere grafikk)</label><input type="checkbox" id="lite"></div>
       <div class="row"><label for="dbg">Vis ytelsesmåler</label><input type="checkbox" id="dbg"></div>
       <p class="keys" id="keys"></p>
       <button class="go" id="go">Spill!</button>
@@ -330,7 +331,7 @@ const INSTS=[{id:'piano',n:'Piano'},{id:'orgel',n:'Orgel'},{id:'gitar',n:'Kasseg
 const LC=['#36c46b','#e5484d','#f2c94c','#3b82f6','#f08a24'];
 const $=id=>document.getElementById(id);
 const store={get(k,d){try{const v=localStorage.getItem('sbh-'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('sbh-'+k,JSON.stringify(v))}catch(e){}}};
-let cfg=Object.assign({song:619,diff:'normal',inst:'piano',guide:true,accomp:true,drums:false,lyr:true,spd:1,vers:1,dbg:false},store.get('cfg2',{}));
+let cfg=Object.assign({song:619,diff:'normal',inst:'piano',guide:true,accomp:true,drums:false,lyr:true,spd:1,vers:1,dbg:false,lite:false},store.get('cfg2',{}));
 if(!INSTS.some(i=>i.id===cfg.inst))cfg.inst='piano';if(!SONGS.some(x=>x.nr===cfg.song))cfg.song=SONGS[0].nr;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const vOff=s=>{const n=N[s.k],l=n[n.length-1];return Math.ceil((l[1]+l[2]+.5)/s.bar)*s.bar};
@@ -352,9 +353,9 @@ function renderSettings(){
  $('diff').innerHTML=DIFFS.map(d=>`<button data-d="${d.id}" aria-pressed="${d.id===cfg.diff}">${d.n}</button>`).join('');
  $('inst').innerHTML=INSTS.map(d=>`<button data-i="${d.id}" aria-pressed="${d.id===cfg.inst}">${d.n}</button>`).join('');
  $('vers').innerHTML=[1,2,3].map(v=>`<button data-v="${v}" aria-pressed="${v===cfg.vers}">${v} vers</button>`).join('');
- $('guide').checked=cfg.guide;$('accomp').checked=cfg.accomp;$('drums').checked=cfg.drums;$('lyrc').checked=cfg.lyr;$('spd').value=cfg.spd;$('dbg').checked=!!cfg.dbg;$('ver').textContent='Versjon '+VER;
+ $('guide').checked=cfg.guide;$('accomp').checked=cfg.accomp;$('drums').checked=cfg.drums;$('lyrc').checked=cfg.lyr;$('spd').value=cfg.spd;$('dbg').checked=!!cfg.dbg;$('lite').checked=!!cfg.lite;$('ver').textContent='Versjon '+VER;
  const d=DIFFS.find(x=>x.id===cfg.diff);$('keys').innerHTML='Taster: '+d.keys.map(k=>`<kbd>${k}</kbd>`).join(' ')+' (eller <kbd>1</kbd>–<kbd>'+d.lanes+'</kbd>). På mobil: trykk på banene. Pause: <kbd>Esc</kbd>.'}
-const VER='6.12. kl. 19.21';
+const VER='6.12. kl. 19.35';
 function save(){store.set('cfg2',cfg)}
 const CAT=(a,b)=>n=>n>=a&&n<=b;const isJul=CAT(616,652),isPaske=CAT(660,684),isMisjon=CAT(694,780),isNorden=CAT(823,829);
 const ACH=[
@@ -553,7 +554,7 @@ $('pick').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!
 $('diff').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cfg.diff=b.dataset.d;save();renderAll()});
 $('inst').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cfg.inst=b.dataset.i;save();renderSettings()});
 $('vers').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cfg.vers=+b.dataset.v;save();renderAll()});
-$('guide').onchange=e=>{cfg.guide=e.target.checked;save()};$('accomp').onchange=e=>{cfg.accomp=e.target.checked;save()};$('drums').onchange=e=>{cfg.drums=e.target.checked;save()};$('lyrc').onchange=e=>{cfg.lyr=e.target.checked;save()};$('spd').oninput=e=>{cfg.spd=+e.target.value;save()};$('dbg').onchange=e=>{cfg.dbg=e.target.checked;save()};$('dbg2').onchange=e=>{cfg.dbg=e.target.checked;save();$('dbg').checked=cfg.dbg};
+$('guide').onchange=e=>{cfg.guide=e.target.checked;save()};$('accomp').onchange=e=>{cfg.accomp=e.target.checked;save()};$('drums').onchange=e=>{cfg.drums=e.target.checked;save()};$('lyrc').onchange=e=>{cfg.lyr=e.target.checked;save()};$('spd').oninput=e=>{cfg.spd=+e.target.value;save()};$('dbg').onchange=e=>{cfg.dbg=e.target.checked;save()};$('lite').onchange=e=>{cfg.lite=e.target.checked;save()};$('dbg2').onchange=e=>{cfg.dbg=e.target.checked;save();$('dbg').checked=cfg.dbg};
 renderAll();
 
 /* ---------- lyd ---------- */
@@ -595,7 +596,7 @@ function clunk(){const t=ac.currentTime;noise(t,.08,'lowpass',500,.25)}
 /* ---------- spill ---------- */
 const cv=$('cv'),cx=cv.getContext('2d');let W=0,H=0,DPR=1;
 const MOB=matchMedia('(pointer:coarse)').matches;let DPRMAX=MOB?1.5:2;
-function resize(){const d=Math.min(DPRMAX,window.devicePixelRatio||1),w=cv.clientWidth,h=cv.clientHeight;if(d===DPR&&w===W&&h===H&&cv.width===Math.floor(w*d))return;DPR=d;W=w;H=h;cv.width=W*DPR;cv.height=H*DPR;cx.setTransform(DPR,0,0,DPR,0,0)}
+function resize(){const d=Math.min(cfg.lite?1:DPRMAX,window.devicePixelRatio||1),w=cv.clientWidth,h=cv.clientHeight;if(d===DPR&&w===W&&h===H&&cv.width===Math.floor(w*d))return;DPR=d;W=w;H=h;cv.width=W*DPR;cv.height=H*DPR;cx.setTransform(DPR,0,0,DPR,0,0)}
 window.addEventListener('resize',resize);
 let G=null,runId=0;
 const syl=w=>Math.max(1,(w.toLowerCase().match(/[aeiouyæøåáéíóúýöäð]+/g)||[]).length);
@@ -702,7 +703,7 @@ function drawDbg(){const L=['versjon '+VER,FS.fps.toFixed(0)+' fps · median '+F
  cx.font='12px ui-monospace,monospace';cx.textAlign='left';cx.fillStyle='#000000aa';const y0=G.ly?96:H-70;cx.fillRect(6,y0,Math.min(W-12,460),72);cx.fillStyle='#9ef0b0';L.forEach((s,i)=>cx.fillText(s,12,y0+18+i*16))}
 function draw(){const t=G.vt;const top=proj(G.look),bot=proj(0),bw=Math.min(W*.92,560);
  bgLayer(top,bot,bw);cx.clearRect(0,0,W,H);
- let k=Math.ceil((t-G.ph)/G.beat);for(;;k++){const bt=G.ph+k*G.beat,dt=bt-t;if(dt>G.look)break;const p=proj(dt);const isBar=((k%G.nb)+G.nb)%G.nb===0;cx.strokeStyle=isBar?'#f6d27a55':'#ffffff14';cx.lineWidth=isBar?2:1;cx.beginPath();cx.moveTo(W/2-bw/2*p.s,p.y);cx.lineTo(W/2+bw/2*p.s,p.y);cx.stroke()}
+ let k=Math.ceil((t-G.ph)/G.beat);if(!cfg.lite)for(;;k++){const bt=G.ph+k*G.beat,dt=bt-t;if(dt>G.look)break;const p=proj(dt);const isBar=((k%G.nb)+G.nb)%G.nb===0;cx.strokeStyle=isBar?'#f6d27a55':'#ffffff14';cx.lineWidth=isBar?2:1;cx.beginPath();cx.moveTo(W/2-bw/2*p.s,p.y);cx.lineTo(W/2+bw/2*p.s,p.y);cx.stroke()}
  cx.strokeStyle='#f6d27a';cx.lineWidth=3;cx.beginPath();cx.moveTo(W/2-bw/2,bot.y);cx.lineTo(W/2+bw/2,bot.y);cx.stroke();
  const R=Math.min(34,bw/G.lane*.36);
  for(let l=0;l<G.lane;l++){const x=lanePos(l,1);cx.beginPath();cx.ellipse(x,bot.y,R,R*.45,0,0,7);cx.fillStyle=G.keys[l]?LC[l]:'#0a1230';cx.fill();cx.lineWidth=3;cx.strokeStyle=LC[l];cx.stroke();}
@@ -711,7 +712,7 @@ function draw(){const t=G.vt;const top=proj(G.look),bot=proj(0),bw=Math.min(W*.9
   if(n.hold){const a=proj(Math.max(0,dt)),b=proj(Math.min(G.look,Math.max(0,endDt)));if(endDt>0){const holding=G.held[n.lane]&&G.held[n.lane].n===n;cx.beginPath();const xa=lanePos(n.lane,a.s),xb=lanePos(n.lane,b.s);cx.moveTo(xa-R*.28*a.s,a.y);cx.lineTo(xa+R*.28*a.s,a.y);cx.lineTo(xb+R*.28*b.s,b.y);cx.lineTo(xb-R*.28*b.s,b.y);cx.closePath();cx.fillStyle=n.state===2?'#55607a88':(holding?col:col+(n.who==='o'?'55':'99'));cx.fill()}}
   if(n.state===1)continue;const p=proj(Math.max(dt,-.3));if(dt<-.3)continue;const x=lanePos(n.lane,p.s),r=R*p.s;
   let al=n.who==='o'?.5:1;if(n.fade)al*=Math.min(1,Math.max(0,(dt/G.look-.2)/.25));if(al<=0)continue;const sp=noteSpr(n.state===2?'#55607a':col,R),s=p.s;cx.globalAlpha=al;cx.drawImage(sp,x-sp.ox*s,p.y-sp.oy*s,sp.w*s,sp.h*s);cx.globalAlpha=1}
- G.fx=G.fx.filter(f=>t-f.at<.35);for(const f of G.fx){const a=(t-f.at)/.35;const x=lanePos(f.l,1);cx.beginPath();cx.ellipse(x,bot.y,R*(1+a*1.4),R*.45*(1+a*1.4),0,0,7);cx.strokeStyle=LC[f.l];cx.globalAlpha=1-a;cx.lineWidth=4;cx.stroke();cx.globalAlpha=1}
+ if(G.fx.length&&t-G.fx[0].at>=.35)G.fx=G.fx.filter(f=>t-f.at<.35);if(!cfg.lite)for(const f of G.fx){const a=(t-f.at)/.35;const x=lanePos(f.l,1);cx.beginPath();cx.ellipse(x,bot.y,R*(1+a*1.4),R*.45*(1+a*1.4),0,0,7);cx.strokeStyle=LC[f.l];cx.globalAlpha=1-a;cx.lineWidth=4;cx.stroke();cx.globalAlpha=1}
  if(G.msg&&t-G.msg.at<.6){cx.fillStyle='#fff';cx.globalAlpha=1-(t-G.msg.at)/.6;cx.font='700 22px Rubik,sans-serif';cx.textAlign='center';cx.fillText(G.msg.txt,lanePos(G.msg.l,1),bot.y-R-12);cx.globalAlpha=1}
  if(t<0){cx.fillStyle='#f6d27a';cx.font='800 72px Fraunces,serif';cx.textAlign='center';cx.fillText(String(Math.ceil(-t)),W/2,H*.45)}
  if(G.duel)drawDuel(t);if(G.kv)drawKv();if(cfg.dbg)drawDbg();
