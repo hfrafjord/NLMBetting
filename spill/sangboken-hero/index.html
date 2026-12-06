@@ -79,7 +79,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
 .box .btns{display:flex;gap:10px;flex-wrap:wrap}
 .box .btns button{flex:1 1 140px;min-height:48px;border-radius:10px;border:1px solid #ffffff44;background:#ffffff12;color:#fff;cursor:pointer;font-weight:500}
 .box .btns button.pri{background:linear-gradient(#f2c552,#d39a22);color:#2a1a00;border:0}
-.modes{display:flex;gap:8px;max-width:1240px;margin:0 auto;padding:18px max(5vw,16px) 0}
+.modes{display:flex;flex-wrap:wrap;gap:8px;max-width:1240px;margin:0 auto;padding:18px max(5vw,16px) 0}
 .modes button{min-height:46px;padding:8px 18px;border-radius:999px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-weight:500;font-size:16px}
 .modes button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
 #campb{display:none}main.kamp #campb{display:grid}main.kamp .board{display:none}
@@ -107,6 +107,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
 .cprog{font-size:14px;color:#b9c4e6;margin:10px 0 0}.cnav{display:flex;gap:8px;margin-top:12px}.cnav button{flex:1;min-height:44px;border-radius:10px;border:1px solid #ffffff33;background:#ffffff10;color:#fff;cursor:pointer}.cnav button:disabled{opacity:.35;cursor:default}
 .kmsg{margin:0 0 14px;padding:10px;border-radius:10px;background:#3b82f61f;border:1px solid #3b82f666;text-align:left;font-size:15px}.kmsg b{color:#f6d27a}
 .btns button.hid{display:none}
+.setlink{display:inline-flex;align-items:center;padding:0 16px;min-height:44px;border-radius:99px;color:inherit;text-decoration:none;font-weight:600;border:1px dashed #9aa6c4}
 .xm{display:none}main.duell #duelb,main.kveld #kveldb{display:block}main.duell .board,main.kveld .board{display:none}
 .xm .cintro{margin:0 0 12px;color:#cfd8f3}.xm .lbl{color:#b9c4e6;margin:12px 0 6px}.xm .seg{flex-wrap:wrap}
 .ks:disabled{opacity:.45;cursor:default}.dcard{margin-top:14px;padding:12px 14px;border-radius:12px;background:#ffffff0d;border:1px solid #ffffff26}.dcard h3{margin:0;font:600 20px Fraunces,serif;color:#f6d27a}.dcard p{margin:8px 0 0}.dcard .plc{color:#b9c4e6}
@@ -120,7 +121,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
   <p>Spill melodiene fra «Sangboken – Syng for Herren» (1983) på tastaturet. Velg en sang fra salmetavla, trykk på riktig tast når notene treffer streken, og hold inne de lange tonene.</p>
   <svg viewBox="0 0 260 150" aria-hidden="true"><defs><linearGradient id="hw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b3a86" stop-opacity=".2"/><stop offset="1" stop-color="#2a56c4"/></linearGradient></defs><path d="M110 6h40l100 136H10z" fill="url(#hw)"/><g stroke="#ffffff30"><path d="M120 6 60 142M130 6v136M140 6l60 136"/></g><path d="M18 128h224" stroke="#f6d27a" stroke-width="3"/><g><ellipse cx="38" cy="128" rx="17" ry="7" fill="#36c46b"/><ellipse cx="97" cy="128" rx="17" ry="7" fill="#e5484d"/><ellipse cx="163" cy="128" rx="17" ry="7" fill="#f2c94c"/><ellipse cx="222" cy="128" rx="17" ry="7" fill="#3b82f6"/><ellipse cx="118" cy="58" rx="8" ry="3.5" fill="#e5484d"/><ellipse cx="143" cy="86" rx="11" ry="4.5" fill="#f2c94c"/><ellipse cx="70" cy="104" rx="13" ry="5.5" fill="#36c46b"/></g></svg>
 </header>
-<nav class="modes" id="modes" aria-label="Spillmodus"><button data-m="kamp">🗺️ Kampanje</button><button data-m="quick">⚡ Hurtigspill</button><button data-m="duell">🎹 Piano-duell</button><button data-m="kveld">🕯️ Sangkveld</button></nav>
+<nav class="modes" id="modes" aria-label="Spillmodus"><button data-m="kamp">🗺️ Kampanje</button><button data-m="quick">⚡ Hurtigspill</button><button data-m="duell">🎹 Piano-duell</button><button data-m="kveld">🕯️ Sangkveld</button><a class="setlink" href="#innst">⚙️ Innstillinger</a></nav>
 <main id="main">
   <section class="cbd" id="campb" aria-label="Kampanje">
     <div class="cmap"><div class="seg csel" id="csel" role="group" aria-label="Velg kampanje"></div><h2 id="cname">Bedehusturneen</h2><p class="cintro" id="cintro"></p><svg id="cmap" viewBox="0 30 330 433" role="group" aria-label="Kart over reiseruten"></svg></div>
@@ -136,7 +137,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
   <aside class="side">
     <div class="card pick" id="pick"></div>
     <div class="card">
-      <h3>Innstillinger <small id="ver" style="font:500 12px Rubik,sans-serif;color:#8a93a8;float:right;margin-top:6px"></small></h3>
+      <h3 id="innst" style="scroll-margin-top:60px">Innstillinger <small id="ver" style="font:500 12px Rubik,sans-serif;color:#8a93a8;float:right;margin-top:6px"></small></h3>
       <div class="lbl">Vanskelighet</div>
       <div class="seg" id="diff"></div>
       <div class="lbl">Instrument</div>
@@ -163,7 +164,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
     <div><div class="nm" id="hnm"></div><button class="pausebtn" id="pbtn" aria-label="Pause">❚❚</button></div>
     <div><div class="sc" id="hsc" hidden></div><div class="cb" id="hcb" hidden></div></div>
   </div>
-  <div class="ov" id="pov"><div class="box"><h2>Pause</h2><p>Trykk Esc eller P for å fortsette.</p><div class="btns"><button class="pri" id="bres">Fortsett</button><button id="brst">Start på nytt</button><button id="bquit">Til sanglista</button></div></div></div>
+  <div class="ov" id="pov"><div class="box"><h2>Pause</h2><p>Trykk Esc eller P for å fortsette.</p><div class="btns"><button class="pri" id="bres">Fortsett</button><button id="brst">Start på nytt</button><button id="bquit">Til sanglista</button></div><label style="display:flex;gap:8px;align-items:center;justify-content:center;margin-top:14px"><input type="checkbox" id="dbg2"> Vis ytelsesmåler</label></div></div>
   <div class="ov" id="kov"><div class="box"><h2 id="kvt"></h2><div id="kvs" class="kvs"></div><div class="btns"><button class="pri" id="kvgo">Neste sang</button><button id="kvend">Avslutt kvelden</button></div></div></div>
   <div class="ov" id="rov"><div class="box"><h2 id="rt">Ferdig!</h2><div id="rsong"></div><div class="stars" id="rstars"></div><div class="stats" id="rstats"></div><div id="rach"></div><div class="btns"><button class="pri" id="bagain">Spill igjen</button><button class="pri hid" id="bnext">Neste sang</button><button id="bback">Til sanglista</button></div></div></div>
 </div>
@@ -353,7 +354,7 @@ function renderSettings(){
  $('vers').innerHTML=[1,2,3].map(v=>`<button data-v="${v}" aria-pressed="${v===cfg.vers}">${v} vers</button>`).join('');
  $('guide').checked=cfg.guide;$('accomp').checked=cfg.accomp;$('drums').checked=cfg.drums;$('lyrc').checked=cfg.lyr;$('spd').value=cfg.spd;$('dbg').checked=!!cfg.dbg;$('ver').textContent='Versjon '+VER;
  const d=DIFFS.find(x=>x.id===cfg.diff);$('keys').innerHTML='Taster: '+d.keys.map(k=>`<kbd>${k}</kbd>`).join(' ')+' (eller <kbd>1</kbd>–<kbd>'+d.lanes+'</kbd>). På mobil: trykk på banene. Pause: <kbd>Esc</kbd>.'}
-const VER='6.12. kl. 19.08';
+const VER='6.12. kl. 19.21';
 function save(){store.set('cfg2',cfg)}
 const CAT=(a,b)=>n=>n>=a&&n<=b;const isJul=CAT(616,652),isPaske=CAT(660,684),isMisjon=CAT(694,780),isNorden=CAT(823,829);
 const ACH=[
@@ -552,7 +553,7 @@ $('pick').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!
 $('diff').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cfg.diff=b.dataset.d;save();renderAll()});
 $('inst').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cfg.inst=b.dataset.i;save();renderSettings()});
 $('vers').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cfg.vers=+b.dataset.v;save();renderAll()});
-$('guide').onchange=e=>{cfg.guide=e.target.checked;save()};$('accomp').onchange=e=>{cfg.accomp=e.target.checked;save()};$('drums').onchange=e=>{cfg.drums=e.target.checked;save()};$('lyrc').onchange=e=>{cfg.lyr=e.target.checked;save()};$('spd').oninput=e=>{cfg.spd=+e.target.value;save()};$('dbg').onchange=e=>{cfg.dbg=e.target.checked;save()};
+$('guide').onchange=e=>{cfg.guide=e.target.checked;save()};$('accomp').onchange=e=>{cfg.accomp=e.target.checked;save()};$('drums').onchange=e=>{cfg.drums=e.target.checked;save()};$('lyrc').onchange=e=>{cfg.lyr=e.target.checked;save()};$('spd').oninput=e=>{cfg.spd=+e.target.value;save()};$('dbg').onchange=e=>{cfg.dbg=e.target.checked;save()};$('dbg2').onchange=e=>{cfg.dbg=e.target.checked;save();$('dbg').checked=cfg.dbg};
 renderAll();
 
 /* ---------- lyd ---------- */
@@ -755,7 +756,7 @@ function kvEnd(){const k=KV;window.__nlm&&__nlm('sangboken-hero',k.total);clearI
  const seen=new Set();const nw=k.nw.filter(x=>!seen.has(x[0])&&seen.add(x[0]));
  $('rach').innerHTML=`<div class="kmsg">${all?'Du kom deg gjennom hele kvelden med stemningen i behold!':k.done?`Stemningen holdt i ${k.done} sang${k.done===1?'':'er'}.`:'Stemningen sank før første sang var ferdig. Prøv igjen!'}${!o||k.done>o.n?' <b>Ny rekord!</b>':''}</div>`+newAchHtml(nw);
  $('rstats').innerHTML=statHtml([['Sanger klart',k.done],['Poeng totalt',k.total.toLocaleString('nb-NO')],['Treffsikkerhet',Math.round(a*100)+' %'],['Perfekt',h.p],['Bra',h.g],['OK',h.o],['Bom',h.m],['Lengste rekke',k.maxc]]);$('rov').classList.add('on')}
-function pause(on){if(!G||G.done)return;G.paused=on;$('pov').classList.toggle('on',on);if(on)ac.suspend();else ac.resume()}
+function pause(on){if(!G||G.done)return;$('dbg2').checked=!!cfg.dbg;G.paused=on;$('pov').classList.toggle('on',on);if(on)ac.suspend();else ac.resume()}
 function quit(){if(KV)clearInterval(KV.tmr);$('kov').classList.remove('on');if(G){G.done=true;G.held.forEach(h=>h&&h.snd.stop(0))}ac&&ac.resume();$('game').classList.remove('on');renderAll()}
 $('pbtn').onclick=()=>pause(true);$('bres').onclick=()=>pause(false);$('brst').onclick=()=>{quit();if(mode==='kveld')newKveld();start()};$('kvgo').onclick=kvNext;$('kvend').onclick=kvEnd;$('bquit').onclick=quit;$('bagain').onclick=()=>{quit();if(mode==='kveld')newKveld();start()};$('bback').onclick=quit;$('bnext').onclick=()=>{const n=G&&G.nx;quit();if(n&&n.du!=null){dsel=n.du;store.set('dsel',dsel);renderAll();start();return}if(n){ksel={st:n.st,nr:n.nr};store.set(C().sk,ksel);renderAll();start()}};$('go').onclick=()=>{if(mode==='kveld')newKveld();start()};
 function keyLane(e){if(!G)return -1;const k=e.key.toUpperCase();let i=G.d.keys.indexOf(k);if(i<0&&/^[1-5]$/.test(e.key)&&+e.key<=G.lane)i=+e.key-1;return i}
