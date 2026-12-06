@@ -148,7 +148,7 @@ const UPG=[
  {k:'ekkolodd',n:'Ekkolodd',p:2500,d:'Raskere napp og bedre sjanse for kveite og skrei.',g:'Fisket'},
  {k:'motor',n:'Ny motor i sjarken',p:4000,d:'Sjarken går 50 % fortere på fjorden.',g:'Fisket'},
  {k:'krabbekar',n:'Krabbekar på dekk',p:3000,d:'Teinene gir flere kongekrabber per trekk.',g:'Fisket'},
- {k:'garn',n:'Fiskegarn',p:2500,d:'Sett garn på Torskefeltet og trekk det dagen etter – mange fisk på én gang.',g:'Fisket'},
+ {k:'garn',n:'Fiskegarn',p:2500,d:'Sett garn på Kjøllefjordbanken eller Seifeltet og trekk det dagen etter – mange fisk på én gang.',g:'Fisket'},
  {k:'hjell',n:'Tørrfiskhjell',p:3500,d:'Heng opp torsk og skrei. Etter 7 dager er det blitt verdifull tørrfisk.',g:'Fisket'},
  {k:'honsehus',n:'Hønsehus med fire høner',p:4000,d:'Ferske egg hver morgen.',g:'Gården'},
  {k:'vanning',n:'Vanningsanlegg i kjøkkenhagen',p:3000,d:'Vanner alle vekstene automatisk hver morgen.',g:'Gården'},
@@ -259,10 +259,32 @@ function buildFjord(){const rows=OSMRLE.split('|').map(l=>l.replace(/(\d*)(\D)/g
  for(let y=0;y<90;y++)for(let x=0;x<100;x++){const v=m.t[y*100+x];if((v===G||v===T)&&(sea(x+1,y)||sea(x-1,y)||sea(x,y+1)||sea(x,y-1)))st(m,x,y,B)}
  ob(m,{k:'kai',x:83,y:53,w:4,h:4,solid:false,hint:'Legg til kai hjemme i Bekkarfjord',act:()=>{S.boatAt='gard';go('gard',25*TS+8,22*TS+8,1)}});
  ob(m,{k:'kai',x:17,y:65,w:4,h:3,solid:false,hint:'Legg til kai i Lebesby',act:()=>{S.boatAt='lebesby';go('lebesby',31*TS+8,23*TS+8,3)}});
- m.spots=[{id:'torsk',n:'Torskefeltet',x:1,y:44,w:14,h:12},{id:'kveite',n:'Kveitebanken',x:3,y:2,w:20,h:12},{id:'teine',n:'Teinefeltet',x:48,y:39,w:14,h:6}];
+ st(m,54,46,R);
+ ob(m,{k:'utseil',x:12,y:0,w:14,h:2,solid:false,hint:'Seil ut til Kjøllefjord (havfiske etter torsk)',act:()=>sail('kjolle')});
+ m.spots=[{id:'sei',n:'Seifeltet',x:66,y:43,w:8,h:5},{id:'kveite',n:'Kveitebanken',x:52,y:38,w:12,h:5},{id:'teine',n:'Teinefeltet',x:30,y:22,w:14,h:6}];
  m.places=[['Lebesby',20,63,9,1],['Bekkarfjord',87,51,6,0],['Kalak',32,36,5,0],['Tordenvik',46,20,3,0],['Storeng',59,26,3,0]];
  m.water=[['LAKSEFJORDEN',14,30],['BEKKARFJORDEN',62,47]];
  m.decor=fjordDecor;bake(m);return m}
+const CARPATH='86,54;86,55;85,56;84,57;83,57;82,57;81,57;80,57;79,57;78,57;77,57;76,57;75,56;74,55;73,54;72,53;71,52;70,51;69,50;68,49;67,49;66,48;65,47;64,47;63,46;62,46;61,47;60,47;59,47;58,46;57,46;56,46;55,46;54,46;53,45;52,45;51,45;50,45;49,44;48,44;47,44;46,43;45,43;44,42;43,42;42,42;41,41;40,40;39,39;38,39;37,38;36,38;35,38;34,38;33,39;32,39;31,39;30,38;29,38;28,39;27,40;26,41;25,41;24,42;23,42;22,42;21,42;20,43;19,44;19,45;19,46;19,47;18,48;18,49;17,50;17,51;17,52;17,53;17,54;17,55;18,56;19,57;19,58;19,59;19,60;19,61;19,62;19,63;19,64;19,65;20,66'.split(';').map(q=>q.split(',').map(Number));
+function buildKjolle(){const m=mk(50,40,W);m.out=1;m.boat=1;m.name='Havet ved Kjøllefjord';
+ for(let y=0;y<40;y++){const e=34+Math.round(Math.sin(y*.35)*2+hash(1,y)*2);for(let x=e;x<50;x++)st(m,x,y,(x===e?B:hash(x*7,y*3)>.55?M:G))}
+ for(let y=14;y<24;y++)for(let x=30;x<50;x++){const d=Math.hypot((x-42)/9,(y-19)/4.5);if(d<1)st(m,x,y,W)}
+ rc(m,27,8,2,2,M);
+ ob(m,{k:'kai',x:12,y:37,w:6,h:3,solid:false,hint:'Seil hjem til Laksefjorden',act:()=>sail('fjord')});
+ m.spots=[{id:'torsk',n:'Kjøllefjordbanken',x:2,y:4,w:28,h:30}];
+ m.places=[['Kjøllefjord',41,24,10,1]];m.water=[['BARENTSHAVET',14,4]];
+ m.decor=kjolleDecor;bake(m);return m}
+function kjolleDecor(t){const m=MAPS.kjolle;const z=m.spots[0];label((z.x+z.w/2)*TS,z.y*TS+4,z.n.toUpperCase());label(15*TS,40*TS-4,'MOT LAKSEFJORDEN','#2a5d8f');
+ for(const [n,px,py,cnt,ch] of m.places){for(let i=0;i<cnt;i++){const hx=Math.round((px-2+hash(i,px)*5)*TS),hy=Math.round((py+hash(py,i)*8)*TS);if(m.t[Math.floor(hy/TS)*m.w+Math.floor(hx/TS)]===W)continue;
+  const col=['#c94f3d','#f1ede4','#e2c35a','#5a87a8','#a8322d'][i%5];ctx.fillStyle=col;ctx.fillRect(hx,hy+3,12,7);ctx.fillStyle=snowy()?'#eef3f8':'#3b3f47';ctx.beginPath();ctx.moveTo(hx-1,hy+4);ctx.lineTo(hx+6,hy-2);ctx.lineTo(hx+13,hy+4);ctx.fill();
+  const lit=DARK>.15;ctx.fillStyle=lit?'#ffd77a':'#8fb3cc';ctx.fillRect(hx+2,hy+5,2,2);ctx.fillRect(hx+8,hy+5,2,2);if(lit)LIGHTS.push({x:hx+6,y:hy+6,r:18})}
+  nameTag(px*TS,(py-1)*TS,n)}
+ const fx=28*TS,fy=9*TS;ctx.fillStyle='#4a4d55';ctx.beginPath();ctx.moveTo(fx-14,fy+16);ctx.lineTo(fx-6,fy-18);ctx.lineTo(fx+2,fy-6);ctx.lineTo(fx+8,fy-22);ctx.lineTo(fx+16,fy+16);ctx.fill();ctx.fillStyle='#6b6f78';ctx.fillRect(fx-4,fy-10,3,24);nameTag(fx,fy-28,'Finnkirka');
+ ctx.font='800 9px Nunito,system-ui,sans-serif';ctx.textAlign='center';ctx.fillStyle='rgba(220,236,248,.55)';for(const [n,wx,wy] of m.water)ctx.fillText(n,wx*TS,wy*TS);ctx.textAlign='left';
+ const cx=(z.x+z.w/2)*TS,cy=(z.y+z.h/2)*TS+8;ctx.fillStyle='#f4f4f4';for(let i=0;i<6;i++){const a=t*.6+i*1.1,bx=Math.round(cx+Math.cos(a)*50),by=Math.round(cy-14+Math.sin(a)*16),wg=Math.sin(t*8+i)>0?1:0;ctx.fillRect(bx-3,by-wg,3,1);ctx.fillRect(bx,by,1,1);ctx.fillRect(bx+1,by-wg,3,1)}
+ if(DARK>.2)LIGHTS.push({x:pl.x,y:pl.y-8,r:36})}
+function sail(to){const min=S.up.motor?40:60;if(!use(4,min))return;if(to==='kjolle'){go('kjolle',15*TS+8,35*TS+8,1);if(!S.tut.kjolle){S.tut.kjolle=1;dlg({who:'Skipperen på radioen',title:'Havet ved Kjøllefjord',text:'Her ute på Kjøllefjordbanken står torsken tett – og om vinteren kommer skreien. Fisk på banken, sett garn, og seil hjem gjennom sundet i sør når du er ferdig.'})}else toast(`Du seilte i ${min} minutter ut til Kjøllefjord.`)}
+ else{go('fjord',19*TS+8,3*TS+8,0);toast(`Du seilte i ${min} minutter tilbake til Laksefjorden.`)}}
 function buildLebesby(){const m=mk(40,26,G);m.out=1;m.name='Lebesby';
  for(let x=0;x<40;x++)rc(m,x,0,1,2+(hash(x,7)>.6?1:0),M);
  rc(m,0,21,40,1,B);rc(m,0,22,40,4,W);rc(m,30,20,2,5,P);
@@ -491,7 +513,7 @@ function furnD(o){const x=o.x*TS,y=o.y*TS,w=o.w*TS,h=o.h*TS,f=S.home.f,R=(c,a,b,
  }}
 /* ---------- fjorden ---------- */
 function fjordDecor(t){const m=MAPS.fjord;
- for(const z of m.spots){const cx=(z.x+z.w/2)*TS,top=z.y*TS+4;label(cx,top,z.n.toUpperCase())}label(85*TS,57*TS+4,'KAI: BEKKARFJORD','#2a5d8f');label(19*TS,69*TS+4,'KAI: LEBESBY','#2a5d8f');
+ for(const z of m.spots){const cx=(z.x+z.w/2)*TS,top=z.y*TS+4;label(cx,top,z.n.toUpperCase())}label(85*TS,57*TS+4,'KAI: BEKKARFJORD','#2a5d8f');label(19*TS,69*TS+4,'KAI: LEBESBY','#2a5d8f');label(19*TS,2*TS+6,'↑ MOT KJØLLEFJORD (TORSK)','#2a5d8f');
  for(const [kx,ky] of [[85,55],[20,67]]){ctx.fillStyle='#8b6a49';ctx.fillRect(kx*TS,ky*TS+4,16,8);ctx.fillStyle='#5e4430';for(let i=0;i<16;i+=4)ctx.fillRect(kx*TS+i,ky*TS+4,1/3,8)}
  for(const [n,px,py,cnt,ch] of m.places){for(let i=0;i<cnt;i++){const hx=Math.round((px-2+hash(i,px)*5)*TS),hy=Math.round((py+1+hash(py,i)*4)*TS),tt=m.t[Math.floor(hy/TS)*m.w+Math.floor(hx/TS)];if(tt===W)continue;
    const col=['#c94f3d','#f1ede4','#e2c35a','#5a87a8','#a8322d'][i%5];ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(hx+1,hy+9,12,2);ctx.fillStyle=col;ctx.fillRect(hx,hy+3,12,7);ctx.fillStyle=snowy()?'#eef3f8':'#3b3f47';ctx.beginPath();ctx.moveTo(hx-1,hy+4);ctx.lineTo(hx+6,hy-2);ctx.lineTo(hx+13,hy+4);ctx.fill();
@@ -519,6 +541,7 @@ function wander(e,dt,m,spd){if(e.wait>0){e.wait-=dt;e.walk=0;return}
  const vx=dx/d*spd*dt,vy=dy/d*spd*dt;if(blockedBox(m,e.x+vx,e.y+vy,5,3,1)){e.gx=null;e.wait=rnd(.5,2);return}
  e.x+=vx;e.y+=vy;e.walk+=dt;e.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?3:2):(dy>0?0:1)}
 function update(dt){
+ if(car){carStep(dt);return}
  S.time+=dt*10/7;
  if(S.time>=1440){passOut();return}
  const m=MAP();let vx=(K.right?1:0)-(K.left?1:0),vy=(K.down?1:0)-(K.up?1:0);
@@ -541,10 +564,10 @@ function target(){const m=MAP();const r=m.boat?20:12;const d=[[0,1],[0,-1],[-1,0
   for(const [mx,my] of (S.multer||[]))if(Math.abs(mx*TS+8-fx)<11&&Math.abs(my*TS+8-fy)<11)return{hint:'Plukk multer',act:()=>{S.multer=S.multer.filter(q=>q[0]!==mx||q[1]!==my);give('multer',ri(1,3));S.time+=5;toast('Gyldne multer i kurven!')}}}
  for(const o of m.objs)if(o.act&&(!o.on||o.on())&&fx>=o.x*TS-2&&fx<=(o.x+o.w)*TS+2&&fy>=o.y*TS-2&&fy<=(o.y+o.h)*TS+2)return{hint:o.hint,act:o.act};
  if(m.boat){const sp=spotAt();if(sp&&sp.id==='teine'){const n=S.teiner.set;return{hint:n?(S.day>S.teiner.day?'Trekk teinene':'Teinene står i sjøen til i morgen'):'Sett ut krabbeteiner',act:teinerAct}}
-  if(sp&&sp.id==='torsk'&&S.up.garn)return{hint:'Fisk, eller sett/trekk garn',act:garnMenu};
+  if(sp&&(sp.id==='torsk'||sp.id==='sei')&&S.up.garn)return{hint:'Fisk, eller sett/trekk garn',act:garnMenu};
   return{hint:'Fisk her'+(sp?' på '+sp.n:' (åpen fjord)'),act:fishStart}}
  return null}
-function spotAt(){const m=MAPS.fjord,tx=pl.x/TS,ty=pl.y/TS;return m.spots.find(z=>tx>=z.x&&tx<z.x+z.w&&ty>=z.y&&ty<z.y+z.h)}
+function spotAt(){const m=MAP();if(!m.spots)return null;const tx=pl.x/TS,ty=pl.y/TS;return m.spots.find(z=>tx>=z.x&&tx<z.x+z.w&&ty>=z.y&&ty<z.y+z.h)}
 function interact(){const t=target();if(t&&t.act)t.act()}
 const FLOAT=[];
 function talk(n){if(!S.talked[n.id]){S.talked[n.id]=1;bump(n.id,25)}n.wait=4;n.dir=pl.dir===0?1:pl.dir===1?0:pl.dir===2?3:2;
@@ -598,7 +621,13 @@ function creator(done){const l=S.look;const sw=(key,arr)=>`<div class=sw>${arr.m
  <h3>Farge på hodeplagg</h3>${sw('hatCol',['#f2c230',...CLOTH.slice(1)])}<h3>Jakke</h3>${sw('jacket',CLOTH)}<h3>Bukse</h3>${sw('pants',PANTS)}<div class=ch><button data-i="0">Ferdig</button></div>`;drawPv()}
 function drawPv(){const c=$('#pv');if(!c)return;const old=ctx;ctx=c.getContext('2d');ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,40,22);ctx.fillStyle='#cfe3ef';ctx.fillRect(0,0,40,22);
  person(7,20,ppal(),0,0,0,S.look.hat);person(20,20,ppal(),3,0,0,S.look.hat);person(33,20,ppal(),1,0,0,S.look.hat);ctx=old}
-function drive(to){const min=S.up.pickup?15:30;if(!use(2,min))return;S.carAt=to;if(to==='lebesby')go('lebesby',4*TS+8,14*TS+8,0);else go('gard',6*TS,15*TS+4,0);toast(`Du kjørte i ${min} minutter langs fjorden.`)}
+let car=null;
+function drive(to){const min=S.up.pickup?15:30;if(!use(2,min))return;S.carAt=to;const path=to==='lebesby'?CARPATH:CARPATH.slice().reverse();
+ car={to,min,path,d:0};go('fjord',path[0][0]*TS+8,path[0][1]*TS+8,0);toast(to==='lebesby'?'Du kjører langs fjorden mot Lebesby… (E: hopp over)':'Du kjører hjem til Bekkarfjord… (E: hopp over)')}
+function carStep(dt){const P=car.path;car.d+=dt*(S.up.pickup?11:8);const i=Math.min(P.length-1,Math.floor(car.d)),f=car.d-Math.floor(car.d);
+ if(i>=P.length-1){carEnd();return}const a=P[i],b=P[i+1];pl.x=(a[0]+(b[0]-a[0])*f)*TS+8;pl.y=(a[1]+(b[1]-a[1])*f)*TS+8;if(b[0]!==a[0])pl.flip=b[0]<a[0]?1:0}
+function carEnd(){const c=car;car=null;if(c.to==='lebesby')go('lebesby',4*TS+8,14*TS+8,0);else go('gard',6*TS,15*TS+4,0);toast(`Du kjørte i ${c.min} minutter langs fjorden.`)}
+function carD(x,y){ctx.save();ctx.translate(Math.round(x),Math.round(y));ctx.scale(pl.flip?-.75:.75,.75);DRAW.car({x:-1,y:-14/TS});ctx.restore();if(DARK>.15)LIGHTS.push({x:x+(pl.flip?-14:14),y:y-4,r:26})}
 function toSea(){if(S.weather==='storm')return dlg({who:'Sjarken',text:'Det er storm på fjorden i dag. Bølgene slår over kaia – sjarken blir liggende.'});
  const fromL=S.scene==='lebesby';S.boatAt='sea';if(fromL)go('fjord',17*TS+8,68*TS+8,2);else go('fjord',82*TS+8,55*TS+8,2);if(!S.tut.sea){S.tut.sea=1;dlg({who:'Hilde roper fra land',title:'Ute på fjorden',text:'Styr sjarken med piltastene. Trykk E for å fiske hvor som helst – men <b>Torskefeltet</b> gir mest torsk og <b>Kveitebanken</b> kan gi kveite.<br><br>Hver torsk eller skrei gir 1 kvotepoeng, kveite gir 4. Fem poeng gir én kongekrabbe i kvoten. Sett teinene på <b>Teinefeltet</b> og trekk dem dagen etter!<br><br>Kartet er tegnet etter ekte kartdata: Du starter innerst i Bekkarfjorden. Teinefeltet ligger ute i Bekkarfjorden, og Torskefeltet og Kveitebanken ligger ute i Laksefjorden. Vil du til Lebesby, følger du fjorden ut og svinger sørover til <b>Kai: Lebesby</b>. Trykk I og velg «Kart» for å se oversikten.'})}}
 let fade=0;
@@ -638,9 +667,9 @@ function ysteri(){const y=S.yst;if(y&&y.day<S.day){give('ost',y.n);S.yst=null;S.
 function hjell(){S.hjell=S.hjell||[];const ready=S.hjell.filter(d=>S.day-d>=7).length;if(ready){S.hjell=S.hjell.filter(d=>S.day-d<7);give('torrfisk',ready);S.stats.torrfisk=(S.stats.torrfisk||0)+ready;toast(`Du tok ned ${ready} tørrfisk!`)}
  const have=(S.inv.torsk||0)+(S.inv.skrei||0),room=20-S.hjell.length;
  dlg({who:'Tørrfiskhjellen',text:`${S.hjell.length} fisk henger og tørker i vinden. Det tar 7 dager før de blir tørrfisk.`,choices:[{t:`Heng opp ${Math.min(have,room)} torsk/skrei`,dis:!have||!room,f:()=>{let n=Math.min(have,room);while(n-->0){take(S.inv.skrei?'skrei':'torsk');S.hjell.push(S.day)}S.time+=15}},{t:'Ferdig'}]})}
-function garnMenu(){const g=S.garn||{set:0};dlg({who:'Torskefeltet',text:g.set?(S.day>g.day?'Garnet har stått over natta.':'Garnet står ute til i morgen.'):'Du har garnet om bord.',choices:[{t:'Fisk med snøre',f:fishStart},
- g.set?{t:'Trekk garnet',dis:S.day<=g.day,f:()=>{if(!use(10,40))return;const n=ri(3,7);const got={};let kp=0;for(let i=0;i<n;i++){const f=rollFish({id:'torsk'});if(f==='steinbit'||f==='tare')continue;give(f);got[f]=(got[f]||0)+1;if(f==='torsk'||f==='skrei'){kp++;S.stats.torsk++}}S.stats.fish+=n;addKP(kp);S.garn={set:0};
-   dlg({who:'Garnet',title:'Garnet er trukket',text:'I garnet: '+Object.entries(got).map(([k,v])=>`${v} ${ITEMS[k].n.toLowerCase()}`).join(', ')+(kp?` (+${kp} kvotepoeng)`:'')})}}:{t:'Sett garnet',f:()=>{if(!use(6,20))return;S.garn={set:1,day:S.day};toast('Garnet er satt. Trekk det i morgen!')}},{t:'Ingenting'}]})}
+function garnMenu(){const g=S.garn||{set:0};const gsp=spotAt()||{id:'torsk',n:'Feltet'};if(g.set&&g.at&&g.at!==gsp.id){dlg({who:gsp.n,text:`Garnet ditt står på ${g.at==='torsk'?'Kjøllefjordbanken':'Seifeltet'}.`,choices:[{t:'Fisk med snøre',f:fishStart},{t:'Ingenting'}]});return}dlg({who:gsp.n,text:g.set?(S.day>g.day?'Garnet har stått over natta.':'Garnet står ute til i morgen.'):'Du har garnet om bord.',choices:[{t:'Fisk med snøre',f:fishStart},
+ g.set?{t:'Trekk garnet',dis:S.day<=g.day,f:()=>{if(!use(10,40))return;const n=ri(3,7);const got={};let kp=0;for(let i=0;i<n;i++){const f=rollFish({id:g.at||'torsk'});if(f==='steinbit'||f==='tare')continue;give(f);got[f]=(got[f]||0)+1;if(f==='torsk'||f==='skrei'){kp++;S.stats.torsk++}}S.stats.fish+=n;addKP(kp);S.garn={set:0};
+   dlg({who:'Garnet',title:'Garnet er trukket',text:'I garnet: '+Object.entries(got).map(([k,v])=>`${v} ${ITEMS[k].n.toLowerCase()}`).join(', ')+(kp?` (+${kp} kvotepoeng)`:'')})}}:{t:'Sett garnet',f:()=>{if(!use(6,20))return;S.garn={set:1,day:S.day,at:gsp.id};toast('Garnet er satt. Trekk det i morgen!')}},{t:'Ingenting'}]})}
 function board(tab){if(S.quest&&S.quest.until<S.day){toast('Oppdraget gikk ut på tid.');S.quest=null}
  if(!S.quest&&S.qday!==S.day){const ok=QUESTS.filter(q=>!q[4]||q[4]());const q=pick(ok);S.quest={who:q[0],k:q[1],n:q[2],why:q[3],rew:Math.round((ITEMS[q[1]].p||20)*q[2]*1.8+100),until:S.day+3};S.qday=S.day}
  const tabs=`<div class=tabs><button data-board="q" class="${tab==='q'?'on':''}">Dagens oppdrag</button><button data-board="d" class="${tab==='d'?'on':''}">Dugnad for bygda</button></div>`;let h=tabs;
@@ -676,8 +705,9 @@ const FISH={torsk:{d:1,b:'smooth',kg:[2,8],t:'Det rykker jevnt i snøret.'},skre
  sei:{d:1.1,b:'dart',kg:[1,5],t:'Den piler fram og tilbake!'},kveite:{d:1.9,b:'dive',kg:[12,70],t:'Det drar kraftig nedover – kan det være kveite?!'},steinbit:{d:1.5,b:'dart',kg:[3,12],t:'Noe som biter og vrir seg!'},uer:{d:1.4,b:'smooth',kg:[1,4],t:'En rødlig skygge i dypet.'}};
 function rollFish(sp){const s=season(),r=Math.random(),id=sp&&sp.id,e=(S.up.ekkolodd?.08:0)+(S.inv.agn?.04:0);
  if(id==='torsk'){if(r<.06)return 'steinbit';if(s<2)return r<.5+e?'skrei':r<.74?'torsk':r<.88?'hyse':'sei';return r<.55?'torsk':r<.8?'hyse':'sei'}
- if(id==='kveite'){const k=(s===2?.36:.24)+e;return r<k?'kveite':r<k+.12?'uer':r<k+.45?'torsk':'sei'}
- return r<.34?'sei':r<.58?'torsk':r<.72?'hyse':r<.8?'steinbit':'tare'}
+ if(id==='kveite'){const k=(s===2?.46:.34)+e;return r<k?'kveite':r<k+.1?'uer':r<k+.18?'torsk':'sei'}
+ if(id==='sei'){return r<.62?'sei':r<.8?'hyse':r<.9?'torsk':'steinbit'}
+ return r<.42?'sei':r<.54?'torsk':r<.7?'hyse':r<.8?'steinbit':'tare'}
 let mg=null,DL=null,opened=0;
 const ov=$('#ov'),card=$('#card');
 function mgOpen(html){DL={mg:1};ov.hidden=false;card.innerHTML=html}
@@ -831,14 +861,16 @@ function menu(tab='sekk'){const tabs=[['sekk','Sekk'],['mal','Mål'],['folk','Fo
  if(tab==='kart')h+=`<canvas id=mm width=500 height=450 style="width:100%;height:auto;border-radius:8px;border:3px solid #6b4a32;image-rendering:pixelated"></canvas><p><small>Kartet bygger på kartdata fra © OpenStreetMap-bidragsytere (ODbL). Rød prikk: deg. Rundt 150 meter per rute i båtkartet.</small></p>`;
  if(tab==='logg'){const sp=['torsk','skrei','hyse','sei','kveite','steinbit','uer','krabbe'];h+=`<p>Fisk fanget: <b>${S.stats.fish}</b> · Perfekte fangster: <b>${S.stats.perfect||0}</b> · Skattekister: <b>${S.stats.chest||0}</b></p><div class=list>${sp.map(k=>{const e=S.log[k];return `<div class="row ${e?'done':''}"><span>${e?ITEMS[k].n:'???'} <small>${e?`${e.n} fanget`:'Ikke fanget ennå'}</small></span><span class=pr>${e&&e.max?'Rekord '+e.max.toFixed(1).replace('.',',')+' kg':''}</span></div>`}).join('')}</div>`}
  if(tab==='gard')h+=`<p>Hyggefaktor i huset: <b>${hygge()}</b> · Maks energi: <b>${S.maxE}</b>. Oppussing gjør du i katalogen hjemme. Oppgraderinger til gården og fisket kjøper du hos Oddvar på Landhandelen.</p><div class=list>${UPG.map(u=>`<div class="row ${S.up[u.k]?'done':''}"><span>${S.up[u.k]?'✓':'○'} <b>${u.n}</b> <small>${u.g}: ${u.d}</small></span><span class=pr>${kr(u.p)}</span></div>`).join('')}</div>`;
- if(tab==='hjelp')h+=`<div class=txt><p><b>Styring:</b> piltaster eller WASD for å gå. E, mellomrom eller Enter for å snakke og gjøre ting. I eller Tab åpner sekken. Tall velger svar i dialoger. På mobil bruker du knappene under spillet.</p><p><b>Melkegården:</b> Fyll fôrbrettet i fjøset hver dag (kraftfôr fra Landhandelen), klapp og melk kyrne, og legg melka i leveringskassa. Glade kyr gir bedre melk. Om sommeren går kyrne på beite og trenger ikke fôr.</p><p><b>Fiske:</b> Ta sjarken fra kaia. Torsk og skrei gir 1 kvotepoeng, kveite gir 4. 5 poeng gir 1 kongekrabbe i kvoten. Sett teiner på Teinefeltet og trekk dem neste dag. Storm stopper alt fiske.</p><p><b>Kjøkkenhagen:</b> Kjøp frø på Landhandelen, så i den brune åkeren sør for huset (vår til høst), vann hver dag med E og høst når det glitrer over planta. Regn vanner for deg. Drivhus lar deg dyrke om vinteren.</p><p><b>Oppslagstavla</b> ved Landhandelen har daglige oppdrag og dugnadsbunter for bygda med fine belønninger.</p><p><b>Lebesby:</b> Kjør bilen fra gården. Klubbkveld onsdag kl. 17–19 i menighetshuset, gudstjeneste søndag kl. 11. Landhandelen selger varer og oppgraderinger, og fiskemottaket kjøper fisk med en gang.</p><p><b>Dagen:</b> Gå og legg deg i huset før midnatt. Spillet lagres hver natt.</p></div>`;
+ if(tab==='hjelp')h+=`<div class=txt><p><b>Styring:</b> piltaster eller WASD for å gå. E, mellomrom eller Enter for å snakke og gjøre ting. I eller Tab åpner sekken. Tall velger svar i dialoger. På mobil bruker du knappene under spillet.</p><p><b>Melkegården:</b> Fyll fôrbrettet i fjøset hver dag (kraftfôr fra Landhandelen), klapp og melk kyrne, og legg melka i leveringskassa. Glade kyr gir bedre melk. Om sommeren går kyrne på beite og trenger ikke fôr.</p><p><b>Fiske:</b> Ta sjarken fra kaia. I Bekkarfjorden er det mest kveite og sei (Kveitebanken og Seifeltet). Det beste torskefisket er ute ved Kjøllefjord: seil nordover ut Laksefjorden (ca. 1 time, 40 min med ny motor). Torsk og skrei gir 1 kvotepoeng, kveite gir 4. 5 poeng gir 1 kongekrabbe i kvoten. Sett teiner på Teinefeltet og trekk dem neste dag. Storm stopper alt fiske.</p><p><b>Kjøkkenhagen:</b> Kjøp frø på Landhandelen, så i den brune åkeren sør for huset (vår til høst), vann hver dag med E og høst når det glitrer over planta. Regn vanner for deg. Drivhus lar deg dyrke om vinteren.</p><p><b>Oppslagstavla</b> ved Landhandelen har daglige oppdrag og dugnadsbunter for bygda med fine belønninger.</p><p><b>Lebesby:</b> Kjør bilen fra gården – turen går langs den ekte veien via Kalak. Klubbkveld onsdag kl. 17–19 i menighetshuset, gudstjeneste søndag kl. 11. Landhandelen selger varer og oppgraderinger, og fiskemottaket kjøper fisk med en gang.</p><p><b>Dagen:</b> Gå og legg deg i huset før midnatt. Spillet lagres hver natt.</p></div>`;
  dlg({html:h,choices:[{t:'Lukk'}]});if(tab==='kart')drawMini()}
 function drawMini(){const c=$('#mm');if(!c)return;const g=c.getContext('2d'),m=MAPS.fjord,k=5,s=season();
  for(let y=0;y<m.h;y++)for(let x=0;x<m.w;x++){const v=m.t[y*m.w+x];g.fillStyle=v===W?'#2a6283':v===R?'#b9a27a':v===Q?'#5aa0c8':v===B?'#a8a49a':v===T?(s===0?'#cfd8e2':'#4f7f3f'):(s===0?'#eef2f6':s===3?'#b5933f':'#7aa35e');g.fillRect(x*k,y*k,k,k)}
  g.font='700 13px Nunito,sans-serif';g.textAlign='center';for(const [n,px,py] of m.places){g.fillStyle='#a8322d';g.fillRect(px*k-3,(py+2)*k-3,6,6);g.fillStyle='#1b1410';g.fillText(n,px*k,(py-.5)*k)}
  g.fillStyle='rgba(255,255,255,.8)';g.font='italic 700 14px Nunito,sans-serif';for(const [n,wx,wy] of m.water)g.fillText(n.charAt(0)+n.slice(1).toLowerCase(),wx*k,wy*k);
  for(const z of m.spots){g.strokeStyle='#f2c230';g.lineWidth=2;g.setLineDash([4,3]);g.strokeRect(z.x*k,z.y*k,z.w*k,z.h*k);g.setLineDash([]);g.fillStyle='#f2c230';g.font='700 12px Nunito,sans-serif';g.fillText(z.n,(z.x+z.w/2)*k,(z.y+z.h/2)*k+4)}
- const me=S.scene==='fjord'?[pl.x/TS,pl.y/TS]:S.scene==='lebesby'?[20,66]:[86,54];g.fillStyle='#e8303a';g.beginPath();g.arc(me[0]*k,me[1]*k,6,0,7);g.fill();g.strokeStyle='#fff';g.lineWidth=2;g.stroke()}
+ g.strokeStyle='rgba(214,120,40,.8)';g.lineWidth=2;g.beginPath();CARPATH.forEach(([x,y],i)=>i?g.lineTo(x*k+k/2,y*k+k/2):g.moveTo(x*k+k/2,y*k+k/2));g.stroke();
+ g.fillStyle='#fff';g.font='800 13px Nunito,sans-serif';g.fillText('↑ Kjøllefjord (torsk)',19*k,3*k);
+ const me=S.scene==='fjord'?[pl.x/TS,pl.y/TS]:S.scene==='kjolle'?[19,1]:S.scene==='lebesby'?[20,66]:[86,54];g.fillStyle='#e8303a';g.beginPath();g.arc(me[0]*k,me[1]*k,6,0,7);g.fill();g.strokeStyle='#fff';g.lineWidth=2;g.stroke()}
 function eat(k){const it=ITEMS[k];if(!it.food||!S.inv[k])return;if(S.energy>=S.maxE)return toast('Du er ikke sulten nå.');S.energy=Math.min(S.maxE,S.energy+it.food);take(k);toast(`Mmm, ${it.n.toLowerCase()}! +${it.food} energi`)}
 card.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;
  if(d.i!=null)return choose(+d.i);if(d.tab)return menu(d.tab);if(d.ship){doShip(d.ship);return shipMenu()}
@@ -858,11 +890,11 @@ addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input,text
  if(DL){if(e.repeat||performance.now()-opened<200)return;const dm=/^Digit([1-9])$/.exec(c);if(dm)return choose(+dm[1]-1);
   const ch=DL.choices||[{t:'OK'}];if(['Space','KeyE','Enter','Escape'].includes(c)&&ch.length===1)choose(0);return}
  if(!running)return;if(k){K[k]=1;return}if(e.repeat)return;
- if(c==='Space'||c==='KeyE'||c==='Enter')interact();if(c==='KeyI'||c==='Tab')menu()});
+ if(c==='Space'||c==='KeyE'||c==='Enter'){if(car)return carEnd();interact()}if(c==='KeyI'||c==='Tab')menu()});
 addEventListener('keyup',e=>{const k=KEYMAP[e.code];if(k)K[k]=0;if(mg)mg.key(e.code,false)});
 addEventListener('blur',()=>{K.up=K.down=K.left=K.right=0});
 document.querySelectorAll('.dp button').forEach(b=>{const k=b.dataset.k;b.addEventListener('pointerdown',e=>{e.preventDefault();K[k]=1});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>K[k]=0))});
-$('#act').addEventListener('pointerdown',e=>{e.preventDefault();if(mg)return mg.key('Space',true);if(DL){const ch=DL.choices||[];if(ch.length===1)choose(0);return}if(running)interact()});
+$('#act').addEventListener('pointerdown',e=>{e.preventDefault();if(mg)return mg.key('Space',true);if(DL){const ch=DL.choices||[];if(ch.length===1)choose(0);return}if(running){if(car)return carEnd();interact()}});
 $('#act').addEventListener('pointerup',()=>{if(mg)mg.key('Space',false)});
 $('#bag').addEventListener('click',()=>{if(running&&!DL)menu()});
 
@@ -872,7 +904,7 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function loadSave(){try{const s=localStorage.getItem(KEY);return s?JSON.parse(s):null}catch(e){return null}}
 function startGame(st,fresh){S=defaults(st);calcMaxE();applyFarm();if(fresh)S.energy=S.maxE;running=true;$('#title').hidden=true;Object.keys(LAYER).forEach(x=>delete LAYER[x]);bake(MAPS.hus);refreshCows();S.scene='hus';pl.x=8*TS;pl.y=8*TS+8;pl.dir=1;fade=1;S.carAt=S.carAt||'gard';
  if(fresh)dlg({title:`Velkommen hjem, ${pname()}!`,text:`Du har tatt over ${esc(S.look.farm)}, småbruket innerst i fjordarmen: tre NRF-kyr i det røde fjøset, en gammel sjark ved kaia og en bil som nesten alltid starter.<br><br>Det er mørketid. Sola kommer ikke over fjellet før i januar, men midt på dagen lyser alt blått, og om kvelden kan nordlyset danse over fjorden.<br><br>Du står i ditt eget hus. Oppussingskatalogen ligger på pulten, og speilet på veggen lar deg endre utseende.`,
-  choices:[{t:'Videre',f:()=>dlg({who:'Hilde, nabo',text:`Hei, ${pname()}! Velkommen! Start i fjøset: fyll fôrbrettet og melk kyrne, og legg melka i leveringskassa ved fjøsveggen – tankbilen henter i natt.<br><br>Ta sjarken ut og fisk torsk, så tjener du opp kongekrabbekvote. Og på onsdag er det klubbkveld i Lebesby – Siri trenger en hjelpende hånd!`,
+  choices:[{t:'Videre',f:()=>dlg({who:'Hilde, nabo',text:`Hei, ${pname()}! Velkommen! Start i fjøset: fyll fôrbrettet og melk kyrne, og legg melka i leveringskassa ved fjøsveggen – tankbilen henter i natt.<br><br>Ta sjarken ut og fisk kveite i Bekkarfjorden, eller seil helt ut til Kjøllefjord etter torsk, så tjener du opp kongekrabbekvote. Og på onsdag er det klubbkveld i Lebesby – Siri trenger en hjelpende hånd!`,
    choices:[{t:'Videre',f:()=>dlg({title:'Slik spiller du',text:'<b>Piltaster/WASD</b> for å gå. <b>E</b> eller <b>mellomrom</b> for å snakke og gjøre ting. <b>I</b> åpner sekken, målene og hjelpen. Følg «Neste:» øverst i bildet.<br><br>Gå og legg deg i huset før midnatt – spillet lagres hver natt.',choices:[{t:'Sett i gang!'}]})}]})}]})}
 $('#bnew').addEventListener('click',()=>{const s=defaults(newState());s.weather='klart';S=s;creator(()=>startGame(s,true))});
 $('#bcont').addEventListener('click',()=>{const s=loadSave();if(s)startGame(s,false)});
@@ -895,7 +927,7 @@ function render(t,dt){NOW=t;const m=MAP();ctx.setTransform(SC,0,0,SC,0,0);ctx.im
  const list=[];for(const o of m.objs)if(o.fk?(!o.on||o.on()):DRAW[o.k]&&(!o.on||o.on()))list.push({z:o.z!=null?o.z:(o.y+o.h)*TS,f:()=>o.fk?furnD(o):DRAW[o.k](o,t)});
  for(const n of npcsHere())list.push({z:n.y,f:()=>person(n.x,n.y,n.pal,n.dir,n.walk,n.kid,n.hat)});
  for(const c of cowsHere())list.push({z:c.y,f:()=>cowD(c,t)});
- if(running)list.push({z:pl.y,f:()=>m.boat?boatD(pl.x,pl.y,t,pl.flip):person(pl.x,pl.y,ppal(),pl.dir,pl.walk,0,S.look.hat)});
+ if(running)list.push({z:pl.y,f:()=>car?carD(pl.x,pl.y):m.boat?boatD(pl.x,pl.y,t,pl.flip):person(pl.x,pl.y,ppal(),pl.dir,pl.walk,0,S.look.hat)});
  list.sort((a,b)=>a.z-b.z).forEach(d=>d.f());
  if(m.out&&DARK<.35&&S.weather!=='storm'){const mw2=m.w*TS;for(let i=0;i<3;i++){const gx=((t*16+i*260)%(mw2+120))-60,gy=50+i*110+Math.sin(t*.6+i*2)*24,wg=Math.sin(t*7+i*1.7);
    ctx.fillStyle='rgba(0,0,0,.12)';ctx.beginPath();ctx.ellipse(gx+8,gy+40,3,1,0,0,7);ctx.fill();
@@ -920,8 +952,8 @@ function hud(){const set=(id,v)=>{const e=$(id);if(e.textContent!==v)e.textConte
  set('#hdate',`${DAYS[wday()].slice(0,3)} ${dom()}. ${SEAS[season()].toLowerCase()}`);set('#htime',hhmm(S.time));set('#hwx',WXN[S.weather]);
  set('#hmoney',kr(S.money));set('#hkv',`Krabbekvote ${S.kvote} (${S.kp}/5)`);$('#hen').style.width=clamp(S.energy/S.maxE*100,0,100)+'%';
  const g=GOALS.find(([n,f])=>!f());set('#hgoal',running&&g?'Neste: '+g[0]:'');
- if(running&&!DL){const tg=target();const h=tg&&tg.hint?'E: '+tg.hint:MAP().name+' · '+(MAP().boat?'Styr sjarken med piltastene':'I: sekk og mål');if(h!==lastHint){lastHint=h;$('#hint').textContent=h}}}
-MAPS.hus=buildHus();MAPS.gard=buildFarm();MAPS.fjos=buildFjos();MAPS.fjord=buildFjord();MAPS.lebesby=buildLebesby();
+ if(running&&!DL){const tg=car?null:target();const h=car?'Kjører langs den ekte veien · E: hopp over':tg&&tg.hint?'E: '+tg.hint:MAP().name+' · '+(MAP().boat?'Styr sjarken med piltastene':'I: sekk og mål');if(h!==lastHint){lastHint=h;$('#hint').textContent=h}}}
+MAPS.hus=buildHus();MAPS.gard=buildFarm();MAPS.fjos=buildFjos();MAPS.fjord=buildFjord();MAPS.lebesby=buildLebesby();MAPS.kjolle=buildKjolle();
 S=defaults(newState());S.time=1200;refreshCows();
 let last=performance.now(),hudT=0;
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;const t=now/1000;
