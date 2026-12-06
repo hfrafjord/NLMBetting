@@ -107,6 +107,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
 .cprog{font-size:14px;color:#b9c4e6;margin:10px 0 0}.cnav{display:flex;gap:8px;margin-top:12px}.cnav button{flex:1;min-height:44px;border-radius:10px;border:1px solid #ffffff33;background:#ffffff10;color:#fff;cursor:pointer}.cnav button:disabled{opacity:.35;cursor:default}
 .kmsg{margin:0 0 14px;padding:10px;border-radius:10px;background:#3b82f61f;border:1px solid #3b82f666;text-align:left;font-size:15px}.kmsg b{color:#f6d27a}
 .btns button.hid{display:none}
+html:not(.debug) .dbgrow{display:none!important}
 .setlink{display:inline-flex;align-items:center;padding:0 16px;min-height:44px;border-radius:99px;color:inherit;text-decoration:none;font-weight:600;border:1px dashed #9aa6c4}
 .xm{display:none}main.duell #duelb,main.kveld #kveldb{display:block}main.duell .board,main.kveld .board{display:none}
 .xm .cintro{margin:0 0 12px;color:#cfd8f3}.xm .lbl{color:#b9c4e6;margin:12px 0 6px}.xm .seg{flex-wrap:wrap}
@@ -149,8 +150,8 @@ input,textarea{-webkit-user-select:text;user-select:text}
       <div class="row"><label for="drums">Trommer</label><input type="checkbox" id="drums"></div>
       <div class="row"><label for="lyrc">Vis sangtekst (1. vers)</label><input type="checkbox" id="lyrc" checked></div>
       <div class="row"><label for="spd">Notefart</label><input type="range" id="spd" min="0.6" max="1.8" step="0.1" value="1"></div>
-      <div class="row"><label for="lite">Ytelsesmodus (enklere grafikk)</label><input type="checkbox" id="lite"></div>
-      <div class="row"><label for="dbg">Vis ytelsesmåler</label><input type="checkbox" id="dbg"></div>
+      <div class="row dbgrow"><label for="lite">Ytelsesmodus (enklere grafikk)</label><input type="checkbox" id="lite"></div>
+      <div class="row dbgrow"><label for="dbg">Vis ytelsesmåler</label><input type="checkbox" id="dbg"></div>
       <p class="keys" id="keys"></p>
       <button class="go" id="go">Spill!</button>
     </div>
@@ -165,7 +166,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
     <div><div class="nm" id="hnm"></div><button class="pausebtn" id="pbtn" aria-label="Pause">❚❚</button></div>
     <div><div class="sc" id="hsc" hidden></div><div class="cb" id="hcb" hidden></div></div>
   </div>
-  <div class="ov" id="pov"><div class="box"><h2>Pause</h2><p>Trykk Esc eller P for å fortsette.</p><div class="btns"><button class="pri" id="bres">Fortsett</button><button id="brst">Start på nytt</button><button id="bquit">Til sanglista</button></div><label style="display:flex;gap:8px;align-items:center;justify-content:center;margin-top:14px"><input type="checkbox" id="dbg2"> Vis ytelsesmåler</label></div></div>
+  <div class="ov" id="pov"><div class="box"><h2>Pause</h2><p>Trykk Esc eller P for å fortsette.</p><div class="btns"><button class="pri" id="bres">Fortsett</button><button id="brst">Start på nytt</button><button id="bquit">Til sanglista</button></div><label class="dbgrow" style="display:flex;gap:8px;align-items:center;justify-content:center;margin-top:14px"><input type="checkbox" id="dbg2"> Vis ytelsesmåler</label></div></div>
   <div class="ov" id="kov"><div class="box"><h2 id="kvt"></h2><div id="kvs" class="kvs"></div><div class="btns"><button class="pri" id="kvgo">Neste sang</button><button id="kvend">Avslutt kvelden</button></div></div></div>
   <div class="ov" id="rov"><div class="box"><h2 id="rt">Ferdig!</h2><div id="rsong"></div><div class="stars" id="rstars"></div><div class="stats" id="rstats"></div><div id="rach"></div><div class="btns"><button class="pri" id="bagain">Spill igjen</button><button class="pri hid" id="bnext">Neste sang</button><button id="bback">Til sanglista</button></div></div></div>
 </div>
@@ -355,7 +356,7 @@ function renderSettings(){
  $('vers').innerHTML=[1,2,3].map(v=>`<button data-v="${v}" aria-pressed="${v===cfg.vers}">${v} vers</button>`).join('');
  $('guide').checked=cfg.guide;$('accomp').checked=cfg.accomp;$('drums').checked=cfg.drums;$('lyrc').checked=cfg.lyr;$('spd').value=cfg.spd;$('dbg').checked=!!cfg.dbg;$('lite').checked=!!cfg.lite;$('ver').textContent='Versjon '+VER;
  const d=DIFFS.find(x=>x.id===cfg.diff);$('keys').innerHTML='Taster: '+d.keys.map(k=>`<kbd>${k}</kbd>`).join(' ')+' (eller <kbd>1</kbd>–<kbd>'+d.lanes+'</kbd>). På mobil: trykk på banene. Pause: <kbd>Esc</kbd>.'}
-const VER='6.12. kl. 19.35';
+const VER='6.12. kl. 19.37';const DEBUG=/[?&]debug\b/.test(location.search);if(DEBUG)document.documentElement.classList.add('debug');let AUTOLITE=false;const LITE=()=>AUTOLITE||(DEBUG&&cfg.lite);
 function save(){store.set('cfg2',cfg)}
 const CAT=(a,b)=>n=>n>=a&&n<=b;const isJul=CAT(616,652),isPaske=CAT(660,684),isMisjon=CAT(694,780),isNorden=CAT(823,829);
 const ACH=[
@@ -596,7 +597,7 @@ function clunk(){const t=ac.currentTime;noise(t,.08,'lowpass',500,.25)}
 /* ---------- spill ---------- */
 const cv=$('cv'),cx=cv.getContext('2d');let W=0,H=0,DPR=1;
 const MOB=matchMedia('(pointer:coarse)').matches;let DPRMAX=MOB?1.5:2;
-function resize(){const d=Math.min(cfg.lite?1:DPRMAX,window.devicePixelRatio||1),w=cv.clientWidth,h=cv.clientHeight;if(d===DPR&&w===W&&h===H&&cv.width===Math.floor(w*d))return;DPR=d;W=w;H=h;cv.width=W*DPR;cv.height=H*DPR;cx.setTransform(DPR,0,0,DPR,0,0)}
+function resize(){const d=Math.min(LITE()?1:DPRMAX,window.devicePixelRatio||1),w=cv.clientWidth,h=cv.clientHeight;if(d===DPR&&w===W&&h===H&&cv.width===Math.floor(w*d))return;DPR=d;W=w;H=h;cv.width=W*DPR;cv.height=H*DPR;cx.setTransform(DPR,0,0,DPR,0,0)}
 window.addEventListener('resize',resize);
 let G=null,runId=0;
 const syl=w=>Math.max(1,(w.toLowerCase().match(/[aeiouyæøåáéíóúýöäð]+/g)||[]).length);
@@ -633,7 +634,7 @@ async function start(){if(starting)return;initAudio();ac.resume();starting=true;
 const PW={ema:0,n:0};
 const FS={lt:0,d:[],late:0,med:16.7,worst:0,fps:0,js:0};
 function frameStat(ts){if(FS.lt){const d=ts-FS.lt;if(d<250){FS.d.push(d);if(FS.d.length>=120){const s=FS.d.slice().sort((a,b)=>a-b);FS.med=s[60];FS.worst=s[119];FS.late=FS.d.filter(x=>x>FS.med*1.6).length/FS.d.length;FS.fps=1000/(FS.d.reduce((a,b)=>a+b)/FS.d.length);FS.d=[];
- if(FS.late>.08&&DPR>1){DPRMAX=1;resize();BG=null}}}}FS.lt=ts}
+ if(FS.late>.08){if(DPR>1){DPRMAX=1;resize();BG=null}else AUTOLITE=true}}}}FS.lt=ts}
 function perfWatch(ms){PW.ema=PW.ema*.95+ms*.05;FS.js=PW.ema;if(++PW.n>90&&PW.ema>9&&DPR>1){DPRMAX=1;PW.n=0;PW.ema=0;resize()}}
 const CK={off:null,last:-1e9,lat:0};
 function audNow(p){if(ac.getOutputTimestamp){const o=ac.getOutputTimestamp();if(o&&o.contextTime>0&&o.performanceTime>0){CK.ots=1;return o.contextTime+(p*1000-o.performanceTime)/1000+CK.lat}}CK.ots=0;return ac.currentTime}
@@ -703,7 +704,7 @@ function drawDbg(){const L=['versjon '+VER,FS.fps.toFixed(0)+' fps · median '+F
  cx.font='12px ui-monospace,monospace';cx.textAlign='left';cx.fillStyle='#000000aa';const y0=G.ly?96:H-70;cx.fillRect(6,y0,Math.min(W-12,460),72);cx.fillStyle='#9ef0b0';L.forEach((s,i)=>cx.fillText(s,12,y0+18+i*16))}
 function draw(){const t=G.vt;const top=proj(G.look),bot=proj(0),bw=Math.min(W*.92,560);
  bgLayer(top,bot,bw);cx.clearRect(0,0,W,H);
- let k=Math.ceil((t-G.ph)/G.beat);if(!cfg.lite)for(;;k++){const bt=G.ph+k*G.beat,dt=bt-t;if(dt>G.look)break;const p=proj(dt);const isBar=((k%G.nb)+G.nb)%G.nb===0;cx.strokeStyle=isBar?'#f6d27a55':'#ffffff14';cx.lineWidth=isBar?2:1;cx.beginPath();cx.moveTo(W/2-bw/2*p.s,p.y);cx.lineTo(W/2+bw/2*p.s,p.y);cx.stroke()}
+ let k=Math.ceil((t-G.ph)/G.beat);if(!LITE())for(;;k++){const bt=G.ph+k*G.beat,dt=bt-t;if(dt>G.look)break;const p=proj(dt);const isBar=((k%G.nb)+G.nb)%G.nb===0;cx.strokeStyle=isBar?'#f6d27a55':'#ffffff14';cx.lineWidth=isBar?2:1;cx.beginPath();cx.moveTo(W/2-bw/2*p.s,p.y);cx.lineTo(W/2+bw/2*p.s,p.y);cx.stroke()}
  cx.strokeStyle='#f6d27a';cx.lineWidth=3;cx.beginPath();cx.moveTo(W/2-bw/2,bot.y);cx.lineTo(W/2+bw/2,bot.y);cx.stroke();
  const R=Math.min(34,bw/G.lane*.36);
  for(let l=0;l<G.lane;l++){const x=lanePos(l,1);cx.beginPath();cx.ellipse(x,bot.y,R,R*.45,0,0,7);cx.fillStyle=G.keys[l]?LC[l]:'#0a1230';cx.fill();cx.lineWidth=3;cx.strokeStyle=LC[l];cx.stroke();}
@@ -712,10 +713,10 @@ function draw(){const t=G.vt;const top=proj(G.look),bot=proj(0),bw=Math.min(W*.9
   if(n.hold){const a=proj(Math.max(0,dt)),b=proj(Math.min(G.look,Math.max(0,endDt)));if(endDt>0){const holding=G.held[n.lane]&&G.held[n.lane].n===n;cx.beginPath();const xa=lanePos(n.lane,a.s),xb=lanePos(n.lane,b.s);cx.moveTo(xa-R*.28*a.s,a.y);cx.lineTo(xa+R*.28*a.s,a.y);cx.lineTo(xb+R*.28*b.s,b.y);cx.lineTo(xb-R*.28*b.s,b.y);cx.closePath();cx.fillStyle=n.state===2?'#55607a88':(holding?col:col+(n.who==='o'?'55':'99'));cx.fill()}}
   if(n.state===1)continue;const p=proj(Math.max(dt,-.3));if(dt<-.3)continue;const x=lanePos(n.lane,p.s),r=R*p.s;
   let al=n.who==='o'?.5:1;if(n.fade)al*=Math.min(1,Math.max(0,(dt/G.look-.2)/.25));if(al<=0)continue;const sp=noteSpr(n.state===2?'#55607a':col,R),s=p.s;cx.globalAlpha=al;cx.drawImage(sp,x-sp.ox*s,p.y-sp.oy*s,sp.w*s,sp.h*s);cx.globalAlpha=1}
- if(G.fx.length&&t-G.fx[0].at>=.35)G.fx=G.fx.filter(f=>t-f.at<.35);if(!cfg.lite)for(const f of G.fx){const a=(t-f.at)/.35;const x=lanePos(f.l,1);cx.beginPath();cx.ellipse(x,bot.y,R*(1+a*1.4),R*.45*(1+a*1.4),0,0,7);cx.strokeStyle=LC[f.l];cx.globalAlpha=1-a;cx.lineWidth=4;cx.stroke();cx.globalAlpha=1}
+ if(G.fx.length&&t-G.fx[0].at>=.35)G.fx=G.fx.filter(f=>t-f.at<.35);if(!LITE())for(const f of G.fx){const a=(t-f.at)/.35;const x=lanePos(f.l,1);cx.beginPath();cx.ellipse(x,bot.y,R*(1+a*1.4),R*.45*(1+a*1.4),0,0,7);cx.strokeStyle=LC[f.l];cx.globalAlpha=1-a;cx.lineWidth=4;cx.stroke();cx.globalAlpha=1}
  if(G.msg&&t-G.msg.at<.6){cx.fillStyle='#fff';cx.globalAlpha=1-(t-G.msg.at)/.6;cx.font='700 22px Rubik,sans-serif';cx.textAlign='center';cx.fillText(G.msg.txt,lanePos(G.msg.l,1),bot.y-R-12);cx.globalAlpha=1}
  if(t<0){cx.fillStyle='#f6d27a';cx.font='800 72px Fraunces,serif';cx.textAlign='center';cx.fillText(String(Math.ceil(-t)),W/2,H*.45)}
- if(G.duel)drawDuel(t);if(G.kv)drawKv();if(cfg.dbg)drawDbg();
+ if(G.duel)drawDuel(t);if(G.kv)drawKv();if(DEBUG&&cfg.dbg)drawDbg();
  const tot=G.ch.notes.length;cx.fillStyle='#ffffff22';cx.fillRect(0,H-6,W,6);cx.fillStyle='#f6d27a';cx.fillRect(0,H-6,W*Math.max(0,Math.min(1,t/G.ch.end)),6);
  drawLyr(t);if(G.ui.s!==G.score||G.ui.c!==G.combo){G.ui.s=G.score;G.ui.c=G.combo;G.ui.sc=G.score.toLocaleString('nb-NO');G.ui.cb=(G.combo?G.combo+' på rad · ':'')+'x'+mult()}
  cx.textAlign='right';cx.fillStyle='#fff';cx.font='700 30px Rubik,sans-serif';cx.fillText(G.ui.sc,W-16,40);cx.font='14px Rubik,sans-serif';cx.fillStyle='#c9d2ee';cx.fillText(G.ui.cb,W-16,62)}
