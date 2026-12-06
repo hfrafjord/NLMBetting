@@ -257,9 +257,9 @@ class Fighter{
    else if(inp.kick)this.startAtk(this.crouch?'sweep':'kick');
    else if(inp.up){this.vy=-16.5;this.grounded=false;this.crouch=false;this.vx=(fwd?1:back?-1:0)*F*4.8*this.ch.spd;this.airUsed=false;this.state='jump';SFX.jump();}
    else if(this.crouch){this.vx=0;this.state=back?'block':'crouch';}
-   else if(fwd){this.vx=3.7*this.ch.spd*F;this.state='walk';this.walk+=0.22*this.ch.spd;}
-   else if(back){this.vx=-2.9*this.ch.spd*F;this.state='walkb';this.walk-=0.18;}
-   else{this.vx=0;this.state='idle';}
+   else if(fwd){this.vx+=(3.7*this.ch.spd*F-this.vx)*0.35;this.state='walk';this.walk+=0.22*this.ch.spd;}
+   else if(back){this.vx+=(-2.9*this.ch.spd*F-this.vx)*0.35;this.state='walkb';this.walk-=0.18;}
+   else{this.vx*=0.5;if(Math.abs(this.vx)<0.1)this.vx=0;this.state='idle';}
   } else {
    this.state='jump';
    if(!this.airUsed&&inp.kick&&inp.down&&this.y<GY-60){this.startMove('divekick');this.airUsed=true;}
@@ -464,10 +464,14 @@ function drawFig(c,ch,P){
  if(P.atk==='kick')lean=-0.1;
  if(P.atk==='punch'||P.atk==='cpunch')lean=0.08;
  if(P.sp==='dash'&&P.t>4&&P.t<28)lean=0.3;
- c.save();c.rotate(lean);
+ c.save();if(P.cache){const L0=P.cache.lean;P.cache.lean=L0==null?lean:L0+(lean-L0)*0.4;lean=P.cache.lean;}c.rotate(lean);
  const w=(st==='walk'||st==='walkb')?Math.sin(P.walk)*14:0;
  const bob=(st==='idle')?Math.sin(P.t*0.12)*1.5:0;
  hipY+=bob;shY+=bob;
+ const C=P.cache,K=(st==='hit'||st==='ko')?0.85:0.42;
+ const bl=(key,v)=>{if(!C)return v;if(C[key]==null)C[key]=v;else C[key]+= (v-C[key])*K;return C[key];};
+ const blA=(key,arr)=>{if(!C)return arr;const o=C[key];if(!o||o.length!==arr.length){C[key]=arr.slice();return arr;}for(let i=0;i<arr.length;i++)o[i]+=(arr[i]-o[i])*K;return o;};
+ hipY=bl('hip',hipY);shY=bl('sh',shY);
  // bein
  let bk,fr;
  if(P.air&&!P.atk){bk=[-5,hipY,-16,hipY+26,-6,hipY+52];fr=[5,hipY,24,hipY+22,14,hipY+50];}
@@ -481,6 +485,7 @@ function drawFig(c,ch,P){
  if(P.sp==='rise'&&P.air){fr=[5,hipY,30,hipY+4,24,hipY+34];bk=[-5,hipY,-6,hipY+30,-10,hipY+60];}
  if(P.sp==='dash'){bk=[-5,hipY,-24,-40,-40,-6];fr=[5,hipY,24,-34,30,0];}
  if(st==='hit'&&!P.air){bk=[-5,hipY,-14,-38,-20,0];fr=[5,hipY,4,-38,6,0];}
+ bk=blA('bk',bk);fr=blA('fr',fr);
  seg(c,bk,13,shade(pants,-15));
  circ(c,bk[4]+3,bk[5]-2,6,'#1a1410');
  // bakre arm
@@ -505,6 +510,7 @@ function drawFig(c,ch,P){
    case'shield':fa=[4,shY+10,26,shY+20,24,shY-4];ba=[0,shY+10,22,shY+30,28,shY+8];break;
   }
  }
+ ba=blA('ba',ba);fa=blA('fa',fa);
  seg(c,ba,11,shade(suit,-18));circ(c,ba[4],ba[5],6.5,ch.skin);
  // fremre bein
  seg(c,fr,13,pants);
@@ -576,7 +582,7 @@ function drawHair(c,ch,x,y){
 }
 function fighterPose(f){
  const MAPPOSE={fireball:'punch',dp:'apunch',rushkick:'kick',divekick:'akick'};
- const P={st:f.state,crouch:f.crouch,walk:f.walk,t:f.anim,air:!f.grounded,alt:f.alt};
+ const P={st:f.state,crouch:f.crouch,walk:f.walk+(f.state==='walk'?0.22:f.state==='walkb'?-0.18:0)*(G.alpha||0),t:f.anim,air:!f.grounded,alt:f.alt,cache:f.pc||(f.pc={})};
  if(f.atk){if(f.atk.sp){P.sp=f.atk.sp.type;P.t=f.atk.t;}else{P.atk=MAPPOSE[f.atk.type]||f.atk.type;if(f.atk.type==='dp'){P.sp='rise';P.t=f.atk.t;}const d=f.atk.d;P.at=(f.atk.t>d.s&&f.atk.t<=d.s+d.a+3)?f.atk.t-d.s:-1;}}
  if(f.win)P.st='win';
  if(f.ko)P.st='ko';
@@ -790,6 +796,11 @@ function updateFx(){
 }
 function vignette(){const g=ctx.createRadialGradient(480,300,180,480,300,620);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,0.38)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);const l=ctx.createLinearGradient(0,0,0,H);l.addColorStop(0,'rgba(255,240,210,0.08)');l.addColorStop(0.5,'rgba(255,240,210,0)');ctx.fillStyle=l;ctx.fillRect(0,0,W,H);}
 function drawFight(){
+ const A=G.paused||G.hitstop>0?1:(G.alpha==null?1:G.alpha);const objs=[...G.f,...G.projs,...G.parts],saved=objs.map(o=>[o.x,o.y]);
+ for(const o of objs){if(o.px!=null&&Math.abs(o.x-o.px)<80){o.x=o.px+(o.x-o.px)*A;o.y=o.py+(o.y-o.py)*A;}}
+ try{drawFightInner();}finally{objs.forEach((o,i)=>{o.x=saved[i][0];o.y=saved[i][1];});}
+}
+function drawFightInner(){
  ctx.save();
  if(G.shake>0)ctx.translate(rnd(-G.shake,G.shake),rnd(-G.shake,G.shake));
  STAGES[G.stage].draw(ctx,G.t);
@@ -1141,6 +1152,7 @@ cv.addEventListener('pointerdown',e=>{
 let last=performance.now(),acc=0;
 function step(){
  G.t++;
+ if(G.scene==='fight'){for(const o of G.f){o.px=o.x;o.py=o.y;}for(const o of G.projs){o.px=o.x;o.py=o.y;}for(const o of G.parts){o.px=o.x;o.py=o.y;}}
  document.body.classList.toggle('infight',G.scene==='fight');
  switch(G.scene){
   case'title':updateTitle();break;case'mode':updateMode();break;case'select':updateSelect();break;
@@ -1161,6 +1173,8 @@ function draw(){
 function loop(now){
  acc+=Math.min(100,now-last);last=now;
  let n=0;while(acc>=1000/60&&n<4){step();acc-=1000/60;n++;}
+ if(acc>1000/60)acc=0;
+ G.alpha=clamp(acc/(1000/60),0,1);
  draw();requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
