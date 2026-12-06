@@ -286,6 +286,117 @@ const WHO=[
 ['Sigrun Omestad',['Jeg ble igjen i Vest-Kina på eget ansvar.','I 1951 måtte jeg forlate Kunming.','Mandarin var et språk jeg kunne bruke videre.','Jeg ble Misjonssambandets første misjonær på Taiwan.']],
 ['Hurdal Verk',['Jeg var et gammelt glassverk.','Jeg ble kjøpt i 1944 for rundt en halv million kroner.','Ungdomsskolen flyttet hit høsten 1945.','I dag er jeg en av NLMs folkehøgskoler.']]];
 const WHO_EXTRA=['Hans Egede','Japan','Taiwan','Tanzania','Fjellheim','Sola strand','Lunde Forlag','Bolivia','Misjonstidende','Lars Dahle','Nils Arnevedt','Drottningborg','Sofie Istad','Gabriel Eikli','Framnes'];
+/* ---------- Flere spørsmål (runde 2) ---------- */
+EVENTS.push(
+[1904,'Sokneprest Christen Brun kaller forbundets ritualer uluthersk'],
+[1906,'Ludvig Hope krever fri nattverd, og mange kirker og bedehus stenges for ham'],
+[1920,'Kinas lutherske kirke dannes på Jigongshan, uten Kinamisjonsforbundet'],
+[1930,'Generalforsamlingen i Drammen vedtar å undersøke Mandsjuria og Sentral-Asia'],
+[1941,'Hovedstyret gir full tilslutning til biskopenes brev mot nazistyret'],
+[1943,'Det første bibelkurset holdes på Drottningborg'],
+[1944,'Vestfold blir egen krets'],
+[1946,'Generalforsamlingen på Framnes vedtar å sende to menn til Etiopia'],
+[1951,'Sigrun Omestad, den siste misjonæren i Vest-Kina, må forlate Kunming'],
+[1969,'Rådsmøtet på Lundeneset setter ned en komité om ny misjonsmark'],
+[1973,'Generalforsamlingen vedtar blant annet radioarbeid fra Cheju-øya'],
+[1977,'Familien Hånes kommer til Cochabamba i Bolivia'],
+[1984,'De første misjonærene kommer til Ouaninou i Elfenbenskysten'],
+[1988,'Generalforsamlingen stadfester satsingen på teltmakere'],
+[2000,'Generalforsamlingen i Ålesund samles om «Ingen snarvei for evangeliet»'],
+[2002,'Misjonshøgskolen på Fjellhaug får rett til å gi bachelorgrad'],
+[2013,'Nye retningslinjer for å håndtere seksuelle overgrep vedtas'],
+[2014,'Misjonssambandet har ikke lenger fast misjonær på Taiwan'],
+[2018,'Generalforsamlingen holdes på Oslofjord Convention Center']);
+
+NUMS.push(
+['Hvor mange måneder reiste Espegren, Vik og Mjølve rundt i Nord-Mandsjuria i 1931 (litt over)?',3,'Måneder Espegren, Vik og Mjølve reiste i Nord-Mandsjuria (litt over)'],
+['Hvor mange kinamisjonærer vedtok hovedstyret i 1949 å overføre fra Hongkong til Japan?',10,'Kinamisjonærer overført fra Hongkong til Japan, 1949'],
+['Hvor mange år var Øyvind Åsland generalsekretær (omtrent)?',12,'År Øyvind Åsland var generalsekretær (omtrent)'],
+['Hvor mange bibelskoler drev NLM i Norge i 2018?',2,'Bibelskoler i Norge, 2018'],
+['Hvor mange folkehøgskoler drev NLM i 2018?',3,'Folkehøgskoler, 2018'],
+['Hvor mange videregående skoler drev NLM i 2018?',15,'Videregående skoler, 2018'],
+['Hvor mange grunnskoler drev NLM i 2018?',12,'Grunnskoler, 2018'],
+['Hvor mange barnehager drev NLM i 2018?',28,'Barnehager, 2018'],
+['Hvor mange leirsteder drev NLM i 2018?',19,'Leirsteder, 2018'],
+['Hvor mange år gikk det fra NLM begynte i Etiopia til arbeidet i Peru startet?',30,'År fra Etiopia-starten til Peru-starten'],
+['Hvor mange år gammel var Misjonssambandet da arbeidet i Mongolia startet?',103,'Misjonssambandets alder da Mongolia-arbeidet startet'],
+['Omtrent hvor mange år hadde hovedkontoret adresse i Grensen 19?',76,'År hovedkontoret lå i Grensen 19 (omtrent)'],
+['Omtrent hvor mange tusen flyktninger bodde i leiren Rennie’s Mill i Hongkong rundt 1951?',20,'Flyktninger i Rennie’s Mill, i tusen (omtrent)'],
+['Hvor mange stemte i alt over trossamfunnet på generalforsamlingen i 2015?',669,'Stemmer i alt over NLM trossamfunn, 2015'],
+['Hvor mange år etter stiftelsen ble NLM trossamfunn opprettet?',124,'År fra stiftelsen til NLM trossamfunn'],
+['Hvor mange lutherske misjoner dannet Kinas lutherske kirke i 1920?',5,'Lutherske misjoner som dannet Kinas lutherske kirke, 1920'],
+['Hvor mange provinser hadde gått over til revolusjonærene da Eikrem skrev hjem i oktober 1911?',11,'Provinser på revolusjonærenes side, oktober 1911'],
+['Hvor mange år lå misjonsskolen på Framnes?',13,'År misjonsskolen lå på Framnes']);
+
+MC.push(
+['Hvem ledet møtet i Bethlehem i Bergen i 1890?',['Johannes Brandtzæg','Lars Dahle','Nils Arnevedt','Andreas Lavik'],'Brandtzæg anbefalte misjon i Kina. Møtet ble oppløst uten vedtak.'],
+['Hvem ville knytte den nye Kinamisjonen til China Inland Mission?',['Johannes Jørgensen','Johannes Brandtzæg','Lars Dahle','Nils Arnevedt'],'Han ville ikke kalle arbeidet luthersk, men fikk få med seg.'],
+['Hvem ble forstander for misjonsskolen på Framnes i 1898?',['Pastor A. Leere','Olav Espegren','Tormod Vågen','Ludvig Hope'],'Leere gikk senere ut av forbundets tjeneste etter vedtaket om innvielse i 1899.'],
+['Hvem ble formann i Det Vestlandske Indremisjonsforbund i 1898?',['O. K. Grimnes','Andreas Lavik','Johannes Brandtzæg','Nils Arnevedt'],'Andreas Lavik ble sekretær.'],
+['Hvem kalte forbundets ritualer uluthersk i 1904?',['Sokneprest Christen Brun','Lars Dahle','Eivind Berggrav','Ole Hallesby'],'Dahle roste foredraget, men Brandtzæg viste at dåpsritualet svarte til Den norske kirkes.'],
+['Hva ble lederen for røverbanden som angrep Laohokow i 1914, kalt?',['«Hvite ulv»','«Røde drage»','«Svarte tiger»','«Gule elv»'],'Legen Tønnes Frøyland ble drept i angrepet.'],
+['Hvilken misjonær ble tatt av røverne i Laohokow i 1914?',['Sofie Istad','Marie Monsen','Amanda Engesland','Sigrun Omestad'],'Ole Sama ble skutt og hardt såret i samme angrep.'],
+['Hvor ble Kinas lutherske kirke dannet i 1920?',['Jigongshan','Hankow','Laohokow','Shanghai'],'Fem lutherske misjoner gikk sammen 22. august 1920.'],
+['Hvem undersøkte Kinesisk Turkestan sammen med svensken Carl Persson?',['Otto Torvik','Olav Espegren','Gabriel Eikli','Tormod Vågen'],'Rådsmøtet sa nei til Turkestan, men Torvik fikk drive forsøksarbeid.'],
+['Hvem pekte på Nord-Mandsjuria som ny misjonsmark i 1930?',['Olav Espegren','Otto Torvik','Ludvig Hope','Henrik Seyffarth'],'Det nesten ikke fantes kristne misjonærer der.'],
+['Hvem ledet det første bibelkurset på Drottningborg i 1943?',['Johannes Daasvand','Johs. Solem','Oscar Handeland','Ludvig Hope'],'Kurset startet i februar 1943.'],
+['Hvilken keiser ønsket evangeliske misjonærer i alle provinser i landet sitt?',['Haile Selassie','Menelik II','Hirohito','Pu Yi'],'Det ble et «vink fra Gud» for misjonsfolket i 1946.'],
+['Hvilken svensk organisasjon ba om hjelp i Etiopia i 1946?',['Evangeliska Fosterlands-Stiftelsen','Svenska Missionsförbundet','Örebromissionen','Frälsningsarmén'],'Den kunne ikke klare alt arbeidet alene.'],
+['Hvor ble rådsmøtet holdt som valgte Sør-Etiopia i 1948?',['Hurdal Verk','Fjellhaug','Framnes','Drottningborg'],'Vedtaket om Sidamo-Borana og Gamo-Gofa var enstemmig.'],
+['Hvem viste Lie og Vågen rundt i Sør-Etiopia?',['Den svenske legen Fride Hylander','Keiser Haile Selassie','Pastor Yada','Gabriel Eikli'],'Etter turen foreslo de ni misjonærer, et sykehus og en skole.'],
+['Hvor lå flyktningeleiren Rennie’s Mill?',['Hongkong','Taiwan','Macao','Singapore'],'Rundt 20 000 flyktninger bodde der.'],
+['Hvor overtok Misjonssambandet et svensk misjonsfelt i Tanganyika?',['Dongobesh','Dodoma','Moshi','Zanzibar'],'De første misjonærene reiste dit høsten 1950.'],
+['Hvor ble rådsmøtet i 1969 holdt?',['Lundeneset','Sygna','Hurdal Verk','Rødde'],'Rådsmøtet satte ned en komité om ny misjonsmark med 33 mot 29 stemmer.'],
+['I hvilken hall ble generalforsamlingen i 1976 holdt?',['Gimlehallen','Oslo konserthus','Grieghallen','Stavanger Forum'],'Her ble arbeid i Sør-Amerika vedtatt.'],
+['Hvilken by i Bolivia kom familien Hånes til i 1977?',['Cochabamba','La Paz','Sucre','Santa Cruz'],'De begynte i Bolivia mens de andre ventet på visum til Peru.'],
+['Hvor i Peru startet arbeidet da visumet endelig kom i 1978?',['Arequipa','Lima','Cusco','Puno'],'Teologiskolen SETELA ligger også i Arequipa.'],
+['Hvor i Elfenbenskysten kom de første misjonærene høsten 1984?',['Ouaninou','Abidjan','Bouaké','Yamoussoukro'],'Det var ekteparene Redse og Skinlo.'],
+['I hvilket bispedømme i Tanzania inngikk NLM en avtale i 2001?',['Mara','Arusha','Dodoma','Iringa'],'Misjonærene skulle ordineres for å hjelpe til med sakramentforvaltningen.'],
+['Hvor feiret Misjonssambandet 125-årsjubileet i 2016?',['Oslo konserthus','Oslofjord Convention Center','Kongeparken','Grieghallen'],'Jubileet ble feiret 21. juni 2016.'],
+['Hvilken bibelskole vedtok styret å legge ned i 2017?',['Fjelltun i Stavanger','Fjellheim i Tromsø','Fjellhaug i Oslo','Rødde i Melhus'],'Samme høst ble Fjellhaug akkreditert som høgskole.'],
+['Hvem ledet hovedstyret da trossamfunnet ble vedtatt i 2015?',['Lars Gaute Jøssang','Hans Fredrik Grøvan','Even Stauseth','Ketil Jensen'],'Han kalte vedtaket historisk.'],
+['Hva kalles området der flest mennesker ikke har hørt evangeliet?',['10/40-vinduet','Silkeveien','Det gylne triangel','Sahel-beltet'],'Egil Grandhagen løftet fram begrepet.'],
+['Hvilken skole overtok Fjellhaug utdanningen ved i 2012?',['Dansk Bibel-Institut i København','Ansgar høyskole','MF vitenskapelig høyskole','NLA Høgskolen'],'Det skjedde samme år som «Sammen i tjeneste» ble vedtatt.'],
+['Hva heter bladet Fjellhaug gir ut?',['Innsyn','Utsyn','Utsikt','Fast Grunn'],'Utsyn er Misjonssambandets hovedblad.'],
+['Hvilken av disse er IKKE en av NLMs sju regioner?',['Innlandet','Sørvest','Nordvest','Midt-Norge'],'Regionene er Øst, Sør, Sørvest, Vest, Nordvest, Midt-Norge og Nord.']);
+
+TF.push(
+['Lars Dahle i NMS støttet planene om en ny Kinamisjon i 1890.',0,'Han talte sterkt imot.'],
+['Nils Arnevedt var ordinert i Amerika.',1,'Han ble senere tilsynsmann i Honan.'],
+['Andreas Lavik var sekretær i Det Vestlandske Indremisjonsforbund.',1,'O. K. Grimnes var formann.'],
+['Olav Espegren og Knut Samset var blant de første elevene på misjonsskolen.',1,'Det var også P. S. Eikrem.'],
+['NMS begynte arbeidet sitt i Kina i provinsen Honan.',0,'NMS begynte i Hunan i 1902.'],
+['P. S. Eikrem møtte visepresident Li Yuan-hung i 1912.',1,'De møttes i Wuchang 10. mars 1912.'],
+['Hotellet i Grensen 19 kom i gang samme år som gården ble kjøpt.',0,'Gården ble kjøpt i 1917, men hotelldriften kom først i 1939.'],
+['Rådsmøtet i 1932 sa ja til Turkestan som ny misjonsmark.',0,'Det sa enstemmig nei fordi veien var stengt og det ble for dyrt.'],
+['Kristent Samråd ble samlet i Oslo bispegård i 1940.',1,'Biskop Berggrav kalte sammen.'],
+['Johs. Solem var en ivrig tilhenger av Kristent Samråd.',0,'Han var en markant motstander.'],
+['Gabriel Eikli hadde vært misjonær i Mandsjuria.',1,'Han kom hjem i 1946 og reiste senere til Japan.'],
+['Den første stasjonen i Etiopia var planlagt i Irgalem.',1,'Slik foreslo Lie og Vågen i 1948.'],
+['Valget av Sør-Etiopia i 1948 skjedde med knapt flertall.',0,'Vedtaket var enstemmig.'],
+['Indonesia-arbeidet startet med familien Leithe i 1975.',1,'Arbeidet ble knyttet til Indonesian Missionary Fellowship i Batu.'],
+['Misjonærene til Peru fikk visum med en gang i 1977.',0,'Visumet kom først i 1978.'],
+['Elfenbenskysten ble Misjonssambandets tiende misjonsmark.',1,'Det ble vedtatt i 1985.'],
+['Strategien for 1990-årene satte de unådde folkeslag først.',1,'Det ble kalt hovedsaken for NLM.'],
+['Gården i Grensen 19 ble solgt i 2022.',1,'Hovedkontoret hadde flyttet til Fjellhaug i 1997.'],
+['Fjellhaug fikk bachelorgrad før masterstudiet ble akkreditert.',1,'Bachelor i 2002, master i 2005.'],
+['«Sammen i tjeneste» åpnet for kvinnelige forsamlingsledere.',0,'Rollen som forsamlingsleder og eldsteråd skulle være for menn.'],
+['Den lutherske kirken i Mongolia ble grunnlagt på reformasjonsdagen.',1,'Det skjedde 31. oktober 2017.'],
+['Fra 2014 har Misjonssambandet hatt fast misjonær på Taiwan.',0,'Fra 2014 har det ikke vært fast misjonær der.'],
+['Etiopia er landet der NLM har hatt mest omfattende arbeid.',1,'Slik beskriver NLM-arkivet det.'],
+['Ludvig Hope var generalsekretær før Tormod Vågen.',1,'Hope fra 1931 til 1936, Vågen fra 1936.'],
+['Vedtaket om NLM trossamfunn i 2015 var enstemmig.',0,'Det ble vedtatt med 548 mot 121 stemmer.']);
+
+WHO.push(
+['Lars Dahle',['Jeg hadde god personlig kontakt med Brandtzæg.','Jeg roste Bruns foredrag i Norsk Misjonstidende.','Jeg talte imot en ny Kinamisjon i Bethlehem i 1890.','Jeg var generalsekretær i NMS.']],
+['Gabriel Eikli',['«Ta opp arbeidet i Afrika straks!» sa jeg i 1946.','Pastor Yada skrev til meg og min kone Martha.','Jeg hadde vært misjonær i Mandsjuria.','Jeg kom til Japan sommeren 1949.']],
+['Laohokow',['Et sykehus ble innviet hos meg i 1928.','Røverbanden til «Hvite ulv» angrep meg i 1914.','Jeg ligger i provinsen Hubei.','Jeg var hovedstasjonen på forbundets felt i Kina.']],
+['Drottningborg',['Bibelkurs startet her i februar 1943.','Jeg ligger ved Grimstad.','Jeg ble kjøpt i 1942.','Jeg ble kjøpt fordi tyskerne hadde tatt Fjellhaug.']],
+['Olav Espegren',['Jeg var tilsynsmann i Kina.','Jeg var blant de første elevene på Framnes.','I 1931 reiste jeg rundt i Nord-Mandsjuria.','I 1930 pekte jeg på Nord-Mandsjuria som ny misjonsmark.']],
+['Mongolia',['Bibelgrupper i Ulaanbaatar og Darkhan vokste til menigheter.','En luthersk kirke ble grunnlagt hos meg på reformasjonsdagen 2017.','Kommunisttiden tok slutt hos meg tidlig på 1990-tallet.','NLM begynte arbeid hos meg i 1994.']],
+['Elfenbenskysten',['Ouaninou i Touba fylke ligger hos meg.','Vedtaket om meg i 1985 fikk 10 stemmer mot.','Jeg ligger i Vest-Afrika, ved siden av Mali.','Jeg ble Misjonssambandets tiende misjonsmark.']]);
+WHO_EXTRA.push('Otto Torvik','Kenya','Hongkong','Mandsjuria','Indonesia','Hurdal Verk');
+
 
 /* ---------- SHELL ---------- */
 const MODES=[
@@ -397,7 +508,7 @@ function whoami(){
   const ask=()=>{
     if(n===rounds.length)return done('who',s,rounds.length*4,s>=18?'Du kjenner Misjonssambandet ut og inn!':s>=10?'Godt gjettet!':'Hintene er til for å brukes – prøv igjen!');
     const [ans,hints]=rounds[n];let shown=1;
-    const others=shuffle([...WHO.map(w=>w[0]).filter(x=>x!==ans),...WHO_EXTRA]).slice(0,5);const opts=shuffle([ans,...others]);
+    const others=shuffle([...new Set([...WHO.map(w=>w[0]),...WHO_EXTRA])].filter(x=>x!==ans)).slice(0,5);const opts=shuffle([ans,...others]);
     const render=()=>{
       app.innerHTML=`<div class="card"><div class="bar"><span>Runde ${n+1} av ${rounds.length}</span><span>${s} poeng · denne runden: ${5-shown}</span></div>
       <ul class="hints">${hints.slice(0,shown).map(h=>`<li>${esc(h)}</li>`).join('')}</ul>
