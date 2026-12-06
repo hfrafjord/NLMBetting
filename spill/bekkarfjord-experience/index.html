@@ -118,6 +118,11 @@ h3{font:600 18px Fredoka,system-ui,sans-serif;margin:12px 0 4px}
 .jig .jf:after{content:'';position:absolute;left:-8px;top:2px;border:5px solid transparent;border-right:9px solid #0007}
 .jig .jh{position:absolute;bottom:4px;right:14px;font:20px system-ui;color:#e9eef2}
 .dots{text-align:center;font-size:20px;letter-spacing:6px;color:#f2c230}
+.gh{position:relative;display:block;width:300px;max-width:100%;height:270px;margin:8px auto;border-radius:10px;background:#140f22}
+.ghb{display:flex;gap:6px;justify-content:center;margin-top:4px}
+.ghb button{flex:1;max-width:96px;height:52px;border-radius:10px;border:3px solid #0003;font:700 16px Fredoka,system-ui,sans-serif;color:#fff;touch-action:none}
+@media (max-height:520px){.ghtxt{display:none}.ghw{display:flex;align-items:center;justify-content:center;gap:12px}.gh{height:190px;width:211px;margin:2px 0}.ghb{flex-direction:column;margin:0}.ghb button{height:52px;width:80px}#card h2{margin:2px 0}}
+.ghs{display:flex;justify-content:space-between;font:600 14px Fredoka,system-ui,sans-serif;margin:2px 4px}
 .lane{position:relative;height:56px;background:#2b2140;border-radius:8px;overflow:hidden;margin:12px 0}
 .lane .ln{position:absolute;left:12%;top:0;bottom:0;width:4px;background:var(--yel)}
 .note{position:absolute;top:50%;transform:translate(-50%,-50%);font:600 28px Fredoka,system-ui,sans-serif;color:#fff}
@@ -1021,8 +1026,8 @@ function klubb(){const w=wday(),t=S.time;
   {t:'Formingsverksted: male steiner fra fjæra',kid:'elle',stein:1,r:'Elle maler en kongekrabbe med glitter på en flat stein. «Den skal du få,» sier hun og gir den til deg.'}];
  dlg({who:'Siri',title:'Klubbkveld i Lebesby',text:(visit()==='fjellheim'?'I kveld er elevene fra Fjellheim Bibelskole med, og det er dobbelt så mange voksne som vanlig. ':visit()==='nnt'?'Nord-Norge-teamet har rigget opp instrumenter i hjørnet. ':'')+'Sissel, som er hjelpeleder, har allerede satt fram stoler og vaffeljern. Skolens aula fylles av snødekte jakker, latter og lukten av nystekte vafler. «Så bra at du kom!» sier Siri. «Hva skal vi starte med i dag?»',
   choices:acts.map(a=>({t:a.t,f:()=>{bump(a.kid,60);if(a.all)['elle','mathias','jonas','siri'].forEach(k=>bump(k,30));if(a.stein)give('stein');dlg({who:'Aktivitet',title:a.t,text:a.r,choices:[{t:'Videre til sangstund',f:klubbSong}]})}}))})}
-function klubbSong(){const songs=season()===0?['Jeg er så glad hver julekveld','Deilig er jorden','Nå takker alle Gud']:['Deilig er jorden','Alltid freidig når du går','Nå takker alle Gud'];
- dlg({who:'Sangstund',title:'Hvilken sang skal dere synge?',text:'Alle samles i ring på gulvet. Siri finner fram gitaren.',choices:songs.map(n=>({t:n,f:()=>songGame(n)}))})}
+function klubbSong(){const songs=season()===0?['Stille natt','Jesus elsker meg','Deilig er jorden','Hvilken venn vi har i Jesus']:['Jesus elsker meg','Hvilken venn vi har i Jesus','Deilig er jorden','Nå takker alle Gud'];
+ dlg({who:'Sangstund',title:'Hvilken sang skal dere synge?',text:'Alle samles i ring på gulvet. Siri finner fram gitaren og ser på deg: «Du tar melodien!»',choices:songs.map(n=>({t:n,f:()=>songGame(n)}))})}
 /* ---------- minispill: melking, jakt, 17. mai-leker, pilking ---------- */
 const MGK=['Space','KeyE','Enter'];
 function milkGame(c,msg){const N=6,L=lvl('gard'),z0=.6-L*.012,z1=.84+L*.01;let n=0,good=0,f=0,hold=false,end=false,tw=0;
@@ -1094,14 +1099,58 @@ function jigGame(sp,bait){const L=lvl('fiske'),zw=.16+(bait?.04:0)+L*.006,lim=14
    if(x>=zx&&x<=zx+zw){cnt++;st.innerHTML='<b style="color:#2f8a46">Fint dupp!</b> Fisken kommer nærmere…';zx=rnd(.08,.92-zw);
     if(cnt>=3){end=true;draw();st.innerHTML='<span class=nap>NAPP!</span>';setTimeout(()=>reelGame(rollFish(sp),bait),700);return}}
    else{cnt=Math.max(0,cnt-1);st.innerHTML='<b style="color:#b5372b">For tidlig/sent</b> – fisken trekker seg unna.'}draw()}}}
-function songGame(name){const N=8,notes=[];let t=0,hits=0;for(let k=0;k<N;k++)notes.push({t:1.2+k*.7+(k%3===2?.35:0)});
- mgOpen(`<div class=who>Sangstund</div><h2>${name}</h2><p class=txt>Trykk <b>mellomrom</b>, <b>E</b> eller knappen når notene treffer den gule streken.</p><div class=lane id=lane><div class=ln></div>${notes.map((n,i)=>`<span class=note id=n${i}>♪</span>`).join('')}</div><button class=big id=reel>Syng!</button>`);
- notes.forEach((n,i)=>n.el=$('#n'+i));
- mg={update(dt){t+=dt;for(const n of notes){n.el.style.left=(12+(n.t-t)*42)+'%';if(!n.hit&&!n.miss&&t-n.t>.22){n.miss=1;n.el.classList.add('miss')}}
-   if(t>notes[N-1].t+.8){mg=null;DL=null;bump('siri',30);['elle','mathias','jonas'].forEach(k=>bump(k,20));
-    const r=hits>=7?'Det løftet taket! Til og med Mathias sang med på refrenget.':hits>=4?'En varm og litt sprikende sang – akkurat sånn den skal være på klubben.':'Du kom litt i utakt, men ungene lo godt og sang enda høyere.';
-    dlg({who:'Sangstund',title:`${hits} av ${N} toner traff`,text:r,choices:[{t:'Videre til andakt',f:klubbAndakt}]})}},
-  key(c,d){if(!d||!['Space','KeyE','Enter'].includes(c))return;let best=null;for(const n of notes)if(!n.hit&&!n.miss&&Math.abs(n.t-t)<.2&&(!best||Math.abs(n.t-t)<Math.abs(best.t-t)))best=n;if(best){best.hit=1;hits++;best.el.classList.add('hit')}}}}
+const SANG={
+ 'Jesus elsker meg':{bpm:100,m:'G4 E4 E4 D4 E4 G4 G4:2 A4 A4 C5 A4 A4 G4 G4:2 G4 E4 E4 D4 E4 G4 G4:2 A4 A4 G4 C4 E4 D4 C4:2 G4:2 E4 G4 C5:4 A4:2 G4 E4 G4:4 G4:2 E4 G4 C5:2 A4:2 G4 C4 E4 D4 C4:4'},
+ 'Deilig er jorden':{bpm:84,m:'C4 C4 B3 A3 B3 C4 D4 D4 E4 D4:2 E4 E4 F4 G4 F4 E4 D4:3 G4 G4 A4 G4 F4 E4 F4 F4 G4 F4 E4 D4 C4 E4 D4 C4 B3 C4:3'},
+ 'Hvilken venn vi har i Jesus':{bpm:96,m:'G4:1.5 G4:.5 A4 G4 E4:2 E4:2 D4:1.5 D4:.5 E4 D4 C4:4 G4:1.5 G4:.5 A4 G4 E4:2 E4:2 D4:1.5 C4:.5 D4 E4 D4:4 F4:1.5 F4:.5 F4 A4 G4:2 E4:2 F4:1.5 F4:.5 F4 E4 D4:4 G4:1.5 G4:.5 A4 G4 E4:2 E4:2 D4:1.5 C4:.5 D4 E4 C4:4'},
+ 'Nå takker alle Gud':{bpm:88,m:'C4 C4 C4 D4 D4 E4:2 E4 E4 F4 G4 F4 E4 D4:2 C4 C4 C4 D4 D4 E4:2 E4 E4 F4 G4 F4 E4 D4:2 G4 G4 A4 G4 F4 E4:2 F4 F4 E4 D4 C4 D4:2 G4 E4 D4 C4 D4 C4:3'},
+ 'Stille natt':{bpm:100,m:'G4:1.5 A4:.5 G4 E4:3 G4:1.5 A4:.5 G4 E4:3 D5:2 D5 B4:3 C5:2 C5 G4:3 A4:2 A4 C5:1.5 B4:.5 A4 G4:1.5 A4:.5 G4 E4:3 A4:2 A4 C5:1.5 B4:.5 A4 G4:1.5 A4:.5 G4 E4:3 D5:2 D5 F5:1.5 D5:.5 B4 C5:3 E5:3 C5 G4 E4 G4:1.5 F4:.5 D4 C4:6'}};
+let SAC=null;
+function songGame(name){const def=SANG[name]||SANG['Jesus elsker meg'],spb=60/def.bpm,NM={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+ let bt=0;const notes=def.m.split(/\s+/).map(tk=>{const [n,d]=tk.split(':'),mi=12*(+n.slice(-1)+1)+NM[n[0]]+(n[1]==='#'?1:0),o={mi,b:bt,d:d?+d:1};bt+=o.d;return o});
+ const ps=notes.map(n=>n.mi).sort((a,b)=>a-b),lo=ps[Math.floor(ps.length/3)],hi=ps[Math.floor(ps.length*2/3)];
+ notes.forEach((n,i)=>{n.t=n.b*spb;n.lane=n.mi<lo?0:n.mi>hi?2:n.mi===lo&&n.mi===hi?1:n.mi<=lo?(i%2?0:1):n.mi>=hi?(i%2?2:1):1});
+ for(let i=1;i<notes.length;i++){const a=notes[i-1],b=notes[i];if(b.lane===a.lane&&b.mi!==a.mi)b.lane=b.mi>a.mi?Math.min(2,a.lane+1):Math.max(0,a.lane-1)}
+ const LC=['#3fbf5f','#e0453a','#f2c230'],LK=[['ArrowLeft','KeyA','KeyJ'],['ArrowDown','ArrowUp','KeyS','KeyK','Space'],['ArrowRight','KeyD','KeyL']];
+ const lead=spb*4,end=notes[notes.length-1].t+notes[notes.length-1].d*spb;
+ mgOpen(`<div class=who>Sangstund · Siri spiller gitar</div><h2>${name}</h2><p class='txt ghtxt'>Treff tonene når de når streken: <b>←</b> <b>↓</b> <b>→</b> (eller A S D), eller knappene. Treffer du, synger du melodien!</p><div class=ghs><span id=ghp>0 poeng</span><span id=ghc>Streak 0 · ×1</span></div><div class=ghw><canvas class=gh id=gh width=300 height=270></canvas><div class=ghb>${LC.map((c,i)=>`<button data-l=${i} style="background:${c}">${['←','↓','→'][i]}</button>`).join('')}</div></div>`);
+ const cv=$('#gh'),g=cv.getContext('2d'),HY=232,SPD=150,W=300;let t=-lead,score=0,streak=0,best=0,hits=0,perf=0,done=false,fb=[],flash=[0,0,0],ac=null,a0=0;
+ try{SAC=SAC||new (window.AudioContext||window.webkitAudioContext)();SAC.resume();ac=SAC}catch(e){}
+ MUS.duck&&MUS.duck(true);
+ const out=ac?ac.createGain():null;if(out){out.gain.value=.7;out.connect(ac.destination)}
+ const F=m=>440*Math.pow(2,(m-69)/12);
+ const tone=(f,at,d,type,v,att=.01,cut=3000)=>{if(!ac)return;const o=ac.createOscillator(),gg=ac.createGain(),fl=ac.createBiquadFilter();o.type=type;o.frequency.value=f;fl.type='lowpass';fl.frequency.value=cut;gg.gain.setValueAtTime(0,at);gg.gain.linearRampToValueAtTime(v,at+att);gg.gain.exponentialRampToValueAtTime(.0008,at+d);o.connect(fl);fl.connect(gg);gg.connect(out);o.start(at);o.stop(at+d+.05)};
+ const pluck=(m,at,v)=>{tone(F(m),at,1.1,'triangle',v,.004,2200);tone(F(m)*2,at,.4,'sine',v*.3,.004,4000)};
+ if(ac){a0=ac.currentTime+.15+lead;
+  for(let k=0;k<4;k++)tone(k?1200:1600,a0-lead+k*spb,.06,'square',.05,.002,5000);
+  const bars=Math.ceil(end/spb/2)+1;for(let b=0;b<bars;b++){const at=b*2*spb,n=notes.find(x=>x.t>=at-1e-6)||notes[notes.length-1],pc=((n.mi%12)+12)%12;
+   const root=[0,4,7].includes(pc)?48:[2,11].includes(pc)?43:[5,9].includes(pc)?41:48,tri=root===43?[0,4,7]:[0,4,7];
+   tone(F(root-12),a0+at,spb*1.9,'triangle',.11,.01,600);tri.forEach((iv,q)=>{pluck(root+iv,a0+at+q*.025,.045);pluck(root+iv+12,a0+at+spb+q*.02,.03)})}}
+ const press=l=>{if(done||t<-spb)return;flash[l]=.15;let bestN=null;for(const n of notes)if(!n.hit&&!n.miss&&n.lane===l&&Math.abs(n.t-t)<.18&&(!bestN||Math.abs(n.t-t)<Math.abs(bestN.t-t)))bestN=n;
+  if(!bestN){streak=0;fb.push({l,s:'Bom',c:'#e0453a',a:1});tone(110,ac?ac.currentTime:0,.15,'square',.03,.002,400);return}
+  const e=Math.abs(bestN.t-t),p=e<.08;bestN.hit=1;hits++;if(p)perf++;streak++;best=Math.max(best,streak);const mult=Math.min(4,1+Math.floor(streak/6));score+=(p?100:60)*mult;
+  fb.push({l,s:p?'Perfekt!':'Bra',c:p?'#7ee08a':'#fff',a:1});if(ac){const at=ac.currentTime;tone(F(bestN.mi+12),at,Math.max(.25,bestN.d*spb*.95),'sawtooth',.05,.02,2000);tone(F(bestN.mi),at,Math.max(.25,bestN.d*spb),'triangle',.09,.02,2500)}};
+ card.querySelectorAll('.ghb button').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();press(+b.dataset.l)}));
+ const finish=()=>{done=true;mg=null;DL=null;MUS.duck&&MUS.duck(false);const N=notes.length,pc=hits/N;
+  bump('siri',30);['elle','mathias','jonas'].forEach(k=>bump(k,20));if(pc>=.85)bump('ragnhild',20);xp('folk',Math.round(5+pc*10));
+  const r=pc>=.9?'Det løftet taket! Ungene sang så høyt at vaktmesteren kom inn for å høre.':pc>=.7?'En varm og fin sang. Sissel nikker fornøyd fra pianokrakken.':pc>=.4?'Litt sprikende, men ungene sang med av full hals – akkurat sånn det skal være på klubben.':'Du kom ut av takt, men ungene lo godt og sang enda høyere.';
+  const stars=pc>=.9?'★★★':pc>=.7?'★★☆':pc>=.4?'★☆☆':'☆☆☆';
+  dlg({who:'Sangstund',title:`${stars} ${hits} av ${N} toner · ${score} poeng`,text:`${r} Lengste streak: ${best}.`,choices:[{t:'Videre til andakt',f:klubbAndakt}]})};
+ const draw=()=>{g.clearRect(0,0,W,270);const lw=W/3;
+  for(let l=0;l<3;l++){const gr=g.createLinearGradient(0,0,0,270);gr.addColorStop(0,'#1a1430');gr.addColorStop(1,l===1?'#2c2350':'#251d44');g.fillStyle=gr;g.fillRect(l*lw+2,0,lw-4,270)}
+  g.strokeStyle='#ffffff14';for(let k=Math.ceil((t-2)/spb);k*spb<t+2;k++){const y=HY-(k*spb-t)*SPD;if(y<0||y>270)continue;g.lineWidth=k%2?1:2;g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke()}
+  for(let l=0;l<3;l++){const cx=l*lw+lw/2;g.fillStyle=LC[l]+(flash[l]>0?'':'55');g.beginPath();g.arc(cx,HY,16,0,7);g.fill();g.strokeStyle='#fff';g.lineWidth=2;g.stroke()}
+  for(const n of notes){if(n.hit)continue;const y=HY-(n.t-t)*SPD;if(y<-30||y>290)continue;const cx=n.lane*lw+lw/2;
+   if(n.d>=2){const ty=HY-(n.t+n.d*spb*.8-t)*SPD;g.fillStyle=LC[n.lane]+'66';g.fillRect(cx-4,ty,8,y-ty)}
+   g.fillStyle=n.miss?'#555':LC[n.lane];g.beginPath();g.ellipse(cx,y,15,9,0,0,7);g.fill();g.fillStyle='#ffffffaa';g.beginPath();g.ellipse(cx-3,y-3,6,3,0,0,7);g.fill()}
+  for(const f of fb){g.globalAlpha=Math.max(0,f.a);g.fillStyle=f.c;g.font='700 14px Fredoka,system-ui,sans-serif';g.textAlign='center';g.fillText(f.s,f.l*lw+lw/2,HY-30-(1-f.a)*20);g.globalAlpha=1}
+  if(t<0){g.fillStyle='#fff';g.font='700 34px Fredoka,system-ui,sans-serif';g.textAlign='center';g.fillText(String(Math.min(4,Math.ceil(-t/spb))),W/2,110)}
+  g.textAlign='left'};
+ mg={update(dt){if(done)return;t=ac&&ac.state==='running'?ac.currentTime-a0:t+dt;for(let l=0;l<3;l++)flash[l]-=dt;fb.forEach(f=>f.a-=dt*1.6);fb=fb.filter(f=>f.a>0);
+   for(const n of notes)if(!n.hit&&!n.miss&&t-n.t>.18){n.miss=1;streak=0}
+   $('#ghp').textContent=score+' poeng';$('#ghc').textContent=`Streak ${streak} · ×${Math.min(4,1+Math.floor(streak/6))}`;draw();
+   if(t>end+spb*2)finish()},
+  key(k,d){if(!d)return;for(let l=0;l<3;l++)if(LK[l].includes(k))return press(l)}};draw()}
 const ANDAKT=[
  {t:'Den store fiskefangsten (Luk 5)',x:'Du forteller om Peter og vennene som hadde fisket hele natta uten å få noe. Jesus sa: «Kast garnet en gang til.» De gjorde det – og garnet ble så fullt at det holdt på å revne. Vi har også netter der vi strever uten å få til noe. Men Jesus ser oss, og han gir mer enn vi tror.',r:'Mathias rekker opp hånda: «Kan Jesus hjelpe med kveita også?» Alle ler, og Siri sier at det er lov å be om det meste.',kid:'mathias'},
  {t:'Jesus stiller stormen (Mark 4)',x:'Du forteller om disiplene som var livredde da stormen kastet båten rundt. Jesus reiste seg og sa til vinden: «Vær stille!» Og det ble blikkstille. Når livet stormer, er han i båten sammen med oss.',r:'Jonas hvisker at han var redd i båten til onkelen en gang. Elle legger armen rundt ham.',kid:'jonas'},
@@ -1408,7 +1457,8 @@ const MUS=(()=>{let ac=null,master=null,on=localStorage.getItem('bf-musikk')!=='
  function btn(){const b=$('#mus');if(b){b.textContent=on?'♪ Musikk på':'♪ Musikk av';b.classList.toggle('off',!on)}}
  function toggle(){on=!on;localStorage.setItem('bf-musikk',on?'på':'av');btn();on?start():stop()}
  addEventListener('pointerdown',()=>{if(running)start()},{passive:true});addEventListener('keydown',e=>{if(e.code==='KeyM'&&!(e.target.closest&&e.target.closest('input,textarea'))){toggle();return}if(running)start()});
- setTimeout(btn,0);return{toggle,start}})();
+ function duck(d){if(master&&ac)master.gain.setTargetAtTime(d?.05:.55,ac.currentTime,.25)}
+ setTimeout(btn,0);return{toggle,start,duck}})();
 $('#mus').addEventListener('click',e=>{e.stopPropagation();MUS.toggle()});
 let last=performance.now(),hudT=0;
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;const t=now/1000;
