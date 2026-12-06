@@ -242,7 +242,7 @@ const hhmm=t=>String(Math.floor(t/60)%24).padStart(2,'0')+':'+String(Math.floor(
 const kr=n=>Math.round(n).toLocaleString('nb-NO')+' kr';
 const dateStr=()=>`${DAYS[wday()]} ${dom()}. ${SEAS[season()].toLowerCase()}, år ${year()}`;
 const maxCows=()=>S.up.fjos?8:4;
-function defaults(s){s.look=s.look||{name:'',farm:'Bekkarfjord',skin:SKIN[0],hair:HAIR[1],hat:'sydvest',hatCol:'#f2c230',jacket:'#e8b31c',pants:'#2f4a7a'};
+function defaults(s){s.look=s.look||{name:'',farm:'',skin:SKIN[0],hair:HAIR[1],hat:'sydvest',hatCol:'#f2c230',jacket:'#e8b31c',pants:'#2f4a7a'};
  s.home=s.home||{wall:'panel',floor:'planke',f:{}};s.home.f=s.home.f||{};if(s.up&&s.up.kjokken)s.home.f.kjokken=1;s.log=s.log||{};s.crops=s.crops||{};s.multer=s.multer||[];s.carAt=s.carAt&&s.carAt!=='lakselv'?s.carAt:'gard';s.boatAt=s.boatAt||'gard';s.up=s.up||{};return s}
 function calcMaxE(){const f=S.home.f;S.maxE=100+(S.bonusE||0)+SKILLS.reduce((a,[k])=>a+lvl(k)*2,0)+(Object.values(S.bygg||{}).includes('stabbur')?15:0)+(f.kjokken?30:0)+(f.seng?10:0)+(f.ovn?10:0)+Math.floor(hygge()/4)*5}
 function hygge(){return FURN.filter(x=>S.home.f[x.k]).length+(S.home.wall!=='panel'?1:0)+(S.home.floor!=='planke'?1:0)}
@@ -840,7 +840,7 @@ function renoBuy(v){const [a,k]=v.split(':');S.home.owned=S.home.owned||{};
  const old=S.maxE;calcMaxE();if(S.maxE>old)S.energy+=S.maxE-old}
 function creator(done){const l=S.look;const sw=(key,arr)=>`<div class=sw>${arr.map(c=>`<button data-look="${key}:${c}" class="${l[key]===c?'on':''}" style="background:${c}" aria-label="${c}"></button>`).join('')}</div>`;
  DL={creator:1,choices:[{t:'Ferdig',f:done}]};ov.hidden=false;opened=performance.now();
- card.innerHTML=`<div class=who>Karakter</div><h2>Lag din fiskerbonde</h2><div class=cc><canvas id=pv width=40 height=22></canvas><div class=ccf><label>Navn<input id=cn maxlength=16 autocomplete=off value="${esc(l.name)}" placeholder="Hva heter du?"></label><label>Gårdsnavn<input id=cf maxlength=22 autocomplete=off value="${esc(l.farm)}"></label></div></div>
+ card.innerHTML=`<div class=who>Karakter</div><h2>Lag din fiskerbonde</h2><div class=cc><canvas id=pv width=40 height=22></canvas><div class=ccf><label>Navn<input id=cn maxlength=16 autocomplete=off value="${esc(l.name)}" placeholder="Hva heter du?"></label><label>Gårdsnavn<input id=cf maxlength=22 autocomplete=off value="${esc(l.farm)}" placeholder="Hva heter gården?"></label><p id=ccerr style="color:#b5372b;font-weight:600;margin:4px 0 0"></p></div></div>
  <h3>Hudfarge</h3>${sw('skin',SKIN)}<h3>Hårfarge</h3>${sw('hair',HAIR)}<h3>Hodeplagg</h3><div class=sw>${HATS.map(([k,n])=>`<button data-look="hat:${k}" class="txtb ${l.hat===k?'on':''}">${n}</button>`).join('')}</div>
  <h3>Farge på hodeplagg</h3>${sw('hatCol',['#f2c230',...CLOTH.slice(1)])}<h3>Jakke</h3>${sw('jacket',CLOTH)}<h3>Bukse</h3>${sw('pants',PANTS)}<div class=ch><button data-i="0">Ferdig</button></div>`;drawPv()}
 function drawPv(){const c=$('#pv');if(!c)return;const old=ctx;ctx=c.getContext('2d');ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,40,22);ctx.fillStyle='#cfe3ef';ctx.fillRect(0,0,40,22);
@@ -1233,7 +1233,7 @@ function dlg(o){DL=o;ov.hidden=false;opened=performance.now();const ch=o.choices
  card.innerHTML=(o.who?`<div class=who>${o.who}</div>`:'')+(o.title?`<h2>${o.title}</h2>`:'')+(o.text?`<p class=txt>${o.text}</p>`:'')+(o.html||'')+
   `<div class=ch>${ch.map((c,i)=>`<button data-i="${i}" ${c.dis?'disabled':''}>${ch.length>1?`<b>${i+1}</b>`:''}${c.t}</button>`).join('')}</div>`;card.scrollTop=0}
 function closeDlg(){DL=null;ov.hidden=true;card.innerHTML=''}
-function choose(i){const ch=(DL.choices||[{t:'OK'}])[i];if(!ch||ch.dis)return;closeDlg();if(ch.f)ch.f()}
+function choose(i){if(DL&&DL.creator&&(!S.look.name||!S.look.farm)){const e=$('#ccerr');if(e)e.textContent=!S.look.name?'Du må gi karakteren din et navn.':'Du må gi gården din et navn.';const f=$(!S.look.name?'#cn':'#cf');if(f)f.focus();return}const ch=(DL.choices||[{t:'OK'}])[i];if(!ch||ch.dis)return;closeDlg();if(ch.f)ch.f()}
 const GOALS=[['Fyll fôrbrettet i fjøset',()=>S.tut.feed],['Melk en ku',()=>S.stats.milk>=1],['Legg melk i leveringskassa ved fjøset',()=>S.tut.ship],
  ['Ta sjarken ut og fang en torsk',()=>S.stats.torsk>=1],['Tjen opp krabbekvote og sett teiner',()=>S.tut.teiner],['Bli med på klubbkveld i Lebesby (onsdag kl. 17)',()=>S.stats.klubb>=1],
  ['Gå på gudstjeneste i Lebesby (søndag kl. 11)',()=>S.stats.kirke>=1],['Så noe i kjøkkenhagen (vår til høst)',()=>S.tut.plant],['Kjøp din første oppgradering',()=>Object.keys(S.up).length>=1],['Lever et oppdrag fra oppslagstavla i Lebesby',()=>S.stats.quests>=1],['Fang en kveite',()=>S.stats.kveite>=1],['Fang 10 kongekrabber',()=>S.stats.krabbe>=10],
@@ -1268,7 +1268,7 @@ card.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.di
  if(d.i!=null)return choose(+d.i);if(d.tab)return menu(d.tab);if(d.ship){doShip(d.ship);return shipMenu()}
  if(d.buy){buy(d.buy,+(d.n||1));return d.re==='elektro'?elektro():shop()}if(d.sbuy){const it=SENTER.find(x=>x.k===d.sbuy),n=+(d.n||1);if(S.money>=it.p*n){S.money-=it.p*n;give(it.k,n)}return senter()}if(d.cook){doCook(d.cook);return cook()}if(d.board)return board(d.board);if(d.qdone){qDone();return board('q')}if(d.bund){bund(d.bund);return board('d')}if(d.reno)return reno(d.reno);if(d.rbuy){renoBuy(d.rbuy);return reno(d.rbuy.startsWith('f:')?'furn':d.rbuy.split(':')[0])}
  if(d.look){const [k,v]=d.look.split(':');S.look[k]=v;b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));return drawPv()}if(d.sell){sellFish(d.sell);return mottak()}if(d.eat){eat(d.eat);return menu('sekk')}});
-card.addEventListener('input',e=>{if(e.target.id==='cn')S.look.name=e.target.value.slice(0,16).trim();if(e.target.id==='cf')S.look.farm=e.target.value.slice(0,22).trim()||'Bekkarfjord'});
+card.addEventListener('input',e=>{if(e.target.id==='cn')S.look.name=e.target.value.slice(0,16).trim();if(e.target.id==='cf')S.look.farm=e.target.value.slice(0,22).trim()});
 const mgBtn=down=>e=>{if(mg&&e.target.closest('#reel')){e.preventDefault();mg.key('Space',down)}};
 card.addEventListener('pointerdown',mgBtn(true));card.addEventListener('pointerup',mgBtn(false));card.addEventListener('pointerleave',e=>{if(mg)mg.key('Space',false)},true);
 function toast(s){const d=document.createElement('div');d.textContent=s;$('#toasts').appendChild(d);setTimeout(()=>d.remove(),3800);const all=$('#toasts').children;if(all.length>4)all[0].remove()}
@@ -1302,7 +1302,7 @@ function startGame(st,fresh){S=defaults(st);calcMaxE();applyFarm();if(fresh)S.en
   choices:[{t:'Videre',f:()=>dlg({who:'Hilde, nabo',text:`Hei, ${pname()}! Velkommen! Start i fjøset: fyll fôrbrettet og melk kyrne, og legg melka i leveringskassa ved fjøsveggen – tankbilen henter i natt.<br><br>Ta sjarken ut og fisk kveite i Bekkarfjorden, eller seil helt ut til Kjøllefjord etter torsk, så tjener du opp kongekrabbekvote. Og på onsdag er det klubbkveld i Lebesby – Siri trenger en hjelpende hånd!`,
    choices:[{t:'Videre',f:()=>dlg({title:'Slik spiller du',text:'<b>Piltaster/WASD</b> for å gå. <b>E</b> eller <b>mellomrom</b> for å snakke og gjøre ting. <b>I</b> åpner sekken, målene og hjelpen. Følg «Neste:» øverst i bildet.<br><br>Gå og legg deg i huset før midnatt – spillet lagres hver natt.',choices:[{t:'Sett i gang!'}]})}]})}]})}
 $('#bnew').addEventListener('click',()=>{const s=defaults(newState());s.weather='klart';S=s;creator(()=>startGame(s,true))});
-$('#bcont').addEventListener('click',()=>{const s=loadSave();if(s)startGame(s,false)});
+$('#bcont').addEventListener('click',()=>{const s=loadSave();if(!s)return;if(!s.look||!s.look.name||!s.look.farm){S=defaults(s);creator(()=>startGame(s,false))}else startGame(s,false)});
 if(loadSave())$('#bcont').hidden=false;
 
 /* ---------- tegneløkke ---------- */
