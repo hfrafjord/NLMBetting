@@ -56,7 +56,7 @@ kbd{display:inline-block;min-width:26px;text-align:center;border:1px solid var(-
 .note{font-size:13px;color:var(--mute);margin-top:6px}
 #game{position:fixed;inset:0;background:#050a1c;display:none;z-index:10}
 #game.on{display:block}
-#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+#bgcv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
 body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 input,textarea{-webkit-user-select:text;user-select:text}
@@ -136,7 +136,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
   <aside class="side">
     <div class="card pick" id="pick"></div>
     <div class="card">
-      <h3>Innstillinger</h3>
+      <h3>Innstillinger <small id="ver" style="font:500 12px Rubik,sans-serif;color:#8a93a8;float:right;margin-top:6px"></small></h3>
       <div class="lbl">Vanskelighet</div>
       <div class="seg" id="diff"></div>
       <div class="lbl">Instrument</div>
@@ -157,11 +157,11 @@ input,textarea{-webkit-user-select:text;user-select:text}
   </aside>
 </main>
 <div id="game">
-  <canvas id="cv"></canvas>
+  <canvas id="bgcv" aria-hidden="true"></canvas><canvas id="cv"></canvas>
   <div class="lyr" id="lyr"><div class="cur" id="lyc"></div><div class="nx" id="lyn"></div></div>
   <div class="hud">
     <div><div class="nm" id="hnm"></div><button class="pausebtn" id="pbtn" aria-label="Pause">❚❚</button></div>
-    <div><div class="sc" id="hsc">0</div><div class="cb" id="hcb"></div></div>
+    <div><div class="sc" id="hsc" hidden></div><div class="cb" id="hcb" hidden></div></div>
   </div>
   <div class="ov" id="pov"><div class="box"><h2>Pause</h2><p>Trykk Esc eller P for å fortsette.</p><div class="btns"><button class="pri" id="bres">Fortsett</button><button id="brst">Start på nytt</button><button id="bquit">Til sanglista</button></div></div></div>
   <div class="ov" id="kov"><div class="box"><h2 id="kvt"></h2><div id="kvs" class="kvs"></div><div class="btns"><button class="pri" id="kvgo">Neste sang</button><button id="kvend">Avslutt kvelden</button></div></div></div>
@@ -351,8 +351,9 @@ function renderSettings(){
  $('diff').innerHTML=DIFFS.map(d=>`<button data-d="${d.id}" aria-pressed="${d.id===cfg.diff}">${d.n}</button>`).join('');
  $('inst').innerHTML=INSTS.map(d=>`<button data-i="${d.id}" aria-pressed="${d.id===cfg.inst}">${d.n}</button>`).join('');
  $('vers').innerHTML=[1,2,3].map(v=>`<button data-v="${v}" aria-pressed="${v===cfg.vers}">${v} vers</button>`).join('');
- $('guide').checked=cfg.guide;$('accomp').checked=cfg.accomp;$('drums').checked=cfg.drums;$('lyrc').checked=cfg.lyr;$('spd').value=cfg.spd;$('dbg').checked=!!cfg.dbg;
+ $('guide').checked=cfg.guide;$('accomp').checked=cfg.accomp;$('drums').checked=cfg.drums;$('lyrc').checked=cfg.lyr;$('spd').value=cfg.spd;$('dbg').checked=!!cfg.dbg;$('ver').textContent='Versjon '+VER;
  const d=DIFFS.find(x=>x.id===cfg.diff);$('keys').innerHTML='Taster: '+d.keys.map(k=>`<kbd>${k}</kbd>`).join(' ')+' (eller <kbd>1</kbd>–<kbd>'+d.lanes+'</kbd>). På mobil: trykk på banene. Pause: <kbd>Esc</kbd>.'}
+const VER='6.12. kl. 19.08';
 function save(){store.set('cfg2',cfg)}
 const CAT=(a,b)=>n=>n>=a&&n<=b;const isJul=CAT(616,652),isPaske=CAT(660,684),isMisjon=CAT(694,780),isNorden=CAT(823,829);
 const ACH=[
@@ -591,7 +592,7 @@ const hat=(t,v)=>noise(t,.05,'highpass',7000,v||.12), snare=t=>noise(t,.16,'band
 function clunk(){const t=ac.currentTime;noise(t,.08,'lowpass',500,.25)}
 
 /* ---------- spill ---------- */
-const cv=$('cv'),cx=cv.getContext('2d',{alpha:false});let W=0,H=0,DPR=1;
+const cv=$('cv'),cx=cv.getContext('2d');let W=0,H=0,DPR=1;
 const MOB=matchMedia('(pointer:coarse)').matches;let DPRMAX=MOB?1.5:2;
 function resize(){const d=Math.min(DPRMAX,window.devicePixelRatio||1),w=cv.clientWidth,h=cv.clientHeight;if(d===DPR&&w===W&&h===H&&cv.width===Math.floor(w*d))return;DPR=d;W=w;H=h;cv.width=W*DPR;cv.height=H*DPR;cx.setTransform(DPR,0,0,DPR,0,0)}
 window.addEventListener('resize',resize);
@@ -674,8 +675,8 @@ function tick(){const t=now();const TN=G.ch.notes;while(G.wi<TN.length&&TN[G.wi]
  if(t>G.ch.end+1.5&&!G.done)finish()}
 function lanePos(l,s){const bw=Math.min(W*.92,560),c=W/2;return c+((l+.5)/G.lane-.5)*bw*s}
 function proj(dtime){const z=Math.max(0,dtime/G.look);const s=1/(1+2.6*z);const top=H*.08,hit=H*(G&&G.ly?.79:.84);const s1=1/(1+2.6);return{y:top+(hit-top)*(s-s1)/(1-s1),s}}
-let BG=null,BGk='';
-function bgLayer(top,bot,bw){const k=[W,H,DPR,G.lane,top.y,bot.y].join();if(BG&&BGk===k)return BG;BGk=k;BG=BG||document.createElement('canvas');BG.width=W*DPR;BG.height=H*DPR;const cx=BG.getContext('2d');cx.setTransform(DPR,0,0,DPR,0,0);
+let BG=null,BGk=null;
+function bgLayer(top,bot,bw){const K=BGk;if(BG&&K&&K[0]===W&&K[1]===H&&K[2]===DPR&&K[3]===G.lane&&K[4]===top.y&&K[5]===bot.y)return BG;BGk=[W,H,DPR,G.lane,top.y,bot.y];BG=$('bgcv');BG.width=W*DPR;BG.height=H*DPR;const cx=BG.getContext('2d');cx.setTransform(DPR,0,0,DPR,0,0);
  const g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#03061a');g.addColorStop(1,'#0c1a48');cx.fillStyle=g;cx.fillRect(0,0,W,H);
  cx.beginPath();cx.moveTo(W/2-bw/2*top.s,top.y);cx.lineTo(W/2+bw/2*top.s,top.y);cx.lineTo(W/2+bw/2,bot.y+40);cx.lineTo(W/2-bw/2,bot.y+40);cx.closePath();const hg=cx.createLinearGradient(0,top.y,0,bot.y);hg.addColorStop(0,'#0b1744');hg.addColorStop(1,'#173a8f');cx.fillStyle=hg;cx.fill();
  cx.strokeStyle='#ffffff22';cx.lineWidth=1;for(let l=0;l<=G.lane;l++){const xa=W/2+(l/G.lane-.5)*bw*top.s,xb=W/2+(l/G.lane-.5)*bw;cx.beginPath();cx.moveTo(xa,top.y);cx.lineTo(xb,bot.y+40);cx.stroke()}
@@ -696,10 +697,10 @@ function drawDuel(t){const dl=G.duel,ma=dl.me.n?dl.me.s/dl.me.n:100,oa=dl.op.n?d
  const big=(txt,sub,a,y)=>{cx.globalAlpha=a;cx.font='800 30px Fraunces,serif';cx.lineWidth=5;cx.strokeStyle='#050a1c';cx.strokeText(txt,W/2,y);cx.fillStyle='#f6d27a';cx.fillText(txt,W/2,y);if(sub){cx.font='600 17px Rubik,sans-serif';cx.fillStyle='#fff';cx.fillText(sub,W/2,y+28)}cx.globalAlpha=1};
  if(e)big(e.txt,e.sub,Math.min(1,(2.2-(t-e.t))/.4),H*.3);if(m)big(m.txt,'',Math.min(1,(1.6-(t-m.at))/.4),H*.3+(e?70:0))}
 function drawKv(){const k=G.kv;meter(k.en/100,'🕯️ Stemning '+Math.round(k.en)+' %','Sang '+(k.idx+1)+(k.len?' av '+k.len:''),k.en<30?'#e5484d':'#f6d27a','#ffffff22')}
-function drawDbg(){const L=[FS.fps.toFixed(0)+' fps · median '+FS.med.toFixed(1)+' ms · verst '+FS.worst.toFixed(0)+' ms · ujevne '+Math.round(FS.late*100)+' %','tegning '+FS.js.toFixed(1)+' ms · DPR '+DPR+' (enhet '+(window.devicePixelRatio||1)+') · lerret '+cv.width+'×'+cv.height,'lyd '+ac.state+' '+ac.sampleRate+' Hz · base '+Math.round((ac.baseLatency||0)*1000)+' ms · ut '+Math.round((ac.outputLatency||0)*1000)+' ms · klokkehopp '+(CK.snaps||0)];
- cx.font='12px ui-monospace,monospace';cx.textAlign='left';cx.fillStyle='#000000aa';const y0=G.ly?96:H-70;cx.fillRect(6,y0,Math.min(W-12,460),56);cx.fillStyle='#9ef0b0';L.forEach((s,i)=>cx.fillText(s,12,y0+18+i*16))}
+function drawDbg(){const L=['versjon '+VER,FS.fps.toFixed(0)+' fps · median '+FS.med.toFixed(1)+' ms · verst '+FS.worst.toFixed(0)+' ms · ujevne '+Math.round(FS.late*100)+' %','tegning '+FS.js.toFixed(1)+' ms · DPR '+DPR+' (enhet '+(window.devicePixelRatio||1)+') · lerret '+cv.width+'×'+cv.height,'lyd '+ac.state+' '+ac.sampleRate+' Hz · base '+Math.round((ac.baseLatency||0)*1000)+' ms · ut '+Math.round((ac.outputLatency||0)*1000)+' ms · klokkehopp '+(CK.snaps||0)];
+ cx.font='12px ui-monospace,monospace';cx.textAlign='left';cx.fillStyle='#000000aa';const y0=G.ly?96:H-70;cx.fillRect(6,y0,Math.min(W-12,460),72);cx.fillStyle='#9ef0b0';L.forEach((s,i)=>cx.fillText(s,12,y0+18+i*16))}
 function draw(){const t=G.vt;const top=proj(G.look),bot=proj(0),bw=Math.min(W*.92,560);
- cx.setTransform(1,0,0,1,0,0);cx.drawImage(bgLayer(top,bot,bw),0,0);cx.setTransform(DPR,0,0,DPR,0,0);
+ bgLayer(top,bot,bw);cx.clearRect(0,0,W,H);
  let k=Math.ceil((t-G.ph)/G.beat);for(;;k++){const bt=G.ph+k*G.beat,dt=bt-t;if(dt>G.look)break;const p=proj(dt);const isBar=((k%G.nb)+G.nb)%G.nb===0;cx.strokeStyle=isBar?'#f6d27a55':'#ffffff14';cx.lineWidth=isBar?2:1;cx.beginPath();cx.moveTo(W/2-bw/2*p.s,p.y);cx.lineTo(W/2+bw/2*p.s,p.y);cx.stroke()}
  cx.strokeStyle='#f6d27a';cx.lineWidth=3;cx.beginPath();cx.moveTo(W/2-bw/2,bot.y);cx.lineTo(W/2+bw/2,bot.y);cx.stroke();
  const R=Math.min(34,bw/G.lane*.36);
@@ -714,7 +715,8 @@ function draw(){const t=G.vt;const top=proj(G.look),bot=proj(0),bw=Math.min(W*.9
  if(t<0){cx.fillStyle='#f6d27a';cx.font='800 72px Fraunces,serif';cx.textAlign='center';cx.fillText(String(Math.ceil(-t)),W/2,H*.45)}
  if(G.duel)drawDuel(t);if(G.kv)drawKv();if(cfg.dbg)drawDbg();
  const tot=G.ch.notes.length;cx.fillStyle='#ffffff22';cx.fillRect(0,H-6,W,6);cx.fillStyle='#f6d27a';cx.fillRect(0,H-6,W*Math.max(0,Math.min(1,t/G.ch.end)),6);
- drawLyr(t);const sc=G.score.toLocaleString('nb-NO'),cb=(G.combo?G.combo+' på rad · ':'')+'x'+mult();if(G.ui.sc!==sc){G.ui.sc=sc;$('hsc').textContent=sc}if(G.ui.cb!==cb){G.ui.cb=cb;$('hcb').textContent=cb}}
+ drawLyr(t);if(G.ui.s!==G.score||G.ui.c!==G.combo){G.ui.s=G.score;G.ui.c=G.combo;G.ui.sc=G.score.toLocaleString('nb-NO');G.ui.cb=(G.combo?G.combo+' på rad · ':'')+'x'+mult()}
+ cx.textAlign='right';cx.fillStyle='#fff';cx.font='700 30px Rubik,sans-serif';cx.fillText(G.ui.sc,W-16,40);cx.font='14px Rubik,sans-serif';cx.fillStyle='#c9d2ee';cx.fillText(G.ui.cb,W-16,62)}
 function acc(){const h=G.hits,n=G.ch.notes.length;return n?(h.p*1+h.g*.75+h.o*.45)/n:0}
 function finish(){if(G.duel)return finishDuel();if(G.kv)return finishKv();G.done=true;window.__nlm&&__nlm('sangboken-hero',G.score);const a=acc();const stars=a>=.95?5:a>=.85?4:a>=.7?3:a>=.5?2:1;const key=bk(G.s.nr);const old=store.get(key,null);const rec=!old||G.score>old.score;if(rec)store.set(key,{score:G.score,stars});
  $('rt').textContent=rec?'Ny rekord!':'Ferdig!';$('rsong').textContent=(G.kamp?STAGES[G.kamp.st].h+', '+STAGES[G.kamp.st].p+' · ':'')+(G.s.nr===SECRET?'Hemmelig sang':'Nr. '+G.s.nr)+' · '+G.s.t+' ('+G.d.n+', '+cfg.vers+' vers)';$('rstars').textContent=starTxt(stars);
