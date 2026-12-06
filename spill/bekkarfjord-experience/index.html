@@ -79,6 +79,45 @@ h3{font:600 18px Fredoka,system-ui,sans-serif;margin:12px 0 4px}
 .prog{height:14px;background:#d8cbb4;border-radius:7px;overflow:hidden;margin-bottom:10px}
 .prog i{display:block;height:100%;background:#3f8f4f;width:30%}
 .nap{color:var(--red);font:600 24px Fredoka,system-ui,sans-serif}
+.gz{position:absolute;top:0;bottom:0;background:#4fb86a66;border-left:2px solid #7ee08a;border-right:2px solid #7ee08a}
+.gfill{position:absolute;left:0;top:10px;bottom:10px;width:0;background:linear-gradient(90deg,#fff,#f4f1e6);border-radius:0 8px 8px 0;box-shadow:0 0 6px #fff8}
+.gfill.over{background:#e35d4a}
+.pail{width:70px;height:54px;margin:4px auto;border:4px solid #8a9aa6;border-top-width:2px;border-radius:4px 4px 16px 16px;position:relative;overflow:hidden;background:#dfe6ea}
+.pail div{position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(#fffef6,#f1ead2);transition:height .3s}
+.aim{position:relative;width:300px;max-width:100%;height:140px;margin:10px auto;border-radius:10px;overflow:hidden}
+.aim.snow{background:linear-gradient(#9cb8d2,#dfe9f2 55%,#f7fbff)}
+.aim.sea{background:linear-gradient(#a9c6dc 0,#cfe0ea 38%,#2a6a94 40%,#173f60)}
+.aim .tg{position:absolute;width:26px;height:18px;margin:-9px 0 0 -13px;border-radius:50% 55% 45% 50%;transition:opacity .25s}
+.aim .tg.rype{background:#fff;box-shadow:0 1px 0 #9aa9b6,inset -3px -2px 0 #e7edf2}
+.aim .tg.rype:before{content:'';position:absolute;left:3px;top:4px;width:4px;height:4px;background:#111;border-radius:50%}
+.aim .tg.rype:after{content:'';position:absolute;right:-5px;top:7px;border:4px solid transparent;border-left:6px solid #fff}
+.aim .tg.sel{width:30px;height:20px;margin:-10px 0 0 -15px;background:radial-gradient(circle at 35% 35%,#8d8f8c,#5a5c5a);border-radius:50% 50% 40% 40%}
+.aim .tg.sel:before{content:'';position:absolute;left:6px;top:6px;width:4px;height:4px;background:#111;border-radius:50%;box-shadow:12px 0 #111}
+.aim .xh{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border:2px solid #c8281e;border-radius:50%;pointer-events:none}
+.aim .xh:before,.aim .xh:after{content:'';position:absolute;background:#c8281e}
+.aim .xh:before{left:15px;top:-8px;width:2px;height:48px}.aim .xh:after{top:15px;left:-8px;height:2px;width:48px}
+.aim .bang{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .4s}
+.breath{height:8px;border-radius:4px;background:#d9cdb5;overflow:hidden;margin:2px auto 0;width:300px;max-width:100%}
+.breath div{height:100%;width:100%;background:#2f7fb5}
+.race{margin:10px 0;background:linear-gradient(#7fb069,#5e9150);border-radius:10px;padding:6px 8px;position:relative}
+.race .rw{position:relative;height:26px;border-bottom:1px dashed #ffffff55}
+.race .rw:last-child{border-bottom:0}
+.race .nm{position:absolute;left:0;top:5px;font:600 12px Fredoka,system-ui,sans-serif;color:#fff;width:58px}
+.race .rn{position:absolute;top:3px;width:20px;height:20px;margin-left:-10px;border-radius:50% 50% 30% 30%;background:#c9a46a;border:2px solid #7a5a32;font:700 11px/16px system-ui;text-align:center;color:#3a2a14;transition:transform .08s}
+.race .rn.me{background:#f2c230;border-color:#b5372b}
+.race .rn.fall{transform:rotate(80deg)}
+.race .fl{position:absolute;top:0;bottom:0;right:22px;width:6px;background:repeating-linear-gradient(#fff 0 6px,#222 6px 12px)}
+.race .flag{position:absolute;right:6px;top:-4px;font-size:14px}
+.wob{height:8px;border-radius:4px;background:#d9cdb5;overflow:hidden;margin:2px 0 6px}
+.wob div{height:100%;width:0;background:#e3a33a}
+.jig{position:relative;height:84px;background:linear-gradient(#1e4f73,#0d2a42);border-radius:8px;margin:10px 0;overflow:hidden}
+.jig .ice{position:absolute;left:0;right:0;top:0;height:10px;background:linear-gradient(#f6fbff,#c7dbe8)}
+.jig .jz{position:absolute;top:16px;height:20px;background:#f2c23055;border:2px solid #f2c230;border-radius:6px;box-shadow:0 0 12px #f2c230aa}
+.jig .jm{position:absolute;top:12px;width:6px;height:28px;margin-left:-3px;background:#e9eef2;border-radius:3px;box-shadow:0 0 6px #fff}
+.jig .jf{position:absolute;bottom:10px;width:30px;height:14px;margin-left:-15px;background:#0007;border-radius:50%;transition:left .4s}
+.jig .jf:after{content:'';position:absolute;left:-8px;top:2px;border:5px solid transparent;border-right:9px solid #0007}
+.jig .jh{position:absolute;bottom:4px;right:14px;font:20px system-ui;color:#e9eef2}
+.dots{text-align:center;font-size:20px;letter-spacing:6px;color:#f2c230}
 .lane{position:relative;height:56px;background:#2b2140;border-radius:8px;overflow:hidden;margin:12px 0}
 .lane .ln{position:absolute;left:12%;top:0;bottom:0;width:4px;background:var(--yel)}
 .note{position:absolute;top:50%;transform:translate(-50%,-50%);font:600 28px Fredoka,system-ui,sans-serif;color:#fff}
@@ -113,7 +152,7 @@ footer a{color:#f2d27a}
     <div class="row"><button id="bnew" class="pri">Nytt spill</button><button id="bcont" hidden>Fortsett</button></div>
    </div>
   </div>
-  <div id="bar"><span id="hint">Piltaster eller WASD for å gå. E eller mellomrom for å gjøre ting.</span><button id="mus" title="Musikk av/på (M)">♪ Musikk</button><button id="bag">Sekk og mål (I)</button></div>
+  <div id="bar"><span id="hint">Piltaster eller WASD for å gå. E eller mellomrom for å gjøre ting.</span><button id="mus" title="Musikk av/på (M)">♪ Musikk</button><button id="pause" title="Pause (Esc/P)">⏸ Pause</button><button id="bag">Sekk og mål (I)</button></div>
  </div>
  <div id="pad"><div class="dp"><button data-k="up" aria-label="Opp">▲</button><button data-k="left" aria-label="Venstre">◀</button><button data-k="down" aria-label="Ned">▼</button><button data-k="right" aria-label="Høyre">▶</button></div><button id="act" aria-label="Handling">E</button></div>
 </div>
@@ -280,7 +319,8 @@ function buildHus(){const m=mk(16,11,I);m.name='Huset';m.home=1;
  const F=(k,x,y,w,h,o={})=>ob(m,{k:'f_'+k,fk:k,x,y,w,h,on:o.always?null:()=>!!S.home.f[k],solid:o.solid!==false,z:o.z,hint:o.hint,act:o.act});
  F('teppe',2,6,4,3,{solid:false,z:-1});
  F('seng',1,2,2,3,{always:1,hint:'Sengen: sov til i morgen',act:houseMenu});
- F('maleri',3,1,2,1,{solid:false,z:-1});F('steinhylle',6,1,1,1,{solid:false,z:-1});F('skip',9,1,1,1,{solid:false,z:-1});
+ F('maleri',3,1,2,1,{solid:false,z:-1});F('steinhylle',1,1,1,1,{solid:false,z:-1});F('kalender',6,1,1,1,{always:1,solid:false,z:-1});
+ ob(m,{k:'none',x:6,y:2,w:1,h:1,solid:false,hint:'Kalenderen på veggen',act:()=>menu('kal')});F('skip',9,1,1,1,{solid:false,z:-1});
  F('ovn',5,2,1,2,{always:1,hint:'Vedovnen',act:()=>toast(S.home.f.ovn?'Flammene danser bak glassdøra. Så lunt!':'Den gamle ovnen knirker og ryker litt, men varmer.')});
  F('hylle',7,2,2,1);F('speil',10,1,1,1,{always:1,solid:false,z:-1});
  F('kjokken',11,2,4,1,{always:1,hint:'Kjøkkenet: lag mat',act:cook});
@@ -368,11 +408,11 @@ const SELER=[[30,29,'Kobbeskjæret'],[34,11,'Selholmen']];
 function selJakt(c){if(!selSeason())return dlg({who:c[2],text:'Steinkobbene ligger og soler seg på skjæret. Det er ikke jakttid nå – selen er fredet. (Jakttid: tidlig vinter til ut i våren, og fra sensommeren til tidlig høst.)'});
  if(!S.up.seljakt)return dlg({who:c[2],text:'En flokk steinkobber ligger på skjæret. Du trenger rifle og seljaktkurs fra Landhandelen for å jakte.'});
  S.selDay=S.selDay||{};if(S.selDay[c[2]]===S.day)return dlg({who:c[2],text:'Selene er skremt og holder seg under vann resten av dagen.'});
- if(!use(6,40))return;S.selDay[c[2]]=S.day;const ok=Math.random()<.35+lvl('natur')*.03+lvl('fiske')*.02;xp('natur',ok?25:8);xp('fiske',5);
+ if(!use(6,40))return;S.selDay[c[2]]=S.day;aimGame({kind:'sel',who:c[2],title:'Seljakt',txt:'Du ligger stille i sjarken. Selen stikker hodet opp av vannet nå og da.',onEnd:ok=>{xp('natur',ok?25:8);xp('fiske',5);
  if(ok){give('selskinn');give('selkjott',2);dlg({who:c[2],title:'Seljakt',text:'Du ligger stille i sjarken lenge før du tar skuddet. Treff! Du får selen om bord. Skinnet kan selges, og kjøttet er god mat. (+1 selskinn, +2 selkjøtt)'})}
- else dlg({who:c[2],text:'Selen ser deg i siste liten og glir ned i sjøen. Neste gang!'})}
+ else dlg({who:c[2],text:'Selen ser deg i siste liten og glir ned i sjøen. Neste gang!'})}})}
 function rypeJakt(r){if(!rypeSeason())return dlg({who:'Rypeflokk',text:'Rypene er fredet nå. Jakttida er fra tidlig høst til tidlig vår.'});if(!S.up.jakt)return dlg({who:'Rypeflokk',text:'En flokk ryper trykker seg i snøen. Du trenger jaktkort og hagle fra Landhandelen for å jakte.'});
- if(!use(4,15))return;const ok=Math.random()<.45+lvl('natur')*.04;S.rype=S.rype.filter(q=>q!==r);xp('natur',ok?15:5);if(ok){give('rype');toast('Treff! En rype i sekken.')}else toast('Bom! Flokken letter og flyr over vidda.')}
+ if(!use(4,15))return;S.rype=S.rype.filter(q=>q!==r);aimGame({kind:'rype',who:'Rypejakt',title:'Flokken letter!',txt:'Rypene flyr opp fra snøen foran deg.',onEnd:ok=>{xp('natur',ok?15:5);if(ok){give('rype');dlg({who:'Rypejakt',text:'Treff! En rype i sekken. (+1 rype)'})}else dlg({who:'Rypejakt',text:'Bom! Flokken flyr lavt over vidda og blir borte.'})}})}
 function buildKjolle(){const m=mk(50,40,W);m.out=1;m.boat=1;m.name='Havet ved Kjøllefjord';
  for(let y=0;y<40;y++){const e=34+Math.round(Math.sin(y*.35)*2+hash(1,y)*2);for(let x=e;x<50;x++)st(m,x,y,(x===e?B:hash(x*7,y*3)>.55?M:G))}
  for(let y=14;y<24;y++)for(let x=30;x<50;x++){const d=Math.hypot((x-42)/9,(y-19)/4.5);if(d<1)st(m,x,y,W)}
@@ -509,7 +549,23 @@ const LAYER={};
 function layer(m){const key=S.scene+':'+(m.winter?0:season())+(S.up.drivhus?'g':'')+(m.home?S.home.wall+S.home.floor:'');if(LAYER[key])return LAYER[key];const c=document.createElement('canvas');const ls=m.big?2:SC;c.width=m.w*TS*ls;c.height=m.h*TS*ls;const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.scale(ls,ls);
  for(let y=0;y<m.h;y++)for(let x=0;x<m.w;x++)tileD(g,m,x,y,m.t[y*m.w+x],(m.winter?0:season()),1);
  for(let y=0;y<m.h;y++)for(let x=0;x<m.w;x++)tileD(g,m,x,y,m.t[y*m.w+x],(m.winter?0:season()),2);
+ polish(g,m,m.winter?0:season());
  return LAYER[key]=c}
+function vnoise(x,y,sc){const fx=x/sc,fy=y/sc,ix=Math.floor(fx),iy=Math.floor(fy),u=fx-ix,v=fy-iy,sm=q=>q*q*(3-2*q),a=hash(ix,iy+777),b=hash(ix+1,iy+777),c=hash(ix,iy+778),d=hash(ix+1,iy+778);return a+(b-a)*sm(u)+(c-a)*sm(v)+(a-b-c+d)*sm(u)*sm(v)}
+function polish(g,m,s){const at=(x,y)=>x<0||y<0||x>=m.w||y>=m.h?-1:m.t[y*m.w+x],land=v=>v!==W&&v!==-1&&v!==P,soft=v=>v===G||v===T||v===L;
+ if(m.out){for(let y=0;y<m.h;y++)for(let x=0;x<m.w;x++){const v=at(x,y);const px=x*TS,py=y*TS;
+   if(soft(v)){const k=s===0?.4:1;for(let j=0;j<4;j++)for(let i=0;i<4;i++){const n=vnoise(x*4+i,y*4+j,14)*.65+vnoise(x*4+i+80,y*4+j,6)*.35-.5;g.fillStyle=n>0?`rgba(255,250,200,${n*.22*k})`:`rgba(10,30,${s===0?60:20},${-n*.26*k})`;g.fillRect(px+i*4,py+j*4,4,4)}}
+   if(v===W){let near=[];for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++)if(land(at(x+i,y+j)))near.push([x+i,y+j]);
+    for(let j=0;j<4;j++)for(let i=0;i<4;i++){const cx=x*4+i+.5,cy=y*4+j+.5;let d=99;for(const [lx,ly] of near){const dx=Math.max(lx*4-cx,0,cx-lx*4-4),dy=Math.max(ly*4-cy,0,cy-ly*4-4);d=Math.min(d,Math.hypot(dx,dy))}
+     const sh=Math.max(0,1-d/9),n=vnoise(cx,cy,14),q=sh*sh*(3-2*sh);
+     if(sh>0){g.fillStyle=s===0?`rgba(120,175,205,${q*.75})`:`rgba(64,150,172,${q*.8})`;g.fillRect(px+i*4,py+j*4,4,4);if(d<1.5){g.fillStyle=`rgba(150,225,215,${.25*(1.5-d)})`;g.fillRect(px+i*4,py+j*4,4,4)}}
+     else{g.fillStyle=`rgba(5,20,45,${.03+n*.08})`;g.fillRect(px+i*4,py+j*4,4,4)}}}
+   if((v===D||v===R)&&s!==0){const gc=['#c6d3e1','#6f7f48','#477f38','#8f6f2c'][s];g.fillStyle=gc;
+    const e=[[0,-1],[0,1],[-1,0],[1,0]];e.forEach(([i,j],k)=>{if(!soft(at(x+i,y+j)))return;for(let b=0;b<5;b++){const hh=hash(x*5+b,y*3+k),o=Math.floor(hh*15);const ln=1+Math.floor(hash(x+b,y+k*7)*3);
+      if(j===-1)g.fillRect(px+o,py,1,ln);else if(j===1)g.fillRect(px+o,py+16-ln,1,ln);else if(i===-1)g.fillRect(px,py+o,ln,1);else g.fillRect(px+16-ln,py+o,ln,1)}})}
+   if(v===B&&s!==0&&at(x,y+1)===W){g.fillStyle='rgba(255,255,255,.35)';g.fillRect(px,py+14,16,1)}}}
+ // soft shadow under solid objects (buildings, fences etc.)
+ for(const o of m.objs){if(!o.solid||o.on||o.fk||o.w<2||o.k==='none')continue;const gx=o.x*TS,gy=(o.y+o.h)*TS;const gr=g.createLinearGradient(0,gy-2,0,gy+7);gr.addColorStop(0,'rgba(0,0,0,.22)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(gx+2,gy-2,o.w*TS-1,9)}}
 function tileD(g,m,x,y,v,s,pass){const px=x*TS,py=y*TS,h=hash(x,y);const f=(c,a,b,w,hh)=>{g.fillStyle=c;g.fillRect(px+a,py+b,w,hh)};
  const el=(c,cx,cy,rx,ry)=>{g.fillStyle=c;g.beginPath();g.ellipse(px+cx,py+cy,rx,ry,0,0,7);g.fill()};
  const grass=(lm)=>{const base=lm?['#e3eaf2','#90a55e','#6aa752','#b5933f'][s]:['#e8eef4','#8a9b5c','#5e9b4a','#b08d3c'][s];const dk=['#c6d3e1','#6f7f48','#477f38','#8f6f2c'][s],lt=['#ffffff','#a6b874','#79b85f','#cba54e'][s];f(base,0,0,16,16);
@@ -541,7 +597,7 @@ function tileD(g,m,x,y,v,s,pass){const px=x*TS,py=y*TS,h=hash(x,y);const f=(c,a,
    if(tat(x,y-1)!==R&&tat(x,y+1)!==R){f(s===0?'#bcc4cd':'#7a7873',0,4,16,1);f(s===0?'#bcc4cd':'#7a7873',0,11,16,1)}else{f(s===0?'#bcc4cd':'#7a7873',4,0,1,16);f(s===0?'#bcc4cd':'#7a7873',11,0,1,16)}break;
   case B:f('#7d8288',0,0,16,16);for(let k=0;k<4;k++){g.fillStyle=k%2?'#a3a8ad':'#666b70';g.beginPath();g.ellipse(px+2+hash(x+k,y)*12,py+2+hash(x,y+k)*12,3,2,0,0,7);g.fill()}if(s===0)f('#e8eef4',0,0,16,6+Math.floor(h*4));break;
   case W:{let near=0;for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){const tt=tat(x+dx,y+dy);if(tt!==W&&tt!==P&&tt!==-1)near=Math.max(near,3-Math.max(Math.abs(dx),Math.abs(dy)))}
-   f(['#173f60','#1f4f74','#286283','#337592'][near],0,0,16,16);for(let k=0;k<4;k++){g.fillStyle=k%2?'rgba(255,255,255,.07)':'rgba(0,20,40,.12)';g.fillRect(px+hash(x+k,y)*11,py+k*4+hash(x,y+k)*3,3+hash(k,y)*4,1/3)}
+   f(m.out?'#173f60':['#173f60','#1f4f74','#286283','#337592'][near],0,0,16,16);for(let k=0;k<4;k++){g.fillStyle=k%2?'rgba(255,255,255,.07)':'rgba(0,20,40,.12)';g.fillRect(px+hash(x+k,y)*11,py+k*4+hash(x,y+k)*3,3+hash(k,y)*4,1/3)}
    const up=tat(x,y-1);if(up!==W&&up!==P&&up!==-1){f('#e3f1f8',0,0,16,2/3);f('rgba(227,241,248,.45)',0,2/3,16,1)}break}
   case P:f('#8b6a49',0,0,16,16);for(let k=0;k<16;k+=4){f('#5e4430',0,k,16,2/3);f('#a8845e',0,k+2/3,16,1/3);f('#3a2a1c',2+(k%8),k+2,1/3,1/3);f('#3a2a1c',13-(k%8),k+2,1/3,1/3)}if(s===0){f('#eef2f6',0,0,16,1.3);f('#ffffff',0,0,16,1/3)}break;
   case M:f('#59636d',0,0,16,16);f('#6e7882',2+Math.floor(h*6),2,6,5);f('#48515a',Math.floor(hash(y,x)*8),9,7,5);break;
@@ -660,6 +716,7 @@ function furnD(o){const x=o.x*TS,y=o.y*TS,w=o.w*TS,h=o.h*TS,f=S.home.f,R=(c,a,b,
  case 'maleri':R('#6b4a32',0,2,32,12);R('#0d1b2e',2,4,28,8);R('#6fe0a8',4,6,24,2);R('#a78bfa',10,8,14,1);R('#e8eef4',2,10,28,2);break;
  case 'steinhylle':R('#6b4a32',2,10,12,2);R('#7d8288',4,5,8,5);R('#b0352b',6,6,4,3);break;
  case 'skip':R('#6b4a32',0,11,16,2);R('#f2f0ea',3,7,10,3);R('#2a5d8f',3,9,10,1);R('#f2f0ea',6,3,3,4);break;
+ case 'kalender':{const sc=['#7fb3d9','#7ec27a','#e8c25a','#d1803d'][season()];R('#6b4a32',2,0,12,15);R('#f6f1e6',3,1,10,13);R(sc,3,1,10,4);R('#c8281e',4,0,1,2);R('#c8281e',11,0,1,2);ctx.fillStyle='#2a1d12';ctx.font='bold 6px monospace';ctx.textAlign='center';ctx.fillText(String(dom()),x+8,y+12);ctx.textAlign='left';break}
  case 'speil':R('#c9a97e',2,1,12,14);R('#bfe0f2',4,3,8,10);R('#fff',5,4,2,5);break;
  case 'ovn':if(f.ovn){R('#2a2d33',1,4,14,26);R('#ff9a3c',4,12,8,10);R('#ffd77a',6,16,4,5);R('#3b3f47',6,-18,4,22);LIGHTS.push({x:x+8,y:y+16,r:30})}else{R('#3b3f47',2,6,12,24);R('#a8322d',5,14,6,6);R('#3b3f47',6,-18,4,24)}break;
  case 'hylle':R('#6b4a32',0,-8,32,24);for(let j=0;j<3;j++){R('#4a3323',2,-6+j*7,28,6);for(let i=0;i<7;i++)R(['#a8322d','#2f6f9f','#e8c25a','#3e6b4f','#e9e4da'][(i+j)%5],3+i*4,-5+j*7,3,5)}break;
@@ -747,7 +804,8 @@ function cowAct(e){const c=e.cow;let msg='';
  if(!c.pet){c.pet=true;c.h=Math.min(1000,c.h+15);FLOAT.push({x:e.x,y:e.y-16,t:0,s:'♥'});msg=`Du klapper ${c.n}. `}
  if(c.milked){toast(msg+`${c.n} er allerede melket i dag.`);return}
  if(!c.fed){toast(msg+`${c.n} rauter sultent. Fyll fôrbrettet først.`);return}
- if(!use(4,10))return;c.milked=true;c.h=Math.min(1000,c.h+5);const q=c.h>=750?'melk3':c.h>=400?'melk2':'melk';const ex=Math.random()<lvl('gard')*.04;give(q,ex?2:1);S.stats.milk++;xp('gard',5);toast(msg+`Du melket ${c.n}: +${ex?2:1} ${ITEMS[q].n}`+(ex?' (ekstra god melking!)':''))}
+ if(S.up.robot){toast(msg+`Melkeroboten tar seg av ${c.n} automatisk i natt.`);return}
+ if(!use(4,10))return;c.milked=true;c.h=Math.min(1000,c.h+5);milkGame(c,msg)}
 function takeFeed(n){const h=Math.min(n,S.inv.hoy||0);if(h)take('hoy',h);if(n-h)take('for',n-h)}
 function feed(){if(season()===2)return dlg({who:'Fôrkassa',text:'Det er sommer, og kyrne går på beite ute og spiser gress. Ingen fôring i dag!'});
  const need=S.cows.filter(c=>!c.fed);if(!need.length)return dlg({who:'Fôrkassa',text:'Fôrbrettet er allerede fullt. Kyrne tygger fornøyd.'});
@@ -879,7 +937,7 @@ function rollFish(sp){const s=season(),r=Math.random(),id=sp&&sp.id,e=(S.up.ekko
 let mg=null,DL=null,opened=0;
 const ov=$('#ov'),card=$('#card');
 function mgOpen(html){DL={mg:1};ov.hidden=false;card.innerHTML=html}
-function fishStart(){if(!use(3,5))return;const sp=spotAt();const bait=!!S.inv.agn;if(bait)take('agn');
+function fishStart(){if(!use(3,5))return;const sp=spotAt();const bait=!!S.inv.agn;if(bait)take('agn');if(sp&&sp.id==='is')return jigGame(sp,bait);
  mgOpen(`<div class=who>Fiske${bait?` · agn på kroken (${S.inv.agn||0} igjen)`:''}</div><h2>${sp?sp.n:'Åpen fjord'}${sp&&sp.id==='is'?' · isfiske':''}</h2><p class=txt id=fst>${sp&&sp.id==='is'?'Du borer et hull i isen, setter deg på reinskinnet og dupper pilken…':'Du slipper snøret ned i det kalde vannet og venter på napp…'}</p><div class=mg><div class=float id=flt></div></div><button class=big id=reel>Dra! (mellomrom)</button>`);
  let t=0,phase=0;const bite=(S.up.ekkolodd?rnd(.8,2):rnd(1.2,3.4))*(bait?.7:1)*(sp&&sp.id==='is'&&S.hytte&&S.hytte.isbor?.7:1);const flt=$('#flt');
  mg={update(dt){t+=dt;if(phase===0){flt.style.transform=`translateY(${Math.sin(t*3)*2+(t>bite-.6&&Math.random()<.3?3:0)}px)`;if(t>=bite){phase=1;t=0;flt.style.transform='translateY(10px)';$('#fst').innerHTML='<span class=nap>NAPP!</span> Trykk nå!'}}else if(phase===1&&t>1.1)fishEnd(null,'Fisken slapp agnet. Du drar opp et tomt snøre.')},
@@ -965,6 +1023,77 @@ function klubb(){const w=wday(),t=S.time;
   choices:acts.map(a=>({t:a.t,f:()=>{bump(a.kid,60);if(a.all)['elle','mathias','jonas','siri'].forEach(k=>bump(k,30));if(a.stein)give('stein');dlg({who:'Aktivitet',title:a.t,text:a.r,choices:[{t:'Videre til sangstund',f:klubbSong}]})}}))})}
 function klubbSong(){const songs=season()===0?['Jeg er så glad hver julekveld','Deilig er jorden','Nå takker alle Gud']:['Deilig er jorden','Alltid freidig når du går','Nå takker alle Gud'];
  dlg({who:'Sangstund',title:'Hvilken sang skal dere synge?',text:'Alle samles i ring på gulvet. Siri finner fram gitaren.',choices:songs.map(n=>({t:n,f:()=>songGame(n)}))})}
+/* ---------- minispill: melking, jakt, 17. mai-leker, pilking ---------- */
+const MGK=['Space','KeyE','Enter'];
+function milkGame(c,msg){const N=6,L=lvl('gard'),z0=.6-L*.012,z1=.84+L*.01;let n=0,good=0,f=0,hold=false,end=false,tw=0;
+ mgOpen(`<div class=who>Melking</div><h2>${c.n}</h2><p class=txt>${msg||''}Hold <b>mellomrom</b> eller knappen for å klemme, og slipp når måleren er i det grønne feltet. Ikke klem for hardt! <span style="opacity:.7">(Esc: melk raskt)</span></p><div class=mg><div class=gz style="left:${z0*100}%;width:${(z1-z0)*100}%"></div><div class=gfill id=gf></div></div><div class=pail><div id=pl></div></div><p class=txt id=mst style="text-align:center">Drag 1 av ${N}</p><button class=big id=reel>Klem! (hold)</button>`);
+ const gf=$('#gf'),pl=$('#pl'),st=$('#mst');
+ const fin=quick=>{end=true;mg=null;DL=null;const base=c.h>=750?'melk3':c.h>=400?'melk2':'melk',O=['melk','melk2','melk3'];
+  let q=base,amt=1;if(!quick){if(good>=5)q=O[Math.min(2,O.indexOf(base)+1)];if(good===N||Math.random()<L*.04)amt=2;c.h=Math.min(1000,c.h+good*2)}
+  give(q,amt);S.stats.milk++;xp('gard',quick?4:5+good);
+  if(quick)return toast(`Du melket ${c.n} raskt: +1 ${ITEMS[q].n}`);
+  const r=good===N?`Perfekt! ${c.n} står helt rolig og tygger drøv. Bøtta er full av skummende melk.`:good>=5?`Fine, rolige drag. ${c.n} rauter fornøyd.`:good>=3?`Litt ujevnt, men bøtta ble fylt opp til slutt.`:`${c.n} trampet og sparket nesten over bøtta. Det gikk, men ikke pent.`;
+  dlg({who:'Fjøset',title:`${good} av ${N} gode drag`,text:`${r} (+${amt} ${ITEMS[q].n})`})};
+ const step=ok=>{n++;if(ok)good++;f=0;hold=false;pl.style.height=(good/N*100)+'%';st.innerHTML=ok?'<b style="color:#2f8a46">Fint drag!</b>':'<b style="color:#b5372b">Bom!</b>';tw=.35;if(n>=N)setTimeout(()=>{if(!end)fin(false)},450)};
+ mg={update(dt){if(end)return;if(tw>0){tw-=dt;if(tw<=0&&n<N)st.textContent=`Drag ${n+1} av ${N}`}
+   if(hold&&n<N){f+=dt*(.85+n*.07);if(f>1){gf.classList.add('over');setTimeout(()=>gf.classList.remove('over'),250);st.textContent='Au! For hardt.';step(false);return}}
+   gf.style.width=(f*100)+'%'},
+  key(k,d){if(end)return;if(k==='Escape'&&d&&n===0)return fin(true);if(!MGK.includes(k)||n>=N)return;
+   if(d)hold=true;else if(hold){if(f<.06){hold=false;f=0;return}step(f>=z0&&f<=z1)}}}}
+
+function aimGame(o){const W=300,H=140,L=lvl('natur'),sw=Math.max(14,30-L*1.6)*(o.kind==='sel'?1.1:1),R=o.kind==='sel'?13:9;
+ let t=0,tx=o.kind==='sel'?rnd(80,220):-20,ty=o.kind==='sel'?78:rnd(40,80),vis=true,vt=0,br=1,hold=false,shot=false,end=false;const lim=o.kind==='sel'?11:7;
+ mgOpen(`<div class=who>${o.who}</div><h2>${o.title}</h2><p class=txt>${o.txt} Hold <b>mellomrom</b> eller knappen for å holde pusten (siktet roer seg) – <b>slipp for å skyte</b>. Du har ett skudd.</p><div class="aim ${o.kind==='sel'?'sea':'snow'}" id=aim><div class="tg ${o.kind}" id=tg></div><div class=xh id=xh></div><div class=bang id=bang></div></div><div class=breath><div id=br></div></div><p class=txt id=ast style="text-align:center">&nbsp;</p><button class=big id=reel>Sikt (hold) · skyt (slipp)</button>`);
+ const tg=$('#tg'),xh=$('#xh'),bre=$('#br'),st=$('#ast');let cx=W/2,cy=H/2;
+ const done=hit=>{end=true;setTimeout(()=>{mg=null;DL=null;o.onEnd(hit)},hit===null?300:900)};
+ const fire=()=>{if(shot)return;shot=true;const b=$('#bang');b.style.opacity=.85;setTimeout(()=>b.style.opacity=0,60);
+  const hit=vis&&Math.hypot(cx-tx,cy-ty)<R;st.innerHTML=hit?'<b style="color:#2f8a46">Treff!</b>':'<b style="color:#b5372b">Bom!</b>';if(hit)tg.style.opacity=.3;else tg.style.opacity=0;done(hit)};
+ mg={update(dt){if(end)return;t+=dt;
+   if(o.kind==='sel'){vt+=dt;const cyc=vis?1.9:1.3;if(vt>cyc){vt=0;vis=!vis;if(vis){tx=Math.max(40,Math.min(W-40,tx+rnd(-70,70)))}}tg.style.opacity=vis?1:0;ty=78+Math.sin(t*2)*2}
+   else{tx+=dt*(46+L*0)*(1+Math.sin(t*1.3)*.4);ty+=Math.sin(t*2.7)*dt*28;ty=Math.max(22,Math.min(H-22,ty))}
+   if(hold){br-=dt*.42;if(br<=0){br=0;hold=false;st.textContent='Du måtte puste ut!'}}else br=Math.min(1,br+dt*.3);
+   const a=sw*(hold?.28:1)*(br<=0?1.4:1),lag=o.kind==='sel'?4:8;
+   const gx=tx+Math.sin(t*1.7)*a+Math.sin(t*4.3)*a*.35,gy=ty+Math.cos(t*2.1)*a*.7+Math.sin(t*5.1)*a*.25;
+   cx+=(gx-cx)*Math.min(1,dt*lag);cy+=(gy-cy)*Math.min(1,dt*lag);
+   tg.style.left=tx+'px';tg.style.top=ty+'px';xh.style.left=cx+'px';xh.style.top=cy+'px';bre.style.width=(br*100)+'%';
+   if(t>lim||tx>W+20){st.innerHTML=o.kind==='sel'?'Selen dukket og ble borte.':'Flokken forsvant over åsen.';done(false)}},
+  key(k,d){if(end||!MGK.includes(k))return;if(d){if(br>.05)hold=true}else{hold=false;fire()}}}}
+
+function raceGame(kind,next){const pot=kind==='potet',P=[{n:'Du',p:0,me:1},{n:'Oddvar',p:0,v:rnd(.098,.116)},{n:'Mathias',p:0,v:rnd(.094,.112)},{n:'Elle',p:0,v:rnd(.09,.11)}];
+ if(pot)P.forEach(r=>r.v&&(r.v*=.92));
+ let t=-2.2,last=-1,stun=0,hold=false,wob=0,fin=[],end=false,lt=0;
+ mgOpen(`<div class=who>17. mai i skolegården</div><h2>${pot?'Potetløp':'Sekkeløp'}</h2><p class=txt>${pot?'Hold <b>mellomrom</b> eller knappen for å gå. Slipp når poteten vingler for mye – ellers faller den av skjeen!':'Trykk <b>mellomrom</b> eller knappen for å hoppe i takt. Hopper du for fort, snubler du i sekken!'}</p><div class=race id=race>${P.map((r,i)=>`<div class=rw><span class=nm>${r.n}</span><span class="rn${r.me?' me':''}" id=rn${i}>${r.n[0]}</span></div>`).join('')}<div class=fl></div><span class=flag>🏁</span></div>${pot?'<div class=wob><div id=wb></div></div>':''}<p class=txt id=rst style="text-align:center;font-weight:600">Klar…</p><button class=big id=reel>${pot?'Gå (hold)':'Hopp!'}</button>`);
+ const els=P.map((r,i)=>$('#rn'+i)),st=$('#rst'),wb=$('#wb');
+ const X=p=>`calc(62px + (100% - 98px) * ${Math.min(1,p)})`;els.forEach(e=>e.style.left=X(0));
+ mg={update(dt){if(end)return;const pt=t;t+=dt;if(pt<0&&t>=0)st.textContent='GÅ!';else if(t<0)st.textContent=t<-1.1?'Klar…':'Ferdig…';
+   if(t<0)return;
+   for(const r of P){if(r.p>=1)continue;if(!r.me){r.p+=dt*r.v*(.75+.5*Math.abs(Math.sin(t*1.3+r.v*90)));if(!pot&&Math.random()<dt*.06)r.p-=.02}
+    if(r.p>=1){r.p=1;fin.push(r)}}
+   const me=P[0];
+   if(stun>0){stun-=dt;els[0].classList.add('fall');if(stun<=0){els[0].classList.remove('fall');st.textContent=''}}
+   else if(pot&&me.p<1){if(hold){me.p+=dt*.16;wob+=dt*rnd(.35,.9)}else wob=Math.max(0,wob-dt*1.6);
+    if(wob>=1){wob=0;stun=1.2;me.p=Math.max(0,me.p-.05);hold=false;st.textContent='Poteten falt! Plukk den opp…'}}
+   if(wb)wb.style.width=Math.min(100,wob*100)+'%';
+   P.forEach((r,i)=>{els[i].style.left=X(r.p);if(!pot&&r.me)els[i].style.transform=stun>0?'':`translateY(${-Math.max(0,.18-(t-last))*40}px)`});
+   if(me.p>=1||t>22){end=true;const place=fin.indexOf(me)+1||4;st.textContent=place===1?'Du vant!':`Du kom på ${place}. plass`;setTimeout(()=>{mg=null;DL=null;next(place,(fin[0]||P[1]).n)},1100)}},
+  key(k,d){if(end||!MGK.includes(k))return;if(t<0){if(d&&!pot)st.textContent='Vent på startskuddet!';return}if(stun>0||P[0].p>=1)return;
+   if(pot){hold=d;return}if(!d)return;const iv=t-last;if(iv<.2){stun=.8;st.textContent='Du snublet i sekken!';last=t;return}P[0].p+=.033;last=t}}}
+function maiLeker(){raceGame('sekk',(p1,w1)=>{let kr=p1===1?200:0;S.money+=kr;
+ dlg({who:'17. mai',title:p1===1?'Seier i sekkeløpet!':`${p1}. plass i sekkeløpet`,text:p1===1?'Du hopper over mållinja først, rød i kinnene! Premien er et gavekort på 200 kr.':`${w1} vant sekkeløpet. Ungene jubler for alle som kom i mål.`,choices:[{t:'Videre til potetløpet',f:()=>raceGame('potet',(p2,w2)=>{const k2=p2===1?200:0;S.money+=k2;kr+=k2;const both=p1===1&&p2===1;if(both){S.money+=100;kr+=100}
+  ['elle','mathias'].forEach(k=>bump(k,25));xp('folk',10);
+  dlg({who:'17. mai',title:p2===1?'Seier i potetløpet!':`${p2}. plass i potetløpet`,text:(p2===1?'Poteten ligger støtt på skjeen hele veien i mål!':`${w2} vant potetløpet med poteten trygt på skjeen.`)+(both?' Du blir kåret til dagens lekemester og får 100 kr ekstra!':'')+(kr?` Til sammen vant du ${kr} kr.`:' Ingen premie i år, men masse moro.')})})}]})})}
+
+function jigGame(sp,bait){const L=lvl('fiske'),zw=.16+(bait?.04:0)+L*.006,lim=14*(S.hytte&&S.hytte.isbor?1.25:1);
+ let t=0,x=0,dir=1,sp0=.55,zx=rnd(.15,.7),cnt=0,cool=0,end=false;
+ mgOpen(`<div class=who>Isfiske${bait?` · agn på pilken (${S.inv.agn||0} igjen)`:''}</div><h2>${sp.n} · pilking</h2><p class=txt>Du sitter på reinskinnet over hullet i isen. Trykk <b>mellomrom</b> eller knappen for å dra pilken når streken er i det lysende feltet. Tre gode napp lokker fisken til.</p><div class=jig><div class=ice></div><div class=jz id=jz></div><div class=jm id=jm></div><div class=jf id=jf></div><span class=jh>⚓</span></div><div class=dots id=dts>○○○</div><p class=txt id=jst style="text-align:center">&nbsp;</p><button class=big id=reel>Dupp!</button>`);
+ const jz=$('#jz'),jm=$('#jm'),jf=$('#jf'),dts=$('#dts'),st=$('#jst');
+ const draw=()=>{jz.style.left=(zx*100)+'%';jz.style.width=(zw*100)+'%';jf.style.left=(8+cnt*26)+'%';dts.textContent='●'.repeat(cnt)+'○'.repeat(3-cnt)};draw();
+ mg={update(dt){if(end)return;t+=dt;if(cool>0)cool-=dt;x+=dir*dt*(sp0+cnt*.15);if(x>1){x=1;dir=-1}if(x<0){x=0;dir=1}jm.style.left=(x*100)+'%';
+   if(t>lim){end=true;fishEnd(null,'Fisken ville ikke bite denne gangen. Kanskje et annet hull?')}},
+  key(k,d){if(end||!d||!MGK.includes(k)||cool>0)return;cool=.25;
+   if(x>=zx&&x<=zx+zw){cnt++;st.innerHTML='<b style="color:#2f8a46">Fint dupp!</b> Fisken kommer nærmere…';zx=rnd(.08,.92-zw);
+    if(cnt>=3){end=true;draw();st.innerHTML='<span class=nap>NAPP!</span>';setTimeout(()=>reelGame(rollFish(sp),bait),700);return}}
+   else{cnt=Math.max(0,cnt-1);st.innerHTML='<b style="color:#b5372b">For tidlig/sent</b> – fisken trekker seg unna.'}draw()}}}
 function songGame(name){const N=8,notes=[];let t=0,hits=0;for(let k=0;k<N;k++)notes.push({t:1.2+k*.7+(k%3===2?.35:0)});
  mgOpen(`<div class=who>Sangstund</div><h2>${name}</h2><p class=txt>Trykk <b>mellomrom</b>, <b>E</b> eller knappen når notene treffer den gule streken.</p><div class=lane id=lane><div class=ln></div>${notes.map((n,i)=>`<span class=note id=n${i}>♪</span>`).join('')}</div><button class=big id=reel>Syng!</button>`);
  notes.forEach((n,i)=>n.el=$('#n'+i));
@@ -991,7 +1120,7 @@ const EVENTS=[
   {t:'Spis solboller med ungene',f:()=>{['elle','mathias','jonas'].forEach(k=>bump(k,50));give('vaffel',2);return 'Mathias spiser fire boller og får gul krem på nesa. Du får med to vafler hjem fra kaffebordet.'}}]},
  {s:1,d:24,k:'mai',n:'17. mai i Lebesby',a:10,b:18,t:'Flagg overalt! Barnetoget går fra skolen til kirka, med Jonas fremst med fanen. Det er is, pølser og leker i skolegården.',ch:[
   {t:'Gå i toget med klubbungene',f:()=>{['elle','mathias','jonas','siri'].forEach(k=>bump(k,60));return 'Dere roper «Hurra!» så det runger over fjorden. Elle har malt flagg i ansiktet på alle.'}},
-  {t:'Delta i potetløp og sekkeløp',f:()=>{const w=Math.random()<.5;if(w)S.money+=300;return w?'Du vinner sekkeløpet med et halvt hodes margin over Oddvar! Premien er et gavekort på 300 kr.':'Poteten trillet av skjeen i siste sving. Mathias vant – men du fikk mest applaus.'}}]},
+  {t:'Delta i sekkeløp og potetløp',f:()=>{maiLeker()}}]},
  {s:2,d:10,k:'sankthans',n:'Sankthansbål i fjæra',a:19,b:24,t:'Et stort bål flammer i fjæra under midnattssola. Noen griller pølser, andre tar et kaldt bad i fjorden.',ch:[
   {t:'Sett deg ved bålet med bygda',f:()=>{FRIENDS.forEach(([k])=>bump(k,30));S.energy=S.maxE;return 'Gnistene stiger mot en himmel som aldri blir mørk. Hilde forteller om sankthans da hun var liten. (Energi fylt opp)'}},
   {t:'Ta et midnattsbad i fjorden',f:()=>{S.energy=Math.min(S.maxE,S.energy+60);bump('jonas',40);return 'Brrr! Seks grader i vannet. Jonas teller ned, og alle hopper samtidig. Du føler deg mer våken enn noen gang. (+60 energi)'}}]},
@@ -1022,7 +1151,7 @@ function fest(){const e=evToday();if(!e)return;const key=e.k+year();S.evDone=S.e
  if(S.time<e.a*60)return dlg({who:e.n,text:`Det rigges og pyntes. Festen starter kl. ${e.a}.`});
  if(S.time>=e.b*60)return dlg({who:e.n,text:'Festen er over for i år. Noen rydder bort det siste.'});
  const ch=typeof e.ch==='function'?e.ch():e.ch;
- dlg({who:'Happening',title:e.n,text:e.t,choices:ch.map(c=>({t:c.t,dis:c.dis,f:()=>{S.evDone[key]=1;S.stats.fest=(S.stats.fest||0)+1;xp('folk',20);meetR(40);S.time+=60;const r=c.f();dlg({who:e.n,text:r})}}))})}
+ dlg({who:'Happening',title:e.n,text:e.t,choices:ch.map(c=>({t:c.t,dis:c.dis,f:()=>{S.evDone[key]=1;S.stats.fest=(S.stats.fest||0)+1;xp('folk',20);meetR(40);S.time+=60;const r=c.f();if(r)dlg({who:e.n,text:r})}}))})}
 
 /* ---------- gudstjeneste ---------- */
 const SERM=[
@@ -1151,15 +1280,18 @@ addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input,text
  if(k||c==='Space'||(c==='Tab'&&running&&!DL))e.preventDefault();
  if(mg){e.preventDefault();if(!e.repeat)mg.key(c,true);return}
  if(DL){if(e.repeat||performance.now()-opened<200)return;const dm=/^Digit([1-9])$/.exec(c);if(dm)return choose(+dm[1]-1);
-  const ch=DL.choices||[{t:'OK'}];if(['Space','KeyE','Enter','Escape'].includes(c)&&ch.length===1)choose(0);return}
+  if(DL.pause&&(c==='Escape'||c==='KeyP'))return closeDlg();const ch=DL.choices||[{t:'OK'}];if(['Space','KeyE','Enter','Escape'].includes(c)&&ch.length===1)choose(0);return}
  if(!running)return;if(k){K[k]=1;return}if(e.repeat)return;
- if(c==='Space'||c==='KeyE'||c==='Enter'){if(car)return carEnd();interact()}if(c==='KeyI'||c==='Tab')menu()});
+ if(c==='Space'||c==='KeyE'||c==='Enter'){if(car)return carEnd();interact()}if(c==='KeyI'||c==='Tab')menu();if(c==='KeyK')menu('kal');if(c==='Escape'||c==='KeyP')pauseGame()});
 addEventListener('keyup',e=>{const k=KEYMAP[e.code];if(k)K[k]=0;if(mg)mg.key(e.code,false)});
 addEventListener('blur',()=>{K.up=K.down=K.left=K.right=0});
 document.querySelectorAll('.dp button').forEach(b=>{const k=b.dataset.k;b.addEventListener('pointerdown',e=>{e.preventDefault();K[k]=1});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>K[k]=0))});
 $('#act').addEventListener('pointerdown',e=>{e.preventDefault();if(mg)return mg.key('Space',true);if(DL){const ch=DL.choices||[];if(ch.length===1)choose(0);return}if(running){if(car)return carEnd();interact()}});
 $('#act').addEventListener('pointerup',()=>{if(mg)mg.key('Space',false)});
 $('#bag').addEventListener('click',()=>{if(running&&!DL)menu()});
+$('#pause').addEventListener('click',e=>{e.stopPropagation();pauseGame()});
+function pauseGame(){if(!running||DL||mg)return;K.up=K.down=K.left=K.right=0;dlg({pause:1,who:'Pause',title:'Spillet er satt på pause',text:`${['Vinter','Vår','Sommer','Høst'][season()]}, dag ${dom()} · År ${year()}. Klokka står stille til du fortsetter.`,choices:[{t:'Fortsett'},{t:'Kalender',f:()=>menu('kal')},{t:'Sekk og mål',f:()=>menu()}]})}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseGame()});
 
 /* ---------- lagring og start ---------- */
 const KEY='bekkarfjord-fiskerbonde-v1';
@@ -1190,10 +1322,16 @@ function atmos(m,t,dt){const se=season(),w=S.weather,x0=camX,y0=camY;
    else if(se===1&&DARK<.3){if(i>22)continue;py=y0+((p.y*VH-t*5*p.v)%VH+VH)%VH;ctx.fillStyle=`rgba(255,250,230,${.45+.3*Math.sin(t*2+p.o)})`;ctx.fillRect(px,py,1,1)}
    else if(se===0||snowy()){py=y0+p.y*VH;const tw=Math.sin(t*3+p.o*5);if(tw>.85){ctx.fillStyle=`rgba(255,255,255,${(tw-.85)*6})`;ctx.fillRect(px,py,1,1);ctx.fillRect(px-1,py+.33,3,1/3);ctx.fillRect(px+.33,py-1,1/3,3)}}}}
  if(!m.out){for(let i=0;i<14;i++){const p=AMB[i],px=x0+((p.x*VW+t*3*p.v)%VW),py=y0+((p.y*VH+Math.sin(t*.5+p.o)*10)%VH);ctx.fillStyle=`rgba(255,235,190,${.25+.2*Math.sin(t+p.o)})`;ctx.fillRect(px,py,1/1.5,1/1.5)}}}
+function tufts(m,t,x0,y0){const s=m.winter?0:season();if(s===0||snowy())return;const c1=['','#7f9a4e','#3f7a32','#9a7a2c'][s],c2=['','#a9c06f','#6cb058','#c9a54a'][s];const wind=S.weather==='storm'?2.4:S.weather==='vind'?1.6:1;
+ for(let y=y0;y<Math.min(m.h,y0+VH/TS+2);y++)for(let x=x0;x<Math.min(m.w,x0+VW/TS+2);x++){const v=m.t[y*m.w+x];if(v!==G&&v!==L)continue;const h=hash(x*3+1,y*7+2);if(h<.72)continue;
+  const bx=x*TS+Math.floor(hash(x,y*3)*11)+2,by=y*TS+Math.floor(hash(x*7,y)*9)+6,sw=Math.sin(t*1.8*wind+x*.45+y*.3)*wind;
+  for(let b=0;b<4;b++){const hb=3+((b*7+Math.floor(h*10))%3),lean=sw*(hb/4)+(b-1.5)*.6;ctx.fillStyle=b%2?c2:c1;ctx.beginPath();ctx.moveTo(bx+b*1.2,by);ctx.lineTo(bx+b*1.2+1,by);ctx.lineTo(bx+b*1.2+.5+lean,by-hb);ctx.fill()}}}
 function grade(m,t){const se=season(),tt=S.time/60;ctx.save();
  if(m.out&&DARK<.5){ctx.globalCompositeOperation='soft-light';ctx.fillStyle=se===0?'rgba(120,160,230,.35)':se===2?'rgba(255,214,150,.32)':se===3?'rgba(255,170,90,.3)':'rgba(200,240,200,.28)';ctx.fillRect(0,0,VW,VH);
   if(S.weather==='klart'&&se!==0&&((tt>=6&&tt<10)||(tt>=17&&tt<22))){ctx.globalCompositeOperation='lighter';const a=.05*(1-DARK*2);for(let i=0;i<5;i++){const bx=((i*97+t*2)%(VW+200))-100;const g=ctx.createLinearGradient(bx,0,bx+60,VH);g.addColorStop(0,`rgba(255,230,170,${a})`);g.addColorStop(1,'rgba(255,230,170,0)');ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(bx,0);ctx.lineTo(bx+24+i*6,0);ctx.lineTo(bx+120+i*6,VH);ctx.lineTo(bx+70,VH);ctx.fill()}}}
  else if(!m.out){ctx.globalCompositeOperation='soft-light';ctx.fillStyle='rgba(255,190,120,.35)';ctx.fillRect(0,0,VW,VH)}
+ ctx.globalCompositeOperation='source-over';
+ if(DARK>.25&&LIGHTS.length){ctx.globalCompositeOperation='lighter';for(const L of LIGHTS){const lx=L.x-camX,ly=L.y-camY;if(lx<-60||ly<-60||lx>VW+60||ly>VH+60)continue;const r=(L.r||30)*.9,fl=1+Math.sin(NOW*9+L.x)*.04;const bg=ctx.createRadialGradient(lx,ly,0,lx,ly,r*fl);bg.addColorStop(0,`rgba(255,200,120,${.16*DARK})`);bg.addColorStop(1,'rgba(255,200,120,0)');ctx.fillStyle=bg;ctx.fillRect(lx-r,ly-r,r*2,r*2)}}
  ctx.restore()}
 function render(t,dt){dogUpd(dt);NOW=t;const m=MAP();ctx.setTransform(SC,0,0,SC,0,0);ctx.imageSmoothingEnabled=false;ctx.fillStyle='#0b1422';ctx.fillRect(0,0,VW,VH);
  const mw=m.w*TS,mh=m.h*TS;camX=Math.round(mw<VW?-(VW-mw)/2:clamp(pl.x-VW/2,0,mw-VW));camY=Math.round(mh<VH?-(VH-mh)/2:clamp(pl.y-8-VH/2,0,mh-VH));
@@ -1203,6 +1341,7 @@ function render(t,dt){dogUpd(dt);NOW=t;const m=MAP();ctx.setTransform(SC,0,0,SC,
  for(let y=y0;y<Math.min(m.h,y0+VH/TS+2);y++)for(let x=x0;x<Math.min(m.w,x0+VW/TS+2);x++)if(m.t[y*m.w+x]===W&&hash(x,y+Math.floor(t*1.3))>.9)ctx.fillRect(x*TS+Math.floor(hash(y,x)*12),y*TS+Math.floor(hash(x+3,y)*14),3,1);
  for(let y=y0;y<Math.min(m.h,y0+VH/TS+2);y++)for(let x=x0;x<Math.min(m.w,x0+VW/TS+2);x++)if(m.t[y*m.w+x]===W&&y>0){const u=m.t[(y-1)*m.w+x];if(u!==W&&u!==P){const o=1.2+Math.sin(t*1.6+x*.7)*1;ctx.fillStyle=`rgba(235,246,252,${.35+.25*Math.sin(t*1.6+x*.7)})`;ctx.fillRect(x*TS,y*TS+o,16,1/3);ctx.fillRect(x*TS+hash(x,y)*8,y*TS+o+1,5,1/3)}}
  for(const fp of FOOT)if(fp.sc===S.scene){const a=clamp(1-(t-fp.t)/40,0,1);if(a<=0)continue;ctx.fillStyle=`rgba(120,140,170,${.45*a})`;ctx.fillRect(fp.x-1,fp.y-.5,2,1);ctx.fillStyle=`rgba(90,110,140,${.3*a})`;ctx.fillRect(fp.x-.67,fp.y-.2,1.33,1/3)}
+ if(m.out&&!m.boat)tufts(m,t,x0,y0);
  if(m.decor)m.decor(t);
  if(S.scene==='gard'){cropsD(t);for(const [mx,my] of (S.multer||[])){const px=mx*TS,py=my*TS;ctx.fillStyle='#4f8a3a';ctx.fillRect(px+4,py+8,8,5);ctx.fillStyle='#6aa84f';ctx.fillRect(px+5,py+6,6,3);ctx.fillStyle='#f0a030';ctx.fillRect(px+6,py+5,3,3);ctx.fillStyle='#ffd27a';ctx.fillRect(px+6.5,py+5.3,1,1)}}
  const list=[];for(const o of m.objs)if(o.fk?(!o.on||o.on()):DRAW[o.k]&&(!o.on||o.on()))list.push({z:o.z!=null?o.z:(o.y+o.h)*TS,f:()=>o.fk?furnD(o):DRAW[o.k](o,t)});
