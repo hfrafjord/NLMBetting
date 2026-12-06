@@ -140,8 +140,8 @@ const ITEMS={
  suppe:{n:'Fiskesuppe',food:60,p:110},grot:{n:'Rømmegrøt',food:45,p:80},krabbemat:{n:'Kongekrabbe med smør og loff',food:100,p:600}
 };
 const UPG=[
- {k:'pickup',n:'Ny pickup',p:3500,d:'Turen til Lebesby tar 15 minutter i stedet for 30, og til Lakselv 1 time i stedet for 1,5.',g:'Gården'},
- {k:'lakselv',n:'Busskort og veikart til Lakselv',p:2500,d:'Låser opp bussen fra Lebesby og bilturen til Lakselv i Porsanger. Der finner du elektronikk, kjøpesenter og kafé.',g:'Reise'},
+ {k:'pickup',n:'Ny pickup',p:3500,d:'Turen til Lebesby tar 15 minutter i stedet for 30.',g:'Gården'},
+ {k:'lakselv',n:'Busskort til Lakselv',p:2500,d:'Låser opp rutebussen fra Lebesby til Lakselv i Porsanger (bilen må stå). Der finner du elektronikk, kjøpesenter og kafé.',g:'Reise'},
  {k:'kartplotter',n:'Kartplotter med GPS',p:3000,d:'Sjarken finner raskeste kurs: turen til og fra Kjøllefjord tar 20 minutter kortere.',g:'Fisket',w:1},
  {k:'hodelykt',n:'LED-hodelykt',p:600,d:'Lyser opp godt rundt deg i mørketida.',g:'Gården',w:1},
  {k:'automat',n:'Fôrautomat i fjøset',p:5000,d:'Fyller fôrbrettet automatisk hver morgen fra fôrlageret.',g:'Fjøset',w:1},
@@ -194,7 +194,7 @@ const kr=n=>Math.round(n).toLocaleString('nb-NO')+' kr';
 const dateStr=()=>`${DAYS[wday()]} ${dom()}. ${SEAS[season()].toLowerCase()}, år ${year()}`;
 const maxCows=()=>S.up.fjos?8:4;
 function defaults(s){s.look=s.look||{name:'',farm:'Bekkarfjord',skin:SKIN[0],hair:HAIR[1],hat:'sydvest',hatCol:'#f2c230',jacket:'#e8b31c',pants:'#2f4a7a'};
- s.home=s.home||{wall:'panel',floor:'planke',f:{}};s.home.f=s.home.f||{};if(s.up&&s.up.kjokken)s.home.f.kjokken=1;s.log=s.log||{};s.crops=s.crops||{};s.multer=s.multer||[];s.carAt=s.carAt||'gard';s.boatAt=s.boatAt||'gard';s.up=s.up||{};return s}
+ s.home=s.home||{wall:'panel',floor:'planke',f:{}};s.home.f=s.home.f||{};if(s.up&&s.up.kjokken)s.home.f.kjokken=1;s.log=s.log||{};s.crops=s.crops||{};s.multer=s.multer||[];s.carAt=s.carAt&&s.carAt!=='lakselv'?s.carAt:'gard';s.boatAt=s.boatAt||'gard';s.up=s.up||{};return s}
 function calcMaxE(){const f=S.home.f;S.maxE=100+(S.bonusE||0)+(f.kjokken?30:0)+(f.seng?10:0)+(f.ovn?10:0)+Math.floor(hygge()/4)*5}
 function hygge(){return FURN.filter(x=>S.home.f[x.k]).length+(S.home.wall!=='panel'?1:0)+(S.home.floor!=='planke'?1:0)}
 const pname=()=>esc(S.look.name||'nabo');
@@ -223,7 +223,7 @@ function buildFarm(){const m=mk(40,26,G);m.out=1;m.name='Gården';
  ob(m,{k:'barn',x:14,y:4,w:8,h:6,hint:'Gå inn i fjøset',act:()=>go('fjos',13*TS+8,9*TS-2,1)});
  ob(m,{k:'silo',x:22,y:4,w:2,h:5,hint:'Siloen',act:()=>dlg({who:'Siloen',text:'Høyet fra sommeren ligger lagret her. Kraftfôret til kyrne står i fôrkassa inne i fjøset.'})});
  ob(m,{k:'box',x:11,y:11,w:1,h:1,hint:'Leveringskassa (selges i natt)',act:shipMenu});
- ob(m,{k:'car',x:3,y:14,w:2,h:1,solid:false,on:()=>S.carAt==='gard',hint:'Kjør bilen',act:()=>carMenu('gard')});
+ ob(m,{k:'car',x:3,y:14,w:2,h:1,solid:false,on:()=>S.carAt==='gard',hint:'Kjør bilen til Lebesby',act:()=>drive('lebesby')});
  ob(m,{k:'boat',x:26,y:22,w:2,h:1,on:()=>S.boatAt==='gard',hint:'Ta sjarken ut (fjorden eller Kjøllefjord)',act:toSea});
  rc(m,8,15,8,4,A);
  ob(m,{k:'honsehus',x:0,y:15,w:3,h:2,on:()=>S.up.honsehus,hint:'Hønsehuset',act:eggs});
@@ -281,18 +281,10 @@ function buildLakselv(){const m=mk(44,26,G);m.out=1;m.name='Lakselv, Porsanger';
  ob(m,{k:'house2',x:3,y:15,w:5,h:4,col:'#c94f3d'});ob(m,{k:'house2',x:11,y:15,w:5,h:4,col:'#e9e4da'});
  ob(m,{k:'house2',x:26,y:15,w:5,h:4,col:'#e2c35a'});ob(m,{k:'house2',x:34,y:15,w:5,h:4,col:'#3e6b4f'});
  [5,16,25,34].forEach(x=>ob(m,{k:'lamp',x,y:11,w:1,h:1,solid:false}));
- ob(m,{k:'car',x:1,y:13,w:2,h:1,solid:false,on:()=>S.carAt==='lakselv',hint:'Kjør bilen (hjem eller Lebesby)',act:()=>carMenu('lakselv')});
  ob(m,{k:'busstop',x:40,y:10,w:2,h:2,solid:false,hint:'Busskuret: buss til Lebesby',act:()=>bus('lebesby')});
  m.decor=()=>{const z=MAPS.lakselv;ctx.font='800 9px Nunito,system-ui,sans-serif';ctx.textAlign='center';ctx.fillStyle='rgba(220,236,248,.6)';ctx.fillText('PORSANGERFJORDEN',22*TS,24*TS);ctx.textAlign='left';if(DARK>.2&&S.up.hodelykt)LIGHTS.push({x:pl.x,y:pl.y-8,r:56})};
  bake(m);return m}
-function carMenu(at){const fm=S.up.pickup?60:90;const ch=[];
- if(at!=='gard')ch.push({t:`Hjem til Bekkarfjord (${at==='lebesby'?(S.up.pickup?15:30):fm} min)`,f:()=>at==='lebesby'?drive('gard'):driveFar('gard')});
- if(at!=='lebesby')ch.push({t:`Til Lebesby (${at==='gard'?(S.up.pickup?15:30):fm} min)`,f:()=>at==='gard'?drive('lebesby'):driveFar('lebesby')});
- if(at!=='lakselv')ch.push(S.up.lakselv?{t:`Til Lakselv i Porsanger (${fm} min)`,f:()=>driveFar('lakselv')}:{t:'Til Lakselv (lås opp med busskort og veikart fra Landhandelen)',dis:true});
- ch.push({t:'Bli her'});dlg({who:'Bilen',title:'Hvor vil du kjøre?',choices:ch})}
-function driveFar(to){const min=S.up.pickup?60:90;if(!use(3,min))return;S.carAt=to;if(to==='lakselv')go('lakselv',4*TS+8,14*TS+8,0);else if(to==='lebesby')go('lebesby',4*TS+8,14*TS+8,0);else go('gard',6*TS,15*TS+4,0);
- toast(to==='lakselv'?`Du kjørte i ${min} minutter over Ifjordfjellet og ned til Lakselv.`:`Du kjørte i ${min} minutter tilbake over fjellet.`)}
-function bus(to){if(to==='lakselv'&&!S.up.lakselv)return dlg({who:'Busskuret',text:'Rutebussen går til Lakselv i Porsanger, men du trenger busskort. Det selges som oppgradering på Landhandelen.'});
+function bus(to){if(to==='lakselv'&&!S.up.lakselv)return dlg({who:'Busskuret',text:'Rutebussen går til Lakselv i Porsanger, men du trenger busskort. Det selges som oppgradering på Landhandelen. Bilen kommer seg ikke over fjellet – det er bussen som gjelder!'});
  const last=to==='lakselv'?960:1200;if(S.time>last)return dlg({who:'Busskuret',text:`Siste buss ${to==='lakselv'?'til Lakselv gikk kl. 16':'til Lebesby gikk kl. 20'}.`});
  if(S.money<120)return dlg({who:'Sjåføren',text:'Billetten koster 120 kr.'});
  dlg({who:'Rutebussen',title:to==='lakselv'?'Buss til Lakselv':'Buss til Lebesby',text:`Billett 120 kr. Turen tar rundt 2 timer over Ifjordfjellet${season()===0?', med brøytestikker og snøføyke langs veien':', med rein langs veien'}.`,choices:[{t:'Kjøp billett og sett deg på',f:()=>{if(!use(2,120))return;S.money-=120;if(to==='lakselv')go('lakselv',40*TS+8,13*TS+8,0);else go('lebesby',37*TS+8,13*TS+8,0);toast(to==='lakselv'?'Du sov litt på bussen. Velkommen til Lakselv!':'Tilbake i Lebesby.')}},{t:'Ikke nå'}]})}
@@ -337,7 +329,7 @@ function buildLebesby(){const m=mk(40,26,G);m.out=1;m.name='Lebesby';
  ob(m,{k:'house2',x:33,y:4,w:4,h:4,col:'#c94f3d'});ob(m,{k:'house2',x:9,y:15,w:4,h:4,col:'#e2c35a'});
  ob(m,{k:'house2',x:17,y:15,w:4,h:4,col:'#5a87a8'});ob(m,{k:'house2',x:23,y:15,w:4,h:3,col:'#e9e4da'});
  ob(m,{k:'mottak',x:33,y:16,w:4,h:3,hint:'Fiskemottaket (selg fisk nå)',act:mottak});
- ob(m,{k:'car',x:1,y:13,w:2,h:1,solid:false,on:()=>S.carAt==='lebesby',hint:'Kjør bilen (hjem eller Lakselv)',act:()=>carMenu('lebesby')});
+ ob(m,{k:'car',x:1,y:13,w:2,h:1,solid:false,on:()=>S.carAt==='lebesby',hint:'Kjør hjem til Bekkarfjord',act:()=>drive('gard')});
  ob(m,{k:'boat',x:32,y:23,w:2,h:1,on:()=>S.boatAt==='lebesby',hint:'Ta sjarken ut (fjorden eller Kjøllefjord)',act:toSea});
  [3,11,21,31].forEach(x=>ob(m,{k:'lamp',x,y:11,w:1,h:1,solid:false}));
  ob(m,{k:'board',x:22,y:10,w:1,h:1,hint:'Oppslagstavla: oppdrag og dugnad',act:()=>board('q')});
@@ -908,7 +900,7 @@ function menu(tab='sekk'){const tabs=[['sekk','Sekk'],['mal','Mål'],['folk','Fo
  if(tab==='kart')h+=`<canvas id=mm width=500 height=450 style="width:100%;height:auto;border-radius:8px;border:3px solid #6b4a32;image-rendering:pixelated"></canvas><p><small>Kartet bygger på kartdata fra © OpenStreetMap-bidragsytere (ODbL). Rød prikk: deg. Rundt 150 meter per rute i båtkartet.</small></p>`;
  if(tab==='logg'){const sp=['torsk','skrei','hyse','sei','kveite','steinbit','uer','krabbe'];h+=`<p>Fisk fanget: <b>${S.stats.fish}</b> · Perfekte fangster: <b>${S.stats.perfect||0}</b> · Skattekister: <b>${S.stats.chest||0}</b></p><div class=list>${sp.map(k=>{const e=S.log[k];return `<div class="row ${e?'done':''}"><span>${e?ITEMS[k].n:'???'} <small>${e?`${e.n} fanget`:'Ikke fanget ennå'}</small></span><span class=pr>${e&&e.max?'Rekord '+e.max.toFixed(1).replace('.',',')+' kg':''}</span></div>`}).join('')}</div>`}
  if(tab==='gard')h+=`<p>Hyggefaktor i huset: <b>${hygge()}</b> · Maks energi: <b>${S.maxE}</b>. Oppussing gjør du i katalogen hjemme. Oppgraderinger til gården og fisket kjøper du hos Oddvar på Landhandelen.</p><div class=list>${UPG.map(u=>`<div class="row ${S.up[u.k]?'done':''}"><span>${S.up[u.k]?'✓':'○'} <b>${u.n}</b> <small>${u.g}: ${u.d}</small></span><span class=pr>${kr(u.p)}</span></div>`).join('')}</div>`;
- if(tab==='hjelp')h+=`<div class=txt><p><b>Styring:</b> piltaster eller WASD for å gå. E, mellomrom eller Enter for å snakke og gjøre ting. I eller Tab åpner sekken. Tall velger svar i dialoger. På mobil bruker du knappene under spillet.</p><p><b>Melkegården:</b> Fyll fôrbrettet i fjøset hver dag (kraftfôr fra Landhandelen), klapp og melk kyrne, og legg melka i leveringskassa. Glade kyr gir bedre melk. Om sommeren går kyrne på beite og trenger ikke fôr.</p><p><b>Fiske:</b> Ta sjarken fra kaia. I Bekkarfjorden er det mest kveite og sei (Kveitebanken og Seifeltet). Det beste torskefisket er ute ved Kjøllefjord: seil nordover ut Laksefjorden (ca. 1 time, 40 min med ny motor). Torsk og skrei gir 1 kvotepoeng, kveite gir 4. 5 poeng gir 1 kongekrabbe i kvoten. Sett teiner på Teinefeltet og trekk dem neste dag. Storm stopper alt fiske.</p><p><b>Kjøkkenhagen:</b> Kjøp frø på Landhandelen, så i den brune åkeren sør for huset (vår til høst), vann hver dag med E og høst når det glitrer over planta. Regn vanner for deg. Drivhus lar deg dyrke om vinteren.</p><p><b>Oppslagstavla</b> ved Landhandelen har daglige oppdrag og dugnadsbunter for bygda med fine belønninger.</p><p><b>Lakselv:</b> Kjøp busskort på Landhandelen. Da går bussen fra busskuret i Lebesby (2 timer, siste buss kl. 16), og du kan kjøre bilen dit. Elektronikk som ekkolodd, kartplotter og melkerobot kjøper du hos Lakselv Elektro.</p><p><b>Lebesby:</b> Kjør bilen fra gården – turen går langs den ekte veien via Kalak. Klubbkveld onsdag kl. 17–19 på skolen, gudstjeneste søndag kl. 11. Landhandelen selger varer og oppgraderinger, og fiskemottaket kjøper fisk med en gang.</p><p><b>Dagen:</b> Gå og legg deg i huset før midnatt. Spillet lagres hver natt.</p></div>`;
+ if(tab==='hjelp')h+=`<div class=txt><p><b>Styring:</b> piltaster eller WASD for å gå. E, mellomrom eller Enter for å snakke og gjøre ting. I eller Tab åpner sekken. Tall velger svar i dialoger. På mobil bruker du knappene under spillet.</p><p><b>Melkegården:</b> Fyll fôrbrettet i fjøset hver dag (kraftfôr fra Landhandelen), klapp og melk kyrne, og legg melka i leveringskassa. Glade kyr gir bedre melk. Om sommeren går kyrne på beite og trenger ikke fôr.</p><p><b>Fiske:</b> Ta sjarken fra kaia. I Bekkarfjorden er det mest kveite og sei (Kveitebanken og Seifeltet). Det beste torskefisket er ute ved Kjøllefjord: seil nordover ut Laksefjorden (ca. 1 time, 40 min med ny motor). Torsk og skrei gir 1 kvotepoeng, kveite gir 4. 5 poeng gir 1 kongekrabbe i kvoten. Sett teiner på Teinefeltet og trekk dem neste dag. Storm stopper alt fiske.</p><p><b>Kjøkkenhagen:</b> Kjøp frø på Landhandelen, så i den brune åkeren sør for huset (vår til høst), vann hver dag med E og høst når det glitrer over planta. Regn vanner for deg. Drivhus lar deg dyrke om vinteren.</p><p><b>Oppslagstavla</b> ved Landhandelen har daglige oppdrag og dugnadsbunter for bygda med fine belønninger.</p><p><b>Lakselv:</b> Kjøp busskort på Landhandelen. Da går bussen fra busskuret i Lebesby (2 timer, siste buss kl. 16, tilbake senest kl. 20). Bil til Lakselv går ikke – bussen er eneste vei. Elektronikk som ekkolodd, kartplotter og melkerobot kjøper du hos Lakselv Elektro.</p><p><b>Lebesby:</b> Kjør bilen fra gården – turen går langs den ekte veien via Kalak. Klubbkveld onsdag kl. 17–19 på skolen, gudstjeneste søndag kl. 11. Landhandelen selger varer og oppgraderinger, og fiskemottaket kjøper fisk med en gang.</p><p><b>Dagen:</b> Gå og legg deg i huset før midnatt. Spillet lagres hver natt.</p></div>`;
  dlg({html:h,choices:[{t:'Lukk'}]});if(tab==='kart')drawMini()}
 function drawMini(){const c=$('#mm');if(!c)return;const g=c.getContext('2d'),m=MAPS.fjord,k=5,s=season();
  for(let y=0;y<m.h;y++)for(let x=0;x<m.w;x++){const v=m.t[y*m.w+x];g.fillStyle=v===W?'#2a6283':v===R?'#b9a27a':v===Q?'#5aa0c8':v===B?'#a8a49a':v===T?(s===0?'#cfd8e2':'#4f7f3f'):(s===0?'#eef2f6':s===3?'#b5933f':'#7aa35e');g.fillRect(x*k,y*k,k,k)}
