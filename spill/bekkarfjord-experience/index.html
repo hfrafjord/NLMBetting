@@ -40,6 +40,11 @@ canvas{width:100%;height:100%;display:block;image-rendering:pixelated;image-rend
 #title h2{font:600 clamp(30px,6vw,56px)/1.02 Fredoka,system-ui,sans-serif;margin:0;color:#fff;text-shadow:0 3px 0 #0d1b2e}
 #title p{margin:0 0 6px;color:#dfe9f3;max-width:30em}
 #title .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+#slots{display:flex;flex-direction:column;gap:6px;width:min(460px,100%)}
+.slot{display:flex;align-items:center;gap:8px;background:#f6efe2e8;border:2px solid #c9a97e;border-radius:10px;padding:6px 8px;text-align:left;color:#2a1d12}
+.slot .si{flex:1;min-width:0;font-size:14px;line-height:1.25}.slot .si b{font:600 15px Fredoka,system-ui,sans-serif}.slot .si small{color:#6b4a32}
+#title .slot button{min-height:34px;padding:4px 10px}#title .slot button.del{border-color:#e3b3a8;color:#a8322d;background:#fff6f2}
+@media (max-height:520px){#title p{display:none}#title h2{font-size:28px}.slot{padding:3px 6px}#title .slot button{min-height:30px}}
 #title button.pri{background:var(--yel);border-color:#b8860b}
 #ov{position:fixed;inset:0;display:grid;place-items:end center;padding:16px;background:#050a1488;z-index:10}
 #ov[hidden]{display:none}
@@ -154,7 +159,7 @@ footer a{color:#f2d27a}
    <div id="title">
     <h2>Bekkarfjord<br>Experience</h2>
     <p>Et koselig fiskerbonde-spill. Driv et av verdens nordligste melkebruk, fisk torsk og kveite for kongekrabbekvoten, og kjør inn til Lebesby for klubbkveld og gudstjeneste.</p>
-    <div class="row"><button id="bnew" class="pri">Nytt spill</button><button id="bcont" hidden>Fortsett</button></div>
+    <div id="slots"></div>
    </div>
   </div>
   <div id="bar"><span id="hint">Piltaster eller WASD for å gå. E eller mellomrom for å gjøre ting.</span><button id="mus" title="Musikk av/på (M)">♪ Musikk</button><button id="pause" title="Pause (Esc/P)">⏸ Pause</button><button id="bag">Sekk og mål (I)</button></div>
@@ -1341,20 +1346,28 @@ $('#act').addEventListener('pointerup',()=>{if(mg)mg.key('Space',false)});
 $('#bag').addEventListener('click',()=>{if(running&&!DL)menu()});
 $('#pause').addEventListener('click',e=>{e.stopPropagation();pauseGame()});
 function pauseGame(){if(!running||DL||mg)return;K.up=K.down=K.left=K.right=0;dlg({pause:1,who:'Pause',title:'Spillet er satt på pause',text:`${['Vinter','Vår','Sommer','Høst'][season()]}, dag ${dom()} · År ${year()}. Klokka står stille til du fortsetter.`,choices:[{t:'Fortsett'},{t:'Sekk og mål',f:()=>menu()},{t:'Kart',f:()=>menu('kart')},{t:'Til hovedmenyen',f:toTitle}]})}
-function toTitle(){dlg({who:'Hovedmenyen',title:'Gå til hovedmenyen?',text:loadSave()?'Spillet lagres hver natt når du legger deg. Går du til hovedmenyen nå, starter du igjen fra i morges neste gang du trykker «Fortsett».':'Spillet lagres første gang når du legger deg. Du har ikke sovet ennå, så går du til hovedmenyen nå, er dette spillet ikke lagret.',choices:[{t:'Ja, gå til hovedmenyen',f:()=>{closeDlg();mg=null;running=false;K.up=K.down=K.left=K.right=0;$('#title').hidden=false;if(loadSave())$('#bcont').hidden=false}},{t:'Nei, fortsett å spille'}]})}
+function toTitle(){dlg({who:'Hovedmenyen',title:'Gå til hovedmenyen?',text:loadSave()?'Spillet lagres hver natt når du legger deg. Går du til hovedmenyen nå, starter du igjen fra i morges neste gang du trykker «Fortsett».':'Spillet lagres første gang når du legger deg. Du har ikke sovet ennå, så går du til hovedmenyen nå, er dette spillet ikke lagret.',choices:[{t:'Ja, gå til hovedmenyen',f:()=>{closeDlg();mg=null;running=false;K.up=K.down=K.left=K.right=0;$('#title').hidden=false;delAsk=0;renderSlots()}},{t:'Nei, fortsett å spille'}]})}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseGame()});
 
 /* ---------- lagring og start ---------- */
 const KEY='bekkarfjord-fiskerbonde-v1';
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
-function loadSave(){try{const s=localStorage.getItem(KEY);return s?JSON.parse(s):null}catch(e){return null}}
+let SLOT=1;const slotKey=n=>n===1?KEY:KEY+'-'+n;
+function save(){try{localStorage.setItem(slotKey(SLOT),JSON.stringify(S))}catch(e){}}
+function loadSave(n=SLOT){try{const s=localStorage.getItem(slotKey(n));return s?JSON.parse(s):null}catch(e){return null}}
 function startGame(st,fresh){S=defaults(st);calcMaxE();applyFarm();if(fresh)S.energy=S.maxE;running=true;$('#title').hidden=true;Object.keys(LAYER).forEach(x=>delete LAYER[x]);bake(MAPS.hus);refreshCows();S.scene='hus';pl.x=8*TS;pl.y=8*TS+8;pl.dir=1;fade=1;S.carAt=S.carAt||'gard';
  if(fresh)dlg({title:`Velkommen hjem, ${pname()}!`,text:`Du har tatt over ${esc(S.look.farm)}, småbruket innerst i fjordarmen: tre NRF-kyr i det røde fjøset, en gammel sjark ved kaia og en bil som nesten alltid starter.<br><br>Det er mørketid. Sola kommer ikke over fjellet før i januar, men midt på dagen lyser alt blått, og om kvelden kan nordlyset danse over fjorden.<br><br>Du står i ditt eget hus. Oppussingskatalogen ligger på pulten, og speilet på veggen lar deg endre utseende.`,
   choices:[{t:'Videre',f:()=>dlg({who:'Hilde, nabo',text:`Hei, ${pname()}! Velkommen! Start i fjøset: fyll fôrbrettet og melk kyrne, og legg melka i leveringskassa ved fjøsveggen – tankbilen henter i natt.<br><br>Ta sjarken ut og fisk kveite i Bekkarfjorden, eller seil helt ut til Kjøllefjord etter torsk, så tjener du opp kongekrabbekvote. Og på onsdag er det klubbkveld i Lebesby – Siri trenger en hjelpende hånd!`,
    choices:[{t:'Videre',f:()=>dlg({title:'Slik spiller du',text:'<b>Piltaster/WASD</b> for å gå. <b>E</b> eller <b>mellomrom</b> for å snakke og gjøre ting. <b>I</b> åpner sekken, målene og hjelpen. Følg «Neste:» øverst i bildet.<br><br>Gå og legg deg i huset før midnatt – spillet lagres hver natt.',choices:[{t:'Sett i gang!'}]})}]})}]})}
-$('#bnew').addEventListener('click',()=>{const s=defaults(newState());s.weather='klart';S=s;creator(()=>startGame(s,true))});
-$('#bcont').addEventListener('click',()=>{const s=loadSave();if(!s)return;if(!s.look||!s.look.name||!s.look.farm){S=defaults(s);creator(()=>startGame(s,false))}else startGame(s,false)});
-if(loadSave())$('#bcont').hidden=false;
+let delAsk=0;
+function renderSlots(){const el=$('#slots');if(!el)return;el.innerHTML=[1,2,3].map(n=>{const s=loadSave(n);
+  if(!s)return `<div class=slot><div class=si><b>Plass ${n}</b><br><small>Tom</small></div><button class=pri data-new=${n}>Nytt spill</button></div>`;
+  const d=s.day||0,nm=(s.look&&s.look.name)||'Uten navn',fm=(s.look&&s.look.farm)||'?';
+  return `<div class=slot><div class=si><b>Plass ${n}: ${esc(nm)}</b><br><small>${esc(fm)} · ${['Vinter','Vår','Sommer','Høst'][Math.floor(d%112/28)]}, dag ${d%28+1}, år ${Math.floor(d/112)+1} · ${kr(s.money||0)}</small></div><button class=pri data-cont=${n}>Fortsett</button><button class=del data-del=${n}>${delAsk===n?'Sikker? Slett':'Slett'}</button></div>`}).join('')}
+$('#slots').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.new){SLOT=+b.dataset.new;delAsk=0;const s=defaults(newState());s.weather='klart';S=s;creator(()=>startGame(s,true));return}
+ if(b.dataset.cont){SLOT=+b.dataset.cont;delAsk=0;const s=loadSave();if(!s)return;if(!s.look||!s.look.name||!s.look.farm){S=defaults(s);creator(()=>startGame(s,false))}else startGame(s,false);return}
+ if(b.dataset.del){const n=+b.dataset.del;if(delAsk===n){try{localStorage.removeItem(slotKey(n))}catch(_){}delAsk=0}else delAsk=n;renderSlots()}});
+renderSlots();
 
 /* ---------- tegneløkke ---------- */
 const PART=[];for(let i=0;i<130;i++)PART.push({x:Math.random()*VW,y:Math.random()*VH,v:rnd(.6,1.4),o:Math.random()*6});
