@@ -102,7 +102,7 @@
       if (path.startsWith('admin/')) return;
       let ref = null;
       try { const r = document.referrer && new URL(document.referrer); if (r && r.host !== location.host) ref = r.hostname; } catch (e) {}
-      rpc('nlm_track', { p_path: path, p_token: session ? session.token : null, p_ref: ref }).catch(() => {});
+      rpc('nlm_track', { p_path: path, p_ref: ref }).catch(() => {});
     } catch (e) {}
   })();
 })();

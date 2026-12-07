@@ -332,10 +332,11 @@ create table if not exists nlm_private.visits (
   id bigserial primary key,
   path text not null,
   visitor text not null,
-  player_id uuid references public.players on delete set null,
   ref text,
   created_at timestamptz not null default now()
 );
+-- Besøk kobles ikke til brukere (første versjon gjorde det; kolonnen fjernes)
+alter table nlm_private.visits drop column if exists player_id;
 create index if not exists visits_created on nlm_private.visits (created_at);
 create index if not exists visits_visitor on nlm_private.visits (visitor, created_at);
 create table if not exists nlm_private.salts (
@@ -344,10 +345,10 @@ create table if not exists nlm_private.salts (
 );
 
 -- Registrerer én sidevisning. Kalles automatisk av nlm/nlm.js på hver side.
--- p_visitor brukes ikke lenger (beholdt så eldre sider ikke feiler).
+-- p_visitor og p_token brukes ikke (beholdt så eldre sider ikke feiler). Besøk kobles aldri til en bruker.
 create or replace function public.nlm_track(p_path text, p_visitor text default null, p_token text default null, p_ref text default null) returns void
 language plpgsql security definer set search_path = public, nlm_private, extensions as $$
-declare pid uuid; r text; h json; ip text; ua text; d date := (now() at time zone 'Europe/Oslo')::date; s text; v text;
+declare r text; h json; ip text; ua text; d date := (now() at time zone 'Europe/Oslo')::date; s text; v text;
 begin
   p_path := left(coalesce(nullif(btrim(p_path), ''), '/'), 120);
   -- ref: bare vertsnavnet til siden de kom fra (f.eks. google.com)
@@ -369,10 +370,7 @@ begin
   -- enkel sperre mot spam
   if (select count(*) from nlm_private.visits where visitor = v and created_at > now() - interval '1 hour') >= 300 then return; end if;
   if (select count(*) from nlm_private.visits where created_at > now() - interval '1 hour') >= 20000 then return; end if;
-  if p_token is not null then
-    select player_id into pid from nlm_private.sessions where token = p_token;
-  end if;
-  insert into nlm_private.visits(path, visitor, player_id, ref) values (p_path, v, pid, r);
+  insert into nlm_private.visits(path, visitor, ref) values (p_path, v, r);
 end $$;
 
 create or replace function nlm_private.require_jury(p_token text) returns uuid
@@ -396,14 +394,13 @@ begin
     'totals', (select json_build_object(
         'views', count(*),
         'visitors', count(distinct visitor),
-        'players', count(distinct player_id),
         'today_views', count(*) filter (where (created_at at time zone 'Europe/Oslo')::date = today),
         'today_visitors', count(distinct visitor) filter (where (created_at at time zone 'Europe/Oslo')::date = today),
         'online', count(distinct visitor) filter (where created_at > now() - interval '5 minutes'))
       from nlm_private.visits where created_at >= since),
     'all_time', (select json_build_object('views', count(*), 'visitors', count(distinct visitor), 'since', min(created_at)) from nlm_private.visits),
     'per_day', (select coalesce(json_agg(x order by x.day), '[]') from (
-        select g.day::date as day, count(v.id) as views, count(distinct v.visitor) as visitors, count(distinct v.player_id) as players
+        select g.day::date as day, count(v.id) as views, count(distinct v.visitor) as visitors
         from generate_series(today - (d - 1), today, interval '1 day') g(day)
         left join nlm_private.visits v on (v.created_at at time zone 'Europe/Oslo')::date = g.day::date and v.created_at >= since
         group by g.day) x),
@@ -416,7 +413,7 @@ begin
   );
 end $$;
 
--- Brukerliste med aktivitet. Bare juryen.
+-- Brukerliste: bare det som uansett er synlig på siden (highscore, Betting). Ingen innloggings- eller besøkstider. Bare juryen.
 create or replace function public.nlm_admin_players(p_token text) returns json
 language plpgsql security definer set search_path = public, nlm_private as $$
 begin
@@ -424,14 +421,10 @@ begin
   return (select coalesce(json_agg(x order by x.created_at), '[]') from (
     select p.id, p.username, p.created_at,
       nlm_private.is_jury(p.id) as jury,
-      greatest((select max(last_seen) from nlm_private.sessions s where s.player_id = p.id),
-               (select max(created_at) from nlm_private.visits v where v.player_id = p.id)) as last_seen,
-      (select count(*) from nlm_private.sessions s where s.player_id = p.id) as sessions,
       (select count(*) from public.scores s where s.player_id = p.id) as scores,
       (select count(distinct game) from public.scores s where s.player_id = p.id) as games,
       (select count(*) from public.trades t where t.player_id = p.id) as trades,
       (select count(*) from public.markets m where m.creator = p.id) as markets,
-      (select count(*) from nlm_private.visits v where v.player_id = p.id) as views,
       round(nlm_private.balance(p.id)::numeric, 2) as balance
     from public.players p) x);
 end $$;

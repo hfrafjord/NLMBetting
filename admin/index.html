@@ -94,8 +94,7 @@ const pname=p=>PAGES[p]||p;
 const day=s=>new Date(s+'T12:00:00');
 const dshort=s=>day(s).toLocaleDateString('no-NO',{day:'numeric',month:'short'});
 const dlong=s=>day(s).toLocaleDateString('no-NO',{weekday:'long',day:'numeric',month:'long'});
-const when=t=>{if(!t)return '–';const d=new Date(t),m=(Date.now()-d)/60000;if(m<2)return 'nå';if(m<60)return Math.round(m)+' min siden';if(m<1440)return Math.round(m/60)+' t siden';if(m<10080)return Math.round(m/1440)+' d siden';return d.toLocaleDateString('no-NO',{day:'numeric',month:'short',year:'numeric'})};
-let days=+(localStorage.getItem('nlm-admin-days')||30),stats=null,users=[],sort={k:'last_seen',dir:-1};
+let days=+(localStorage.getItem('nlm-admin-days')||30),stats=null,users=[],sort={k:'created_at',dir:1};
 
 function show(msg){$('msg').hidden=!msg;$('msg').textContent=msg||'';$('app').hidden=!!msg}
 
@@ -117,7 +116,7 @@ function bars(rows){
   svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=g;
   const tip=$('tip');
   svg.querySelectorAll('.hit').forEach(el=>{
-    el.addEventListener('mouseenter',()=>{const r=rows[el.dataset.i];tip.innerHTML=`<b>${esc(dlong(r.day))}</b><br>${nf(r.views)} sidevisninger<br>${nf(r.visitors)} besøkende · ${nf(r.players)} innlogget`;tip.style.display='block';
+    el.addEventListener('mouseenter',()=>{const r=rows[el.dataset.i];tip.innerHTML=`<b>${esc(dlong(r.day))}</b><br>${nf(r.views)} sidevisninger<br>${nf(r.visitors)} besøkende`;tip.style.display='block';
       const bb=el.getBoundingClientRect(),cb=$('chart').getBoundingClientRect();tip.style.left=Math.min(Math.max(bb.left-cb.left+bb.width/2,90),cb.width-90)+'px';tip.style.top=(bb.top-cb.top+10)+'px'});
     el.addEventListener('mouseleave',()=>tip.style.display='none');
   });
@@ -129,24 +128,23 @@ function renderStats(){
   $('tiles').innerHTML=[
     ['Sidevisninger',nf(t.views),`siste ${s.days} dager`],
     ['Besøk',nf(t.visitors),'unike besøkende per dag, lagt sammen'],
-    ['Innloggede',nf(t.players),'brukere som har vært innom'],
     ['I dag',nf(t.today_views),`${nf(t.today_visitors)} besøkende`],
     ['Akkurat nå',nf(t.online),'besøkende siste 5 min'],
   ].map(([a,b,c])=>`<div class="tile"><small>${a}</small><div class="num">${b}</div><div class="sub">${c}</div></div>`).join('');
   bars(s.per_day);
-  $('daytab').innerHTML='<tr><th>Dag</th><th class="n">Sidevisninger</th><th class="n">Besøkende</th><th class="n">Innlogget</th></tr>'+s.per_day.slice().reverse().map(r=>`<tr><td>${esc(dlong(r.day))}</td><td class="n">${nf(r.views)}</td><td class="n">${nf(r.visitors)}</td><td class="n">${nf(r.players)}</td></tr>`).join('');
+  $('daytab').innerHTML='<tr><th>Dag</th><th class="n">Sidevisninger</th><th class="n">Besøkende</th></tr>'+s.per_day.slice().reverse().map(r=>`<tr><td>${esc(dlong(r.day))}</td><td class="n">${nf(r.views)}</td><td class="n">${nf(r.visitors)}</td></tr>`).join('');
   const pmax=Math.max(1,...s.pages.map(p=>+p.views));
   $('pages').innerHTML=s.pages.length?'<tr><th>Side</th><th class="n">Visninger</th><th class="n">Besøkende</th></tr>'+s.pages.map(p=>`<tr><td title="${esc(p.path)}">${esc(pname(p.path))}</td><td class="n">${nf(p.views)}<span class="bm" style="width:${Math.round(60*p.views/pmax)}px"></span></td><td class="n">${nf(p.visitors)}</td></tr>`).join(''):'<tr><td class="empty">Ingen besøk registrert ennå.</td></tr>';
   $('refs').innerHTML=s.refs.length?'<tr><th>Nettsted</th><th class="n">Visninger</th><th class="n">Besøkende</th></tr>'+s.refs.map(r=>`<tr><td>${esc(r.ref)}</td><td class="n">${nf(r.views)}</td><td class="n">${nf(r.visitors)}</td></tr>`).join(''):'<tr><td style="color:var(--mut)">Ingen lenker utenfra ennå. Direkte besøk og lenker i meldingsapper vises ofte ikke.</td></tr>';
 }
 
-const COLS=[['username','Brukernavn'],['created_at','Registrert'],['last_seen','Sist sett'],['games','Spill',1],['scores','Resultater',1],['trades','Spill i Betting',1],['markets','Markeder',1],['balance','Poeng',1],['views','Sidevisninger',1]];
+const COLS=[['username','Brukernavn'],['created_at','Registrert'],['games','Spill',1],['scores','Resultater',1],['trades','Spill i Betting',1],['markets','Markeder',1],['balance','Poeng',1]];
 function renderUsers(){
   const q=$('q').value.trim().toLowerCase();
-  const list=users.filter(u=>!q||u.username.toLowerCase().includes(q)).sort((a,b)=>{let x=a[sort.k],y=b[sort.k];if(sort.k==='username')return sort.dir*x.localeCompare(y,'no');if(sort.k==='created_at'||sort.k==='last_seen'){x=x?Date.parse(x):0;y=y?Date.parse(y):0}return sort.dir*((+x||0)-(+y||0))});
+  const list=users.filter(u=>!q||u.username.toLowerCase().includes(q)).sort((a,b)=>{let x=a[sort.k],y=b[sort.k];if(sort.k==='username')return sort.dir*x.localeCompare(y,'no');if(sort.k==='created_at'){x=x?Date.parse(x):0;y=y?Date.parse(y):0}return sort.dir*((+x||0)-(+y||0))});
   $('ucount').textContent=`(${users.length})`;
   $('users').innerHTML='<tr>'+COLS.map(([k,l,n])=>`<th class="${n?'n':''}" aria-sort="${sort.k===k?(sort.dir>0?'ascending':'descending'):'none'}"><button data-k="${k}">${l}${sort.k===k?(sort.dir>0?' ▲':' ▼'):''}</button></th>`).join('')+'</tr>'+
-    (list.length?list.map(u=>`<tr><td><b>${esc(u.username)}</b> ${u.jury?'<span class="pill">jury</span>':''}</td><td>${new Date(u.created_at).toLocaleDateString('no-NO',{day:'numeric',month:'short',year:'numeric'})}</td><td>${when(u.last_seen)}</td><td class="n">${nf(u.games)}</td><td class="n">${nf(u.scores)}</td><td class="n">${nf(u.trades)}</td><td class="n">${nf(u.markets)}</td><td class="n">${nf(u.balance)}</td><td class="n">${nf(u.views)}</td></tr>`).join(''):`<tr><td colspan="${COLS.length}" style="color:var(--mut)">Ingen treff.</td></tr>`);
+    (list.length?list.map(u=>`<tr><td><b>${esc(u.username)}</b> ${u.jury?'<span class="pill">jury</span>':''}</td><td>${new Date(u.created_at).toLocaleDateString('no-NO',{day:'numeric',month:'short',year:'numeric'})}</td><td class="n">${nf(u.games)}</td><td class="n">${nf(u.scores)}</td><td class="n">${nf(u.trades)}</td><td class="n">${nf(u.markets)}</td><td class="n">${nf(u.balance)}</td></tr>`).join(''):`<tr><td colspan="${COLS.length}" style="color:var(--mut)">Ingen treff.</td></tr>`);
   $('users').querySelectorAll('th button').forEach(b=>b.onclick=()=>{const k=b.dataset.k;sort=sort.k===k?{k,dir:-sort.dir}:{k,dir:k==='username'?1:-1};renderUsers()});
 }
 
