@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Personvern · NLM spill</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Work+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a1a2a);--ink:light-dark(#0e2236,#eef4f9);--mut:light-dark(#4c5d6e,#9fb2c4);--y:#f2823a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Work Sans",system-ui,sans-serif}
+h1,h2{font-family:"Big Shoulders Display",Impact,sans-serif;font-weight:900;line-height:1.05;margin:0}
+header{background:#0e3a5b url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 40' preserveAspectRatio='none'%3E%3Cpath d='M0 40V28L120 8l90 18 120-22 110 26 130-24 120 20 140-26 120 24 130-18 120 20 140-24 100 16V40Z' fill='%23f2823a' opacity='.9'/%3E%3C/svg%3E") bottom/100% 14px no-repeat;color:#fff;padding:14px max(4vw,16px) 26px}
+header a{text-decoration:none;color:inherit}h1{font-size:34px}h1 span{color:var(--y)}
+main{max-width:720px;margin:0 auto;padding:clamp(20px,3vw,40px) max(4vw,16px)}
+h2{font-size:28px;margin:28px 0 6px}
+p,li{max-width:65ch}
+.mut{color:var(--mut);font-size:15px}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+</style>
+</head>
+<body>
+<header><a href="../"><h1><span style="opacity:.7;color:inherit">←</span> NLM <span>Personvern</span></h1></a></header>
+<main>
+<p>NLM spill er en hobbyside for en vennegjeng. Det brukes ingen ekte penger, bare fiktive poeng. Her står hva siden lagrer om deg.</p>
+
+<h2>Uten bruker</h2>
+<p>Siden lagrer ingen informasjonskapsler (cookies) eller annet i nettleseren din når du bare ser deg rundt. Vi teller sidevisninger for å se hvilke sider og spill som brukes. For hver visning lagres:</p>
+<ul>
+<li>hvilken side du så på og når,</li>
+<li>nettstedet du kom fra, hvis du fulgte en lenke (bare navnet, f.eks. google.com),</li>
+<li>en anonym kode som regnes ut fra IP-adresse og nettlesertype sammen med en hemmelig verdi som byttes hver dag.</li>
+</ul>
+<p>Selve IP-adressen lagres ikke. Den hemmelige verdien slettes etter to dager, så koden kan ikke føres tilbake til deg. Du får dessuten en ny kode hver dag. Koden brukes bare til å telle hvor mange forskjellige som var innom den dagen.</p>
+
+<h2>Med bruker</h2>
+<p>Lager du en bruker, lagres brukernavnet ditt, passordet (kryptert, slik at ingen kan lese det), resultatene dine i spillene og det du gjør i NLM Betting. Brukernavn, highscore og betting vises for alle. Når du logger inn, lagres en innloggingsnøkkel i nettleseren din. Den trengs for at innloggingen skal virke.</p>
+<p>Mens du er innlogget, kobles sidevisningene dine til brukeren din. Juryen kan se en brukerliste med når du registrerte deg, når du sist var innom, hvor mye du har spilt og hvor mange sider du har sett. Den brukes til å drive siden og følge med på at alt går riktig for seg.</p>
+
+<h2>Hvem ser det</h2>
+<p>Bare juryen ser besøkstallene og brukerlisten. Dataene ligger hos Supabase, som drifter databasen, og deles ikke med noen andre. Siden bruker ingen reklame eller analyseverktøy fra andre selskaper. Skriftene lastes fra Google Fonts.</p>
+
+<h2>Slette brukeren</h2>
+<p>Vil du at brukeren og alt som hører til den skal slettes, eller lurer du på hva som er lagret om deg, så si fra til juryen.</p>
+<p class="mut">Sist endret 7. desember 2026.</p>
+</main>
+<script src="../nlm/config.js"></script>
+<script src="../nlm/nlm.js"></script>
+</body>
+</html>

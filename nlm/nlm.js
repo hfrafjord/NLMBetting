@@ -87,10 +87,12 @@
   window.NLM = NLM;
   if (session) NLM.refresh();
 
-  /* Besøksstatistikk: én sidevisning per sidelasting. Bare en tilfeldig id per nettleser, ingen IP.
-     Juryen ser tallene på admin/. */
+  /* Besøksstatistikk: én sidevisning per sidelasting. Ingenting lagres i nettleseren (ingen
+     informasjonskapsel), så det trengs ikke samtykke. Serveren teller unike besøkende med en hash
+     som byttes hver dag. Juryen ser tallene på admin/. Se personvern/. */
   (function track() {
     try {
+      try { localStorage.removeItem('nlm-visitor'); } catch (e) {} // rester fra første versjon
       if (!/^https?:$/.test(location.protocol) || /^(localhost|127\.|0\.0\.0\.0|\[::1\])/.test(location.hostname)) return;
       const src = (document.currentScript && document.currentScript.src) || '';
       const root = src ? new URL('../', src).pathname : '/';
@@ -98,11 +100,9 @@
       path = path.startsWith(root) ? path.slice(root.length) : path;
       path = path.replace(/index\.html$/, '') || '/';
       if (path.startsWith('admin/')) return;
-      let v = localStorage.getItem('nlm-visitor');
-      if (!v || !/^[a-z0-9]{8,40}$/.test(v)) { v = Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(36).padStart(2, '0')).join('').slice(0, 20); localStorage.setItem('nlm-visitor', v); }
       let ref = null;
       try { const r = document.referrer && new URL(document.referrer); if (r && r.host !== location.host) ref = r.hostname; } catch (e) {}
-      rpc('nlm_track', { p_path: path, p_visitor: v, p_token: session ? session.token : null, p_ref: ref }).catch(() => {});
+      rpc('nlm_track', { p_path: path, p_token: session ? session.token : null, p_ref: ref }).catch(() => {});
     } catch (e) {}
   })();
 })();

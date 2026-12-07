@@ -70,7 +70,7 @@ details{margin-top:10px}summary{cursor:pointer;color:var(--mut);font-size:14px}
       <div class="tiles" id="tiles"></div>
       <div class="chart" id="chart"><h3 style="margin:0 0 6px;font:600 15px 'Work Sans',sans-serif">Sidevisninger per dag</h3><svg id="svg" role="img" aria-label="Sidevisninger per dag"></svg><div class="tip" id="tip"></div></div>
       <details><summary>Vis som tabell</summary><div class="tw" style="margin-top:8px;max-height:320px"><table id="daytab"></table></div></details>
-      <p class="lead" style="margin-top:12px;font-size:14px">En besøkende er én nettleser (tilfeldig id, ingen IP lagres). Datoer i norsk tid. Visninger av denne siden telles ikke.</p>
+      <p class="lead" style="margin-top:12px;font-size:14px">En besøkende telles én gang per dag (anonym hash, ingenting lagres i nettleseren og ingen IP lagres). Samme person over flere dager telles flere ganger. Datoer i norsk tid. Visninger av denne siden telles ikke. <a href="../personvern/">Personvern</a></p>
     </section>
     <section class="two">
       <div><h2>Mest besøkte sider</h2><div class="tw"><table id="pages"></table></div></div>
@@ -89,7 +89,7 @@ details{margin-top:10px}summary{cursor:pointer;color:var(--mut);font-size:14px}
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nf=n=>(+n||0).toLocaleString('no-NO',{maximumFractionDigits:0});
-const PAGES={'/':'Forsiden','betting/':'NLM Betting','scoreboard/':'Highscore','spill/sambanditt/':'Sambanditt IV','spill/sjoorret/':'Sjøørret','spill/fjordkamp/':'Fjordkamp','spill/nlm-street-fighter/':'NLM Street Fighter','spill/sangboken-hero/':'Sangboken Hero','spill/augustin/':'Augustin','spill/mot-honan/':'Mot Honan','spill/bekkarfjord-experience/':'Bekkarfjord Experience','spill/nlm-quiz/':'NLM-quizen'};
+const PAGES={'/':'Forsiden','betting/':'NLM Betting','scoreboard/':'Highscore','spill/sambanditt/':'Sambanditt IV','spill/sjoorret/':'Sjøørret','spill/fjordkamp/':'Fjordkamp','spill/nlm-street-fighter/':'NLM Street Fighter','spill/sangboken-hero/':'Sangboken Hero','spill/augustin/':'Augustin','spill/mot-honan/':'Mot Honan','spill/bekkarfjord-experience/':'Bekkarfjord Experience','spill/nlm-quiz/':'NLM-quizen','personvern/':'Personvern'};
 const pname=p=>PAGES[p]||p;
 const day=s=>new Date(s+'T12:00:00');
 const dshort=s=>day(s).toLocaleDateString('no-NO',{day:'numeric',month:'short'});
@@ -128,7 +128,7 @@ function renderStats(){
   document.querySelectorAll('#range button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.d===days));
   $('tiles').innerHTML=[
     ['Sidevisninger',nf(t.views),`siste ${s.days} dager`],
-    ['Besøkende',nf(t.visitors),`unike nettlesere, ${s.days} dager`],
+    ['Besøk',nf(t.visitors),'unike besøkende per dag, lagt sammen'],
     ['Innloggede',nf(t.players),'brukere som har vært innom'],
     ['I dag',nf(t.today_views),`${nf(t.today_visitors)} besøkende`],
     ['Akkurat nå',nf(t.online),'besøkende siste 5 min'],

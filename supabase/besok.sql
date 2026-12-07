@@ -5,7 +5,10 @@
 -- Besøk lagres i nlm_private.visits, som nettsiden ikke kan lese direkte.
 -- Nettsiden kan bare legge til en sidevisning (nlm_track). Bare juryen kan hente
 -- statistikk og brukerliste (nlm_admin_stats, nlm_admin_players); det sjekkes i databasen.
--- Ingen IP-adresser lagres: en besøkende er en tilfeldig id fra nettleseren.
+-- Ingenting lagres i brukerens nettleser (ingen informasjonskapsel/localStorage), så det trengs
+-- ikke samtykkebanner etter ekomloven § 3-15. En besøkende telles som en hash av IP-adresse +
+-- nettleser + et tilfeldig dagssalt. Saltet slettes etter to dager, så hashen kan ikke føres
+-- tilbake til en IP, og samme person får ny id hver dag. IP-adressen lagres aldri.
 
 create table if not exists nlm_private.visits (
   id bigserial primary key,
@@ -17,24 +20,41 @@ create table if not exists nlm_private.visits (
 );
 create index if not exists visits_created on nlm_private.visits (created_at);
 create index if not exists visits_visitor on nlm_private.visits (visitor, created_at);
+create table if not exists nlm_private.salts (
+  day date primary key,
+  salt text not null
+);
 
 -- Registrerer én sidevisning. Kalles automatisk av nlm/nlm.js på hver side.
-create or replace function public.nlm_track(p_path text, p_visitor text, p_token text default null, p_ref text default null) returns void
-language plpgsql security definer set search_path = public, nlm_private as $$
-declare pid uuid; r text;
+-- p_visitor brukes ikke lenger (beholdt så eldre sider ikke feiler).
+create or replace function public.nlm_track(p_path text, p_visitor text default null, p_token text default null, p_ref text default null) returns void
+language plpgsql security definer set search_path = public, nlm_private, extensions as $$
+declare pid uuid; r text; h json; ip text; ua text; d date := (now() at time zone 'Europe/Oslo')::date; s text; v text;
 begin
-  if p_visitor is null or p_visitor !~ '^[a-z0-9]{8,40}$' then return; end if;
   p_path := left(coalesce(nullif(btrim(p_path), ''), '/'), 120);
   -- ref: bare vertsnavnet til siden de kom fra (f.eks. google.com)
   r := nullif(left(lower(btrim(coalesce(p_ref, ''))), 80), '');
   if r is not null and r !~ '^[a-z0-9.-]+$' then r := null; end if;
+  -- dagens salt; gamle salt slettes
+  select salt into s from nlm_private.salts where day = d;
+  if s is null then
+    delete from nlm_private.salts where day < d - 1;
+    insert into nlm_private.salts(day, salt) values (d, encode(extensions.gen_random_bytes(16), 'hex'))
+      on conflict (day) do nothing;
+    select salt into s from nlm_private.salts where day = d;
+  end if;
+  begin h := current_setting('request.headers', true)::json; exception when others then h := null; end;
+  ip := coalesce(h->>'cf-connecting-ip', split_part(h->>'x-forwarded-for', ',', 1), h->>'x-real-ip', '');
+  ua := coalesce(h->>'user-agent', '');
+  if btrim(ip) = '' and ua = '' then ip := gen_random_uuid()::text; end if; -- ukjent: tell som ny besøkende
+  v := left(encode(extensions.digest(s || '|' || btrim(ip) || '|' || ua, 'sha256'), 'hex'), 24);
   -- enkel sperre mot spam
-  if (select count(*) from nlm_private.visits where visitor = p_visitor and created_at > now() - interval '1 hour') >= 300 then return; end if;
+  if (select count(*) from nlm_private.visits where visitor = v and created_at > now() - interval '1 hour') >= 300 then return; end if;
   if (select count(*) from nlm_private.visits where created_at > now() - interval '1 hour') >= 20000 then return; end if;
   if p_token is not null then
     select player_id into pid from nlm_private.sessions where token = p_token;
   end if;
-  insert into nlm_private.visits(path, visitor, player_id, ref) values (p_path, p_visitor, pid, r);
+  insert into nlm_private.visits(path, visitor, player_id, ref) values (p_path, v, pid, r);
 end $$;
 
 create or replace function nlm_private.require_jury(p_token text) returns uuid
