@@ -420,7 +420,7 @@ function buildKafeIn(){const m=room(14,9,'Kafé Porsanger','#b98b5e','#a37a50','
 function buildMisjonIn(){const m=room(16,11,'Lakselv misjonshus','#c9a57a','#b38f64','#f4efe4','#e3dccb',38,11);
  ob(m,{k:'cross',x:7,y:0,w:2,h:2,solid:false,z:-1});ob(m,{k:'wwin',x:2,y:0,w:2,h:2,solid:false,z:-1});ob(m,{k:'wwin',x:12,y:0,w:2,h:2,solid:false,z:-1});
  ob(m,{k:'stormpic',x:4,y:0,w:2,h:2,solid:false,z:-1});
- ob(m,{k:'pulpit',x:7,y:2,w:2,h:2,hint:'Talerstolen',act:()=>dlg({who:'Talerstolen',text:'«Velkommen i Jesu navn» står det brodert under korset, hjertet og ankeret. Her står forkynneren på søndagsmøtene. Bønnemøtet på torsdager foregår rundt bordene på venstre side.'})});
+ ob(m,{k:'none',x:7,y:2,w:2,h:2});ob(m,{k:'pulpit',x:7,y:2,w:2,h:1,z:56,solid:false,hint:'Talerstolen',act:()=>dlg({who:'Talerstolen',text:'«Velkommen i Jesu navn» står det brodert under korset, hjertet og ankeret. Her står forkynneren på søndagsmøtene. Bønnemøtet på torsdager foregår rundt bordene på venstre side.'})});
  ob(m,{k:'piano',x:12,y:2,w:3,h:1,hint:'Pianoet: spill litt',act:pianoGame});
  ob(m,{k:'mtable',x:3,y:3,w:2,h:5,get hint(){return wday()===3&&S.time>=1020&&S.time<1200?'Bønnemøtet rundt bordene':'Bordene'},act:bonnemote});
  for(let y=3;y<=7;y++){ob(m,{k:'chair',x:2,y,w:1,h:1,face:'r'});ob(m,{k:'chair',x:5,y,w:1,h:1,face:'l'})}
