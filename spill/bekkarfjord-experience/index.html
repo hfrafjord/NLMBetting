@@ -419,24 +419,24 @@ function buildKafeIn(){const m=room(14,9,'Kafé Porsanger','#b98b5e','#a37a50','
  bake(m);return m}
 function buildMisjonIn(){const m=room(16,11,'Lakselv misjonshus','#c9a57a','#b38f64','#f4efe4','#e3dccb',38,11);
  ob(m,{k:'cross',x:7,y:0,w:2,h:2,solid:false,z:-1});ob(m,{k:'wwin',x:2,y:0,w:2,h:2,solid:false,z:-1});ob(m,{k:'wwin',x:12,y:0,w:2,h:2,solid:false,z:-1});
- ob(m,{k:'wsign',x:4,y:0,w:3,h:2,solid:false,z:-1,txt:'Joh 3,16',col:'#6b4a32'});
- ob(m,{k:'rug',x:7,y:3,w:2,h:7,solid:false,z:-1});
- ob(m,{k:'pulpit',x:7,y:2,w:2,h:1,get hint(){return wday()===3?'Bønnemøtet':'Talerstolen'},act:bonnemote});
+ ob(m,{k:'stormpic',x:4,y:0,w:2,h:2,solid:false,z:-1});
+ ob(m,{k:'pulpit',x:7,y:2,w:2,h:1,hint:'Talerstolen',act:()=>dlg({who:'Talerstolen',text:'Her står forkynneren på søndagsmøtene. Bønnemøtet på torsdager foregår rundt bordene på venstre side.'})});
  ob(m,{k:'piano',x:12,y:2,w:3,h:1,hint:'Pianoet: spill litt',act:pianoGame});
- ob(m,{k:'kaffe',x:1,y:2,w:2,h:1,hint:'Kaffebordet',act:()=>{if(S.kaffeLak===S.day)return toast('Kanna er tom. Det blir ny kaffe på torsdag!');S.kaffeLak=S.day;S.energy=Math.min(S.maxE,S.energy+10);toast('Du tar en kopp kaffe og en lapp med syltetøy. (+10 energi)')}});
- [[2,5],[9,5],[2,7],[9,7]].forEach(([x,y])=>ob(m,{k:'pew',x,y,w:5,h:1}));
+ ob(m,{k:'mtable',x:3,y:3,w:2,h:5,get hint(){return wday()===3&&S.time>=1020&&S.time<1200?'Bønnemøtet rundt bordene':'Bordene'},act:bonnemote});
+ for(let y=3;y<=7;y++){ob(m,{k:'chair',x:2,y,w:1,h:1,face:'r'});ob(m,{k:'chair',x:5,y,w:1,h:1,face:'l'})}
+ for(const y of [4,6,8])for(let x=10;x<=13;x++)ob(m,{k:'chair',x,y,w:1,h:1,face:'u'});
  bake(m);return m}
 const LEDER=()=>week()%2?'Torill':'Helena';
 const PRAY=[{t:'Hvil i Herren (Sal 37,7)',x:'«Vær stille for Herren og vent på ham.» Det er godt å sitte stille sammen, sier {L}. Ikke alt trenger å løses i kveld.'},
  {t:'Lyset i mørketida (Joh 8,12)',x:'«Jeg er verdens lys.» Utenfor er det mørkt over Porsangerfjorden, men inne i misjonshuset er det varmt og lyst.'},
  {t:'Kast garnet ut (Joh 21,6)',x:'Disiplene hadde fisket hele natta uten fangst. «Kast garnet på høyre side av båten!» En gammel fisker i ringen nikker gjenkjennende.'},
  {t:'Bær hverandres byrder (Gal 6,2)',x:'Man trenger ikke klare alt alene. Noen ber for de syke i bygda, noen for fiskerne på havet og noen for ungdommen.'}];
-function bonnemote(){if(wday()!==3)return dlg({who:'Lakselv misjonshus',text:'Bønnemøtet er hver torsdag kl. 18. Da samles en liten gjeng i ring med kaffekopper, sang, bibellesning og bønn. Du er hjertelig velkommen!'});
+function bonnemote(){if(wday()!==3)return dlg({who:'Lakselv misjonshus',text:'Bønnemøtet er hver torsdag kl. 18. Da samles en liten gjeng rundt bordene med kaffekopper, sang, bibellesning og bønn. Du er hjertelig velkommen!'});
  if(S.time<1050)return dlg({who:LEDER(),text:'Hei! Bønnemøtet starter kl. 18. Sett deg gjerne og vent – kaffen er snart klar.'});
  if(S.time>=1170)return dlg({who:LEDER(),text:'Bønnemøtet er ferdig for i kveld. Velkommen tilbake neste torsdag!'});
  if(S.bonnWeek===week())return dlg({who:LEDER(),text:'Takk for at du var med i kveld. Gud velsigne deg på hjemveien!'});
  const p=PRAY[week()%PRAY.length];
- dlg({who:'Bønnemøte på Lakselv misjonshus',title:p.t,text:'Ti stykker sitter i ring. Dere synger «Jesus elsker meg», og '+LEDER()+' leser: '+p.x.replace('{L}',LEDER())+'<br><br>Så blir det åpent for bønn.',choices:[
+ dlg({who:'Bønnemøte på Lakselv misjonshus',title:p.t,text:'Dere sitter rundt bordene med kaffekoppene. Dere synger «Jesus elsker meg», og '+LEDER()+' leser: '+p.x.replace('{L}',LEDER())+'<br><br>Så blir det åpent for bønn.',choices:[
   {t:'Be en stille bønn',f:()=>bonnEnd('Du lukker øynene og takker for gården, dyrene og folka i bygda. Det blir stille og godt inni deg.')},
   {t:'Be høyt for fiskerne og bygda',f:()=>bonnEnd('Stemmen skjelver litt, men du ber for alle som er på havet i natt. Etterpå legger en gammel fisker hånda på skulderen din: «Takk.»',1)}]})}
 function bonnEnd(txt,loud){S.bonnWeek=week();S.time=Math.max(S.time,1110)+30;S.stats.bonn=(S.stats.bonn||0)+1;const ke=has('kirkevert');S.energy=Math.min(S.maxE,S.energy+(ke?60:30));xp('folk',(loud?20:14)+(ke?10:0));
@@ -584,11 +584,15 @@ const NPCS=[
  {id:'handler',name:'Elin (handler)',sc:'senter_in',tx:12,ty:5,home:[10,4,8,3],pal:{h:'#2a1d12',c:'#7a3f8f',p:'#2f4a7a'},hat:'lue',on:()=>S.time>=600&&S.time<1200,lines:()=>['Jeg kommer helt fra Børselv for å handle. Senteret er jo stedet å treffe folk!','Har du hørt? Det skal være konsert på samfunnshuset i helga.']},
  {id:'kari_kafe',name:'Kari (kafé)',sc:'kafe_in',tx:10,ty:2,fixed:1,pal:{h:'#d8c08a',c:'#f4f1ea',p:'#3a3a44'},hat:'ingen',on:()=>true,lines:()=>['Skoleboller rett fra ovnen!','Fiskeburgeren er laget av sei fra Porsangerfjorden.']},
  {id:'perarne',name:'Per-Arne',sc:'kafe_in',tx:2,ty:4,fixed:1,pal:{h:'#c8ccd0',c:'#4f6b3a',p:'#3a3a44'},hat:'sydvest',on:()=>S.time>=600&&S.time<1080,lines:()=>['Jeg fisket i Porsangerfjorden i førti år. Torsken var større før – det sier alle gamle fiskere.','Kongekrabben? Den kom fra Russland. Plagsom i garnet, men god på tallerkenen.','Du er fra Bekkarfjord, du? Da kjenner du vinden.']},
- {id:'helena',name:'Helena',sc:'misjon_in',tx:7,ty:3,fixed:1,pal:{h:'#6b4a32',c:'#7a5a8f',p:'#3a3a44'},hat:'ingen',on:()=>wday()===3&&week()%2===0&&S.time>=1020&&S.time<1200,act:bonnemote},
- {id:'torill',name:'Torill',sc:'misjon_in',tx:7,ty:3,fixed:1,pal:{h:'#d8c08a',c:'#2f6f9f',p:'#3a3a44'},hat:'ingen',on:()=>wday()===3&&week()%2===1&&S.time>=1020&&S.time<1200,act:bonnemote},
- {id:'misjonsvenn',name:'Arvid',sc:'misjon_in',tx:3,ty:5,fixed:1,pal:{h:'#8a8f96',c:'#2f4a7a',p:'#2b2f3a'},hat:'ingen',on:()=>wday()===3&&S.time>=1050&&S.time<1170,lines:()=>['Godt å se nye folk på bønnemøtet!','Jeg har vært med her siden sekstitallet.']},
- {id:'misjonsvenn2',name:'Solveig',sc:'misjon_in',tx:11,ty:5,fixed:1,pal:{h:'#b0703a',c:'#c94f3d',p:'#3a3a44'},hat:'ingen',on:()=>wday()===3&&S.time>=1050&&S.time<1170,lines:()=>['Jeg tok med vafler i kveld!','Ber du for noe spesielt i kveld?']},
- {id:'vaktm',name:'Torbjørn (vaktmester)',sc:'misjon_in',tx:4,ty:3,home:[2,3,4,1],pal:{h:'#6b4a32',c:'#3e6b4f',p:'#2b2f3a'},hat:'caps',on:()=>wday()!==3,lines:()=>['Pianoet ble stemt i høst. Spill gjerne!','Bønnemøtet er hver torsdag kl. 18. Det er alltid kaffe.']},
+ {id:'helena',name:'Helena',sc:'misjon_in',tx:2,ty:3,face:3,fixed:1,pal:{h:'#6b4a32',c:'#7a5a8f',p:'#3a3a44'},hat:'ingen',on:()=>wday()===3&&week()%2===0&&S.time>=1020&&S.time<1200,act:bonnemote},
+ {id:'torill',name:'Torill',sc:'misjon_in',tx:2,ty:3,face:3,fixed:1,pal:{h:'#d8c08a',c:'#2f6f9f',p:'#3a3a44'},hat:'ingen',on:()=>wday()===3&&week()%2===1&&S.time>=1020&&S.time<1200,act:bonnemote},
+ {id:'mv3',name:'Kåre',sc:'misjon_in',tx:5,ty:5,face:2,fixed:1,pal:{h:'#d9d9d9',c:'#5a4632',p:'#2b2f3a'},hat:'ingen',on:()=>wday()===3&&S.time>=1050&&S.time<1170,lines:()=>['Jeg var fisker på Kjøllefjordbanken i tretti år. Mye å takke for!','Be gjerne for de som er på havet i kveld.']},
+ {id:'mv4',name:'Marit',sc:'misjon_in',tx:2,ty:6,face:3,fixed:1,pal:{h:'#a0652d',c:'#3e8a55',p:'#3a3a44'},hat:'ingen',on:()=>wday()===3&&S.time>=1050&&S.time<1170,lines:()=>['Vaflene er fra Solveig – de beste i Porsanger!','Jeg tok bussen fra Børselv i kveld.']},
+ {id:'mv5',name:'Jon Olav',sc:'misjon_in',tx:5,ty:6,face:2,fixed:1,pal:{h:'#2a1d12',c:'#b0352b',p:'#2f4a7a'},hat:'ingen',on:()=>wday()===3&&S.time>=1050&&S.time<1170,lines:()=>['Jeg spiller gitar på søndagsmøtene. Kanskje du vil spille piano?','Velkommen! Sett deg hvor du vil.']},
+ {id:'mv6',name:'Randi',sc:'misjon_in',tx:2,ty:7,face:3,fixed:1,pal:{h:'#c8ccd0',c:'#7a3f8f',p:'#3a3a44'},hat:'ingen',on:()=>wday()===3&&S.time>=1050&&S.time<1170,lines:()=>['Bønnemøtet er ukas høydepunkt for meg.','Har du smakt multekremen min? Neste torsdag tar jeg med.']},
+ {id:'misjonsvenn',name:'Arvid',sc:'misjon_in',tx:5,ty:3,face:2,fixed:1,pal:{h:'#8a8f96',c:'#2f4a7a',p:'#2b2f3a'},hat:'ingen',on:()=>wday()===3&&S.time>=1050&&S.time<1170,lines:()=>['Godt å se nye folk på bønnemøtet!','Jeg har vært med her siden sekstitallet.']},
+ {id:'misjonsvenn2',name:'Solveig',sc:'misjon_in',tx:2,ty:5,face:3,fixed:1,pal:{h:'#b0703a',c:'#c94f3d',p:'#3a3a44'},hat:'ingen',on:()=>wday()===3&&S.time>=1050&&S.time<1170,lines:()=>['Jeg tok med vafler i kveld!','Ber du for noe spesielt i kveld?']},
+ {id:'vaktm',name:'Torbjørn (vaktmester)',sc:'misjon_in',tx:7,ty:5,home:[7,3,2,5],pal:{h:'#6b4a32',c:'#3e6b4f',p:'#2b2f3a'},hat:'caps',on:()=>wday()!==3,lines:()=>['Pianoet ble stemt i høst. Spill gjerne!','Bønnemøtet er hver torsdag kl. 18. Det er alltid kaffe.']},
  {id:'ragnhild',name:'Sissel',sc:'lebesby',tx:11,ty:13,home:[9,13,8,2],pal:{h:'#a0652d',c:'#3a6f8f',p:'#3a3a44'},hat:'lue',on:()=>!(S.rom&&S.rom.married)&&S.time>=600&&S.time<1140,act:romTalk,lines:()=>['']},
  {id:'ragnhild',name:'Sissel',sc:'gard',tx:21,ty:14,home:[18,13,8,3],pal:{h:'#a0652d',c:'#3a6f8f',p:'#3a3a44'},hat:'lue',on:()=>!!(S.rom&&S.rom.married)&&S.time>=420&&S.time<1260,act:romTalk,lines:()=>['']},
  {id:'fh_sander',name:'Sander (Fjellheim)',sc:'lebesby',tx:6,ty:13,home:[3,13,14,2],pal:VISITPAL[0],hat:'lue',on:()=>visit()==='fjellheim'&&S.time>=540&&S.time<1260,
@@ -629,7 +633,7 @@ const NPCS=[
 const FRIENDS=[['ragnhild','Sissel, kantor'],['hilde','Hilde, nabo'],['ingrid','Nils Borge Teigen, sokneprest'],['siri','Siri, klubbleder'],['oddvar','Oddvar, Landhandelen'],['elle','Elle, 12 år'],['mathias','Mathias, 10 år'],['jonas','Jonas, 8 år']];
 function kidsOn(){const t=S.time,w=wday();if(w===6)return t>=600&&t<1080;return t>=840&&t<1200}
 const PAL0={s:'#f1c9a5',k:'#2a1d12',b:'#1d1d1d'};
-NPCS.forEach(n=>{n.pal={...PAL0,...n.pal};n.pal.a=n.pal.h;n.x=n.tx*TS+8;n.y=n.ty*TS+8;n.dir=0;n.walk=0;n.wait=rnd(0,3)});
+NPCS.forEach(n=>{n.pal={...PAL0,...n.pal};n.pal.a=n.pal.h;n.x=n.tx*TS+8;n.y=n.ty*TS+8;n.dir=n.face||0;n.walk=0;n.wait=rnd(0,3)});
 const npcsHere=()=>NPCS.filter(n=>n.sc===S.scene&&n.on());
 let CE=[];
 function refreshCows(){const sum=season()===2;CE=S.cows.map((c,i)=>{if(sum){const x=(28+Math.random()*8)*TS,y=(7.5+Math.random()*6)*TS;return{cow:c,sc:'gard',x,y,dir:3,walk:0,wait:rnd(0,3),home:[28,7,9,7]}}return{cow:c,sc:'fjos',x:(2+3*i)*TS+16,y:4*TS+12,dir:3,walk:0,fixed:1}})}
@@ -773,6 +777,12 @@ function win(x,y){const lit=DARK>.15;ctx.fillStyle='rgba(0,0,0,.2)';ctx.fillRect
 function label(x,y,txt,bg){ctx.font='800 7px Nunito,system-ui,sans-serif';const w=Math.ceil(ctx.measureText(txt).width)+8;ctx.fillStyle=bg||'#2a1d12';ctx.fillRect(Math.round(x-w/2),y,w,10);ctx.fillStyle='#fff7e6';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(txt,x,y+5.5);ctx.textAlign='left';ctx.textBaseline='alphabetic'}
 function nameTag(x,y,txt){ctx.font='800 7px Nunito,system-ui,sans-serif';const w=Math.ceil(ctx.measureText(txt).width)+8;ctx.fillStyle='rgba(20,30,50,.85)';ctx.fillRect(Math.round(x-w/2),y,w,10);ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(txt,x,y+5.5);ctx.textAlign='left';ctx.textBaseline='alphabetic'}
 const DRAW={
+ mtable:o=>{const x=o.x*TS,y=o.y*TS,w=o.w*TS,h=o.h*TS;ctx.fillStyle='rgba(0,0,0,.2)';ctx.fillRect(x+2,y+h-1,w-2,4);ctx.fillStyle='#7a5536';ctx.fillRect(x+1,y+2,w-2,h-2);ctx.fillStyle='#f4f1ea';ctx.fillRect(x+2,y+1,w-4,h-4);ctx.fillStyle='#c94f3d';ctx.fillRect(x+w/2-2,y+1,4,h-4);
+  for(let i=0;i<o.h;i++){const cy=y+i*TS+6;ctx.fillStyle='#fff';ctx.fillRect(x+5,cy,4,3);ctx.fillRect(x+w-9,cy+3,4,3);ctx.fillStyle='#7a5536';ctx.fillRect(x+6,cy+.5,2,1.5);ctx.fillRect(x+w-8,cy+3.5,2,1.5)}
+  ctx.fillStyle='#3b3f47';ctx.fillRect(x+w/2-3,y+h/2-6,6,9);ctx.fillStyle='#e8c25a';ctx.beginPath();ctx.arc(x+w/2,y+18,2.5,0,7);ctx.fill()},
+ chair:o=>{const x=o.x*TS,y=o.y*TS;ctx.fillStyle='rgba(0,0,0,.18)';ctx.fillRect(x+3,y+14,11,2);ctx.fillStyle='#6b4a32';ctx.fillRect(x+4,y+11,1.5,4);ctx.fillRect(x+11,y+11,1.5,4);ctx.fillStyle='#a07a52';ctx.fillRect(x+3,y+8,10,4);
+  ctx.fillStyle='#8b5e34';if(o.face==='u')ctx.fillRect(x+3,y+10,10,4);else if(o.face==='r')ctx.fillRect(x+2,y+1,2.5,12);else if(o.face==='l')ctx.fillRect(x+11.5,y+1,2.5,12)},
+
  parked:o=>{const x=o.x*TS,y=o.y*TS;ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(x+2,y+11,28,4);ctx.fillStyle=o.col;ctx.fillRect(x+1,y+3,30,9);ctx.fillRect(x+7,y-2,16,6);ctx.fillStyle='#9fc3da';ctx.fillRect(x+9,y-1,5,4);ctx.fillRect(x+16,y-1,5,4);ctx.fillStyle='#1b1f27';ctx.fillRect(x+5,y+10,5,4);ctx.fillRect(x+22,y+10,5,4);if(snowy()){ctx.fillStyle='#f4f8fb';ctx.fillRect(x+7,y-3,16,2);ctx.fillRect(x+1,y+2,6,1.5)}},
  flag:o=>{const x=o.x*TS+8,y=o.y*TS;ctx.fillStyle='#d9dde2';ctx.fillRect(x,y-30,1.5,44);if(S.time>=480&&S.time<1260){const w=Math.sin(NOW*4);ctx.fillStyle='#c8102e';ctx.fillRect(x+1.5,y-29,14,9+w*.5);ctx.fillStyle='#fff';ctx.fillRect(x+5,y-29,3,9);ctx.fillRect(x+1.5,y-26,14,3);ctx.fillStyle='#00205b';ctx.fillRect(x+6,y-29,1,9);ctx.fillRect(x+1.5,y-25,14,1)}},
  kunst:o=>{const x=o.x*TS,y=o.y*TS;ctx.fillStyle='#5e4430';ctx.fillRect(x+4,y-2,2,14);ctx.fillRect(x+o.w*TS-6,y-2,2,14);ctx.fillStyle='#0e3a5b';ctx.fillRect(x+2,y-12,o.w*TS-4,12);ctx.fillStyle='#f2823a';ctx.fillRect(x+2,y-3,o.w*TS-4,2);ctx.fillStyle='#fff';ctx.font='800 6px Nunito,system-ui,sans-serif';ctx.textAlign='center';ctx.fillText('LAKSELV',x+o.w*TS/2,y-5);ctx.textAlign='left'},
@@ -793,6 +803,14 @@ const DRAW={
  ktable:o=>{const x=o.x*TS,y=o.y*TS,w=o.w*TS;ctx.fillStyle='rgba(0,0,0,.18)';ctx.beginPath();ctx.ellipse(x+w/2,y+14,w/2,3,0,0,7);ctx.fill();ctx.fillStyle='#2f6f9f';ctx.fillRect(x-4,y+2,5,10);ctx.fillRect(x+w-1,y+2,5,10);ctx.fillStyle='#f4f1ea';ctx.fillRect(x+2,y+1,w-4,10);ctx.fillStyle='#c94f3d';ctx.fillRect(x+2,y+1,w-4,2);ctx.fillStyle='#fff';ctx.fillRect(x+8,y+4,4,3);ctx.fillStyle='#7a5536';ctx.fillRect(x+9,y+4.5,2,1.5)},
  menu:o=>{const x=o.x*TS,y=o.y*TS,w=o.w*TS;ctx.fillStyle='#2a2d33';ctx.fillRect(x+2,y+2,w-4,22);ctx.fillStyle='#f4f1ea';ctx.font='700 5px Nunito,system-ui,sans-serif';['MENY','Kaffe + bolle .. 80','Fiskeburger ... 160'].forEach((t,i)=>ctx.fillText(t,x+5,y+8+i*5))},
  wwin:o=>{const x=o.x*TS,y=o.y*TS;win(x+5,y+12);win(x+17,y+12)},
+ stormpic:o=>{const x=o.x*TS+3,y=o.y*TS+2,w=26,h=27;ctx.fillStyle='rgba(0,0,0,.18)';ctx.fillRect(x+2,y+2,w,h);ctx.fillStyle='#b8862e';ctx.fillRect(x,y,w,h);ctx.fillStyle='#e8c46a';ctx.fillRect(x+1,y+1,w-2,1);ctx.fillRect(x+1,y+1,1,h-2);ctx.fillStyle='#6e4a1c';ctx.fillRect(x+2,y+2,w-4,h-4);
+  const ix=x+3,iy=y+3,iw=w-6,ih=h-6;ctx.save();ctx.beginPath();ctx.rect(ix,iy,iw,ih);ctx.clip();let g=ctx.createLinearGradient(ix,iy,ix,iy+ih);g.addColorStop(0,'#1b2130');g.addColorStop(1,'#3d4c63');ctx.fillStyle=g;ctx.fillRect(ix,iy,iw,ih);
+  ctx.fillStyle='#2a3040';[[1,1,8],[7,0,8],[13,1,8],[19,0,7],[4,3,6],[16,3,6]].forEach(([a,b,r])=>{ctx.beginPath();ctx.arc(ix+a,iy+b,r/2,0,7);ctx.fill()});
+  const cx=ix+iw/2;let lg=ctx.createLinearGradient(cx,iy,cx,iy+ih);lg.addColorStop(0,'rgba(255,236,170,.55)');lg.addColorStop(1,'rgba(255,236,170,.05)');ctx.fillStyle=lg;ctx.beginPath();ctx.moveTo(cx-2,iy);ctx.lineTo(cx+2,iy);ctx.lineTo(cx+7,iy+ih);ctx.lineTo(cx-7,iy+ih);ctx.fill();
+  ctx.strokeStyle='#f6f0c8';ctx.lineWidth=.7;ctx.beginPath();ctx.moveTo(ix+3,iy+2);ctx.lineTo(ix+1.5,iy+6);ctx.lineTo(ix+3.5,iy+6);ctx.lineTo(ix+2,iy+10);ctx.stroke();ctx.beginPath();ctx.moveTo(ix+iw-2,iy+3);ctx.lineTo(ix+iw-3.5,iy+6);ctx.lineTo(ix+iw-2,iy+6.5);ctx.stroke();
+  const sea=iy+ih-5;ctx.fillStyle='#1f4d6b';ctx.fillRect(ix,sea,iw,5);ctx.fillStyle='#2f6f8f';[[0,4],[5,2],[9,1],[13,1],[16,2],[19,4]].forEach(([a,hh])=>{ctx.beginPath();ctx.moveTo(ix+a-1,sea+1);ctx.quadraticCurveTo(ix+a+1.5,sea-hh,ix+a+4,sea+1);ctx.fill()});ctx.fillStyle='#e9f2f5';[[1,-3],[19,-3],[6,-1]].forEach(([a,b])=>ctx.fillRect(ix+a,sea+b,1.5,1));
+  const jx=cx-1.5,jy=sea-12;ctx.fillStyle='rgba(255,240,180,.5)';ctx.beginPath();ctx.arc(jx+1.5,jy+1,3.2,0,7);ctx.fill();ctx.fillStyle='#f6f2e6';ctx.beginPath();ctx.moveTo(jx,jy+3);ctx.lineTo(jx+3,jy+3);ctx.lineTo(jx+4,jy+12);ctx.lineTo(jx-1,jy+12);ctx.fill();ctx.fillStyle='#b5463a';ctx.fillRect(jx+2.2,jy+4,1,7);ctx.fillStyle='#d9a77c';ctx.fillRect(jx+.5,jy,2,2.5);ctx.fillStyle='#4a2e1a';ctx.fillRect(jx+.3,jy-.5,2.4,1);ctx.fillRect(jx+.3,jy,.6,3);ctx.fillRect(jx+2.1,jy,.6,3);ctx.fillStyle='#f6f2e6';ctx.fillRect(jx-3,jy+3.5,3,1);ctx.fillRect(jx+3,jy+3.5,3,1);ctx.fillStyle='#d9a77c';ctx.fillRect(jx-4,jy+3.5,1,1);ctx.fillRect(jx+6,jy+3.5,1,1);
+  ctx.fillStyle='rgba(233,242,245,.7)';ctx.fillRect(jx-2,jy+12,7,.8);ctx.restore()},
  cross:o=>{const x=o.x*TS,y=o.y*TS;ctx.fillStyle='#8b5e34';ctx.fillRect(x+14,y+3,4,26);ctx.fillRect(x+8,y+9,16,4);ctx.fillStyle='rgba(255,230,170,.25)';ctx.beginPath();ctx.arc(x+16,y+11,12,0,7);ctx.fill()},
  rug:o=>{const x=o.x*TS,y=o.y*TS;ctx.fillStyle='#8e2a25';ctx.fillRect(x+3,y,o.w*TS-6,o.h*TS);ctx.fillStyle='#c9a24a';ctx.fillRect(x+5,y,1,o.h*TS);ctx.fillRect(x+o.w*TS-6,y,1,o.h*TS)},
  pulpit:o=>{const x=o.x*TS,y=o.y*TS;ctx.fillStyle='rgba(0,0,0,.2)';ctx.fillRect(x+8,y+14,18,3);ctx.fillStyle='#7a5536';ctx.fillRect(x+9,y-4,14,18);ctx.fillStyle='#a07a52';ctx.fillRect(x+7,y-6,18,3);ctx.fillStyle='#8e2a25';ctx.fillRect(x+12,y-3,8,12);ctx.fillStyle='#e8c25a';ctx.fillRect(x+15,y-1,2,7);ctx.fillRect(x+13,y+1,6,2)},
@@ -1628,6 +1646,5 @@ requestAnimationFrame(loop);
 <script src="../../nlm/config.js"></script>
 <script src="../../nlm/nlm.js"></script>
 <script src="../../nlm/bar.js"></script>
-<script>window.__nlm=(game,score)=>{try{if(window.NLM&&NLM.user()&&typeof score==='number'&&isFinite(score)&&score>0)NLM.submitScore(game,Math.round(score))}catch(e){}};</script>
-</body>
+<script>window.__nlm=(game,score)=>{try{if(window.NLM&&NLM.user()&&typeof score==='number'&&isFinite(score)&&score>0)NLM.submitScore(game,Math.round(score))}catch(e){}};</script></body>
 </html>
