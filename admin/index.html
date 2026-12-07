@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>NLM Statistikk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Work+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* Juryens kontor: besøkstall og brukerliste. Fjordplakat-stil som resten av siden.
+   Dataene hentes med jury-sjekk i databasen (nlm_admin_stats / nlm_admin_players). */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a1a2a);--card:light-dark(#f3f6f8,#10263a);--ink:light-dark(#0e2236,#eef4f9);--mut:light-dark(#4c5d6e,#9fb2c4);--line:light-dark(#dfe6ec,#1f3549);--grid:light-dark(#e8edf1,#1a3046);--bar:light-dark(#0e3a5b,#7fb3dc);--barh:light-dark(#1d5a88,#a9cdea);--y:#f2823a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Work Sans",system-ui,sans-serif}
+h1,h2,.num{font-family:"Big Shoulders Display",Impact,sans-serif;font-weight:900;line-height:1.05;margin:0}
+header{background:#0e3a5b url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 40' preserveAspectRatio='none'%3E%3Cpath d='M0 40V28L120 8l90 18 120-22 110 26 130-24 120 20 140-26 120 24 130-18 120 20 140-24 100 16V40Z' fill='%23f2823a' opacity='.9'/%3E%3C/svg%3E") bottom/100% 14px no-repeat;color:#fff;padding:14px max(4vw,16px) 26px}
+.hd,.wrap{max-width:1240px;margin:0 auto}.hd{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
+h1{font-size:34px}h1 span{color:var(--y)}
+main{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+h2{font-size:28px;margin:0 0 10px}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+.lead{color:var(--mut);margin:0 0 18px}
+section{margin-bottom:36px}
+.bar-row{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:4px;overflow:hidden}
+.seg button{font:inherit;font-weight:600;border:0;background:transparent;color:inherit;padding:6px 14px;min-height:38px;cursor:pointer}
+.seg button[aria-pressed=true]{background:#0e3a5b;color:#fff}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;margin-bottom:22px}
+.tile{background:var(--card);border-radius:4px;padding:12px 16px}
+.tile small{display:block;color:var(--mut);font-weight:600;font-size:14px}
+.tile .num{font-size:40px}
+.tile .sub{color:var(--mut);font-size:13px}
+.chart{position:relative;background:var(--card);border-radius:4px;padding:14px 14px 6px}
+.chart svg{display:block;width:100%;height:240px;overflow:visible}
+.chart .gl{stroke:var(--grid);stroke-width:1}
+.chart .ax{fill:var(--mut);font-size:12px;font-family:"Work Sans",system-ui,sans-serif}
+.chart .b{fill:var(--bar)}.chart .hit:hover+.b,.chart .b.on{fill:var(--barh)}
+.chart .hit{fill:transparent;cursor:default}
+.tip{position:absolute;pointer-events:none;background:#0e2236;color:#fff;border-radius:4px;padding:6px 10px;font-size:13px;line-height:1.35;white-space:nowrap;transform:translate(-50%,-100%);display:none;box-shadow:0 6px 18px #0004}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:24px}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:4px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+th{font-weight:700;font-size:13px;color:var(--mut);background:var(--card);position:sticky;top:0}
+th button{all:unset;cursor:pointer}th button:focus-visible{outline:2px solid var(--y)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+td .bm{display:inline-block;height:8px;border-radius:0 4px 4px 0;background:var(--bar);vertical-align:middle;margin-left:8px}
+.pill{display:inline-block;font-size:12px;font-weight:700;background:var(--y);color:#11151c;border-radius:99px;padding:1px 8px}
+.empty,.msg{padding:28px;text-align:center;color:var(--mut);border:2px dashed var(--line);border-radius:4px}
+.search{font:inherit;font-size:16px;border:1px solid #b9c6d1;border-radius:4px;padding:6px 10px;min-height:38px;width:min(100%,260px);background:var(--bg);color:var(--ink)}
+details{margin-top:10px}summary{cursor:pointer;color:var(--mut);font-size:14px}
+.nlm-box{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:15px}
+.nlm-box input{width:130px;min-height:38px;border:1px solid #b9c6d1;border-radius:4px;padding:6px 10px;font:inherit;background:#fff;color:#0e2236}
+.nlm-box button{min-height:38px;border:0;border-radius:4px;background:var(--y);color:#11151c;font:inherit;font-weight:700;padding:4px 12px;cursor:pointer}
+.nlm-box .nlm-sw,.nlm-box .nlm-out{background:transparent;color:inherit;border:1px solid #ffffff55}
+.nlm-err{flex-basis:100%;color:#ffb4a8;font-size:14px}
+@media(max-width:600px){.nlm-box input{flex:1 1 130px;font-size:16px;min-height:44px}.nlm-box button{min-height:44px}.tile .num{font-size:32px}}
+</style>
+</head>
+<body>
+<header><div class="hd"><a href="../" style="text-decoration:none;color:inherit"><h1><span style="opacity:.7;color:inherit">←</span> NLM <span>Statistikk</span></h1></a><div id="konto"></div></div></header>
+<main><div class="wrap">
+  <div id="msg" class="msg" hidden></div>
+  <div id="app" hidden>
+    <section>
+      <div class="bar-row"><h2>Besøk</h2><div class="seg" role="group" aria-label="Periode" id="range"><button data-d="7">7 dager</button><button data-d="30">30 dager</button><button data-d="90">90 dager</button><button data-d="365">1 år</button></div></div>
+      <div class="tiles" id="tiles"></div>
+      <div class="chart" id="chart"><h3 style="margin:0 0 6px;font:600 15px 'Work Sans',sans-serif">Sidevisninger per dag</h3><svg id="svg" role="img" aria-label="Sidevisninger per dag"></svg><div class="tip" id="tip"></div></div>
+      <details><summary>Vis som tabell</summary><div class="tw" style="margin-top:8px;max-height:320px"><table id="daytab"></table></div></details>
+      <p class="lead" style="margin-top:12px;font-size:14px">En besøkende er én nettleser (tilfeldig id, ingen IP lagres). Datoer i norsk tid. Visninger av denne siden telles ikke.</p>
+    </section>
+    <section class="two">
+      <div><h2>Mest besøkte sider</h2><div class="tw"><table id="pages"></table></div></div>
+      <div><h2>Kom fra</h2><div class="tw"><table id="refs"></table></div></div>
+    </section>
+    <section>
+      <div class="bar-row"><h2>Brukere <span id="ucount" style="color:var(--mut);font-size:22px"></span></h2><input class="search" id="q" type="search" placeholder="Søk etter brukernavn" aria-label="Søk etter brukernavn"></div>
+      <div class="tw"><table id="users"></table></div>
+    </section>
+  </div>
+</div></main>
+<script src="../nlm/config.js"></script>
+<script src="../nlm/nlm.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nf=n=>(+n||0).toLocaleString('no-NO',{maximumFractionDigits:0});
+const PAGES={'/':'Forsiden','betting/':'NLM Betting','scoreboard/':'Highscore','spill/sambanditt/':'Sambanditt IV','spill/sjoorret/':'Sjøørret','spill/fjordkamp/':'Fjordkamp','spill/nlm-street-fighter/':'NLM Street Fighter','spill/sangboken-hero/':'Sangboken Hero','spill/augustin/':'Augustin','spill/mot-honan/':'Mot Honan','spill/bekkarfjord-experience/':'Bekkarfjord Experience','spill/nlm-quiz/':'NLM-quizen'};
+const pname=p=>PAGES[p]||p;
+const day=s=>new Date(s+'T12:00:00');
+const dshort=s=>day(s).toLocaleDateString('no-NO',{day:'numeric',month:'short'});
+const dlong=s=>day(s).toLocaleDateString('no-NO',{weekday:'long',day:'numeric',month:'long'});
+const when=t=>{if(!t)return '–';const d=new Date(t),m=(Date.now()-d)/60000;if(m<2)return 'nå';if(m<60)return Math.round(m)+' min siden';if(m<1440)return Math.round(m/60)+' t siden';if(m<10080)return Math.round(m/1440)+' d siden';return d.toLocaleDateString('no-NO',{day:'numeric',month:'short',year:'numeric'})};
+let days=+(localStorage.getItem('nlm-admin-days')||30),stats=null,users=[],sort={k:'last_seen',dir:-1};
+
+function show(msg){$('msg').hidden=!msg;$('msg').textContent=msg||'';$('app').hidden=!!msg}
+
+function bars(rows){
+  const svg=$('svg'),W=svg.clientWidth||800,H=240,L=36,B=22,T=8,iw=W-L-4,ih=H-B-T;
+  const max=Math.max(1,...rows.map(r=>+r.views));
+  const step=Math.pow(10,Math.floor(Math.log10(max))),nice=[1,2,5,10].map(m=>m*step).find(s=>max/s<=5)||step*10;
+  const top=Math.ceil(max/nice)*nice,y=v=>T+ih-(v/top)*ih,bw=iw/rows.length,gap=Math.min(2,bw*.2);
+  let g='';
+  for(let v=0;v<=top;v+=nice)g+=`<line class="gl" x1="${L}" x2="${W-4}" y1="${y(v)}" y2="${y(v)}"/><text class="ax" x="${L-6}" y="${y(v)+4}" text-anchor="end">${nf(v)}</text>`;
+  const every=Math.ceil(rows.length/Math.max(2,Math.floor(iw/64)));
+  rows.forEach((r,i)=>{
+    const x=L+i*bw,h=ih-(y(+r.views)-T),w=Math.max(1,bw-gap),rad=Math.min(4,w/2,h);
+    const bx=x+gap/2,by=T+ih-h;
+    g+=`<rect class="hit" x="${x}" y="${T}" width="${bw}" height="${ih}" data-i="${i}"/>`;
+    g+=h>0?`<path class="b" d="M${bx} ${T+ih}V${by+rad}q0 -${rad} ${rad} -${rad}h${w-2*rad}q${rad} 0 ${rad} ${rad}V${T+ih}Z"/>`:'<path class="b"/>';
+    if(i%every===0||i===rows.length-1&&rows.length<=14)g+=`<text class="ax" x="${x+bw/2}" y="${H-4}" text-anchor="middle">${dshort(r.day)}</text>`;
+  });
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=g;
+  const tip=$('tip');
+  svg.querySelectorAll('.hit').forEach(el=>{
+    el.addEventListener('mouseenter',()=>{const r=rows[el.dataset.i];tip.innerHTML=`<b>${esc(dlong(r.day))}</b><br>${nf(r.views)} sidevisninger<br>${nf(r.visitors)} besøkende · ${nf(r.players)} innlogget`;tip.style.display='block';
+      const bb=el.getBoundingClientRect(),cb=$('chart').getBoundingClientRect();tip.style.left=Math.min(Math.max(bb.left-cb.left+bb.width/2,90),cb.width-90)+'px';tip.style.top=(bb.top-cb.top+10)+'px'});
+    el.addEventListener('mouseleave',()=>tip.style.display='none');
+  });
+}
+
+function renderStats(){
+  const s=stats,t=s.totals;
+  document.querySelectorAll('#range button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.d===days));
+  $('tiles').innerHTML=[
+    ['Sidevisninger',nf(t.views),`siste ${s.days} dager`],
+    ['Besøkende',nf(t.visitors),`unike nettlesere, ${s.days} dager`],
+    ['Innloggede',nf(t.players),'brukere som har vært innom'],
+    ['I dag',nf(t.today_views),`${nf(t.today_visitors)} besøkende`],
+    ['Akkurat nå',nf(t.online),'besøkende siste 5 min'],
+  ].map(([a,b,c])=>`<div class="tile"><small>${a}</small><div class="num">${b}</div><div class="sub">${c}</div></div>`).join('');
+  bars(s.per_day);
+  $('daytab').innerHTML='<tr><th>Dag</th><th class="n">Sidevisninger</th><th class="n">Besøkende</th><th class="n">Innlogget</th></tr>'+s.per_day.slice().reverse().map(r=>`<tr><td>${esc(dlong(r.day))}</td><td class="n">${nf(r.views)}</td><td class="n">${nf(r.visitors)}</td><td class="n">${nf(r.players)}</td></tr>`).join('');
+  const pmax=Math.max(1,...s.pages.map(p=>+p.views));
+  $('pages').innerHTML=s.pages.length?'<tr><th>Side</th><th class="n">Visninger</th><th class="n">Besøkende</th></tr>'+s.pages.map(p=>`<tr><td title="${esc(p.path)}">${esc(pname(p.path))}</td><td class="n">${nf(p.views)}<span class="bm" style="width:${Math.round(60*p.views/pmax)}px"></span></td><td class="n">${nf(p.visitors)}</td></tr>`).join(''):'<tr><td class="empty">Ingen besøk registrert ennå.</td></tr>';
+  $('refs').innerHTML=s.refs.length?'<tr><th>Nettsted</th><th class="n">Visninger</th><th class="n">Besøkende</th></tr>'+s.refs.map(r=>`<tr><td>${esc(r.ref)}</td><td class="n">${nf(r.views)}</td><td class="n">${nf(r.visitors)}</td></tr>`).join(''):'<tr><td style="color:var(--mut)">Ingen lenker utenfra ennå. Direkte besøk og lenker i meldingsapper vises ofte ikke.</td></tr>';
+}
+
+const COLS=[['username','Brukernavn'],['created_at','Registrert'],['last_seen','Sist sett'],['games','Spill',1],['scores','Resultater',1],['trades','Spill i Betting',1],['markets','Markeder',1],['balance','Poeng',1],['views','Sidevisninger',1]];
+function renderUsers(){
+  const q=$('q').value.trim().toLowerCase();
+  const list=users.filter(u=>!q||u.username.toLowerCase().includes(q)).sort((a,b)=>{let x=a[sort.k],y=b[sort.k];if(sort.k==='username')return sort.dir*x.localeCompare(y,'no');if(sort.k==='created_at'||sort.k==='last_seen'){x=x?Date.parse(x):0;y=y?Date.parse(y):0}return sort.dir*((+x||0)-(+y||0))});
+  $('ucount').textContent=`(${users.length})`;
+  $('users').innerHTML='<tr>'+COLS.map(([k,l,n])=>`<th class="${n?'n':''}" aria-sort="${sort.k===k?(sort.dir>0?'ascending':'descending'):'none'}"><button data-k="${k}">${l}${sort.k===k?(sort.dir>0?' ▲':' ▼'):''}</button></th>`).join('')+'</tr>'+
+    (list.length?list.map(u=>`<tr><td><b>${esc(u.username)}</b> ${u.jury?'<span class="pill">jury</span>':''}</td><td>${new Date(u.created_at).toLocaleDateString('no-NO',{day:'numeric',month:'short',year:'numeric'})}</td><td>${when(u.last_seen)}</td><td class="n">${nf(u.games)}</td><td class="n">${nf(u.scores)}</td><td class="n">${nf(u.trades)}</td><td class="n">${nf(u.markets)}</td><td class="n">${nf(u.balance)}</td><td class="n">${nf(u.views)}</td></tr>`).join(''):`<tr><td colspan="${COLS.length}" style="color:var(--mut)">Ingen treff.</td></tr>`);
+  $('users').querySelectorAll('th button').forEach(b=>b.onclick=()=>{const k=b.dataset.k;sort=sort.k===k?{k,dir:-sort.dir}:{k,dir:k==='username'?1:-1};renderUsers()});
+}
+
+async function load(){
+  const me=NLM.user();
+  if(!me)return show('Logg inn som jury for å se besøksstatistikk og brukerliste.');
+  if(!me.jury)return show('Denne siden er bare for juryen.');
+  try{
+    [stats,users]=await Promise.all([NLM.rpc('nlm_admin_stats',{p_days:days}),NLM.rpc('nlm_admin_players')]);
+    show('');renderStats();renderUsers();
+  }catch(e){
+    show(/nlm_admin|function|schema cache/i.test(e.message)?'Statistikken er ikke satt opp i databasen ennå. Kjør supabase/besok.sql i Supabase SQL Editor.':e.message);
+  }
+}
+$('range').onclick=e=>{const b=e.target.closest('button');if(!b)return;days=+b.dataset.d;localStorage.setItem('nlm-admin-days',days);load()};
+$('q').oninput=renderUsers;
+addEventListener('resize',()=>stats&&!$('app').hidden&&bars(stats.per_day));
+NLM.loginBox($('konto'),{onChange:load});
+load();
+setInterval(()=>{if(!document.hidden&&stats)load()},60000);
+}
+</script>
+</body>
+</html>

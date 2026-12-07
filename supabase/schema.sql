@@ -326,3 +326,108 @@ grant select on public.players, public.jury, public.scores, public.markets, publ
 
 -- Be API-et lese inn de nye funksjonene med en gang
 notify pgrst, 'reload schema';
+
+-- ---------- Besøksstatistikk og brukerliste for juryen (samme som besok.sql) ----------
+create table if not exists nlm_private.visits (
+  id bigserial primary key,
+  path text not null,
+  visitor text not null,
+  player_id uuid references public.players on delete set null,
+  ref text,
+  created_at timestamptz not null default now()
+);
+create index if not exists visits_created on nlm_private.visits (created_at);
+create index if not exists visits_visitor on nlm_private.visits (visitor, created_at);
+
+-- Registrerer én sidevisning. Kalles automatisk av nlm/nlm.js på hver side.
+create or replace function public.nlm_track(p_path text, p_visitor text, p_token text default null, p_ref text default null) returns void
+language plpgsql security definer set search_path = public, nlm_private as $$
+declare pid uuid; r text;
+begin
+  if p_visitor is null or p_visitor !~ '^[a-z0-9]{8,40}$' then return; end if;
+  p_path := left(coalesce(nullif(btrim(p_path), ''), '/'), 120);
+  -- ref: bare vertsnavnet til siden de kom fra (f.eks. google.com)
+  r := nullif(left(lower(btrim(coalesce(p_ref, ''))), 80), '');
+  if r is not null and r !~ '^[a-z0-9.-]+$' then r := null; end if;
+  -- enkel sperre mot spam
+  if (select count(*) from nlm_private.visits where visitor = p_visitor and created_at > now() - interval '1 hour') >= 300 then return; end if;
+  if (select count(*) from nlm_private.visits where created_at > now() - interval '1 hour') >= 20000 then return; end if;
+  if p_token is not null then
+    select player_id into pid from nlm_private.sessions where token = p_token;
+  end if;
+  insert into nlm_private.visits(path, visitor, player_id, ref) values (p_path, p_visitor, pid, r);
+end $$;
+
+create or replace function nlm_private.require_jury(p_token text) returns uuid
+language plpgsql security definer set search_path = public, nlm_private as $$
+declare pid uuid := nlm_private.who(p_token);
+begin
+  if not nlm_private.is_jury(pid) then raise exception 'Bare juryen kan se dette'; end if;
+  return pid;
+end $$;
+
+-- Statistikk for de siste p_days dagene (norsk tid).
+create or replace function public.nlm_admin_stats(p_token text, p_days integer default 30) returns json
+language plpgsql security definer set search_path = public, nlm_private as $$
+declare d integer := least(greatest(coalesce(p_days, 30), 1), 366);
+        since timestamptz; today date := (now() at time zone 'Europe/Oslo')::date;
+begin
+  perform nlm_private.require_jury(p_token);
+  since := ((today - (d - 1))::timestamp) at time zone 'Europe/Oslo';
+  return json_build_object(
+    'days', d,
+    'totals', (select json_build_object(
+        'views', count(*),
+        'visitors', count(distinct visitor),
+        'players', count(distinct player_id),
+        'today_views', count(*) filter (where (created_at at time zone 'Europe/Oslo')::date = today),
+        'today_visitors', count(distinct visitor) filter (where (created_at at time zone 'Europe/Oslo')::date = today),
+        'online', count(distinct visitor) filter (where created_at > now() - interval '5 minutes'))
+      from nlm_private.visits where created_at >= since),
+    'all_time', (select json_build_object('views', count(*), 'visitors', count(distinct visitor), 'since', min(created_at)) from nlm_private.visits),
+    'per_day', (select coalesce(json_agg(x order by x.day), '[]') from (
+        select g.day::date as day, count(v.id) as views, count(distinct v.visitor) as visitors, count(distinct v.player_id) as players
+        from generate_series(today - (d - 1), today, interval '1 day') g(day)
+        left join nlm_private.visits v on (v.created_at at time zone 'Europe/Oslo')::date = g.day::date and v.created_at >= since
+        group by g.day) x),
+    'pages', (select coalesce(json_agg(x order by x.views desc), '[]') from (
+        select path, count(*) as views, count(distinct visitor) as visitors
+        from nlm_private.visits where created_at >= since group by path order by count(*) desc limit 50) x),
+    'refs', (select coalesce(json_agg(x order by x.views desc), '[]') from (
+        select ref, count(*) as views, count(distinct visitor) as visitors
+        from nlm_private.visits where created_at >= since and ref is not null group by ref order by count(*) desc limit 20) x)
+  );
+end $$;
+
+-- Brukerliste med aktivitet. Bare juryen.
+create or replace function public.nlm_admin_players(p_token text) returns json
+language plpgsql security definer set search_path = public, nlm_private as $$
+begin
+  perform nlm_private.require_jury(p_token);
+  return (select coalesce(json_agg(x order by x.created_at), '[]') from (
+    select p.id, p.username, p.created_at,
+      nlm_private.is_jury(p.id) as jury,
+      greatest((select max(last_seen) from nlm_private.sessions s where s.player_id = p.id),
+               (select max(created_at) from nlm_private.visits v where v.player_id = p.id)) as last_seen,
+      (select count(*) from nlm_private.sessions s where s.player_id = p.id) as sessions,
+      (select count(*) from public.scores s where s.player_id = p.id) as scores,
+      (select count(distinct game) from public.scores s where s.player_id = p.id) as games,
+      (select count(*) from public.trades t where t.player_id = p.id) as trades,
+      (select count(*) from public.markets m where m.creator = p.id) as markets,
+      (select count(*) from nlm_private.visits v where v.player_id = p.id) as views,
+      round(nlm_private.balance(p.id)::numeric, 2) as balance
+    from public.players p) x);
+end $$;
+
+-- Tilganger: tabellen er privat, funksjonene kan kalles fra nettsiden
+revoke all on all tables in schema nlm_private from public, anon, authenticated;
+revoke all on all sequences in schema nlm_private from public, anon, authenticated;
+revoke all on function nlm_private.require_jury(text) from public, anon, authenticated;
+revoke all on function public.nlm_track(text, text, text, text) from public;
+revoke all on function public.nlm_admin_stats(text, integer) from public;
+revoke all on function public.nlm_admin_players(text) from public;
+grant execute on function public.nlm_track(text, text, text, text) to anon, authenticated;
+grant execute on function public.nlm_admin_stats(text, integer) to anon, authenticated;
+grant execute on function public.nlm_admin_players(text) to anon, authenticated;
+
+notify pgrst, 'reload schema';

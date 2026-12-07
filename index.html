@@ -114,7 +114,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
   <a class="more" href="scoreboard/">Se alle highscore-lister</a>
 </div></section>
 </main>
-<footer class="band"><div class="wrap"><span>NLM · bare fiktive poeng</span><a href="scoreboard/">Alle highscore-lister</a></div></footer>
+<footer class="band"><div class="wrap"><span>NLM · bare fiktive poeng</span><span><a id="adm" href="admin/" hidden style="margin-right:14px">Statistikk og brukere (jury)</a> <a href="scoreboard/">Alle highscore-lister</a></span></div></footer>
 <script src="nlm/config.js"></script>
 <script src="nlm/nlm.js"></script>
 <script>
@@ -136,6 +136,7 @@ document.getElementById('ser').innerHTML=G.map(g=>`<a class="pl" href="${g.h}" s
 let rows=[];
 function render(){
   const me=NLM.user(),by={};
+  document.getElementById('adm').hidden=!(me&&me.jury);
   document.getElementById('hei').textContent=me?`Hei igjen, ${me.username}!`:'Velkommen, sier Linkus';
   for(const r of rows)(by[r.game]=by[r.game]||[]).push(r);
   const g=Object.keys(by).sort((a,b)=>(NAMES[a]||a).localeCompare(NAMES[b]||b,'no'));
