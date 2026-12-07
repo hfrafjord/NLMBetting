@@ -1340,7 +1340,8 @@ $('#act').addEventListener('pointerdown',e=>{e.preventDefault();if(mg)return mg.
 $('#act').addEventListener('pointerup',()=>{if(mg)mg.key('Space',false)});
 $('#bag').addEventListener('click',()=>{if(running&&!DL)menu()});
 $('#pause').addEventListener('click',e=>{e.stopPropagation();pauseGame()});
-function pauseGame(){if(!running||DL||mg)return;K.up=K.down=K.left=K.right=0;dlg({pause:1,who:'Pause',title:'Spillet er satt på pause',text:`${['Vinter','Vår','Sommer','Høst'][season()]}, dag ${dom()} · År ${year()}. Klokka står stille til du fortsetter.`,choices:[{t:'Fortsett'},{t:'Sekk og mål',f:()=>menu()},{t:'Kart',f:()=>menu('kart')}]})}
+function pauseGame(){if(!running||DL||mg)return;K.up=K.down=K.left=K.right=0;dlg({pause:1,who:'Pause',title:'Spillet er satt på pause',text:`${['Vinter','Vår','Sommer','Høst'][season()]}, dag ${dom()} · År ${year()}. Klokka står stille til du fortsetter.`,choices:[{t:'Fortsett'},{t:'Sekk og mål',f:()=>menu()},{t:'Kart',f:()=>menu('kart')},{t:'Til hovedmenyen',f:toTitle}]})}
+function toTitle(){dlg({who:'Hovedmenyen',title:'Gå til hovedmenyen?',text:loadSave()?'Spillet lagres hver natt når du legger deg. Går du til hovedmenyen nå, starter du igjen fra i morges neste gang du trykker «Fortsett».':'Spillet lagres første gang når du legger deg. Du har ikke sovet ennå, så går du til hovedmenyen nå, er dette spillet ikke lagret.',choices:[{t:'Ja, gå til hovedmenyen',f:()=>{closeDlg();mg=null;running=false;K.up=K.down=K.left=K.right=0;$('#title').hidden=false;if(loadSave())$('#bcont').hidden=false}},{t:'Nei, fortsett å spille'}]})}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseGame()});
 
 /* ---------- lagring og start ---------- */
