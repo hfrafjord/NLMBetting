@@ -20,6 +20,9 @@ create table if not exists nlm_private.visits (
 -- Besøk kobles ikke til brukere (første versjon gjorde det; kolonnen fjernes)
 alter table nlm_private.visits drop column if exists player_id;
 create index if not exists visits_created on nlm_private.visits (created_at);
+-- Trafikk målt i nettleseren: bytes lastet fra GitHub Pages og fra Supabase-API-et for denne sidevisningen
+alter table nlm_private.visits add column if not exists bytes bigint not null default 0;
+alter table nlm_private.visits add column if not exists api_bytes bigint not null default 0;
 create index if not exists visits_visitor on nlm_private.visits (visitor, created_at);
 create table if not exists nlm_private.salts (
   day date primary key,
@@ -28,9 +31,11 @@ create table if not exists nlm_private.salts (
 
 -- Registrerer én sidevisning. Kalles automatisk av nlm/nlm.js på hver side.
 -- p_visitor og p_token brukes ikke (beholdt så eldre sider ikke feiler). Besøk kobles aldri til en bruker.
-create or replace function public.nlm_track(p_path text, p_visitor text default null, p_token text default null, p_ref text default null) returns void
+-- Returnerer id-en til visningen, så nettsiden kan melde inn trafikk senere (nlm_visit_bytes).
+drop function if exists public.nlm_track(text, text, text, text);
+create or replace function public.nlm_track(p_path text, p_visitor text default null, p_token text default null, p_ref text default null, p_bytes bigint default 0, p_api_bytes bigint default 0) returns bigint
 language plpgsql security definer set search_path = public, nlm_private, extensions as $$
-declare r text; h json; ip text; ua text; d date := (now() at time zone 'Europe/Oslo')::date; s text; v text;
+declare r text; h json; vid bigint; ip text; ua text; d date := (now() at time zone 'Europe/Oslo')::date; s text; v text;
 begin
   p_path := left(coalesce(nullif(btrim(p_path), ''), '/'), 120);
   -- ref: bare vertsnavnet til siden de kom fra (f.eks. google.com)
@@ -50,10 +55,21 @@ begin
   if btrim(ip) = '' and ua = '' then ip := gen_random_uuid()::text; end if; -- ukjent: tell som ny besøkende
   v := left(encode(extensions.digest(s || '|' || btrim(ip) || '|' || ua, 'sha256'), 'hex'), 24);
   -- enkel sperre mot spam
-  if (select count(*) from nlm_private.visits where visitor = v and created_at > now() - interval '1 hour') >= 300 then return; end if;
-  if (select count(*) from nlm_private.visits where created_at > now() - interval '1 hour') >= 20000 then return; end if;
-  insert into nlm_private.visits(path, visitor, ref) values (p_path, v, r);
+  if (select count(*) from nlm_private.visits where visitor = v and created_at > now() - interval '1 hour') >= 300 then return null; end if;
+  if (select count(*) from nlm_private.visits where created_at > now() - interval '1 hour') >= 20000 then return null; end if;
+  insert into nlm_private.visits(path, visitor, ref, bytes, api_bytes)
+    values (p_path, v, r, least(greatest(coalesce(p_bytes, 0), 0), 200000000), least(greatest(coalesce(p_api_bytes, 0), 0), 50000000))
+    returning id into vid;
+  return vid;
 end $$;
+
+-- Oppdaterer trafikken for en sidevisning (spill laster mer etter hvert). Bare de siste 12 timene, og bare oppover.
+create or replace function public.nlm_visit_bytes(p_id bigint, p_bytes bigint, p_api_bytes bigint default 0) returns void
+language sql security definer set search_path = public, nlm_private as $$
+  update nlm_private.visits
+     set bytes = greatest(bytes, least(greatest(coalesce(p_bytes, 0), 0), 200000000)),
+         api_bytes = greatest(api_bytes, least(greatest(coalesce(p_api_bytes, 0), 0), 50000000))
+   where id = p_id and created_at > now() - interval '12 hours' $$;
 
 create or replace function nlm_private.require_jury(p_token text) returns uuid
 language plpgsql security definer set search_path = public, nlm_private as $$
@@ -89,6 +105,21 @@ begin
     'pages', (select coalesce(json_agg(x order by x.views desc), '[]') from (
         select path, count(*) as views, count(distinct visitor) as visitors
         from nlm_private.visits where created_at >= since group by path order by count(*) desc limit 50) x),
+    'usage', (select json_build_object(
+        'db_bytes', pg_database_size(current_database()),
+        'month_start', date_trunc('month', now() at time zone 'Europe/Oslo'),
+        'month_views', count(*) filter (where created_at >= date_trunc('month', now() at time zone 'Europe/Oslo') at time zone 'Europe/Oslo'),
+        'month_bytes', coalesce(sum(bytes) filter (where created_at >= date_trunc('month', now() at time zone 'Europe/Oslo') at time zone 'Europe/Oslo'), 0),
+        'month_api_bytes', coalesce(sum(api_bytes) filter (where created_at >= date_trunc('month', now() at time zone 'Europe/Oslo') at time zone 'Europe/Oslo'), 0),
+        'measured_views', count(*) filter (where bytes > 0 and created_at >= now() - interval '30 days'),
+        'avg_bytes', coalesce(avg(bytes) filter (where bytes > 0 and created_at >= now() - interval '30 days'), 0),
+        'avg_api_bytes', coalesce(avg(api_bytes) filter (where api_bytes > 0 and created_at >= now() - interval '30 days'), 0),
+        'last_activity', max(created_at),
+        'tables', (select coalesce(json_agg(t order by t.bytes desc), '[]') from (
+            select c.relname as name, n.nspname as schema, pg_total_relation_size(c.oid) as bytes, c.reltuples::bigint as rows
+            from pg_class c join pg_namespace n on n.oid = c.relnamespace
+            where c.relkind = 'r' and n.nspname in ('public', 'nlm_private')) t))
+      from nlm_private.visits where created_at >= least(now() - interval '30 days', date_trunc('month', now() at time zone 'Europe/Oslo') at time zone 'Europe/Oslo')),
     'refs', (select coalesce(json_agg(x order by x.views desc), '[]') from (
         select ref, count(*) as views, count(distinct visitor) as visitors
         from nlm_private.visits where created_at >= since and ref is not null group by ref order by count(*) desc limit 20) x)
@@ -115,10 +146,12 @@ end $$;
 revoke all on all tables in schema nlm_private from public, anon, authenticated;
 revoke all on all sequences in schema nlm_private from public, anon, authenticated;
 revoke all on function nlm_private.require_jury(text) from public, anon, authenticated;
-revoke all on function public.nlm_track(text, text, text, text) from public;
+revoke all on function public.nlm_track(text, text, text, text, bigint, bigint) from public;
+revoke all on function public.nlm_visit_bytes(bigint, bigint, bigint) from public;
 revoke all on function public.nlm_admin_stats(text, integer) from public;
 revoke all on function public.nlm_admin_players(text) from public;
-grant execute on function public.nlm_track(text, text, text, text) to anon, authenticated;
+grant execute on function public.nlm_track(text, text, text, text, bigint, bigint) to anon, authenticated;
+grant execute on function public.nlm_visit_bytes(bigint, bigint, bigint) to anon, authenticated;
 grant execute on function public.nlm_admin_stats(text, integer) to anon, authenticated;
 grant execute on function public.nlm_admin_players(text) to anon, authenticated;
 

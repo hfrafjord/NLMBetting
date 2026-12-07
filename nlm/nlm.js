@@ -11,6 +11,7 @@
   const cfg = () => window.NLM_CONFIG || {};
   let session = null;
   try { session = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
+  let apiBytes = 0;
   const subs = new Set();
   const emit = () => subs.forEach(f => { try { f(session); } catch (e) {} });
   const save = s => { session = s; try { s ? localStorage.setItem(KEY, JSON.stringify(s)) : localStorage.removeItem(KEY); } catch (e) {} emit(); };
@@ -26,6 +27,7 @@
     try { r = await fetch(cfg().url.replace(/\/$/, '') + '/rest/v1/' + path, { ...opts, headers: { ...headers(), ...(opts && opts.headers) } }); }
     catch (e) { throw new Error('Får ikke kontakt med serveren. Sjekk nettet.'); }
     const txt = await r.text(); let body = null;
+    apiBytes += txt.length + 600; // omtrentlig trafikk fra Supabase (svar + headere), til kapasitetsoversikten
     try { body = txt ? JSON.parse(txt) : null; } catch (e) { body = txt; }
     if (!r.ok) {
       const msg = (body && body.message) || 'Noe gikk galt (' + r.status + ')';
@@ -89,7 +91,9 @@
 
   /* Besøksstatistikk: én sidevisning per sidelasting. Ingenting lagres i nettleseren (ingen
      informasjonskapsel), så det trengs ikke samtykke. Serveren teller unike besøkende med en hash
-     som byttes hver dag. Juryen ser tallene på admin/. Se personvern/. */
+     som byttes hver dag. Sidevisninger kobles aldri til brukere. Juryen ser tallene på admin/.
+     Vi måler også hvor mye som lastes fra GitHub Pages og Supabase, så juryen ser om vi nærmer
+     oss grensene der. Se personvern/. */
   (function track() {
     try {
       try { localStorage.removeItem('nlm-visitor'); } catch (e) {} // rester fra første versjon
@@ -102,7 +106,31 @@
       if (path.startsWith('admin/')) return;
       let ref = null;
       try { const r = document.referrer && new URL(document.referrer); if (r && r.host !== location.host) ref = r.hostname; } catch (e) {}
-      rpc('nlm_track', { p_path: path, p_ref: ref }).catch(() => {});
+      try { performance.setResourceTimingBufferSize(5000); } catch (e) {}
+      // bytes hentet fra denne nettsiden (GitHub Pages). Hurtigbufret innhold teller 0, akkurat som hos GitHub.
+      const pageBytes = () => {
+        let n = 0;
+        try {
+          for (const e of performance.getEntriesByType('navigation').concat(performance.getEntriesByType('resource')))
+            if (e.name.startsWith(location.origin)) n += e.transferSize || 0;
+        } catch (e) {}
+        return Math.round(n);
+      };
+      let id = null, sent = '';
+      const start = () => rpc('nlm_track', { p_path: path, p_ref: ref, p_bytes: pageBytes(), p_api_bytes: apiBytes })
+        .then(v => { id = v; sent = pageBytes() + '/' + apiBytes; }).catch(() => {});
+      const flush = () => {
+        if (!id) return;
+        const b = pageBytes(), key = b + '/' + apiBytes;
+        if (key === sent) return; sent = key;
+        try {
+          fetch(cfg().url.replace(/\/$/, '') + '/rest/v1/rpc/nlm_visit_bytes', { method: 'POST', keepalive: true, headers: headers(),
+            body: JSON.stringify({ p_id: id, p_bytes: b, p_api_bytes: apiBytes }) }).catch(() => {});
+        } catch (e) {}
+      };
+      if (document.readyState === 'complete') setTimeout(start, 0); else addEventListener('load', () => setTimeout(start, 0));
+      addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flush(); });
+      addEventListener('pagehide', flush);
     } catch (e) {}
   })();
 })();

@@ -52,6 +52,18 @@ td .bm{display:inline-block;height:8px;border-radius:0 4px 4px 0;background:var(
 .empty,.msg{padding:28px;text-align:center;color:var(--mut);border:2px dashed var(--line);border-radius:4px}
 .search{font:inherit;font-size:16px;border:1px solid #b9c6d1;border-radius:4px;padding:6px 10px;min-height:38px;width:min(100%,260px);background:var(--bg);color:var(--ink)}
 details{margin-top:10px}summary{cursor:pointer;color:var(--mut);font-size:14px}
+.meters{display:grid;gap:14px}
+.meter{background:var(--card);border-radius:4px;padding:14px 16px}
+.meter .top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;align-items:baseline}
+.meter b{font-size:16px}.meter .val{font-variant-numeric:tabular-nums;font-weight:600}
+.track{position:relative;height:12px;background:light-dark(#dfe6ec,#1f3549);border-radius:6px;margin:8px 0 6px;overflow:hidden}
+.fill{position:absolute;left:0;top:0;bottom:0;background:var(--bar);border-radius:0 6px 6px 0;min-width:3px}
+.proj{position:absolute;top:0;bottom:0;border-right:2px dashed var(--y)}
+.meter .sub{color:var(--mut);font-size:14px}
+.st{font-weight:700;font-size:13px;border-radius:99px;padding:1px 8px;margin-left:6px}
+.st.ok{background:light-dark(#dcefe3,#173d2a);color:light-dark(#1d6a40,#9fdcb6)}
+.st.warn{background:light-dark(#fde6d4,#4a2a12);color:light-dark(#8a4510,#ffc28f)}
+.st.bad{background:light-dark(#f9d9d6,#4a1714);color:light-dark(#a3261c,#ffb1aa)}
 .nlm-box{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:15px}
 .nlm-box input{width:130px;min-height:38px;border:1px solid #b9c6d1;border-radius:4px;padding:6px 10px;font:inherit;background:#fff;color:#0e2236}
 .nlm-box button{min-height:38px;border:0;border-radius:4px;background:var(--y);color:#11151c;font:inherit;font-weight:700;padding:4px 12px;cursor:pointer}
@@ -75,6 +87,12 @@ details{margin-top:10px}summary{cursor:pointer;color:var(--mut);font-size:14px}
     <section class="two">
       <div><h2>Mest besøkte sider</h2><div class="tw"><table id="pages"></table></div></div>
       <div><h2>Kom fra</h2><div class="tw"><table id="refs"></table></div></div>
+    </section>
+    <section>
+      <h2>Kapasitet</h2>
+      <p class="lead">Gratisgrensene hos GitHub Pages og Supabase. Trafikken måles i nettleseren til de besøkende, så tallene er anslag. Stiplet strek viser hvor vi havner ved slutten av måneden i samme tempo.</p>
+      <div class="meters" id="meters"></div>
+      <details><summary>Største tabeller i databasen</summary><div class="tw" style="margin-top:8px"><table id="tables"></table></div></details>
     </section>
     <section>
       <div class="bar-row"><h2>Brukere <span id="ucount" style="color:var(--mut);font-size:22px"></span></h2><input class="search" id="q" type="search" placeholder="Søk etter brukernavn" aria-label="Søk etter brukernavn"></div>
@@ -122,6 +140,33 @@ function bars(rows){
   });
 }
 
+const GB=1e9,MB=1e6;
+const bytes=n=>{n=+n||0;return n>=GB?(n/GB).toLocaleString('no-NO',{maximumFractionDigits:2})+' GB':n>=MB?(n/MB).toLocaleString('no-NO',{maximumFractionDigits:1})+' MB':Math.round(n/1e3).toLocaleString('no-NO')+' kB'};
+let repoKB=null;
+fetch('https://api.github.com/repos/hfrafjord/NLMBetting').then(r=>r.ok?r.json():null).then(j=>{if(j&&j.size!=null){repoKB=j.size;stats&&renderUsage()}}).catch(()=>{});
+function meter(name,used,limit,{proj,note,unit}={}){
+  const pct=used/limit*100,pp=proj!=null?proj/limit*100:null,worst=Math.max(pct,pp||0);
+  const st=worst>=90?['bad','Nær grensen']:worst>=60?['warn','Følg med']:['ok','God margin'];
+  const f=unit||bytes;
+  return `<div class="meter"><div class="top"><span><b>${name}</b><span class="st ${st[0]}">${st[1]}</span></span><span class="val">${f(used)} av ${f(limit)} · ${pct<1?pct.toLocaleString('no-NO',{maximumFractionDigits:2}):Math.round(pct)} %</span></div>
+    <div class="track" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(pct)}" aria-label="${esc(name)}"><div class="fill" style="width:${Math.min(100,pct)}%"></div>${pp!=null?`<div class="proj" style="width:${Math.min(100,pp)}%" title="Anslag ved månedsslutt"></div>`:''}</div>
+    <div class="sub">${proj!=null?`Anslag for hele måneden: ${f(proj)}. `:''}${note||''}</div></div>`;
+}
+function renderUsage(){
+  const u=stats.usage;if(!u)return;
+  const now=new Date(),ms=new Date(now.getFullYear(),now.getMonth(),1),me=new Date(now.getFullYear(),now.getMonth()+1,1);
+  const frac=Math.max((now-ms)/(me-ms),1/(me-ms)*3.6e6*6),mname=now.toLocaleDateString('no-NO',{month:'long'});
+  const avg=+u.avg_bytes,avgApi=+u.avg_api_bytes;
+  const idle=u.last_activity?(Date.now()-Date.parse(u.last_activity))/864e5:null;
+  $('meters').innerHTML=
+    meter(`GitHub Pages: trafikk i ${mname}`,+u.month_bytes,100*GB,{proj:+u.month_bytes/frac,note:`Myk grense på 100 GB i måneden. En sidevisning laster i snitt ${bytes(avg)} fra siden (${nf(u.measured_views)} målte visninger siste 30 dager). GitHub viser ikke dette tallet selv.`})+
+    (repoKB!=null?meter('GitHub Pages: størrelse på siden',repoKB*1e3,1*GB,{note:'Hele repoet, inkludert historikk. Siden kan være maks 1 GB.'}):'')+
+    meter(`Supabase: trafikk (egress) i ${mname}`,+u.month_api_bytes,5*GB,{proj:+u.month_api_bytes/frac,note:`Grense 5 GB i måneden på gratisplanen. Grovt anslag: i snitt ${bytes(avgApi)} per sidevisning. Det nøyaktige tallet står under Usage i <a href="https://supabase.com/dashboard/project/mdnudfparjffrjmjavfp" target="_blank" rel="noopener">Supabase-dashbordet</a>.`})+
+    meter('Supabase: databasestørrelse',+u.db_bytes,500*MB,{note:'Grense 500 MB på gratisplanen. Eksakt tall fra databasen.'})+
+    `<div class="meter"><div class="top"><span><b>Supabase: aktivitet</b><span class="st ${idle!=null&&idle>4?'warn':'ok'}">${idle!=null&&idle>4?'Følg med':'Aktiv'}</span></span><span class="val">Siste besøk ${u.last_activity?new Date(u.last_activity).toLocaleString('no-NO',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'–'}</span></div><div class="sub">Gratisprosjekter settes på pause etter én uke uten aktivitet. Da slutter innlogging og highscore å virke til du starter prosjektet igjen i dashbordet.</div></div>`;
+  $('tables').innerHTML='<tr><th>Tabell</th><th class="n">Størrelse</th></tr>'+u.tables.map(t=>`<tr><td>${esc(t.name)}</td><td class="n">${bytes(t.bytes)}</td></tr>`).join('');
+}
+
 function renderStats(){
   const s=stats,t=s.totals;
   document.querySelectorAll('#range button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.d===days));
@@ -132,6 +177,7 @@ function renderStats(){
     ['Akkurat nå',nf(t.online),'besøkende siste 5 min'],
   ].map(([a,b,c])=>`<div class="tile"><small>${a}</small><div class="num">${b}</div><div class="sub">${c}</div></div>`).join('');
   bars(s.per_day);
+  renderUsage();
   $('daytab').innerHTML='<tr><th>Dag</th><th class="n">Sidevisninger</th><th class="n">Besøkende</th></tr>'+s.per_day.slice().reverse().map(r=>`<tr><td>${esc(dlong(r.day))}</td><td class="n">${nf(r.views)}</td><td class="n">${nf(r.visitors)}</td></tr>`).join('');
   const pmax=Math.max(1,...s.pages.map(p=>+p.views));
   $('pages').innerHTML=s.pages.length?'<tr><th>Side</th><th class="n">Visninger</th><th class="n">Besøkende</th></tr>'+s.pages.map(p=>`<tr><td title="${esc(p.path)}">${esc(pname(p.path))}</td><td class="n">${nf(p.views)}<span class="bm" style="width:${Math.round(60*p.views/pmax)}px"></span></td><td class="n">${nf(p.visitors)}</td></tr>`).join(''):'<tr><td class="empty">Ingen besøk registrert ennå.</td></tr>';
