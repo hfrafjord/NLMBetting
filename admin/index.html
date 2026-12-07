@@ -111,7 +111,7 @@ const pname=p=>PAGES[p]||p;
 const day=s=>new Date(s+'T12:00:00');
 const dshort=s=>day(s).toLocaleDateString('no-NO',{day:'numeric',month:'short'});
 const dlong=s=>day(s).toLocaleDateString('no-NO',{weekday:'long',day:'numeric',month:'long'});
-let days=+(localStorage.getItem('nlm-admin-days')||30),stats=null,users=[],sort={k:'created_at',dir:1};
+let days=+(localStorage.getItem('nlm-admin-days')||30),stats=null,rt=null,users=[],sort={k:'created_at',dir:1};
 
 function show(msg){$('msg').hidden=!msg;$('msg').textContent=msg||'';$('app').hidden=!!msg}
 
@@ -160,7 +160,8 @@ function renderUsage(){
   $('meters').innerHTML=
     meter(`GitHub Pages: trafikk i ${mname}`,+u.month_bytes,100*GB,{proj:+u.month_bytes/frac,note:`Myk grense på 100 GB i måneden. En sidevisning laster i snitt ${bytes(avg)} fra siden (${nf(u.measured_views)} målte visninger siste 30 dager). GitHub viser ikke dette tallet selv.`})+
     (repoKB!=null?meter('GitHub Pages: størrelse på siden',repoKB*1e3,1*GB,{note:'Hele repoet, inkludert historikk. Siden kan være maks 1 GB.'}):'')+
-    meter(`Supabase: trafikk (egress) i ${mname}`,+u.month_api_bytes,5*GB,{proj:+u.month_api_bytes/frac,note:`Grense 5 GB i måneden på gratisplanen. Grovt anslag: i snitt ${bytes(avgApi)} per sidevisning. Det nøyaktige tallet står under Usage i <a href="https://supabase.com/dashboard/project/mdnudfparjffrjmjavfp" target="_blank" rel="noopener">Supabase-dashbordet</a>.`})+
+    meter(`Supabase: trafikk (egress) i ${mname}`,+u.month_api_bytes+(rt?+rt.month_bytes:0),5*GB,{proj:(+u.month_api_bytes+(rt?+rt.month_bytes:0))/frac,note:`Grense 5 GB i måneden på gratisplanen. Grovt anslag: i snitt ${bytes(avgApi)} per sidevisning. Det nøyaktige tallet står under Usage i <a href="https://supabase.com/dashboard/project/mdnudfparjffrjmjavfp" target="_blank" rel="noopener">Supabase-dashbordet</a>.`})+
+    (rt?meter(`Supabase: Realtime-meldinger i ${mname}`,+rt.month_messages,2e6,{proj:+rt.month_messages/frac,unit:n=>nf(n),note:`Online-kamper i NLM Street Fighter. Grense 2 millioner meldinger i måneden på gratisplanen (hver melding teller hos både avsender og mottaker). ${nf(rt.month_matches)} kamper denne måneden${+rt.last30_matches?`, i snitt ${nf(rt.last30_messages/rt.last30_matches)} meldinger per kamp`:''}. Telles i nettleserne, så det er et anslag; det nøyaktige tallet står under Usage i Supabase-dashbordet. Maks 200 samtidige tilkoblinger.`}):`<div class="meter"><div class="top"><span><b>Supabase: Realtime-meldinger</b></span></div><div class="sub">Ikke satt opp ennå: kjør supabase/flerspiller.sql i Supabase SQL Editor for å se forbruket fra online-kampene.</div></div>`)+
     meter('Supabase: databasestørrelse',+u.db_bytes,500*MB,{note:'Grense 500 MB på gratisplanen. Eksakt tall fra databasen.'})+
     `<div class="meter"><div class="top"><span><b>Supabase: aktivitet</b><span class="st ${idle!=null&&idle>4?'warn':'ok'}">${idle!=null&&idle>4?'Følg med':'Aktiv'}</span></span><span class="val">Siste besøk ${u.last_activity?new Date(u.last_activity).toLocaleString('no-NO',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'–'}</span></div><div class="sub">Gratisprosjekter settes på pause etter én uke uten aktivitet. Da slutter innlogging og highscore å virke til du starter prosjektet igjen i dashbordet.</div></div>`;
   $('tables').innerHTML='<tr><th>Tabell</th><th class="n">Størrelse</th></tr>'+u.tables.map(t=>`<tr><td>${esc(t.name)}</td><td class="n">${bytes(t.bytes)}</td></tr>`).join('');
@@ -198,7 +199,7 @@ async function load(){
   if(!me)return show('Logg inn som jury for å se besøksstatistikk og brukerliste.');
   if(!me.jury)return show('Denne siden er bare for juryen.');
   try{
-    [stats,users]=await Promise.all([NLM.rpc('nlm_admin_stats',{p_days:days}),NLM.rpc('nlm_admin_players')]);
+    [stats,users,rt]=await Promise.all([NLM.rpc('nlm_admin_stats',{p_days:days}),NLM.rpc('nlm_admin_players'),NLM.rpc('nlm_admin_realtime').catch(()=>null)]);
     show('');renderStats();renderUsers();
   }catch(e){
     show(/nlm_admin|function|schema cache/i.test(e.message)?'Statistikken er ikke satt opp i databasen ennå. Kjør supabase/besok.sql i Supabase SQL Editor.':e.message);
