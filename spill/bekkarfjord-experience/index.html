@@ -177,12 +177,12 @@ const G=0,D=1,R=2,B=3,W=4,P=5,M=6,T=7,F=8,L=9,I=10,X=11,C=12,A=13,Q=14;
 const SOLIDT=new Set([W,M,T,F,X]);
 const ITEMS={
  for:{n:'Kraftfôr'},teine:{n:'Krabbeteine'},
- lefse:{n:'Lefse',food:25,p:15},kaffe:{n:'Termos kaffe',food:15},vaffel:{n:'Vaffel',food:30,p:10},ring:{n:'Forlovelsesring'},hoy:{n:'Høyball'},rype:{n:'Rype',p:130},selskinn:{n:'Selskinn',p:450},selkjott:{n:'Selkjøtt',p:160,food:50},ull:{n:'Ull',p:90},geitemelk:{n:'Geitemelk',p:30},brunost:{n:'Brunost',p:260,food:30},roye:{n:'Røye',p:75,fish:1},orret:{n:'Ørret',p:60,fish:1},sik:{n:'Sik',p:45,fish:1},pokal:{n:'Pokal: Årets fiskerbonde'},pizza:{n:'Frossenpizza',food:55,p:20},sjokolade:{n:'Melkesjokolade',food:20,p:8},
+ lefse:{n:'Lefse',food:25,p:15},kaffe:{n:'Termos kaffe',food:15},vaffel:{n:'Vaffel',food:30,p:10},ring:{n:'Forlovelsesring'},hoy:{n:'Høyball'},rype:{n:'Rype',p:90},selskinn:{n:'Selskinn',p:450},selkjott:{n:'Selkjøtt',p:160,food:50},ull:{n:'Ull',p:90},geitemelk:{n:'Geitemelk',p:30},brunost:{n:'Brunost',p:260,food:30},roye:{n:'Røye',p:45,fish:1},orret:{n:'Ørret',p:36,fish:1},sik:{n:'Sik',p:26,fish:1},pokal:{n:'Pokal: Årets fiskerbonde'},pizza:{n:'Frossenpizza',food:55,p:20},sjokolade:{n:'Melkesjokolade',food:20,p:8},
  melk:{n:'Melk',p:35},melk2:{n:'Melk ★',p:50},melk3:{n:'Melk ★★',p:70},
- torsk:{n:'Torsk',p:55,fish:1},skrei:{n:'Skrei',p:90,fish:1},hyse:{n:'Hyse',p:40,fish:1},sei:{n:'Sei',p:30,fish:1},
- kveite:{n:'Kveite',p:320,fish:1},krabbe:{n:'Kongekrabbe',p:450,fish:1},tare:{n:'Tare',p:2},
- stein:{n:'Malt stein fra Elle'},egg:{n:'Egg',p:15},ost:{n:'Gårdsost',p:260},torrfisk:{n:'Tørrfisk',p:280},multer:{n:'Multer',p:60,food:10},
- multekrem:{n:'Multekrem',food:50,p:160},lapskaus:{n:'Lapskaus',food:70,p:190},agn:{n:'Sild (agn)'},steinbit:{n:'Steinbit',p:120,fish:1},uer:{n:'Uer',p:140,fish:1},glasskule:{n:'Gammel glasskule',p:250},
+ torsk:{n:'Torsk',p:32,fish:1},skrei:{n:'Skrei',p:55,fish:1},hyse:{n:'Hyse',p:24,fish:1},sei:{n:'Sei',p:18,fish:1},
+ kveite:{n:'Kveite',p:180,fish:1},krabbe:{n:'Kongekrabbe',p:450,fish:1},tare:{n:'Tare',p:2},
+ stein:{n:'Malt stein fra Elle'},egg:{n:'Egg',p:15},ost:{n:'Gårdsost',p:260},torrfisk:{n:'Tørrfisk',p:170},multer:{n:'Multer',p:60,food:10},
+ multekrem:{n:'Multekrem',food:50,p:160},lapskaus:{n:'Lapskaus',food:70,p:190},agn:{n:'Sild (agn)'},steinbit:{n:'Steinbit',p:70,fish:1},uer:{n:'Uer',p:80,fish:1},glasskule:{n:'Gammel glasskule',p:250},
  suppe:{n:'Fiskesuppe',food:60,p:110},grot:{n:'Rømmegrøt',food:45,p:80},krabbemat:{n:'Kongekrabbe med smør og loff',food:100,p:600}
 };
 const UPG=[
@@ -212,6 +212,7 @@ const UPG=[
  {k:'ysteri',n:'Gårdsysteri',p:6000,d:'Gjør tre melk om til en gårdsost over natta.',g:'Fjøset'},
  {k:'kalveboks',n:'Kalveboks',p:3000,d:'Kyr med 8+ hjerter kan få kalv når årstida skifter.',g:'Fjøset'}
 ];
+UPG.forEach(u=>{if(u.p)u.p=Math.round(u.p*1.25/100)*100});
 const skreiSeason=()=>(season()===0&&S.day%28+1>=15)||(season()===1&&S.day%28+1<=20);
 const pr=k=>{const p=ITEMS[k].p||0;return k==='skrei'&&skreiSeason()?Math.round(p*1.6):p};
 const SKIN=['#f1c9a5','#e0ac80','#c68a5e','#8d5a3b','#5c3a24'],HAIR=['#2a1f1a','#6b4a32','#a0652d','#e0b060','#d9d4cc','#b0352b'],
