@@ -15,6 +15,7 @@ nlm/nlm.js           Felles innlogging og highscore for alle spill
 betting/index.html   NLM Betting (prediksjonsmarked med jury)
 scoreboard/index.html  Highscore for alle spill
 supabase/schema.sql  Databasen. Kjøres én gang i Supabase.
+supabase/flervalg.sql  Markeder med flere alternativer. Kjøres etter schema.sql.
 ```
 
 ## Oppsett (én gang)
