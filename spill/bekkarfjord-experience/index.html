@@ -814,7 +814,7 @@ const DRAW={
  cross:o=>{const x=o.x*TS,y=o.y*TS;ctx.fillStyle='#8b5e34';ctx.fillRect(x+14,y+3,4,26);ctx.fillRect(x+8,y+9,16,4);ctx.fillStyle='rgba(255,230,170,.25)';ctx.beginPath();ctx.arc(x+16,y+11,12,0,7);ctx.fill()},
  rug:o=>{const x=o.x*TS,y=o.y*TS;ctx.fillStyle='#8e2a25';ctx.fillRect(x+3,y,o.w*TS-6,o.h*TS);ctx.fillStyle='#c9a24a';ctx.fillRect(x+5,y,1,o.h*TS);ctx.fillRect(x+o.w*TS-6,y,1,o.h*TS)},
  pulpit:o=>{const x=o.x*TS,y=o.y*TS,cx=x+16;ctx.fillStyle='rgba(0,0,0,.2)';ctx.fillRect(x+3,y+20,28,3);ctx.fillStyle='#7a5536';ctx.fillRect(x+3,y-6,26,27);ctx.fillStyle='rgba(0,0,0,.12)';ctx.fillRect(x+3,y+18,26,3);ctx.fillStyle='#a07a52';ctx.fillRect(x+1,y-8,30,3);
-  ctx.fillStyle='#f3eedf';ctx.fillRect(x+5,y-5,22,22);ctx.fillStyle='#2e7d3a';for(let i=x+5.5;i<x+27;i+=2){ctx.fillRect(i,y+17,1,1.6)}ctx.fillRect(x+5,y-5,22,.6);
+  ctx.fillStyle='#ffffff';ctx.fillRect(x+5,y-5,22,22);ctx.fillStyle='#2e7d3a';for(let i=x+5.5;i<x+27;i+=2){ctx.fillRect(i,y+17,1,1.6)}ctx.fillRect(x+5,y-5,22,.6);
   const y0=y-4;ctx.strokeStyle='#2e7d3a';ctx.fillStyle='#2e7d3a';ctx.lineWidth=.9;ctx.lineCap='round';
   ctx.beginPath();ctx.moveTo(cx,y0);ctx.lineTo(cx,y0+12.5);ctx.moveTo(cx-3,y0+1.6);ctx.lineTo(cx+3,y0+1.6);ctx.stroke();
   ctx.beginPath();ctx.moveTo(cx,y0+10);ctx.bezierCurveTo(cx-6.5,y0+6,cx-5,y0+1.5,cx,y0+4.5);ctx.bezierCurveTo(cx+5,y0+1.5,cx+6.5,y0+6,cx,y0+10);ctx.stroke();
