@@ -133,4 +133,21 @@
       addEventListener('pagehide', flush);
     } catch (e) {}
   })();
+
+  /* Lyd skal bare høres mens siden vises. Når fanen skjules eller man går til en annen side, settes all
+     Web Audio-lyd på pause; den starter igjen når man kommer tilbake. Gjelder alle spill som laster nlm.js. */
+  (function quietWhenHidden() {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC || AC.__nlmQuiet) return;
+    const all = new Set(), paused = new Set();
+    const Wrapped = function (...a) { const c = new AC(...a); all.add(c); return c; };
+    Wrapped.prototype = AC.prototype; Wrapped.__nlmQuiet = true;
+    try { Object.setPrototypeOf(Wrapped, AC); } catch (e) {}
+    window.AudioContext = Wrapped; if (window.webkitAudioContext) window.webkitAudioContext = Wrapped;
+    const hide = () => all.forEach(c => { if (c.state === 'running') { paused.add(c); c.suspend().catch(() => {}); } });
+    const show = () => { paused.forEach(c => { if (c.state === 'suspended') c.resume().catch(() => {}); }); paused.clear(); };
+    document.addEventListener('visibilitychange', () => document.hidden ? hide() : show());
+    addEventListener('pagehide', hide);
+    addEventListener('pageshow', e => { if (e.persisted && !document.hidden) show(); });
+  })();
 })();

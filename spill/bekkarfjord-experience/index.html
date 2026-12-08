@@ -1644,6 +1644,9 @@ const MUS=(()=>{let ac=null,master=null,on=localStorage.getItem('bf-musikk')!=='
  function btn(){const b=$('#mus');if(b){b.textContent=on?'♪ Musikk på':'♪ Musikk av';b.classList.toggle('off',!on)}}
  function toggle(){on=!on;localStorage.setItem('bf-musikk',on?'på':'av');btn();on?start():stop()}
  addEventListener('pointerdown',()=>{if(running)start()},{passive:true});addEventListener('keydown',e=>{if(e.code==='KeyM'&&!(e.target.closest&&e.target.closest('input,textarea'))){toggle();return}if(running)start()});
+ // Musikken skal bare høres mens spillet vises: stopp når fanen skjules eller siden forlates, start igjen når man kommer tilbake.
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();else if(running)start()});
+ addEventListener('pagehide',stop);addEventListener('pageshow',e=>{if(e.persisted&&running&&!document.hidden)start()});
  function duck(d){if(master&&ac)master.gain.setTargetAtTime(d?.05:.55,ac.currentTime,.25)}
  setTimeout(btn,0);return{toggle,start,duck}})();
 $('#mus').addEventListener('click',e=>{e.stopPropagation();MUS.toggle()});
