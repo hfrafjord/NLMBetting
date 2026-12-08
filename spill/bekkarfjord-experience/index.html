@@ -978,7 +978,7 @@ function talk(n){if(bdayToday(n.id)&&!(S.bd||{})[n.id+':'+year()]){n.wait=4;retu
 function hearts(v){const h=Math.floor(v/100);return '♥'.repeat(h)+'♡'.repeat(10-h)}
 function bump(id,n){n=Math.round(n*(1+lvl('folk')*.05)*(has('bygdevenn')?1.2:1)*(has('barnevenn')&&['elle','mathias','jonas'].includes(id)?2:1));let cap=1000;if(id==='ragnhild'){const r=rom();cap=!r.ev[1]?300:!r.ev[2]?600:!r.ev[3]?900:1000}S.friends[id]=Math.max(S.friends[id]||0,Math.min(cap,(S.friends[id]||0)+n))}
 /* fisk selges per kg: snittfisken er verdt like mye som før, store fisk mer og små mindre */
-const WKG={krabbe:[1.5,4.5]},kgR=k=>(FISH[k]&&FISH[k].kg)||WKG[k]||[1,3],avgKg=k=>{const r=kgR(k);return (r[0]+r[1])/2},isW=k=>!!(ITEMS[k]&&ITEMS[k].fish),prKg=k=>pr(k)/avgKg(k),fkg=w=>w.toFixed(1).replace('.',',')+' kg',krKg=v=>(v<20?v.toFixed(1).replace('.',','):Math.round(v).toLocaleString('nb-NO'))+' kr/kg';
+const WKG={krabbe:[1.5,4.5]},kgR=k=>(FISH[k]&&FISH[k].kg)||WKG[k]||[1,3],avgKg=k=>{const r=kgR(k);return (r[0]+r[1])/2},isW=k=>!!(ITEMS[k]&&ITEMS[k].fish),prKg=k=>pr(k)*1.11/avgKg(k),fkg=w=>w.toFixed(1).replace('.',',')+' kg',krKg=v=>(v<20?v.toFixed(1).replace('.',','):Math.round(v).toLocaleString('nb-NO'))+' kr/kg';
 function kgOf(k){if(!isW(k)||!S.inv[k])return 0;S.kg=S.kg||{};if(S.kg[k]==null)S.kg[k]=S.inv[k]*avgKg(k);return S.kg[k]}
 const val=k=>isW(k)?Math.round(kgOf(k)*prKg(k)):pr(k)*(S.inv[k]||0);
 function give(k,n=1,kg){if(isW(k)){S.kg=S.kg||{};kgOf(k);const r=kgR(k);let w=kg;if(w==null){w=0;for(let i=0;i<n;i++)w+=rnd(r[0],r[1])}S.inv[k]=(S.inv[k]||0)+n;S.kg[k]=(S.kg[k]||0)+w;return}S.inv[k]=(S.inv[k]||0)+n}
