@@ -977,8 +977,12 @@ function talk(n){if(bdayToday(n.id)&&!(S.bd||{})[n.id+':'+year()]){n.wait=4;retu
  dlg({who:`${n.name}  ${hearts(S.friends[n.id]||0)}`,text:pick(n.lines())})}
 function hearts(v){const h=Math.floor(v/100);return '♥'.repeat(h)+'♡'.repeat(10-h)}
 function bump(id,n){n=Math.round(n*(1+lvl('folk')*.05)*(has('bygdevenn')?1.2:1)*(has('barnevenn')&&['elle','mathias','jonas'].includes(id)?2:1));let cap=1000;if(id==='ragnhild'){const r=rom();cap=!r.ev[1]?300:!r.ev[2]?600:!r.ev[3]?900:1000}S.friends[id]=Math.max(S.friends[id]||0,Math.min(cap,(S.friends[id]||0)+n))}
-function give(k,n=1){S.inv[k]=(S.inv[k]||0)+n}
-function take(k,n=1){S.inv[k]=Math.max(0,(S.inv[k]||0)-n);if(!S.inv[k])delete S.inv[k]}
+/* fisk selges per kg: snittfisken er verdt like mye som før, store fisk mer og små mindre */
+const WKG={krabbe:[1.5,4.5]},kgR=k=>(FISH[k]&&FISH[k].kg)||WKG[k]||[1,3],avgKg=k=>{const r=kgR(k);return (r[0]+r[1])/2},isW=k=>!!(ITEMS[k]&&ITEMS[k].fish),prKg=k=>pr(k)/avgKg(k),fkg=w=>w.toFixed(1).replace('.',',')+' kg',krKg=v=>(v<20?v.toFixed(1).replace('.',','):Math.round(v).toLocaleString('nb-NO'))+' kr/kg';
+function kgOf(k){if(!isW(k)||!S.inv[k])return 0;S.kg=S.kg||{};if(S.kg[k]==null)S.kg[k]=S.inv[k]*avgKg(k);return S.kg[k]}
+const val=k=>isW(k)?Math.round(kgOf(k)*prKg(k)):pr(k)*(S.inv[k]||0);
+function give(k,n=1,kg){if(isW(k)){S.kg=S.kg||{};kgOf(k);const r=kgR(k);let w=kg;if(w==null){w=0;for(let i=0;i<n;i++)w+=rnd(r[0],r[1])}S.inv[k]=(S.inv[k]||0)+n;S.kg[k]=(S.kg[k]||0)+w;return}S.inv[k]=(S.inv[k]||0)+n}
+function take(k,n=1){const have=S.inv[k]||0;if(isW(k)&&have){const w=kgOf(k);S.kg[k]=Math.max(0,w-w*Math.min(n,have)/have)}S.inv[k]=Math.max(0,have-n);if(!S.inv[k]){delete S.inv[k];if(S.kg)delete S.kg[k]}}
 function use(e,min){if(S.energy<e){toast('Du er for sliten. Spis noe eller gå og legg deg.');return false}S.energy=Math.max(0,S.energy-e);S.time+=min;return true}
 const KPN=15;function addKP(n){S.kp+=n;while(S.kp>=KPN){S.kp-=KPN;const k=ri(3,5);S.kvote+=k;toast(`+${k} kongekrabber i kvoten!`)}}
 function cowAct(e){const c=e.cow;let msg='';
@@ -993,10 +997,11 @@ function feed(){if(season()===2)return dlg({who:'Fôrkassa',text:'Det er sommer,
  const have=(S.inv.for||0)+(S.inv.hoy||0);if(!have)return dlg({who:'Fôrkassa',text:'Fôrkassa er tom! Kjøp kraftfôr på Landhandelen i Lebesby – eller slå høy om sommeren med traktoren.'});
  if(!use(3,10))return;const n=Math.min(have,need.length);need.slice(0,n).forEach(c=>c.fed=true);takeFeed(n);xp('gard',3);S.tut.feed=1;
  toast(n<need.length?`Fôret rakk bare til ${n} kyr. Kjøp mer kraftfôr!`:`Du fylte fôrbrettet (${n} fôr brukt).`)}
-function shipMenu(){const ks=Object.keys(S.inv).filter(k=>pr(k)&&S.inv[k]>0);const pend=Object.entries(S.ship).reduce((a,[k,n])=>a+pr(k)*n,0);
+function shipMenu(){const ks=Object.keys(S.inv).filter(k=>pr(k)&&S.inv[k]>0);const pend=Object.entries(S.ship).reduce((a,[k,n])=>a+shipVal(k,n),0);
  dlg({who:'Leveringskassa',title:'Legg varer i kassa',text:'Tankbilen og fiskebilen henter i natt, og pengene kommer i morgen tidlig.',
-  html:`<div class=list>${ks.length?ks.map(k=>`<div class=row><span>${ITEMS[k].n} ×${S.inv[k]}</span><span class=pr>${kr(pr(k))} stk</span><button data-ship="${k}">Legg i alle</button></div>`).join(''):'<p>Du har ingenting å selge akkurat nå.</p>'}</div><p class=hl>I kassa nå: ${kr(pend)}</p>`,choices:[{t:'Ferdig'}]})}
-function doShip(k){const n=S.inv[k]||0;if(!n)return;S.ship[k]=(S.ship[k]||0)+n;delete S.inv[k];S.tut.ship=1}
+  html:`<div class=list>${ks.length?ks.map(k=>`<div class=row><span>${ITEMS[k].n} ×${S.inv[k]}${isW(k)?` <small>${fkg(kgOf(k))}</small>`:''}</span><span class=pr>${isW(k)?`${krKg(prKg(k))} = ${kr(val(k))}`:`${kr(pr(k))} stk`}</span><button data-ship="${k}">Legg i alle</button></div>`).join(''):'<p>Du har ingenting å selge akkurat nå.</p>'}</div><p class=hl>I kassa nå: ${kr(pend)}</p>`,choices:[{t:'Ferdig'}]})}
+function doShip(k){const n=S.inv[k]||0;if(!n)return;if(isW(k)){S.shipKg=S.shipKg||{};S.shipKg[k]=(S.shipKg[k]||0)+kgOf(k);delete S.kg[k]}S.ship[k]=(S.ship[k]||0)+n;delete S.inv[k];S.tut.ship=1}
+const shipVal=(k,n)=>isW(k)&&S.shipKg&&S.shipKg[k]!=null?Math.round(S.shipKg[k]*prKg(k)):pr(k)*n;
 function houseMenu(){dlg({who:'Sengen',title:'Legge seg?',text:`Klokka er ${hhmm(S.time)}. Spillet lagres når du sover.`,choices:[{t:'Sov til i morgen',f:()=>endDay(false)},{t:'Ikke ennå'}]})}
 const takeMilk=()=>{for(const k of ['melk','melk2','melk3'])if(S.inv[k]){take(k);return 1}return 0};
 const milkN=()=>(S.inv.melk||0)+(S.inv.melk2||0)+(S.inv.melk3||0);
@@ -1103,8 +1108,8 @@ function buy(k,n){if(k==='ku'){if(S.money<3000||S.cows.length>=maxCows())return;
  const s=SHOP.find(x=>x.k===k);if(!s||S.money<s.p*n)return;S.money-=s.p*n;give(k,n)}
 function mottak(){if(wday()===6)return dlg({who:'Fiskemottaket',text:'Stengt på søndager.'});
  const ks=Object.keys(S.inv).filter(k=>ITEMS[k].fish);
- dlg({who:'Fiskemottaket',title:'Selg fangsten',text:'Fisken veies, og pengene kommer rett på konto.',html:`<div class=list>${ks.length?ks.map(k=>`<div class=row><span>${ITEMS[k].n} ×${S.inv[k]}</span><span class=pr>${kr(pr(k)*S.inv[k])}</span><button data-sell="${k}">Selg</button></div>`).join(''):'<p>Du har ingen fisk eller krabbe i sekken.</p>'}</div>`,choices:[{t:'Ferdig'}]})}
-function sellFish(k){const n=S.inv[k]||0;S.money+=pr(k)*n;delete S.inv[k];toast(`Solgt for ${kr(pr(k)*n)}`)}
+ dlg({who:'Fiskemottaket',title:'Selg fangsten',text:'Fisken veies, og pengene kommer rett på konto.',html:`<div class=list>${ks.length?ks.map(k=>`<div class=row><span>${ITEMS[k].n} ×${S.inv[k]} <small>${fkg(kgOf(k))} à ${krKg(prKg(k))}</small></span><span class=pr>${kr(val(k))}</span><button data-sell="${k}">Selg</button></div>`).join(''):'<p>Du har ingen fisk eller krabbe i sekken.</p>'}</div>`,choices:[{t:'Ferdig'}]})}
+function sellFish(k){const n=S.inv[k]||0;if(!n)return;const v=val(k),w=kgOf(k);S.money+=v;delete S.inv[k];if(S.kg)delete S.kg[k];toast(`Solgt ${fkg(w)} for ${kr(v)}`)}
 
 /* ---------- fiske ---------- */
 const FISH={roye:{d:1.15,b:'dart',kg:[.5,3],t:'Det spretter under isen – røye?'},orret:{d:1,b:'smooth',kg:[.4,2.5],t:'En sterk liten fisk!'},sik:{d:.85,b:'lazy',kg:[.4,2],t:'Et forsiktig napp under isen.'},torsk:{d:1,b:'smooth',kg:[2,8],t:'Det rykker jevnt i snøret.'},skrei:{d:1.25,b:'smooth',kg:[4,14],t:'En tung og sterk fisk!'},hyse:{d:.8,b:'lazy',kg:[1,3],t:'Et forsiktig napp.'},
@@ -1142,10 +1147,10 @@ function reelGame(f,bait){const F=FISH[f],diff=F.d,zw=(S.up.stang?.36:.26)+lvl('
    if(p>=1)fishEnd(f,null,{perfect,chest:chest&&chest.got,bait});else if(p<=0)fishEnd(null,'Linja slakket – fisken rømte ned i dypet.',{chest:chest&&chest.got})},
   key(c,d){if(['Space','KeyE','Enter'].includes(c))hold=d}}}
 function fishEnd(f,msg,o={}){mg=null;S.time+=10;let text=msg||'';if(f){xp('fiske',f==='kveite'?12:6);if(['roye','orret','sik'].includes(f))xp('natur',4)}
- if(f){give(f);S.stats.fish++;const kgv=rnd(...FISH[f].kg)*(o.bait?1.15:1);const kg=kgv.toFixed(1).replace('.',',');let kp=0;
+ if(f){const kgv=rnd(...FISH[f].kg)*(o.bait?1.15:1);give(f,1,kgv);S.stats.fish++;const kg=kgv.toFixed(1).replace('.',',');let kp=0;
   const e=S.log[f]=S.log[f]||{n:0,max:0};e.n++;const rec=kgv>e.max&&e.n>1;e.max=Math.max(e.max,kgv);
   if(f==='torsk'||f==='skrei'){S.stats.torsk++;kp=1}if(f==='kveite'){S.stats.kveite++;kp=3}if(o.perfect){S.stats.perfect=(S.stats.perfect||0)+1;if(kp)kp++}if(kp&&has('kvote'))kp++;if(kp)addKP(kp);
-  text=`Du fikk ${f==='kveite'?'en svær':'en fin'} <b>${ITEMS[f].n.toLowerCase()}</b> på ${kg} kg!`+(rec?' <b>Ny rekord!</b>':'')+(o.perfect?' <b>Perfekt fangst</b> – du slapp den aldri ut av sonen!':'')+(kp?` (+${kp} kvotepoeng)`:'')+(f==='skrei'?' Skreien er torsken som kommer inn til kysten for å gyte om vinteren – den er ekstra verdifull.':'')}
+  text=`Du fikk ${f==='kveite'?'en svær':'en fin'} <b>${ITEMS[f].n.toLowerCase()}</b> på ${kg} kg (verdt ca. ${kr(kgv*prKg(f))})!`+(rec?' <b>Ny rekord!</b>':'')+(o.perfect?' <b>Perfekt fangst</b> – du slapp den aldri ut av sonen!':'')+(kp?` (+${kp} kvotepoeng)`:'')+(f==='skrei'?' Skreien er torsken som kommer inn til kysten for å gyte om vinteren – den er ekstra verdifull.':'')}
  if(o.chest){S.stats.chest=(S.stats.chest||0)+1;const r=Math.random();let g;if(r<.3){const m=ri(100,400);S.money+=m;g=`${kr(m)} i gamle mynter`}else if(r<.55){give('agn',6);g='6 sild til agn'}else if(r<.75){give('teine');g='en krabbeteine'}else{give('glasskule');g='en gammel glasskule fra et garn'}text+=`<br><br>Skattekista inneholdt <b>${g}</b>!`}
  if(f)S.log[f]=S.log[f];
  DL=null;dlg({who:'Fiske',title:f?'Fisk!':'Ingen fangst',text,choices:[{t:'Fisk igjen',f:fishStart},{t:'Ferdig for nå'}]})}
@@ -1439,7 +1444,7 @@ function rollWeather(){const s=season(),r=Math.random();
  if(s===2)return r<.65?'klart':r<.95?'regn':'storm';return r<.38?'klart':r<.8?'regn':'storm'}
 function passOut(){S.time=1440;K.up=K.down=K.left=K.right=0;mg=null;dlg({title:'Klokka er blitt midnatt',text:'Du er så trøtt at du nesten sovner der du står. Hilde ser lyset ditt og følger deg hjem.',choices:[{t:'Sov',f:()=>endDay(true)}]})}
 const SEASONMSG=['Vinteren og mørketida har senket seg over Bekkarfjord. Sola er borte, men nordlyset danser.','Våren er kommet! Sola er tilbake over fjellet, og skreien står fortsatt i fjorden.','Sommer! Midnattssola skinner hele døgnet, og kyrne går ut på beite.','Høsten farger bjørkelia gul og rød. Kveita biter fortsatt, men stormene kommer.'];
-function endDay(out){let earn=0,robot=0;for(const k in S.ship)earn+=pr(k)*S.ship[k];S.money+=earn;S.ship={};window.__nlm&&__nlm('bekkarfjord',S.money);
+function endDay(out){let earn=0,robot=0;for(const k in S.ship)earn+=shipVal(k,S.ship[k]);S.money+=earn;S.ship={};window.__nlm&&__nlm('bekkarfjord',S.money);S.shipKg={};
  if(S.up.robot)S.cows.forEach(c=>{if(c.fed&&!c.milked){const q=c.h>=750?'melk3':c.h>=400?'melk2':'melk';give(q);S.stats.milk++;robot++}});
  S.cows.forEach(c=>{if(!c.pet)c.h=Math.max(0,c.h-10);c.fed=false;c.milked=false;c.pet=false});S.carAt='gard';S.boatAt='gard';calcMaxE();
  let grew=0;for(const key in S.crops){const c=S.crops[key];if(c.w){c.g++;grew++}c.w=0}
@@ -1502,7 +1507,7 @@ function calHtml(){const se=season(),y=year(),base=S.day-S.day%28,today=S.day%28
   cells.push(`<div class="cd${d===today?' today':''}${d<today?' past':''}"><b>${d}</b>${it.map(([i,t])=>`<span title="${t}">${i} ${t}</span>`).join('')}</div>`)}
  return `<h3>${SEAS[se]} · År ${y}</h3><p><small>Hver årstid har 28 dager, og et år har fire årstider – vinter, vår, sommer og høst.</small></p><div class=cal>${DAYS.map(n=>`<div class=ch>${n.slice(0,3)}</div>`).join('')}${cells.join('')}</div>`+(()=>{const L=EVENTS.filter(q=>q.s===se).sort((a,b)=>a.d-b.d).map(q=>`Dag ${q.d}: ${q.n} (kl. ${q.a}–${q.b})`);if(se===3)L.push('Dag 8–14: Elever fra Fjellheim Bibelskole på besøk');if(se===1)L.push('Dag 15–21: Nord-Norge-teamet på besøk');if(se===0)L.push('Fra dag 15: skreisesong – høyere pris på skrei');L.push(['Rypejakt hele vinteren','Rypejakt til og med dag 5','Ingen rypejakt (fredet)','Rypejakt fra dag 2 (vidda krever snø)'][se]);L.push(['Seljakt fra dag 10','Seljakt til og med dag 18','Seljakt fra dag 19','Seljakt til og med dag 9'][se]);if(se===1)L.push('Til og med dag 20: skreisesong');return `<h3>Denne årstida</h3><div class=list>${L.map(t=>`<div class=row><span>${t}</span></div>`).join('')}</div>`})()}
 function menu(tab='sekk'){const tabs=[['sekk','Sekk'],['mal','Mål'],['folk','Folk og dyr'],['kal','Kalender'],['kart','Kart'],['logg','Fangstlogg'],['gard','Gården'],['hjelp','Hjelp']].filter(([k])=>k!=='kal'||S.scene==='hus');if(tab==='kal'&&S.scene!=='hus')tab='sekk';let h=`<div class=tabs>${tabs.map(([k,n])=>`<button data-tab="${k}" class="${k===tab?'on':''}">${n}</button>`).join('')}</div>`;
- if(tab==='sekk'){const ks=Object.keys(S.inv);h+=`<p>Energi: <b>${Math.round(S.energy)} / ${S.maxE}</b> · Penger: <b>${kr(S.money)}</b> · Krabbekvote: <b>${S.kvote}</b> (${S.kp}/${KPN} poeng)</p><div class=list>${ks.length?ks.map(k=>`<div class=row><span>${ITEMS[k].n} ×${S.inv[k]}${pr(k)?` <small>${kr(pr(k))} stk</small>`:''}</span>${ITEMS[k].food?`<button data-eat="${k}">Spis (+${ITEMS[k].food})</button>`:''}</div>`).join(''):'<p>Sekken er tom.</p>'}</div>`}
+ if(tab==='sekk'){const ks=Object.keys(S.inv);h+=`<p>Energi: <b>${Math.round(S.energy)} / ${S.maxE}</b> · Penger: <b>${kr(S.money)}</b> · Krabbekvote: <b>${S.kvote}</b> (${S.kp}/${KPN} poeng)</p><div class=list>${ks.length?ks.map(k=>`<div class=row><span>${ITEMS[k].n} ×${S.inv[k]}${isW(k)?` <small>${fkg(kgOf(k))} · ${krKg(prKg(k))}</small>`:pr(k)?` <small>${kr(pr(k))} stk</small>`:''}</span>${ITEMS[k].food?`<button data-eat="${k}">Spis (+${ITEMS[k].food})</button>`:''}</div>`).join(''):'<p>Sekken er tom.</p>'}</div>`}
  if(tab==='mal')h+=`<h3>Ferdigheter</h3><div class=list>${SKILLS.map(([k,n,d])=>{const l=lvl(k),x=(S.sk||{})[k]||0,nx=XPL[Math.min(10,l+1)];return `<div class=row><span><b>${n}</b> nivå ${l}/10 <small>${d} · +2 maks energi per nivå${l<10?` · ${x}/${nx} xp`:' · maks!'}</small></span><span class=pr>${'★'.repeat(l)}${'☆'.repeat(10-l)}</span></div>${[5,10].map(q=>{const id=(S.prof||{})[k+q];if(!id)return '';const all=[...PROF[k][5],...Object.values(PROF[k][10]).flat()],o=all.find(x=>x[0]===id);return o?`<div class=row><span>&nbsp;&nbsp;↳ <b>${o[1]}</b> <small>(nivå ${q}) ${o[2]}</small></span></div>`:''}).join('')}`}).join('')}</div><p><small>På nivå 5 og 10 velger du en spesialisering i hver ferdighet.</small></p><h3>Mål</h3><div class=list>${GOALS.map(([n,f])=>`<div class="row ${f()?'done':''}"><span>${f()?'✓':'○'} ${n}</span></div>`).join('')}</div>`;
  if(tab==='folk')h+=`<h3>Folk</h3><div class=list>${FRIENDS.map(([k,n])=>`<div class=row><span>${n}</span><span class=pr>${hearts(S.friends[k]||0)}</span></div>`).join('')}</div><h3>Kyrne</h3><div class=list>${S.cows.map(c=>`<div class=row><span>${c.n} <small>${c.fed?'mett':'sulten'} · ${c.milked?'melket':'ikke melket'} · ${c.pet?'klappet':'ikke klappet'} i dag</small></span><span class=pr>${hearts(c.h)}</span></div>`).join('')}</div>`;
  if(tab==='kal')h+=calHtml();
