@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Sangboken Hero</title>
-<link rel="stylesheet" href="../../nlm/fonts/fraunces-rubik.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: festlig og leken, men med respekt for salmeboka
    IDEA: salmetavla i kirka møter gitarspillets notebane
@@ -330,7 +331,7 @@ const DIFFS=[{id:'lett',n:'Lett',lanes:3,tempo:.85,win:1.35,keys:['D','F','J']},
 const INSTS=[{id:'piano',n:'Piano'},{id:'orgel',n:'Orgel'},{id:'gitar',n:'Kassegitar'},{id:'rock',n:'Rockgitar'}];
 const LC=['#36c46b','#e5484d','#f2c94c','#3b82f6','#f08a24'];
 const $=id=>document.getElementById(id);
-const store={get(k,d){try{const v=localStorage.getItem('sbh-'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('sbh-'+k,JSON.stringify(v))}catch(e){}}};
+const store={get(k,d){try{const v=localStorage.getItem('sbh-'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('sbh-'+k,JSON.stringify(v))}catch(e){}if(window.__sbhDirty)window.__sbhDirty()}};
 let cfg=Object.assign({song:619,diff:'normal',inst:'piano',guide:true,accomp:true,drums:false,lyr:true,spd:1,vers:1,dbg:false,lite:false},store.get('cfg2',{}));
 if(!INSTS.some(i=>i.id===cfg.inst))cfg.inst='piano';if(!SONGS.some(x=>x.nr===cfg.song))cfg.song=SONGS[0].nr;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -355,7 +356,7 @@ function renderSettings(){
  $('vers').innerHTML=[1,2,3].map(v=>`<button data-v="${v}" aria-pressed="${v===cfg.vers}">${v} vers</button>`).join('');
  $('guide').checked=cfg.guide;$('accomp').checked=cfg.accomp;$('drums').checked=cfg.drums;$('lyrc').checked=cfg.lyr;$('spd').value=cfg.spd;$('dbg').checked=!!cfg.dbg;$('lite').checked=!!cfg.lite;$('ver').textContent='Versjon '+VER;
  const d=DIFFS.find(x=>x.id===cfg.diff);$('keys').innerHTML='Taster: '+d.keys.map(k=>`<kbd>${k}</kbd>`).join(' ')+' (eller <kbd>1</kbd>–<kbd>'+d.lanes+'</kbd>). På mobil: trykk på banene. Pause: <kbd>Esc</kbd>.'}
-const VER='6.12. kl. 19.37';const DEBUG=/[?&]debug\b/.test(location.search);if(DEBUG)document.documentElement.classList.add('debug');let AUTOLITE=false;const LITE=()=>AUTOLITE||(DEBUG&&cfg.lite);
+const VER='8.12. kl. 13.09';const DEBUG=/[?&]debug\b/.test(location.search);if(DEBUG)document.documentElement.classList.add('debug');let AUTOLITE=false;const LITE=()=>AUTOLITE||(DEBUG&&cfg.lite);
 function save(){store.set('cfg2',cfg)}
 const CAT=(a,b)=>n=>n>=a&&n<=b;const isJul=CAT(616,652),isPaske=CAT(660,684),isMisjon=CAT(694,780),isNorden=CAT(823,829);
 const ACH=[
@@ -773,5 +774,44 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&G&&!G.done
 <script src="../../nlm/nlm.js"></script>
 <script src="../../nlm/bar.js"></script>
 <script>window.__nlm=(game,score)=>{try{if(window.NLM&&NLM.user()&&typeof score==='number'&&isFinite(score)&&score>0)NLM.submitScore(game,Math.round(score))}catch(e){}};</script>
+<script>
+/* Fremgang (kampanjer, rekorder, prestasjoner) lagres på brukeren når man er logget inn,
+   slik at den følger med mellom enheter og nettlesere. Krever supabase/fremgang.sql. */
+(function(){
+ const P='sbh-',GAME='sangboken-hero';let srvJson=null,timer=null,busy=false,ok=true;
+ const local=()=>{const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith(P)){try{o[k.slice(P.length)]=JSON.parse(localStorage.getItem(k))}catch(e){}}}return o};
+ const isObj=v=>v&&typeof v==='object'&&!Array.isArray(v);
+ const num=v=>typeof v==='number'?v:0;
+ function mergeVal(k,x,y){
+  if(x===undefined)return y;if(y===undefined)return x;
+  if(k.startsWith('best-'))return (isObj(y)&&isObj(x)&&num(y.score)>num(x.score))?y:x;
+  if(/^kamp/.test(k)||k==='duell'||k==='kvbest'||k==='ach'){if(!isObj(x)||!isObj(y))return x;const o=Object.assign({},y,x);
+   for(const j in y){const X=x[j],Y=y[j];if(X==null){o[j]=Y;continue}
+    if(k==='ach')o[j]=Math.min(num(X)||Y,num(Y)||X);
+    else if(typeof Y==='number'&&Y>num(X))o[j]=Y;
+    else if(k==='duell'&&isObj(Y)&&num(Y.m)>num(X&&X.m))o[j]=Y;
+    else if(k==='kvbest'&&isObj(Y)&&(num(Y.n)>num(X.n)||(Y.n===X.n&&num(Y.s)>num(X.s))))o[j]=Y}return o}
+  if(k==='stats'){if(!isObj(x)||!isObj(y))return x;const o=Object.assign({},y,x);
+   for(const f of['plays','total'])o[f]=Math.max(num(x[f]),num(y[f]));
+   for(const f of['songs','inst','days','five','mest','perf'])o[f]=Object.assign({},y[f]||{},x[f]||{});
+   o.ic=Object.assign({},y.ic||{},x.ic||{});for(const j in (y.ic||{}))o.ic[j]=Math.max(num((x.ic||{})[j]),num(y.ic[j]));return o}
+  if(k==='kvmaxn')return Math.max(num(x),num(y));
+  if(k==='secretShown')return !!(x||y);
+  return x}
+ function merge(a,b){const o={};for(const k of new Set([...Object.keys(a),...Object.keys(b)]))o[k]=mergeVal(k,a[k],b[k]);return o}
+ async function push(){if(!ok||busy||!window.NLM||!NLM.user())return;const d=local(),j=JSON.stringify(d);if(j===srvJson)return;busy=true;
+  try{await NLM.rpc('nlm_save_progress',{p_game:GAME,p_data:d});srvJson=j}catch(e){}busy=false}
+ async function pull(){if(!window.NLM||!NLM.user())return;let srv;
+  try{srv=await NLM.rpc('nlm_load_progress',{p_game:GAME})}catch(e){ok=false;return}ok=true;
+  const a=local(),m=merge(a,isObj(srv)?srv:{});srvJson=JSON.stringify(isObj(srv)?srv:{});
+  let changed=false;for(const k in m){const v=JSON.stringify(m[k]);if(v!==JSON.stringify(a[k])){changed=true;try{localStorage.setItem(P+k,v)}catch(e){}}}
+  push();
+  if(changed){const playing=document.getElementById('game')&&document.getElementById('game').classList.contains('on');
+   if(!playing&&!sessionStorage.getItem('sbh-synket')){try{sessionStorage.setItem('sbh-synket','1')}catch(e){}location.reload()}}}
+ window.__sbhDirty=()=>{clearTimeout(timer);timer=setTimeout(push,2500)};
+ addEventListener('pagehide',()=>{clearTimeout(timer);push()});
+ if(window.NLM){NLM.onChange(u=>{if(u)pull()});if(NLM.user())pull()}
+})();
+</script>
 </body>
 </html>
