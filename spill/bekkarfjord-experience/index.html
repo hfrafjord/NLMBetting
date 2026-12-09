@@ -668,12 +668,12 @@ const HU=['...hhhh...','..hhhhhh..','..hhhhhh..','..hhhhhh..','..hhhhhh..','...s
 const HS=['...hhhh...','..hhhhhh..','..hhhsss..','..hhssks..','..hsssss..','...ssss...'];
 const LEGS=[['..pp..qq..','..pp..qq..','..bb..bb..'],['..pp..qq..','..pp..bb..','..bb......'],['..pp..qq..','..bb..qq..','......bb..']];
 let PPC=null,PPK='';const ppal=()=>{const l=S.look,k=JSON.stringify(l);if(k!==PPK){PPK=k;PPC={...PAL0,s:l.skin,h:l.hair,a:l.hatCol,c:l.jacket,p:l.pants}}return PPC};
-function headFor(dir,st){const r=(dir===1?HU:dir===0?HD:HS).slice();if(!st||st==='ingen')return r;r[0]='...aaaa...';r[1]=st==='sydvest'?'.aaaaaaaa.':(st==='caps'&&dir===3?'..aaaaaaaa':st==='caps'&&dir===2?'aaaaaaaa..':'..aaaaaa..');if(st==='sydvest'&&dir!==1)r[2]='.a'+r[2].slice(2,8)+'a.';return r}
+function headFor(dir,st){const r=(dir===1?HU:dir===0?HD:HS).slice();if(!st||st==='ingen')return r;r[0]='...aaaa...';r[1]=st==='sydvest'?'.aaaaaaaa.':(st==='caps'&&dir>=2?'..aaaaaaaa':'..aaaaaa..');if(st==='sydvest'&&dir!==1)r[2]='.a'+r[2].slice(2,8)+'a.';return r}
 function person(x,y,pal,dir,walk,kid,hat){const head=headFor(dir,hat);const lf=walk>0?1+Math.floor(walk*8)%2:0;
  let r=head.concat(BODY,LEGS[lf]);if(kid)r=r.filter((_,i)=>i!==7&&i!==8&&i!==12);
  ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(x,y,5.5,1.8,0,0,7);ctx.fill();
  const P2=pal.d?pal:{...pal,d:shade(pal.c,-.25),e:shade(pal.c,.18),q:shade(pal.p,-.3)};if(!pal.d){pal.d=P2.d;pal.e=P2.e;pal.q=P2.q}
- sp(Math.round(x)-5,Math.round(y)-r.length,r,pal,dir===2&&hat!=='caps')}
+ sp(Math.round(x)-5,Math.round(y)-r.length,r,pal,dir===2)}
 const COW=['..............w.w.','.............rrrr.','.rrrwwwrrrrrrrkrr.','trrwwwwwrrrrrrwwpp','t.rwwwwrrrrwwrrwpp','t.rrwwrrrrwwwwrr..','..rrrrrrwwwwrrr...','..WWRRRRRRWWWRR...','...WWWWWppWWWW....','...ww..pp...ww....','...ww.......ww....','...kk.......kk....'];
 const COWPAL={r:'#a3402e',w:'#f4efe6',k:'#1a1a1a',p:'#e9a0a0',t:'#7a2e20',R:'#83301f',W:'#d9d2c6'};
 function cowD(c,t){const x=Math.round(c.x),y=Math.round(c.y);ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(x,y,9,2.2,0,0,7);ctx.fill();sp(x-9,y-12,COW,COWPAL,c.dir===2);
