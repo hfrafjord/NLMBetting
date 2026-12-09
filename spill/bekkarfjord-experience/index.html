@@ -299,7 +299,7 @@ function buildFarm(){const m=mk(60,26,G);m.out=1;m.name='Gården';
  ob(m,{k:'silo',x:22,y:4,w:2,h:5,hint:'Siloen',act:()=>dlg({who:'Siloen',text:'Høyet fra sommeren ligger lagret her. Kraftfôret til kyrne står i fôrkassa inne i fjøset.'})});
  ob(m,{k:'box',x:11,y:11,w:1,h:1,hint:'Leveringskassa (selges i natt)',act:shipMenu});
  ob(m,{k:'traktor',x:25,y:10,w:2,h:2,solid:false,on:()=>!!S.up.traktor,hint:'Traktoren',act:traktor});
- ob(m,{k:'sti',x:0,y:11,w:1,h:2,solid:false,on:()=>multeSeason(),hint:'Stien opp til multemyra',act:()=>{if(!use(2,15))return;goMyra()}});
+ ob(m,{k:'sti',x:0,y:11,w:1,h:2,solid:false,on:()=>multeSeason(),hint:'Stien opp til multemyra',act:()=>{if(!use(0,15))return;goMyra()}});
  ob(m,{k:'scooter',x:3,y:11,w:2,h:1,solid:false,on:()=>!!S.up.scooter,hint:'Snøscooteren',act:scooterGo});
  ob(m,{k:'car',x:3,y:14,w:2,h:1,solid:false,on:()=>S.carAt==='gard',hint:'Kjør bilen til Lebesby',act:()=>drive('lebesby')});
  ob(m,{k:'boat',x:26,y:22,w:2,h:1,on:()=>S.boatAt==='gard',hint:'Ta sjarken ut (fjorden eller Kjøllefjord)',act:toSea});
@@ -394,7 +394,7 @@ function buildLakselv(){const m=mk(44,26,G);m.out=1;m.name='Lakselv, Porsanger';
 function bus(to){if(to==='lakselv'&&!S.up.lakselv)return dlg({who:'Busskuret',text:'Rutebussen går til Lakselv i Porsanger, men du trenger busskort. Det selges som oppgradering på Landhandelen. Bilen kommer seg ikke over fjellet – det er bussen som gjelder!'});
  const last=to==='lakselv'?960:1200;if(S.time>last)return dlg({who:'Busskuret',text:`Siste buss ${to==='lakselv'?'til Lakselv gikk kl. 16':'til Lebesby gikk kl. 20'}.`});
  if(S.money<120)return dlg({who:'Sjåføren',text:'Billetten koster 120 kr.'});
- dlg({who:'Rutebussen',title:to==='lakselv'?'Buss til Lakselv':'Buss til Lebesby',text:`Billett 120 kr. Turen tar rundt 2 timer over Ifjordfjellet${season()===0?', med brøytestikker og snøføyke langs veien':', med rein langs veien'}.`,choices:[{t:'Kjøp billett og sett deg på',f:()=>{if(!use(2,120))return;S.money-=120;if(to==='lakselv')go('lakselv',40*TS+8,13*TS+8,0);else go('lebesby',37*TS+8,13*TS+8,0);toast(to==='lakselv'?'Du sov litt på bussen. Velkommen til Lakselv!':'Tilbake i Lebesby.')}},{t:'Ikke nå'}]})}
+ dlg({who:'Rutebussen',title:to==='lakselv'?'Buss til Lakselv':'Buss til Lebesby',text:`Billett 120 kr. Turen tar rundt 2 timer over Ifjordfjellet${season()===0?', med brøytestikker og snøføyke langs veien':', med rein langs veien'}.`,choices:[{t:'Kjøp billett og sett deg på',f:()=>{if(!use(0,120))return;S.money-=120;if(to==='lakselv')go('lakselv',40*TS+8,13*TS+8,0);else go('lebesby',37*TS+8,13*TS+8,0);toast(to==='lakselv'?'Du sov litt på bussen. Velkommen til Lakselv!':'Tilbake i Lebesby.')}},{t:'Ikke nå'}]})}
 function lakOpen(who,a,b){if(wday()===6)return dlg({who,text:'Stengt på søndager.'}),false;if(S.time<a*60||S.time>=b*60)return dlg({who,text:`Åpningstider: ${a}–${b}, mandag til lørdag.`}),false;return true}
 function upRow(u){return `<div class=row><span>${S.up[u.k]?'✓ ':''}<b>${u.n}</b> <small>${u.g}: ${u.d}</small></span><span class=pr>${kr(upP(u))}</span><button data-buy="${u.k}" data-re="${S.scene==='lakselv'?'elektro':'shop'}" ${S.up[u.k]||S.money<upP(u)?'disabled':''}>${S.up[u.k]?'Kjøpt':'Kjøp'}</button></div>`}
 function elektro(){if(!lakOpen('Lakselv Elektro',10,18))return;dlg({who:'Lakselv Elektro',title:'Lakselv Elektro',text:`Hyllene er fulle av skjermer, ledninger og blinkende lys. Du har <b>${kr(S.money)}</b>.`,html:`<div class=list>${UPG.filter(u=>u.w).map(upRow).join('')}</div>`,choices:[{t:'Takk, ha det!'}]})}
@@ -474,7 +474,7 @@ function buildVidda(){const m=mk(50,36,G);m.out=1;m.scooter=1;m.winter=1;m.name=
  for(const [cx,cy,rx,ry] of m.lakes)for(let y=0;y<36;y++)for(let x=0;x<50;x++)if(Math.hypot((x+.5-cx)/rx,(y+.5-cy)/ry)<1.15)st(m,x,y,G);
  for(let y=12;y<22;y++)for(let x=20;x<32;x++)st(m,x,y,G);for(let y=26;y<36;y++)for(let x=2;x<12;x++)st(m,x,y,G);
  m.spots=m.lakes.map(([cx,cy,rx,ry,n])=>({id:'is',n,x:cx-rx+1,y:cy-ry+1,w:rx*2-2,h:ry*2-2}));
- ob(m,{k:'scooter',x:4,y:30,w:2,h:1,solid:false,hint:'Kjør hjem til gården (30 min)',act:()=>{if(!use(2,30))return;go('gard',4*TS,12*TS+8,0);toast('Du kjørte ned fra vidda.')}});
+ ob(m,{k:'scooter',x:4,y:30,w:2,h:1,solid:false,hint:'Kjør hjem til gården (30 min)',act:()=>{if(!use(0,30))return;go('gard',4*TS,12*TS+8,0);toast('Du kjørte ned fra vidda.')}});
  ob(m,{k:'hytte',x:24,y:14,w:5,h:4,hint:'Fjellhytta',act:hytta});
  ob(m,{k:'utedo',x:30,y:15,w:1,h:2,on:()=>!!(S.hytte&&S.hytte.utedo),hint:'Utedoen',act:()=>dlg({who:'Utedoen',text:'Et hjerte er skåret ut i døra. Utsikten over vidda fra her er, ærlig talt, uslåelig.'})});
  m.decor=viddaDecor;bake(m);return m}
@@ -491,7 +491,7 @@ function viddaDecor(t){const m=MAPS.vidda;for(const [cx,cy,rx,ry,n] of m.lakes){
  nameTag(41*TS,14*TS,'Reinflokk');if(S.hytte&&S.hytte.lampe&&DARK>.15)LIGHTS.push({x:26*TS,y:16*TS,r:40});if(DARK>.2)LIGHTS.push({x:pl.x+(pl.flip?-14:14),y:pl.y-4,r:44})}
 function scooterD(x,y,t){x=Math.round(x);y=Math.round(y);ctx.save();ctx.translate(x,y);if(pl.flip)ctx.scale(-1,1);ctx.fillStyle='rgba(0,0,0,.2)';ctx.fillRect(-12,2,24,3);ctx.fillStyle='#2b2f3a';ctx.fillRect(-12,0,22,2);ctx.fillRect(8,-2,6,2);ctx.fillStyle='#c94f3d';ctx.fillRect(-8,-6,18,6);ctx.fillRect(4,-9,6,3);ctx.fillStyle='#bfe0f2';ctx.fillRect(7,-12,3,3);ctx.fillStyle='#ffe28a';ctx.fillRect(10,-5,2,2);ctx.restore();person(x-2,y-4,ppal(),pl.flip?2:3,0,0,S.look.hat)}
 function scooterGo(){if(!snowy())return dlg({who:'Snøscooteren',text:'Det er for lite snø til å kjøre scooter nå. Den står klar til vinteren!'});
- dlg({who:'Snøscooteren',title:'Tur på vidda',text:'Opp på vidda tar det en halvtime. Der kan du drive isfiske på vatna, se på reinen og fyre opp i fjellhytta.',choices:[{t:'Kjør opp på vidda (30 min)',f:()=>{if(!use(3,30))return;if(S.rypeDay!==S.day){S.rypeDay=S.day;S.rype=[];for(let i=0;i<4;i++)S.rype.push([ri(4,46),ri(4,32)])}go('vidda',6*TS,30*TS+8,1);if(!S.tut.vidda){S.tut.vidda=1;dlg({who:'Vidda',title:'Snøscooter på vidda',text:'Kjør med piltastene. Kjør ut på et islagt vann og trykk E for isfiske – røye, ørret og sik biter under isen. Fjellhytta midt på vidda er enkel, men kan pusses opp. Scooteren ved starten tar deg hjem.'})}}},{t:'Ikke nå'}]})}
+ dlg({who:'Snøscooteren',title:'Tur på vidda',text:'Opp på vidda tar det en halvtime. Der kan du drive isfiske på vatna, se på reinen og fyre opp i fjellhytta.',choices:[{t:'Kjør opp på vidda (30 min)',f:()=>{if(!use(0,30))return;if(S.rypeDay!==S.day){S.rypeDay=S.day;S.rype=[];for(let i=0;i<4;i++)S.rype.push([ri(4,46),ri(4,32)])}go('vidda',6*TS,30*TS+8,1);if(!S.tut.vidda){S.tut.vidda=1;dlg({who:'Vidda',title:'Snøscooter på vidda',text:'Kjør med piltastene. Kjør ut på et islagt vann og trykk E for isfiske – røye, ørret og sik biter under isen. Fjellhytta midt på vidda er enkel, men kan pusses opp. Scooteren ved starten tar deg hjem.'})}}},{t:'Ikke nå'}]})}
 function buildMyra(){const m=mk(40,26,G);m.out=1;m.name='Multemyra';
  for(let y=0;y<26;y++)for(let x=0;x<40;x++){const h=hash(x*3,y*11);if((y<2||y>24||x>38)&&h>.3)st(m,x,y,M);else if(h>.93)st(m,x,y,T);else if(h<.035)st(m,x,y,W)}
  rc(m,0,11,3,3,G);
@@ -528,8 +528,8 @@ function kjolleDecor(t){const m=MAPS.kjolle;const z=m.spots[0];label((z.x+z.w/2)
  const cx=(z.x+z.w/2)*TS,cy=(z.y+z.h/2)*TS+8;ctx.fillStyle='#f4f4f4';for(let i=0;i<6;i++){const a=t*.6+i*1.1,bx=Math.round(cx+Math.cos(a)*50),by=Math.round(cy-14+Math.sin(a)*16),wg=Math.sin(t*8+i)>0?1:0;ctx.fillRect(bx-3,by-wg,3,1);ctx.fillRect(bx,by,1,1);ctx.fillRect(bx+1,by-wg,3,1)}
  if(DARK>.2)LIGHTS.push({x:pl.x,y:pl.y-8,r:36})}
 function sailMin(){return (S.up.motor?40:60)-(S.up.kartplotter?20:0)}
-function sailHome(to){const min=Math.max(10,sailMin()-prepUse('motor',15));if(!use(4,min))return;S.boatAt=to;if(to==='gard')go('gard',25*TS+8,22*TS+8,1);else go('lebesby',31*TS+8,23*TS+8,3);toast(`Du seilte i ${min} minutter og la til kai ${to==='gard'?'hjemme i Bekkarfjord':'i Lebesby'}.`)}
-function sail(to){const min=Math.max(10,sailMin()-prepUse('motor',15));if(!use(4,min))return;if(to==='kjolle'){go('kjolle',15*TS+8,35*TS+8,1);if(!S.tut.kjolle){S.tut.kjolle=1;dlg({who:'Skipperen på radioen',title:'Havet ved Kjøllefjord',text:'Her ute på Kjøllefjordbanken står torsken tett – og om vinteren kommer skreien. Fisk på banken, sett garn, og seil hjem gjennom sundet i sør når du er ferdig.'})}else toast(`Du seilte i ${min} minutter ut til Kjøllefjord.`)}
+function sailHome(to){const min=Math.max(10,sailMin()-prepUse('motor',15));if(!use(0,min))return;S.boatAt=to;if(to==='gard')go('gard',25*TS+8,22*TS+8,1);else go('lebesby',31*TS+8,23*TS+8,3);toast(`Du seilte i ${min} minutter og la til kai ${to==='gard'?'hjemme i Bekkarfjord':'i Lebesby'}.`)}
+function sail(to){const min=Math.max(10,sailMin()-prepUse('motor',15));if(!use(0,min))return;if(to==='kjolle'){go('kjolle',15*TS+8,35*TS+8,1);if(!S.tut.kjolle){S.tut.kjolle=1;dlg({who:'Skipperen på radioen',title:'Havet ved Kjøllefjord',text:'Her ute på Kjøllefjordbanken står torsken tett – og om vinteren kommer skreien. Fisk på banken, sett garn, og seil hjem gjennom sundet i sør når du er ferdig.'})}else toast(`Du seilte i ${min} minutter ut til Kjøllefjord.`)}
  else{go('fjord',19*TS+8,3*TS+8,0);toast(`Du seilte i ${min} minutter tilbake til Laksefjorden.`)}}
 function buildLebesby(){const m=mk(40,26,G);m.out=1;m.name='Lebesby';
  for(let x=0;x<40;x++)rc(m,x,0,1,2+(hash(x,7)>.6?1:0),M);
@@ -1043,7 +1043,7 @@ function creator(done){const l=S.look;const sw=(key,arr)=>`<div class=sw>${arr.m
 function drawPv(){const c=$('#pv');if(!c)return;const old=ctx;ctx=c.getContext('2d');ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,40,22);ctx.fillStyle='#cfe3ef';ctx.fillRect(0,0,40,22);
  person(7,20,ppal(),0,0,0,S.look.hat);person(20,20,ppal(),3,0,0,S.look.hat);person(33,20,ppal(),1,0,0,S.look.hat);ctx=old}
 let car=null;
-function drive(to){const min=S.up.pickup?15:30;if(!use(2,min))return;S.carAt=to;const path=to==='lebesby'?CARPATH:CARPATH.slice().reverse();
+function drive(to){const min=S.up.pickup?15:30;if(!use(0,min))return;S.carAt=to;const path=to==='lebesby'?CARPATH:CARPATH.slice().reverse();
  car={to,min,path,d:0};go('fjord',path[0][0]*TS+8,path[0][1]*TS+8,0);toast(to==='lebesby'?'Du kjører langs fjorden mot Lebesby… (E: hopp over)':'Du kjører hjem til Bekkarfjord… (E: hopp over)')}
 function carStep(dt){const P=car.path;car.d+=dt*(S.up.pickup?11:8);const i=Math.min(P.length-1,Math.floor(car.d)),f=car.d-Math.floor(car.d);
  if(i>=P.length-1){carEnd();return}const a=P[i],b=P[i+1];pl.x=(a[0]+(b[0]-a[0])*f)*TS+8;pl.y=(a[1]+(b[1]-a[1])*f)*TS+8;if(b[0]!==a[0])pl.flip=b[0]<a[0]?1:0}
