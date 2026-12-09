@@ -311,7 +311,7 @@ function buildFarm(){const m=mk(60,26,G);m.out=1;m.name='Gården';
  ob(m,{k:'sign',x:6,y:12,w:1,h:1,hint:'Les skiltet',act:()=>dlg({who:'Skilt',title:esc(S.look.farm||'Bekkarfjord'),text:'Bekkarfjord, innerst i en arm av Laksefjorden, Lebesby kommune.<br>Hjem til verdens tre nordligste melkebruk.'})});
  ob(m,{k:'lamp',x:13,y:12,w:1,h:1,solid:false});
  ob(m,{k:'none',x:24,y:23,w:2,h:1,solid:false,hint:'Fisk fra brygga (går i all slags vær)',act:landFish});
- ob(m,{k:'sign',x:1,y:12,w:1,h:1,hint:'Stien til nabogården (Hilde)',act:naboAct});
+ ob(m,{k:'sign',x:1,y:12,w:1,h:1,hint:'Stien til nabogården (Hilde)',act:goNabo});
  ob(m,{k:'hogg',x:12,y:8,w:2,h:1,hint:'Hoggestabben: hogg ved',act:vedGame});
  rc(m,38,10,22,1,D);[[44,9],[57,3],[47,18],[58,17],[49,11],[41,18]].forEach(([x,y])=>st(m,x,y,T));
  ob(m,{k:'kratt',x:40,y:3,w:2,h:18,on:()=>!S.up.utmark,hint:'Tett vierkratt og stein. Kjøp «Rydd utmarka» på Landhandelen for å utvide gården.',act:()=>dlg({who:'Utmarka',text:'Bak krattet ligger flere mål med flat utmark ned mot fjorden. Rydd den (oppgradering på Landhandelen), så får du fire byggetomter til nye bygg og dyr.'})});
@@ -497,6 +497,19 @@ function buildMyra(){const m=mk(40,26,G);m.out=1;m.name='Multemyra';
  rc(m,0,11,3,3,G);
  ob(m,{k:'sti',x:0,y:11,w:1,h:2,solid:false,hint:'Gå ned til gården',act:()=>{go('gard',1*TS+8,12*TS+8,3);if(S.myrN)toast(`Du plukket ${S.myrN} multer i dag. Hilde plukket ${ri(4,14)} – hun vil vite hvor du fant dem!`)}});
  m.decor=t=>{ctx.font='800 9px Nunito,system-ui,sans-serif';ctx.textAlign='center';ctx.fillStyle='rgba(60,80,40,.45)';ctx.fillText('MULTEMYRA',20*TS,6*TS);ctx.textAlign='left'};bake(m);return m}
+function buildNabo(){const m=mk(40,24,G);m.out=1;m.name='Nabogården';
+ for(let x=0;x<40;x++)rc(m,x,0,1,2+(hash(x+70,1)>.55?1:0),M);
+ rc(m,0,19,40,1,B);rc(m,0,20,40,4,W);for(let x=0;x<40;x++)if(hash(x+70,9)>.75)st(m,x,18,B);
+ rc(m,8,10,16,2,D);rc(m,14,12,26,1,R);rc(m,14,10,1,3,R);
+ [[2,4],[3,8],[1,13],[4,16],[30,4],[34,6],[37,3],[33,16],[27,17],[6,17],[36,9]].forEach(([x,y])=>st(m,x,y,T));
+ ob(m,{k:'house2',col:'#e2b544',x:8,y:6,w:5,h:4,hint:'Bank på hos Hilde',act:naboAct});
+ ob(m,{k:'barn',x:16,y:4,w:7,h:6,hint:'Fjøset til Hilde',act:()=>dlg({who:'Fjøset til Hilde',text:pick(['Det dufter høy og ku. Hilde har atten melkekyr, og alle har navn: Dagros, Fagerlin, Stjerna …','Melkeroboten durer i fjøset. «Den beste investeringen jeg har gjort», pleier Hilde å si.','Kalvene titter nysgjerrig ut gjennom luka.'])})});
+ ob(m,{k:'silo',x:23,y:5,w:2,h:5,hint:'Siloen til Hilde',act:()=>toast('Siloen er full av fjorårets høy.')});
+ ob(m,{k:'lamp',x:14,y:9,w:1,h:1,solid:false});
+ ob(m,{k:'hogg',x:5,y:11,w:2,h:1,hint:'Hildes vedstabel',act:()=>toast('Hilde har hogd ved for hele vinteren. Pent stablet, som alltid.')});
+ ob(m,{k:'sti',txt:'HJEM',x:39,y:11,w:1,h:2,solid:false,hint:'Stien tilbake til gården din',act:()=>{if(!use(0,10))return;go('gard',2*TS+8,12*TS+8,3)}});
+ m.decor=t=>{ctx.font='800 9px Nunito,system-ui,sans-serif';ctx.textAlign='center';ctx.fillStyle='rgba(60,80,40,.4)';ctx.fillText('NABOGÅRDEN',30*TS,9*TS);ctx.textAlign='left'};bake(m);return m}
+function goNabo(){if(!use(0,10))return;go('nabo',37*TS+8,12*TS+8,2);if(!S.tut.nabo){S.tut.nabo=1;dlg({who:'Nabogården',title:'Hos Hilde',text:'Det gule huset er Hildes. Bank på døra for kaffe, President eller dugnad.'})}}
 function goMyra(){if(S.myrDay!==S.day){S.myrDay=S.day;S.myrN=0;S.myr=[];const m=MAPS.myra;let tries=0;while(S.myr.length<16&&tries++<400){const x=ri(3,37),y=ri(3,23);if(m.t[y*m.w+x]===G&&!m.sol[y*m.w+x])S.myr.push([x,y])}}
  go('myra',2*TS+8,12*TS+8,3);if(!S.tut.myra){S.tut.myra=1;dlg({who:'Multemyra',title:'Multemyra',text:'Myra er full av gyldne multer i sensommeren. Plukk så mange du kan – naboene er også ute! Multene kan selges, gis bort eller bli multekrem.'})}}
 const rypeSeason=()=>{const s=season(),d=S.day%28+1;return (s===3&&d>=2)||s===0||(s===1&&d<=5)};
@@ -870,7 +883,7 @@ const DRAW={
   else if(k==='naust'){const r=bld(o,'#4a3a2c','#2b2f3a','#6b4a32',{trim:'#6b4a32',win:0});label(r.cx,r.wy+1,'NAUST')}
   else if(k==='stabbur'){const x=o.x*TS+20,y=o.y*TS,w=56,h=o.h*TS;ctx.fillStyle='rgba(0,0,0,.2)';ctx.fillRect(x-2,y+h-2,w+4,4);ctx.fillStyle='#5e4430';for(const px of [x+4,x+w-8,x+w/2-2])ctx.fillRect(px,y+h-14,4,14);ctx.fillStyle='#8b5e34';ctx.fillRect(x,y+18,w,h-32);ctx.fillStyle='#6b4a32';for(let j=y+20;j<y+h-14;j+=4)ctx.fillRect(x,j,w,1);ctx.fillStyle=snowy()?'#eef3f8':'#3b3f47';ctx.beginPath();ctx.moveTo(x-6,y+20);ctx.lineTo(x+w/2,y+2);ctx.lineTo(x+w+6,y+20);ctx.fill();ctx.fillStyle='#3b2a1e';ctx.fillRect(x+w/2-5,y+28,10,h-42);label(x+w/2,y+16,'STABBUR')}},
  traktor:o=>{const x=o.x*TS,y=o.y*TS+6;ctx.fillStyle='rgba(0,0,0,.22)';ctx.fillRect(x+1,y+22,30,3);ctx.fillStyle='#b0352b';ctx.fillRect(x+4,y+8,22,9);ctx.fillRect(x+16,y,10,10);ctx.fillStyle='#bfe0f2';ctx.fillRect(x+18,y+2,6,5);ctx.fillStyle='#1d1d1d';ctx.beginPath();ctx.arc(x+22,y+19,6,0,7);ctx.fill();ctx.beginPath();ctx.arc(x+7,y+20,4,0,7);ctx.fill();ctx.fillStyle='#8b9096';ctx.beginPath();ctx.arc(x+22,y+19,2,0,7);ctx.fill();ctx.fillStyle='#3b3f47';ctx.fillRect(x+6,y+4,2,5)},
- sti:o=>{const x=o.x*TS,y=o.y*TS;ctx.fillStyle='#8b6a49';ctx.fillRect(x+6,y+2,2,26);ctx.fillStyle='#e8b31c';ctx.fillRect(x+1,y,14,7);ctx.fillStyle='#2a1d12';ctx.font='800 5px Nunito,sans-serif';ctx.fillText('MYRA',x+2,y+5.5)},
+ sti:o=>{const x=o.x*TS,y=o.y*TS;ctx.fillStyle='#8b6a49';ctx.fillRect(x+6,y+2,2,26);ctx.fillStyle='#e8b31c';ctx.fillRect(x+1,y,14,7);ctx.fillStyle='#2a1d12';ctx.font='800 5px Nunito,sans-serif';ctx.fillText(o.txt||'MYRA',x+2,y+5.5,12)},
  busstop:o=>{const x=o.x*TS,y=o.y*TS;ctx.fillStyle='rgba(0,0,0,.2)';ctx.fillRect(x+1,y+28,30,3);ctx.fillStyle='#3b3f47';ctx.fillRect(x+2,y+4,2,26);ctx.fillRect(x+28,y+4,2,26);ctx.fillStyle='#2f6f9f';ctx.fillRect(x,y+2,32,5);ctx.fillStyle='rgba(190,225,245,.55)';ctx.fillRect(x+4,y+8,24,14);ctx.fillStyle='#8b6a49';ctx.fillRect(x+6,y+22,20,3);ctx.fillStyle='#f2c230';ctx.fillRect(x+33,y-6,8,8);ctx.fillStyle='#1d1d1d';ctx.fillRect(x+36,y+2,2,28);ctx.fillStyle='#1d1d1d';ctx.font='800 6px Nunito,sans-serif';ctx.fillText('B',x+35,y+1)},
  shop:o=>{const r=bld(o,'#4f7591','#3b3f47','#e8e2d0',{trim:'#e8e2d0'});label(r.cx,r.wy+1,'LANDHANDEL')},
  mottak:o=>{const r=bld(o,'#8d99a6','#4a4f57','#2a5d8a',{win:0});label(r.cx,r.wy+1,'FISKEMOTTAK')},
@@ -1413,7 +1426,7 @@ function presidentGame(){const P=['Du','Hilde','Oddvar','Siri'],SU=['♠','♥',
  const groups=h=>{const g={};h.forEach(c=>(g[c.r]=g[c.r]||[]).push(c));return g};
  const aiMove=p=>{const g=groups(H[p]),rs=Object.keys(g).map(Number).sort((a,b)=>a-b);
   if(!cur){const r=rs.find(r=>r<15)||rs[0];return g[r]}
-  const ok=rs.filter(r=>r>cur.r&&g[r].length>=cur.n);if(!ok.length)return null;
+  const ok=rs.filter(r=>r>=cur.r&&g[r].length>=cur.n);if(!ok.length)return null;
   let r=ok.find(r=>g[r].length===cur.n&&r<15)||ok.find(r=>r<15);if(r==null){if(H[p].length<=5||Math.random()<.35)r=ok[0];else return null}
   return g[r].slice(0,cur.n)};
  const play=(p,cs)=>{H[p]=H[p].filter(c=>!cs.includes(c));cur={r:cs[0].r,n:cs.length,cs,p};last=p;log=`${p?P[p]+' legger':'Du legger'} ${cs.map(lab).join(' ')}.`;
@@ -1434,12 +1447,12 @@ function presidentGame(){const P=['Du','Hilde','Oddvar','Siri'],SU=['♠','♥',
   const mine=turn===0&&!out.includes(0);
   t.innerHTML=`<div class=pr-opp>${opp}</div><div class=pr-tab>${cur?cur.cs.map(c=>cardH(c,-1,false)).join('')+`<small>${P[cur.p]}</small>`:'<small>Tom bunke</small>'}</div><p class=pr-log>${log||'&nbsp;'}</p>
    <div class=pr-hand>${H[0].map((c,i)=>cardH(c,i,mine)).join('')||'<small>Du er ute. Se på resten!</small>'}</div>
-   <div class=pr-btn><button id=prp ${mine?'':'disabled'}>Spill valgte</button><button id=prs ${mine&&cur?'':'disabled'}>Pass</button></div><p class=pr-hint>${mine?(cur?`Legg ${cur.n} kort av samme verdi, høyere enn ${RN[cur.r]||cur.r} – eller pass.`:'Du starter: legg ett eller flere kort av samme verdi.'):out.includes(0)?'':`${P[turn]} tenker …`}</p>`;
+   <div class=pr-btn><button id=prp ${mine?'':'disabled'}>Spill valgte</button><button id=prs ${mine&&cur?'':'disabled'}>Pass</button></div><p class=pr-hint>${mine?(cur?`Legg ${cur.n} kort av samme verdi, ${RN[cur.r]||cur.r} eller høyere – eller pass.`:'Du starter: legg ett eller flere kort av samme verdi.'):out.includes(0)?'':`${P[turn]} tenker …`}</p>`;
   t.querySelectorAll('[data-ci]').forEach(b=>b.onclick=()=>{const i=+b.dataset.ci;if(sel.has(i))sel.delete(i);else{const r=H[0][i].r;for(const j of [...sel])if(H[0][j].r!==r)sel.delete(j);sel.add(i)}render()});
-  const pb=t.querySelector('#prp');if(pb)pb.onclick=()=>{const cs=[...sel].map(i=>H[0][i]);if(!cs.length)return;if(cur&&(cs.length!==cur.n||cs[0].r<=cur.r)){log=cur&&cs.length!==cur.n?`Du må legge ${cur.n} kort.`:'Kortene må være høyere enn bunken.';return render()}
+  const pb=t.querySelector('#prp');if(pb)pb.onclick=()=>{const cs=[...sel].map(i=>H[0][i]);if(!cs.length)return;if(cur&&(cs.length!==cur.n||cs[0].r<cur.r)){log=cur&&cs.length!==cur.n?`Du må legge ${cur.n} kort.`:'Kortene må være like høye som eller høyere enn bunken.';return render()}
    sel.clear();play(0,cs);wait=.9;render()};
   const sb=t.querySelector('#prs');if(sb)sb.onclick=()=>{sel.clear();pass(0);wait=.9;render()}};
- mgOpen(`<div class=who>Kortspill på nabogården</div><h2>President</h2><p class=txt>Legg like kort som slår bunken (3 er lavest, 2 er høyest). Kan du ikke, passer du. Først tom for kort blir President!</p><div id=pres class=pres></div>`);
+ mgOpen(`<div class=who>Kortspill på nabogården</div><h2>President</h2><p class=txt>Legg like mange kort av samme verdi, like høye som bunken eller høyere (3 er lavest, 2 er høyest). Kan du ikke, passer du. Først tom for kort blir President!</p><div id=pres class=pres></div>`);
  log=`${P[turn]} har kløver 3 og starter.`;render();
  mg={update(dt){if(done)return;if(turn===0&&!out.includes(0))return;wait-=dt;if(wait>0)return;wait=.85;
    if(out.includes(turn)){turn=nextP(turn);return render()}
@@ -1755,7 +1768,7 @@ function hud(){const set=(id,v)=>{const e=$(id);if(e.textContent!==v)e.textConte
  set('#hmoney',kr(S.money));set('#hkv',`Krabbekvote ${S.kvote} (${S.kp}/${KPN})`);$('#hen').style.width=clamp(S.energy/S.maxE*100,0,100)+'%';
  const g=GOALS.find(([n,f])=>!f());set('#hgoal',running&&g?'Neste: '+g[0]:'');
  if(running&&!DL){const tg=car?null:target();const h=car?'Kjører langs den ekte veien · E: hopp over':tg&&tg.hint?'E: '+tg.hint:MAP().name+' · '+(MAP().boat?'Styr sjarken med piltastene':'I: sekk og mål');if(h!==lastHint){lastHint=h;$('#hint').textContent=h}}}
-MAPS.hus=buildHus();MAPS.gard=buildFarm();MAPS.fjos=buildFjos();MAPS.fjord=buildFjord();MAPS.lebesby=buildLebesby();MAPS.kjolle=buildKjolle();MAPS.vidda=buildVidda();MAPS.myra=buildMyra();MAPS.lakselv=buildLakselv();MAPS.elektro_in=buildElektroIn();MAPS.senter_in=buildSenterIn();MAPS.kafe_in=buildKafeIn();MAPS.misjon_in=buildMisjonIn();
+MAPS.hus=buildHus();MAPS.gard=buildFarm();MAPS.fjos=buildFjos();MAPS.fjord=buildFjord();MAPS.lebesby=buildLebesby();MAPS.kjolle=buildKjolle();MAPS.vidda=buildVidda();MAPS.myra=buildMyra();MAPS.nabo=buildNabo();MAPS.lakselv=buildLakselv();MAPS.elektro_in=buildElektroIn();MAPS.senter_in=buildSenterIn();MAPS.kafe_in=buildKafeIn();MAPS.misjon_in=buildMisjonIn();
 S=defaults(newState());S.time=1200;refreshCows();
 /* ---------- musikk (original, generert med Web Audio) ---------- */
 const MUS=(()=>{let ac=null,master=null,on=localStorage.getItem('bf-musikk')!=='av',next=0,step=0,cur=-1,timer=null;
