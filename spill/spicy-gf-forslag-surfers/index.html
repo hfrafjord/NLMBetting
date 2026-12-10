@@ -107,7 +107,7 @@ h2{font-size:42px}
       <b>↓</b><span>Skli under bord (sveip ned)</span>
       <b>Esc</b><span>Pause</span>
     </div>
-    <p class="muted">Stablede stoler, roll-up-bannere og folk i refleksvest er for høye å hoppe over. Kommer du borti noe, tar forfølgeren innpå deg. Gjør du det to ganger før den har falt bak igjen, er du tatt. Underveis løper du gjennom bedehuset, tunet, UL, Superblinkland og hovedkontoret på Fjellhaug. Samle Misjonssambandet-mynter, og ta kirkekaffen for å trekke til deg myntene.</p>
+    <p class="muted">Stablede stoler, roll-up-bannere og folk i refleksvest er for høye å hoppe over. Kommer du borti noe, tar forfølgeren innpå deg. Gjør du det to ganger før den har falt bak igjen, er du tatt. Underveis løper du gjennom bedehuset, tunet, UL og hovedkontoret på Fjellhaug. Samle Misjonssambandet-mynter, og ta kirkekaffen for å trekke til deg myntene.</p>
     <div id="top"></div>
     <div id="login1"></div>
   </div>
@@ -264,6 +264,16 @@ function merge(parts) {
   g.computeBoundingSphere(); return g;
 }
 const mesh = (parts, mat = toon) => new THREE.Mesh(merge(parts), mat);
+// Mørk kontur rundt figurene (forstørret bakside)
+const outlineMat = new THREE.MeshBasicMaterial({ color: '#241a2e', side: THREE.BackSide });
+outlineMat.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <begin_vertex>', 'vec3 transformed = position + normal * 0.013;'); };
+function outline(root) {
+  const l = []; root.traverse(o => { if (o.isMesh && !o.userData.ol) l.push(o); });
+  l.forEach(m => {
+    if (m.userData.headOl) { const [p, sc] = m.userData.headOl, o = new THREE.Mesh(GS, outlineMat); o.position.set(...p); o.scale.set(sc[0] + .012, sc[1] + .012, sc[2] + .012); o.userData.ol = 1; m.add(o); return; }
+    const o = new THREE.Mesh(m.geometry, outlineMat); o.userData.ol = 1; m.add(o);
+  }); return root;
+}
 function pivot(parts, p) { const g = new THREE.Group(); g.position.set(...p); g.add(mesh(parts)); return g; }
 
 /* ---------------- Figurene ---------------- */
@@ -294,12 +304,12 @@ function makeRig(o) {
   root.add(sq); sq.add(fx); fx.add(body); fx.position.y = .8; body.position.y = o.hipY - .8;
   body.add(mesh(o.pelvis));
   const torso = new THREE.Group(); torso.position.y = .05; body.add(torso); torso.add(mesh(o.chest));
-  const head = pivot(o.head, [0, o.headY, 0]); torso.add(head);
+  const head = pivot(o.head, [0, o.headY, 0]); torso.add(head); head.children[0].userData.headOl = o.headOl || [[0, .2, 0], [.25, .27, .25]];
   const arm = s => {
     const sh = new THREE.Group(); sh.position.set(s * o.shX, o.shY, 0); torso.add(sh);
     sh.add(mesh([P(CAP(o.armR, o.upper - o.armR), o.upperC, [0, -o.upper / 2 + .02, 0]), P(GS, o.upperC, [0, 0, 0], [o.armR * 1.25, o.armR * 1.25, o.armR * 1.25])]));
     const el = new THREE.Group(); el.position.y = -o.upper; sh.add(el);
-    el.add(mesh([P(CAP(o.armR * .88, o.fore - o.armR), o.foreC, [0, -o.fore / 2 + .01, 0]), P(GS, o.skin, [0, -o.fore - .03, 0], [o.hand, o.hand * 1.1, o.hand]), ...((s < 0 ? o.handL : o.handR) || [])]));
+    el.add(mesh([P(CAP(o.armR * .88, o.fore - o.armR), o.foreC, [0, -o.fore / 2 + .01, 0]), P(GS, o.handC || o.skin, [0, -o.fore - .03, 0], [o.hand, o.hand * 1.15, o.hand * .9]), P(GS, o.handC || o.skin, [-s * o.hand * .55, -o.fore + .0, -o.hand * .45], [o.hand * .42, o.hand * .55, o.hand * .42]), ...((s < 0 ? o.handL : o.handR) || [])]));
     return [sh, el];
   };
   const leg = s => {
@@ -320,16 +330,16 @@ function makeYouth() {
   return makeRig({
     hipY: .9, hipX: .11, thigh: .4, shin: .4, legR: .095, thighC: pants, shinC: pants, skin,
     shoe: [P(RB(.2, .13, .34, .06), '#ffffff', [0, -.03, -.06]), P(RB(.21, .12, .12, .05), '#1d1d22', [0, -.03, -.18]), P(RB(.22, .04, .36, .02), '#2a2a30', [0, -.09, -.06])],
-    pelvis: [P(RB(.42, .22, .27, .1), pants, [0, .02, 0]), P(RB(.43, .05, .28, .02), '#2a2a30', [0, .12, 0])],
+    pelvis: [P(RB(.42, .22, .27, .1), pants, [0, .02, 0]), P(RB(.43, .05, .28, .02), '#2a2a30', [0, .12, 0]), P(RB(.07, .05, .02, .01, 1), '#f2c14e', [0, .12, -.145])],
     chest: [P(RB(.46, .5, .29, .13), shirt, [0, .3, 0]),
       ...[-1, 1].flatMap(s => [P(RB(.055, .5, .02, .01), susp, [s * .11, .3, -.148], [1, 1, 1], [0, 0, s * .06]), P(RB(.055, .5, .02, .01), susp, [s * .11, .3, .148], [1, 1, 1], [0, 0, -s * .06])]),
       P(RB(.1, .08, .04, .03), susp, [-.055, .53, -.15], [1, 1, 1], [0, 0, .45]), P(RB(.1, .08, .04, .03), susp, [.055, .53, -.15], [1, 1, 1], [0, 0, -.45]), P(GS, '#a8231c', [0, .53, -.165], [.03, .03, .025]),
-      P(CAP(.075, .06), skin, [0, .58, 0])],
-    headY: .62,
+      P(CAP(.075, .06), skin, [0, .58, 0]), P(RB(.12, .05, .1, .02, 1), shirt, [-.07, .545, -.11], [1, 1, 1], [0, .3, -.4]), P(RB(.12, .05, .1, .02, 1), shirt, [.07, .545, -.11], [1, 1, 1], [0, -.3, .4])],
+    headY: .62, headOl: [[0, .26, .02], [.27, .3, .27]],
     head: [P(GS, skin, [0, .21, 0], [.25, .27, .25]), P(GS, skin, [-.245, .2, .01], [.05, .07, .05]), P(GS, skin, [.245, .2, .01], [.05, .07, .05]),
       ...[[0, .42, .03, .17], [-.14, .38, .05, .13], [.14, .38, .05, .13], [-.08, .46, .1, .12], [.09, .46, .08, .12], [0, .37, .16, .15], [-.18, .28, .12, .1], [.18, .28, .12, .1], [0, .42, -.12, .12], [-.12, .4, -.1, .1], [.12, .4, -.1, .1], [-.05, .33, -.2, .07], [.06, .34, -.19, .07]].map(([x, y, z, r]) => P(GS, hair, [x, y, z], [r, r, r])),
       P(GS, '#ffffff', [-.085, .23, -.215], [.055, .065, .03]), P(GS, '#ffffff', [.085, .23, -.215], [.055, .065, .03]),
-      P(GS, '#1d1d22', [-.085, .225, -.24], [.03, .038, .015]), P(GS, '#1d1d22', [.085, .225, -.24], [.03, .038, .015]),
+      P(GS, '#1d1d22', [-.085, .225, -.24], [.03, .038, .015]), P(GS, '#1d1d22', [.085, .225, -.24], [.03, .038, .015]), P(GS, '#ffffff', [-.075, .24, -.253], [.009, .009, .004]), P(GS, '#ffffff', [.095, .24, -.253], [.009, .009, .004]),
       P(RB(.08, .02, .02, .008), hair, [-.09, .31, -.225], [1, 1, 1], [0, 0, -.15]), P(RB(.08, .02, .02, .008), hair, [.09, .31, -.225], [1, 1, 1], [0, 0, .15]),
       P(GS, '#e89b7c', [0, .17, -.25], [.035, .04, .03]), P(GT, '#b5513a', [0, .1, -.225], [.045, .025, .03], [0, 0, Math.PI])],
     shX: .29, shY: .48, upper: .27, fore: .26, armR: .068, upperC: shirt, foreC: skin, hand: .068
@@ -347,12 +357,12 @@ function makeLady() {
       ...[-.12, -.06, 0, .06, .12].map(x => P(GS, '#ffffff', [x, .49 - (.12 - Math.abs(x)) * .35, -.17], [.028, .028, .028])),
       P(RB(.03, .48, .01, .005), '#7c4f99', [0, .28, -.172]), ...[.42, .3, .18].map(y => P(GS, '#f2e6b8', [.035, y, -.175], [.018, .018, .012])),
       P(CAP(.07, .05), skin, [0, .58, 0])],
-    headY: .62,
+    headY: .62, headOl: [[0, .24, .02], [.25, .25, .25]],
     head: [P(GS, skin, [0, .2, 0], [.23, .25, .23]), P(GS, '#e86d6d', [-.12, .13, -.17], [.055, .035, .03]), P(GS, '#e86d6d', [.12, .13, -.17], [.055, .035, .03]),
       P(GS, hair, [0, .29, .03], [.25, .19, .24]), P(GS, hair, [0, .47, .09], [.12, .11, .11]), P(GS, hair, [-.19, .18, .05], [.08, .12, .13]), P(GS, hair, [.19, .18, .05], [.08, .12, .13]),
       P(GT, '#2a2a33', [-.08, .21, -.225], [.06, .055, .05]), P(GT, '#2a2a33', [.08, .21, -.225], [.06, .055, .05]), P(RB(.05, .014, .012, .005), '#2a2a33', [0, .22, -.225]),
       P(GS, '#ffffff', [-.08, .21, -.215], [.04, .035, .01]), P(GS, '#ffffff', [.08, .21, -.215], [.04, .035, .01]),
-      P(GS, '#1d1d22', [-.07, .205, -.222], [.02, .022, .008]), P(GS, '#1d1d22', [.07, .205, -.222], [.02, .022, .008]),
+      P(GS, '#1d1d22', [-.07, .205, -.222], [.02, .022, .008]), P(GS, '#1d1d22', [.07, .205, -.222], [.02, .022, .008]), P(GS, '#ffffff', [-.064, .212, -.229], [.006, .006, .003]), P(GS, '#ffffff', [.076, .212, -.229], [.006, .006, .003]),
       P(RB(.11, .028, .02, .01), '#4a4a55', [-.085, .3, -.21], [1, 1, 1], [0, 0, -.45]), P(RB(.11, .028, .02, .01), '#4a4a55', [.085, .3, -.21], [1, 1, 1], [0, 0, .45]),
       P(GT, '#8a3a30', [0, .06, -.21], [.045, .025, .03]), P(GS, skin, [0, .15, -.235], [.035, .04, .035])],
     shX: .3, shY: .46, upper: .25, fore: .24, armR: .07, upperC: card, foreC: card, hand: .062,
@@ -372,16 +382,38 @@ function makeVest() {
     chest: [P(RB(.5, .56, .3, .14), shirt, [0, .32, 0]), P(RB(.54, .5, .33, .14), vest, [0, .29, 0]),
       P(RB(.55, .05, .34, .02), stripe, [0, .16, 0]), P(RB(.55, .05, .34, .02), stripe, [0, .27, 0]), P(RB(.05, .26, .01, .01), stripe, [-.13, .44, -.168]), P(RB(.05, .26, .01, .01), stripe, [.13, .44, -.168]),
       P(CAP(.08, .06), skin, [0, .62, 0])],
-    headY: .66,
+    headY: .66, headOl: [[0, .22, 0], [.235, .26, .235]],
     head: [P(GS, skin, [0, .2, 0], [.23, .25, .23]), P(GS, hair, [0, .3, .03], [.235, .16, .22]),
       P(GS, '#ffffff', [-.08, .22, -.2], [.045, .05, .03]), P(GS, '#ffffff', [.08, .22, -.2], [.045, .05, .03]),
-      P(GS, '#1d1d22', [-.08, .215, -.222], [.024, .03, .012]), P(GS, '#1d1d22', [.08, .215, -.222], [.024, .03, .012]),
+      P(GS, '#1d1d22', [-.08, .215, -.222], [.024, .03, .012]), P(GS, '#1d1d22', [.08, .215, -.222], [.024, .03, .012]), P(GS, '#ffffff', [-.072, .225, -.232], [.007, .007, .003]), P(GS, '#ffffff', [.088, .225, -.232], [.007, .007, .003]),
       P(RB(.09, .025, .02, .01), '#1d1d22', [-.085, .29, -.21], [1, 1, 1], [0, 0, -.35]), P(RB(.09, .025, .02, .01), '#1d1d22', [.085, .29, -.21], [1, 1, 1], [0, 0, .35]),
       P(RB(.09, .03, .02, .01), '#8a3a30', [0, .1, -.22]), P(GS, skin, [0, .16, -.23], [.035, .04, .035])],
     shX: .32, shY: .5, upper: .27, fore: .26, armR: .075, upperC: vest, foreC: shirt, hand: .07
   });
   c.root.rotation.y = Math.PI; c.ph = rand(0, 6); return c;
 }
+// Tellus: panda i grønn hettegenser (etter bildene fra Håv). Står i veien og vil stoppe deg, som vaktene.
+function makeTellus() {
+  const green = '#6fd98a', dgreen = '#4fb56c', cream = '#f3eedb', navy = '#1b1f4a', grey = '#c8c3b4', blue = '#5b8fe8';
+  const c = makeRig({
+    hipY: .5, hipX: .14, thigh: .24, shin: .2, legR: .1, thighC: navy, shinC: navy, skin: navy,
+    shoe: [P(RB(.26, .2, .38, .09), '#ffffff', [0, -.02, -.05]), P(RB(.27, .035, .39, .015), navy, [0, -.06, -.05]), P(RB(.2, .06, .1, .03), '#e8e8ee', [0, .08, -.18])],
+    pelvis: [P(RB(.5, .24, .36, .11), navy, [0, .02, 0])],
+    chest: [P(RB(.6, .62, .42, .2), green, [0, .32, 0]), P(RB(.62, .1, .44, .05), dgreen, [0, .04, 0]),
+      P(RB(.32, .2, .04, .06, 2), dgreen, [0, .2, -.215]),
+      P(CAP(.012, .3), '#ffffff', [-.09, .44, -.225]), P(CAP(.012, .3), '#ffffff', [.09, .44, -.225]), P(GS, '#ffffff', [-.09, .27, -.23], [.025, .03, .025]), P(GS, '#ffffff', [.09, .27, -.23], [.025, .03, .025])],
+    headY: .62, headOl: [[0, .3, .02], [.45, .43, .42]],
+    head: [P(GS, green, [0, .3, .06], [.45, .43, .42]), P(GS, cream, [0, .27, -0.23], [.34, .32, .26]),
+      P(GS, navy, [-.3, .66, .02], [.13, .13, .08]), P(GS, navy, [.3, .66, .02], [.13, .13, .08]), P(GS, blue, [-.3, .66, -.04], [.07, .07, .04]), P(GS, blue, [.3, .66, -.04], [.07, .07, .04]),
+      P(GS, navy, [-.13, .32, -0.43], [.1, .09, .04], [0, 0, .3]), P(GS, navy, [.13, .32, -0.43], [.1, .09, .04], [0, 0, -.3]),
+      P(GS, '#ffffff', [-.13, .32, -0.46], [.05, .05, .02]), P(GS, blue, [-.13, .32, -0.475], [.032, .032, .012]), P(GS, '#0b0e2a', [-.13, .32, -0.483], [.016, .016, .008]), P(GS, '#ffffff', [-.12, .335, -0.49], [.008, .008, .004]),
+      P(GS, '#ffffff', [.13, .32, -0.46], [.05, .05, .02]), P(GS, blue, [.13, .32, -0.475], [.032, .032, .012]), P(GS, '#0b0e2a', [.13, .32, -0.483], [.016, .016, .008]), P(GS, '#ffffff', [.14, .335, -0.49], [.008, .008, .004]),
+      P(GS, grey, [0, .17, -0.43], [.15, .12, .08]), P(GS, navy, [0, .24, -0.5], [.045, .032, .03]), P(GS, navy, [0, .12, -0.495], [.05, .035, .02]), P(GS, '#e86d6d', [0, .105, -0.505], [.025, .015, .01])],
+    shX: .36, shY: .5, upper: .22, fore: .2, armR: .085, upperC: green, foreC: green, hand: .08, handC: navy
+  });
+  c.sq.scale.setScalar(1.15); c.root.rotation.y = Math.PI; c.ph = rand(0, 6); c.tellus = true; return c;
+}
+
 
 // Linkus: NLM Bettings blå maskot (fra bildet i nlm/linkus.webp): lang hals, antenner, solbriller, rød t-skjorte med stjerne og joggesko.
 function makeLinkus() {
@@ -396,7 +428,7 @@ function makeLinkus() {
       P(CAP(.13, .42), blue, [0, .76, -.03], [1, 1, 1], [.12, 0, 0]), P(CAP(.115, .4), blue, [0, 1.13, -.12], [1, 1, 1], [.3, 0, 0]),
       ...[.6, .78, .96, 1.12, 1.26].map((y, i) => P(RB(.05, .09, .06, .02, 1), red, [0, y, .1 - i * .03])),
       ...[[.1, .7, -.13], [-.11, .9, -.1], [.09, 1.1, -.2], [-.08, 1.22, -.22]].map(([x, y, z]) => P(GS, spot, [x, y, z], [.035, .035, .02]))],
-    headY: 1.35,
+    headY: 1.35, headOl: [[0, .1, -.08], [.25, .22, .36]],
     head: [P(GS, blue, [0, .08, -.16], [.25, .21, .38]), P(GS, blue, [0, .15, .04], [.24, .23, .24]),
       P(GS, '#ffffff', [-.17, .16, -.14], [.07, .08, .07]), P(GS, '#ffffff', [.17, .16, -.14], [.07, .08, .07]), P(GS, '#1d1d22', [-.21, .16, -.16], [.035, .045, .035]), P(GS, '#1d1d22', [.21, .16, -.16], [.035, .045, .035]),
       P(RB(.5, .08, .06, .02, 1), '#ffd23f', [0, .3, -.12], [1, 1, 1], [-.3, 0, 0]), P(RB(.17, .08, .02, .02, 1), '#7be07b', [-.13, .29, -.16], [1, 1, 1], [-.3, 0, 0]), P(RB(.17, .08, .02, .02, 1), '#7be07b', [.13, .29, -.16], [1, 1, 1], [-.3, 0, 0]),
@@ -479,7 +511,7 @@ function tex(w, h, draw, rx = 1, ry = 1) {
 /* ---------------- Miljøene: segmenter på 8 m som gjenbrukes ----------------
    Rekkefølge: (start) > tunet > UL > Superblinkland > tunet > Fjellhaug > tunet > bedehussalen > tunet > ... */
 const SEG = 8, NSEG = 18, HALL = 6.6;
-const CYC = [['out', 96], ['ul', 224], ['sbl', 224], ['out', 64], ['fjell', 224], ['out', 64], ['hall', 288]];
+const CYC = [['out', 96], ['ul', 256], ['out', 96], ['fjell', 224], ['out', 64], ['hall', 288]];
 const CYC_LEN = CYC.reduce((a, b) => a + b[1], 0);
 let FIRST = ['hall', 352]; // settes av løpet man velger
 const INDOOR = { hall: 1, fjell: 1 };
@@ -627,38 +659,6 @@ const G_STAGE = merge([
 ]);
 const ulScreenMat = new THREE.MeshBasicMaterial({ map: null });
 
-// Superblinkland: vårt eget fargerike barneland (nabolandet til Middelsblinkland)
-const candyTex = tex(128, 128, (x, w, h) => { for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { x.fillStyle = (i + j) % 2 ? '#ffd6ec' : '#c9f4e1'; x.fillRect(i * 32, j * 32, 32, 32); } x.fillStyle = '#ffffff55'; for (let i = 0; i < 30; i++) { x.beginPath(); x.arc(Math.random() * w, Math.random() * h, 2, 0, 7); x.fill(); } }, 80 / 4, SEG / 4);
-const rainbowTex = tex(256, 32, (x, w, h) => { const c = ['#ff6b6b', '#ffb84d', '#ffe066', '#7be07b', '#6cc3ff', '#b48cff']; const bw = w / 3; for (let l = 0; l < 3; l++) { x.fillStyle = ['#ff8fa3', '#ffe066', '#8fd3ff'][l]; x.fillRect(l * bw, 0, bw, h); x.fillStyle = '#ffffff'; x.fillRect(l * bw, 0, 4, h); } x.fillStyle = '#ffffff99'; for (let i = 0; i < 3; i++) x.fillRect(i * bw + bw / 2 - 6, 0, 12, h / 2); }, 1, SEG / 2);
-const M_CANDY = new THREE.MeshLambertMaterial({ map: candyTex }), M_RAINBOW = new THREE.MeshLambertMaterial({ map: rainbowTex });
-const PASTEL = ['#ff8fa3', '#ffb84d', '#ffe066', '#7be07b', '#6cc3ff', '#b48cff', '#ff9fe0'];
-function sblSegment() {
-  const p = [];
-  for (const side of [-1, 1]) {
-    for (let i = 0; i < 2; i++) {
-      const x = side * rand(5.5, 14), z = -rand(0, 8), r = Math.random();
-      if (r < .3) { // kjempekjærlighet på pinne
-        const c = pick(PASTEL), hh = rand(2.5, 4);
-        p.push(P(GC8, '#ffffff', [x, hh / 2, z], [.08, hh, .08]), P(GC, c, [x, hh + .7, z], [.8, .18, .8], [Math.PI / 2, 0, 0]), P(GT, '#ffffff', [x, hh + .7, z - .1], [.5, .5, .5]), P(GT, pick(PASTEL), [x, hh + .7, z - .1], [.25, .25, .4]));
-      } else if (r < .6) { // sopphus
-        const c = pick(['#ff6b6b', '#b48cff', '#6cc3ff']);
-        p.push(P(GC, '#fff6dc', [x, 1.1, z], [1.1, 2.2, 1.1]), P(GS, c, [x, 2.4, z], [2, 1.2, 2]), ...[[.8, 2.9, .9], [-.9, 2.7, .7], [.2, 3.3, -.6], [-.4, 2.6, -1.3]].map(([a, b, d]) => P(GS, '#ffffff', [x + a, b, z + d], [.28, .2, .28])),
-          P(RB(.6, 1.1, .1, .25, 2), '#a8653a', [x - side * 1.08, .6, z], [1, 1, 1], [0, Math.PI / 2, 0]), P(GS, '#fff2a8', [x - side * 1.05, 1.7, z + .5], [.22, .22, .1], [0, Math.PI / 2, 0]));
-      } else if (r < .8) { // ballonger
-        for (let b = 0; b < 3; b++) { const bx = x + rand(-.6, .6), by = rand(3.5, 5.5), bz = z + rand(-.6, .6); p.push(P(GS, pick(PASTEL), [bx, by, bz], [.35, .42, .35]), P(GC8, '#ffffff', [(bx + x) / 2, by / 2, (bz + z) / 2], [.01, by, .01])); }
-      } else { // hoppeslott-tårn
-        const c = pick(PASTEL); p.push(P(RB(2.2, 1.4, 2.2, .4, 3), c, [x, .7, z]), P(CAP(.35, 1.2), pick(PASTEL), [x - .8, 1.9, z - .8]), P(CAP(.35, 1.2), pick(PASTEL), [x + .8, 1.9, z + .8]), P(GS, '#ffe066', [x - .8, 2.9, z - .8], [.3, .3, .3]), P(GS, '#ffe066', [x + .8, 2.9, z + .8], [.3, .3, .3]));
-      }
-    }
-    // stjerner og skyer
-    if (Math.random() < .5) p.push(P(new THREE.OctahedronGeometry(1, 0), '#ffe066', [side * rand(6, 12), rand(5, 7), -rand(0, 8)], [.45, .45, .15]));
-    if (Math.random() < .6) { const x = side * rand(8, 20), y = rand(7, 10), z = -rand(0, 8); p.push(P(GS, '#ffffff', [x, y, z], [1.4, .7, .8]), P(GS, '#ffffff', [x + 1, y + .2, z], [1, .6, .7]), P(GS, '#ffffff', [x - 1, y - .1, z], [.9, .5, .6])); }
-    p.push(P(RB(.35, .5, .35, .15, 2), pick(PASTEL), [side * 3.8, .25, -2]), P(RB(.35, .5, .35, .15, 2), pick(PASTEL), [side * 3.8, .25, -6]));
-  }
-  return merge(p);
-}
-const SBLS = [sblSegment(), sblSegment(), sblSegment(), sblSegment()];
-
 // Fjellhaug: hovedkontoret. Kontorlandskap med pulter, skjermer, bokhyller og planter
 const officeFloorTex = tex(128, 128, (x, w, h) => { x.fillStyle = '#5c6f84'; x.fillRect(0, 0, w, h); for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) { x.fillStyle = (i + j) % 2 ? '#62768c' : '#56697e'; x.fillRect(i * 64 + 1, j * 64 + 1, 62, 62); } }, 13.2 / 2, SEG / 2);
 const officeWallTex = tex(512, 448, (x, w, h) => {
@@ -697,7 +697,7 @@ const FJELLS = [fjellSegment(), fjellSegment(), fjellSegment(), fjellSegment()];
 const segs = [];
 const dancers = [];
 for (let i = 0; i < NSEG; i++) {
-  const g = new THREE.Group(), Z = { hall: new THREE.Group(), out: new THREE.Group(), ul: new THREE.Group(), sbl: new THREE.Group(), fjell: new THREE.Group() };
+  const g = new THREE.Group(), Z = { hall: new THREE.Group(), out: new THREE.Group(), ul: new THREE.Group(), fjell: new THREE.Group() };
   Object.values(Z).forEach(z => g.add(z)); scene.add(g);
   const pl = (geo, mat, x, y, z, rx, ry) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.set(rx, ry, 0); return m; };
   const inside = (grp, fl, wall, ceil) => { grp.add(pl(new THREE.PlaneGeometry(13.2, SEG), fl, 0, 0, -SEG / 2, -Math.PI / 2, 0)); for (const s of [-1, 1]) grp.add(pl(new THREE.PlaneGeometry(SEG, 7), wall, s * HALL, 3.5, -SEG / 2, 0, -s * Math.PI / 2)); grp.add(pl(new THREE.PlaneGeometry(13.2, SEG), ceil, 0, 7, -SEG / 2, Math.PI / 2, 0)); };
@@ -711,16 +711,14 @@ for (let i = 0; i < NSEG; i++) {
   const stage = new THREE.Mesh(G_STAGE, toon); stage.position.set(-16, 0, -4); stage.rotation.y = Math.PI / 2; Z.ul.add(stage);
   const pairs = [];
   for (const side of [-1, 1]) for (let j = 0; j < 2; j++) { const m = new THREE.Mesh(PAIRS[0], toon); m.position.set(side * (5.2 + j * 1.9), 0, -2 - j * 4 + rand(-.5, .5)); m.userData.ph = rand(0, 6); Z.ul.add(m); pairs.push(m); dancers.push(m); }
-  Z.sbl.add(pl(new THREE.PlaneGeometry(80, SEG), M_CANDY, 0, -.01, -SEG / 2, -Math.PI / 2, 0), pl(new THREE.PlaneGeometry(7.2, SEG), M_RAINBOW, 0, .01, -SEG / 2, -Math.PI / 2, 0));
-  const sd = new THREE.Mesh(SBLS[0], toon); Z.sbl.add(sd);
   inside(Z.fjell, M_OFLOOR, M_OWALL, M_OCEIL);
   const fd = new THREE.Mesh(FJELLS[0], toon); Z.fjell.add(fd);
-  segs.push({ g, Z, seats, od, ud, sd, fd, stage, pairs });
+  segs.push({ g, Z, seats, od, ud, fd, stage, pairs });
 }
 function placeSeg(s, z0) {
   s.g.position.z = z0; const t = zoneAt(z0 - SEG / 2); s.zone = t;
   for (const k in s.Z) s.Z[k].visible = k === t;
-  if (t === 'hall') s.seats.geometry = pick(SEATS); else if (t === 'out') s.od.geometry = pick(OUTS); else if (t === 'sbl') s.sd.geometry = pick(SBLS); else if (t === 'fjell') s.fd.geometry = pick(FJELLS);
+  if (t === 'hall') s.seats.geometry = pick(SEATS); else if (t === 'out') s.od.geometry = pick(OUTS); else if (t === 'fjell') s.fd.geometry = pick(FJELLS);
   else if (t === 'ul') { s.ud.geometry = pick(ULS); s.stage.visible = Math.random() < .3; s.stage.position.x = Math.random() < .5 ? -16 : 16; s.stage.rotation.y = s.stage.position.x < 0 ? Math.PI / 2 : -Math.PI / 2; s.pairs.forEach(m => m.geometry = pick(PAIRS)); }
 }
 function resetSegs() { segs.forEach((s, i) => placeSeg(s, 16 - i * SEG)); }
@@ -768,15 +766,7 @@ const GATE_MAKERS = {
     const g = new THREE.Group();
     g.add(new THREE.Mesh(merge([...[-4.4, 4.4].flatMap(x => [P(RB(.6, 6, .6, .05, 1), '#9aa3ad', [x, 3, 0]), ...[1, 2.5, 4].map(y => P(RB(.62, .06, .62, .02, 1), '#5d5f66', [x, y, 0]))]),
       P(RB(9.4, .6, .6, .05, 1), '#9aa3ad', [0, 6.1, 0]), ...[-3, -1, 1, 3].map(x => P(GC8, pick(['#ffd23f', '#ff6b6b', '#6cc3ff']), [x, 5.6, -.2], [.22, .35, .22], [.4, 0, 0]))]), toon));
-    const s = labelPlane('UL – UNGDOMSFESTIVALEN', 8.2, 1.1, '#f2823a', '#ffffff', true); s.position.set(0, 5.3, -.35); s.rotation.y = Math.PI; g.add(s); return g;
-  },
-  sbl() {
-    const g = new THREE.Group(); const cols = ['#ff6b6b', '#ffb84d', '#ffe066', '#7be07b', '#6cc3ff', '#b48cff'];
-    g.add(new THREE.Mesh(merge([...cols.map((c, i) => P(new THREE.TorusGeometry(5.6 - i * .32, .17, 8, 40, Math.PI), c, [0, 0, 0])),
-      ...[-1, 1].flatMap(s => [P(GS, '#ffffff', [s * 4.7, .4, 0], [1.4, .8, 1]), P(GS, '#ffffff', [s * 5.6, .6, .3], [1, .7, .8]), P(GS, '#ffffff', [s * 3.9, .5, -.3], [.9, .6, .8])])]), toon));
-    const s = labelPlane('SUPERBLINKLAND', 6.4, 1.1, '#b48cff', '#ffffff'); s.position.set(0, 6.4, .1); g.add(s);
-    const s2 = labelPlane('→ MIDDELSBLINKLAND', 2.6, .45, '#3a7d2c', '#ffffff'); s2.position.set(7.2, 2.2, 0); g.add(s2);
-    g.add(new THREE.Mesh(merge([P(GC8, '#a77a40', [7.2, 1, .05], [.06, 2.2, .06])]), toon)); return g;
+    const s = labelPlane('UL – UNGDOMSFESTIVALEN', 8.2, 1.1, '#f2823a', '#ffffff', true); s.position.set(0, 5.3, .35); g.add(s); return g;
   }
 };
 const gates = Object.fromEntries(Object.entries(GATE_MAKERS).map(([k, f]) => [k, [f(), f()].map(g => { g.visible = false; scene.add(g); return g; })]));
@@ -786,14 +776,14 @@ const mountains = new THREE.Mesh(new THREE.PlaneGeometry(420, 70), new THREE.Mes
   ridge('#a9c7de', 80, 60, 1); ridge('#ffffff', 82, 60, 1); ridge('#a9c7de', 92, 60, 1); ridge('#7fa6c4', 125, 40, 4); ridge('#6d9a6a', 158, 14, 7);
 }) }));
 mountains.visible = false; scene.add(mountains);
-const SKY = { hall: new THREE.Color('#f7e3c4'), out: new THREE.Color('#bfe3f7'), ul: new THREE.Color('#ffc29a'), sbl: new THREE.Color('#ffdcf3'), fjell: new THREE.Color('#e6edf3') };
+const SKY = { hall: new THREE.Color('#f7e3c4'), out: new THREE.Color('#bfe3f7'), ul: new THREE.Color('#ffc29a'), fjell: new THREE.Color('#e6edf3') };
 function updateWorld(dt) {
   for (const s of segs) if (s.g.position.z - SEG > Pl.z + 14) placeSeg(s, s.g.position.z - NSEG * SEG);
   for (const k in gates) gates[k].forEach(g => g.visible = false);
   const used = {};
   for (const b of boundaries(-Pl.z - 20, -Pl.z + 175)) {
     let type = null, rot = 0;
-    if (INDOOR[b.from]) type = b.from; else if (INDOOR[b.to]) { type = b.to; rot = Math.PI; } else if (b.to === 'ul' || b.to === 'sbl') type = b.to;
+    if (INDOOR[b.from]) type = b.from; else if (INDOOR[b.to]) { type = b.to; rot = Math.PI; } else if (b.to === 'ul') type = b.to;
     if (!type) continue; const i = used[type] = (used[type] || 0) + 1, g = gates[type][i - 1]; if (!g) continue;
     g.visible = true; g.position.z = -b.d; g.rotation.y = rot;
   }
@@ -830,9 +820,9 @@ function setupBanners() {
 }
 /* ---------------- Spilltilstand ---------------- */
 const LANE = 2.2, GRAV = 40, JUMPV = Math.sqrt(2 * 40 * 3.0), AIR = 2 * JUMPV / GRAV;
-const youth = makeYouth(); scene.add(youth.root);
-const lady = makeLady(); scene.add(lady.root);
-const linkus = makeLinkus(); scene.add(linkus.root); linkus.root.visible = false;
+const youth = makeYouth(); scene.add(outline(youth.root));
+const lady = makeLady(); scene.add(outline(lady.root));
+const linkus = makeLinkus(); scene.add(outline(linkus.root)); linkus.root.visible = false;
 let chaser = lady;
 const pShadow = new THREE.Mesh(G_SHADOW, shadowMat), lShadow = new THREE.Mesh(G_SHADOW, shadowMat); scene.add(pShadow, lShadow);
 let state = 'menu', elapsed = 0, dist = 0, coinCount = 0, shake = 0, magnet = 0, nextRowZ = 0, best = 0, overShown = false, caughtT = 0;
@@ -848,7 +838,7 @@ const LINES_CAUGHT = ['Forslaget faller. Enstemmig.', 'Saken er avgjort. Nå bli
 const LINE_START = 'Swingkurs på UL?! Over mitt lik!';
 const SCEN = {
   gf: { game: 'spicy-gf-surfers', first: ['hall', 352], start: LINE_START, hit: LINES_HIT, caught: LINES_CAUGHT, who: 'lady', head: 2.05, near: 1.5, grab: 1.05 },
-  linkus: { game: 'spicy-gf-surfers-linkus', first: ['sbl', 200], who: 'linkus', head: 2.75, near: 2.5, grab: 1.45,
+  linkus: { game: 'spicy-gf-surfers-linkus', first: ['out', 120], who: 'linkus', head: 2.75, near: 2.5, grab: 1.45,
     start: 'Færre leirer?! Ikke så lenge jeg har antenner!',
     hit: ['Barna trenger leir!', 'Jeg har vært på leir siden juratiden!', 'Kom tilbake, din budsjettkutter!', 'Hvem skal grille pølsene da?', 'Leir er det beste som finnes!', 'Pensjonen min går til leirkiosken!', 'Jeg har lange bein, jeg altså!', 'Antennene mine fanger opp alt!'],
     caught: ['Forslaget er trukket. Nå blir det tre leirer til.', 'Du får være leirsjef i sommer.', 'Ingen kutt så lenge jeg er her.', 'Neste år foreslår du flere leirer, ikke sant?'] }
@@ -873,7 +863,7 @@ function addObs(type, lane, z, opts = {}) {
   if (type === 'chairs') { o.obj = new THREE.Mesh(pick(G_CHAIRS), toon); o.hd = .32; o.y0 = 0; o.y1 = .9; }
   else if (type === 'table') { o.obj = new THREE.Mesh(G_TABLE, toon); o.hd = .5; o.y0 = .75; o.y1 = 4.3; }
   else if (type === 'stack') { o.obj = new THREE.Mesh(G_STACK, toon); o.hd = .45; o.y0 = 0; o.y1 = 4.3; }
-  else if (type === 'vest') { o.c = makeVest(); o.obj = o.c.root; o.hd = .3; o.y0 = 0; o.y1 = 3.6; }
+  else if (type === 'vest') { o.c = Math.random() < .4 ? makeTellus() : makeVest(); outline(o.c.root); o.obj = o.c.root; o.hd = .3; o.y0 = 0; o.y1 = 3.6; }
   o.z = z; o.obj.position.set(o.x, 0, z); scene.add(o.obj); obs.push(o); return o;
 }
 function addPlat(lane, zF, len, ramp) {
@@ -1199,7 +1189,7 @@ async function loadTop() {
 }
 if (window.NLM) { NLM.loginBox($('login1')); NLM.loginBox($('login2')); loadTop(); }
 
-if (location.hash === '#test') window.SPICY = { get state() { return state; }, get obs() { return obs; }, Pl, act, youth, get coins() { return coinCount; }, jump(z) { Pl.z = z; nextRowZ = z - 30; for (const o of obs) scene.remove(o.obj); obs = []; plats = []; } };
+if (location.hash === '#test') window.SPICY = { pause, get state() { return state; }, get obs() { return obs; }, Pl, act, youth, get coins() { return coinCount; }, jump(z) { Pl.z = z; nextRowZ = z - 30; for (const o of obs) scene.remove(o.obj); obs = []; plats = []; } };
 /* Start: vent på skriften til bannerne, så går løkka */
 (async () => {
   try { await Promise.race([document.fonts.load('900 64px "Big Shoulders Display"'), new Promise(r => setTimeout(r, 1500))]); } catch (e) { }
