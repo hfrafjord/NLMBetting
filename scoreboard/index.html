@@ -2,6 +2,20 @@
 <html lang="no">
 <head>
 <meta charset="utf-8">
+<link rel="icon" href="../nlm/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../nlm/apple-touch-icon.png">
+<meta name="description" content="Highscore for alle NLM-spillene: beste resultat per person i hvert spill.">
+<link rel="canonical" href="https://hfrafjord.github.io/NLMBetting/scoreboard/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="nb_NO">
+<meta property="og:site_name" content="NLM spill">
+<meta property="og:title" content="NLM Highscore">
+<meta property="og:description" content="Highscore for alle NLM-spillene: beste resultat per person i hvert spill.">
+<meta property="og:url" content="https://hfrafjord.github.io/NLMBetting/scoreboard/">
+<meta property="og:image" content="https://hfrafjord.github.io/NLMBetting/nlm/deling.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>NLM Highscore</title>
 <link rel="stylesheet" href="../nlm/fonts/big-shoulders-display-work-sans.css">
@@ -54,11 +68,12 @@ header h1{font-weight:900;letter-spacing:.005em}
 </div></main>
 <script src="../nlm/config.js"></script>
 <script src="../nlm/nlm.js"></script>
+<script src="../nlm/spill.js"></script>
 <script>
 {
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let rows=[];
-const NAMES={'sambanditt-kallet':'Kallet (3D)','sambanditt-luther':'Martin Luther (3D)','sambanditt-kjoreturen':'Aage: Kjøreturen','sambanditt-bedehuset':'Aage: Bedehuset','sambanditt-konserten':'Aage: Konserten','sambanditt-djevelen':'Aage: Djevelen i trekkspillet','sambanditt-aage-totalt':'Aage Samulesen totalt','sambanditt-ploying':'Hauge: Pløyingen (2D)','sambanditt-land-og-strand':'Hauge: Land og strand','sambanditt-industri-og-lensmenn':'Hauge: Industri og lensmenn','sambanditt-hauge-totalt':'Hans Nielsen Hauge totalt','sjoorret-fitness':'Sjøørret: fitness (avkom)','nlm-street-fighter':'NLM Street Fighter (seire)','sangboken-hero':'Sangboken Hero','augustin-lys':'Augustin: Lys og mørke','mot-honan':'Mot Honan','bekkarfjord':'Bekkarfjord (tjent totalt)','nlm-quiz-tidslinje':'NLM-quizen: Når skjedde det?','nlm-quiz-0-1000':'NLM-quizen: 0–1000','nlm-quiz-0-100':'NLM-quizen: 0–100','nlm-quiz-quiz':'NLM-quizen: Quiz','nlm-quiz-sant-usant':'NLM-quizen: Sant eller usant','nlm-quiz-hvem':'NLM-quizen: Hvem er jeg?','middelsblinkland-fly':'Middelsblinkland: flytur (stjerner)','tastehelten':'Tastehelten (stjerner)','tastehelten-fart':'Tastehelten: tegn per minutt'};
+const NAMES=NLM_SPILL.resultater;
 const fmt=n=>(+n).toLocaleString('no-NO',{maximumFractionDigits:2});
 function render(){
   const me=NLM.user(),by={};
@@ -67,9 +82,9 @@ function render(){
   document.getElementById('games').innerHTML=games.length?games.map(g=>`<section class="card"><h2>${esc(NAMES[g]||g)}</h2><ol>${by[g].slice(0,10).map((r,i)=>`<li class="${me&&r.player_id===me.id?'me':''}"><span class="rk">${i+1}</span><span>${esc(r.username)}</span><span class="num">${fmt(r.score)}</span></li>`).join('')}</ol></section>`).join('')
     :'<div class="empty">Ingen resultater ennå. Når spillene sender inn poeng, dukker de opp her.</div>';
 }
-async function load(){try{rows=await NLM.select('highscores','select=game,player_id,username,score&order=score.desc');document.getElementById('status').textContent=''}catch(e){document.getElementById('status').textContent=e.message}render()}
+async function load(){try{rows=await NLM.topScores(10);document.getElementById('status').textContent=''}catch(e){document.getElementById('status').textContent=e.message}render()}
 NLM.loginBox(document.getElementById('konto'),{onChange:render});
-load();setInterval(()=>{if(!document.hidden)load()},15000);
+load();NLM.watch(ch=>(!ch||ch.has('s'))&&load(),{every:15000,fallback:30000});
 }
 </script>
 </body>

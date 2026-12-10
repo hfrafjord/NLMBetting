@@ -4,9 +4,10 @@ Statisk nettside på GitHub Pages (branch `main`, rot). Ingen byggesteg.
 
 - Skriv til Håv på norsk.
 - Når Håv ber om en endring i et spill: gjør endringen her i repoet, commit og push til `main`. Det er det som oppdaterer nettsiden. Repoet er hovedkilden; artifacts på claude.ai er bare gamle utkast.
-- Nye spill: legg i `spill/<navn-med-bindestrek>/index.html`, inkluder `../../nlm/config.js`, `../../nlm/nlm.js` og `../../nlm/bar.js` (tilbakeknapp; Sambanditt og Sjøørret bruker i stedet Esc-pausemeny med «Tilbake til forsiden»), kall `NLM.submitScore('<navn>', poeng)` når et spill er ferdig hvis `NLM.user()`, og legg til en plakat i `index.html`.
+- Nye spill: legg i `spill/<navn-med-bindestrek>/index.html`, inkluder `../../nlm/config.js`, `../../nlm/nlm.js` og `../../nlm/bar.js` (tilbakeknapp; Sambanditt og Sjøørret bruker i stedet Esc-pausemeny med «Tilbake til forsiden»), kall `NLM.submitScore('<navn>', poeng)` når et spill er ferdig hvis `NLM.user()`, legg til en plakat i `nlm/spill.js` (felles liste for forsiden, highscore og admin; navn på highscore-lister i `resultater`), kopier `<head>`-taggene for favicon/beskrivelse/delingsbilde (`og:`) fra et annet spill, og legg adressen i `sitemap.xml`.
 - Mobil: spill som bruker tastatur skal også ha `../../nlm/touch.js` (styrespak/knapper som sender tastetrykk, `NLMTouch.pauseButton()` for Esc-pause, `NLMTouch.rotateHint()` for spill som trenger liggende skjerm). Test med Playwright-enhet «iPhone 13 landscape».
 - Utseende: «Fjordplakat» (valgt av Håv). Big Shoulders Display 900 til titler + Work Sans til tekst, fjordblå `#0e3a5b`, oransje `#f2823a`, hvit bakgrunn; undersider har blå topp med oransje fjellrygg. Maskoten Linkus (`nlm/linkus.webp`) er vert på forsiden: pensjonert fra Superblink, driver NLM Betting som attåtnæring.
+- Supabase-trafikk: sider som oppdaterer seg selv skal bruke `NLM.watch` (spør `nlm_stamp` og henter bare det som er endret), og highscore-lister `NLM.topScores(n)`. Ikke hent hele tabeller med faste mellomrom.
 - Brukere, highscore og NLM Betting ligger i Supabase. Skjemaet er `supabase/schema.sql`. Endringer i databasen må Håv kjøre i Supabase SQL Editor; legg dem som en ny fil i `supabase/` og si fra.
 - `nlm/config.js` har bare den offentlige anon/publishable-nøkkelen. Legg aldri service_role/secret-nøkler i repoet.
 - Ingen ekte penger: bare fiktive poeng.

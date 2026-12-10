@@ -11,7 +11,7 @@
   const cfg = () => window.NLM_CONFIG || {};
   let session = null;
   try { session = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
-  let apiBytes = 0;
+  let apiBytes = 0, noStamp = false, noTop = false;
   const subs = new Set();
   const emit = () => subs.forEach(f => { try { f(session); } catch (e) {} });
   const save = s => { session = s; try { s ? localStorage.setItem(KEY, JSON.stringify(s)) : localStorage.removeItem(KEY); } catch (e) {} emit(); };
@@ -55,6 +55,38 @@
     rpc: authed,
     select,
     submitScore: (game, score) => authed('nlm_submit_score', { p_game: game, p_score: score }),
+    /* Topp N per spill, regnet ut i databasen (supabase/optimalisering.sql). Faller tilbake til
+       å hente hele highscores-visningen hvis funksjonen ikke finnes ennå. */
+    async topScores(limit) {
+      limit = limit || 5;
+      if (!noTop) try { return await rpc('nlm_top_scores', { p_limit: limit }); } catch (e) { noTop = true; }
+      const rows = await select('highscores', 'select=game,player_id,username,score&order=score.desc'), n = {};
+      return rows.filter(r => (n[r.game] = (n[r.game] || 0) + 1) <= limit);
+    },
+    /* Kaller onChange(endret) når noe i databasen er endret. endret er et Set med deler fra nlm_stamp
+       (t handler, m markeder, a tildelinger, c krav, p spillere, j jury, s highscore), eller null når
+       vi ikke vet (da må alt hentes på nytt). Spør bare mens siden vises. */
+    watch(onChange, opts) {
+      opts = opts || {};
+      const every = opts.every || 8000, slow = opts.fallback || 30000;
+      let last = null, lastFull = Date.now(), running = false;
+      async function tick() {
+        if (document.hidden || running) return;
+        running = true;
+        try {
+          let s = null;
+          if (!noStamp) try { s = await rpc('nlm_stamp'); } catch (e) { noStamp = true; }
+          if (!s) { if (Date.now() - lastFull >= slow) { lastFull = Date.now(); await onChange(null); } return; }
+          if (last) { const ch = new Set(Object.keys(s).filter(k => s[k] !== last[k])); if (ch.size) await onChange(ch); }
+          last = s;
+        } catch (e) {} finally { running = false; }
+      }
+      const id = setInterval(tick, every);
+      const vis = () => { if (!document.hidden) tick(); };
+      document.addEventListener('visibilitychange', vis);
+      tick();
+      return { now: tick, stop() { clearInterval(id); document.removeEventListener('visibilitychange', vis); } };
+    },
     highscores: (game, limit) => select('highscores', 'select=username,score,created_at&game=eq.' + encodeURIComponent(game) + '&order=score.desc&limit=' + (limit || 10)),
 
     /* Liten innloggingsboks. el = et tomt element. */

@@ -2,6 +2,9 @@
 <html lang="no">
 <head>
 <meta charset="utf-8">
+<link rel="icon" href="../nlm/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../nlm/apple-touch-icon.png">
+<meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>NLM Statistikk</title>
@@ -105,12 +108,13 @@ details{margin-top:10px}summary{cursor:pointer;color:var(--mut);font-size:14px}
 </div></main>
 <script src="../nlm/config.js"></script>
 <script src="../nlm/nlm.js"></script>
+<script src="../nlm/spill.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nf=n=>(+n||0).toLocaleString('no-NO',{maximumFractionDigits:0});
-const PAGES={'/':'Forsiden','betting/':'NLM Betting','scoreboard/':'Highscore','spill/sambanditt/':'Sambanditt IV','spill/sjoorret/':'Sjøørret','spill/fjordkamp/':'Fjordkamp','spill/nlm-street-fighter/':'NLM Street Fighter','spill/sangboken-hero/':'Sangboken Hero','spill/augustin/':'Augustin','spill/mot-honan/':'Mot Honan','spill/bekkarfjord-experience/':'Bekkarfjord Experience','spill/nlm-quiz/':'NLM-quizen','spill/tastehelten/':'Tastehelten','spill/middelsblinkland/':'Middelsblinkland','personvern/':'Personvern'};
+const PAGES={...NLM_SPILL.sider,...Object.fromEntries(NLM_SPILL.plakater.map(g=>[g.h,g.n]))};
 const pname=p=>PAGES[p]||p;
 const day=s=>new Date(s+'T12:00:00');
 const dshort=s=>day(s).toLocaleDateString('no-NO',{day:'numeric',month:'short'});

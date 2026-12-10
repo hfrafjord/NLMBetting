@@ -2,6 +2,20 @@
 <html lang="no">
 <head>
 <meta charset="utf-8">
+<link rel="icon" href="../../nlm/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../nlm/apple-touch-icon.png">
+<meta name="description" content="Sjøørret – Moldelva: svøm opp Moldelva som sjøørret i 3D, bygd på ekte kartdata.">
+<link rel="canonical" href="https://hfrafjord.github.io/NLMBetting/spill/sjoorret/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="nb_NO">
+<meta property="og:site_name" content="NLM spill">
+<meta property="og:title" content="Sjøørret – Moldelva">
+<meta property="og:description" content="Sjøørret – Moldelva: svøm opp Moldelva som sjøørret i 3D, bygd på ekte kartdata.">
+<meta property="og:url" content="https://hfrafjord.github.io/NLMBetting/spill/sjoorret/">
+<meta property="og:image" content="https://hfrafjord.github.io/NLMBetting/nlm/deling.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Sjøørret – Moldelva</title>
 <link rel="stylesheet" href="../../nlm/fonts/barlow-condensed-barlow.css">
@@ -189,9 +203,10 @@ button.ghost{background:transparent;color:var(--ink);border:2px solid rgba(251,2
 </div></div>
 
 <script src="world-data.js"></script>
+<script>window.WORLD_BIN=fetch('world.bin').then(r=>{if(!r.ok)throw new Error('world.bin '+r.status);return r.arrayBuffer()})</script>
 <script src="n50-data.js"></script>
 <script src="river2-data.js"></script>
-<script type="importmap">{"imports":{"three":"../../nlm/vendor/three-0.160.0.module.js"}}</script>
+<script type="importmap">{"imports":{"three":"../../nlm/vendor/three-0.160.0.module.min.js"}}</script>
 <script type="module">
 import * as THREE from 'three';
 
@@ -211,7 +226,7 @@ const FS=.7; // fisken tegnes mindre enn før, så elva føles bredere
 /* ================= Data fra DTM10 ================= */
 const D=window.WORLD;
 const NX=D.nx,NZ=D.nz,CELL=D.cell,X0=D.x0,Z0=D.z0,NN=NX*NZ;
-const raw=Uint8Array.from(atob(D.blob),c=>c.charCodeAt(0));
+const raw=await window.WORLD_BIN; // høydedata (gzip), egen binærfil så den ikke må base64-kodes
 const buf=await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
 const HG=new Int16Array(buf,0,NN),MK=new Uint8Array(buf,2*NN,NN),SL=new Uint8Array(buf,3*NN,NN),RI=new Uint16Array(buf,4*NN,NN);
 const XMIN=X0,XMAX=X0+(NX-1)*CELL,ZMIN=Z0,ZMAX=Z0+(NZ-1)*CELL;

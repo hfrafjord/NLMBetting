@@ -2,6 +2,20 @@
 <html lang="no">
 <head>
 <meta charset="utf-8">
+<link rel="icon" href="../nlm/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../nlm/apple-touch-icon.png">
+<meta name="description" content="NLM Betting: tipp hva som skjer i kristen-Norge. Prediksjonsmarked med fiktive poeng, ingen ekte penger.">
+<link rel="canonical" href="https://hfrafjord.github.io/NLMBetting/betting/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="nb_NO">
+<meta property="og:site_name" content="NLM spill">
+<meta property="og:title" content="NLM Betting">
+<meta property="og:description" content="NLM Betting: tipp hva som skjer i kristen-Norge. Prediksjonsmarked med fiktive poeng, ingen ekte penger.">
+<meta property="og:url" content="https://hfrafjord.github.io/NLMBetting/betting/">
+<meta property="og:image" content="https://hfrafjord.github.io/NLMBetting/nlm/deling.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>NLM Betting</title>
 <link rel="stylesheet" href="../nlm/fonts/big-shoulders-display-work-sans.css">
@@ -227,20 +241,36 @@ function stats(){
 const vol=m=>S.trades.reduce((a,t)=>a+(t.marketId===m.id?Math.abs(t.cost):0),0);
 const pn=id=>S.players.find(p=>p.id===id)?.name||'Ukjent';
 /* data */
-async function load(){
+/* Henter bare det som er endret (se NLM.watch og supabase/optimalisering.sql). Uten argument hentes alt.
+   Handler hentes fortløpende: bare de med høyere id enn sist, med mindre noen er slettet. */
+let lastTrade=0;
+const mapT=t=>({id:+t.id,playerId:t.player_id,marketId:t.market_id,side:t.side,opt:t.opt,shares:+t.shares,cost:+t.cost,price:+t.price_after,at:Date.parse(t.created_at)});
+async function load(parts){
+  const all=!parts,want=k=>all||parts.has(k);
+  const mk=want('m')||want('t'),full=all||(parts.has('t')&&parts.has('m'));
   try{
-    const [pl,ju,mk,tr,aw,cl,op]=await Promise.all([NLM.select('players','select=id,username&order=username'),NLM.select('jury'),NLM.select('markets','select=*&order=created_at.desc'),
-      NLM.select('trades','select=*&order=created_at'),NLM.select('awards','select=*&order=created_at.desc'),NLM.select('claims','select=*&order=created_at.desc'),
-      NLM.select('market_options','select=*&order=idx').catch(()=>null)]); // null til supabase/flervalg.sql er kjørt
-    S.multiOK=!!op;
-    const om={};for(const o of op||[])(om[o.market_id]=om[o.market_id]||[])[o.idx]={label:o.label,p0:+o.p0,q:+o.q};
-    S.players=pl.map(p=>({id:p.id,name:p.username}));S.jury=new Set(ju.map(j=>j.player_id));
-    S.markets=mk.map(m=>({id:m.id,q:m.question,desc:m.description,closes:m.closes,p0:+m.p0,b:+m.b,qy:+m.q_yes,qn:+m.q_no,status:m.status,outcome:m.outcome,creator:m.creator,at:Date.parse(m.created_at),
-      kind:m.kind==='multi'&&om[m.id]?'multi':'yn',win:m.win_option,opts:(om[m.id]||[]).filter(Boolean)}));
-    S.markets=S.markets.filter(m=>!(m.kind==='yn'&&(mk.find(x=>x.id===m.id)||{}).kind==='multi')); // flervalg uten alternativer vises ikke
-    S.trades=tr.map(t=>({playerId:t.player_id,marketId:t.market_id,side:t.side,opt:t.opt,shares:+t.shares,cost:+t.cost,price:+t.price_after,at:Date.parse(t.created_at)}));
-    S.awards=aw.map(a=>({playerId:a.player_id,points:+a.points,reason:a.reason,at:Date.parse(a.created_at)}));
-    S.claims=cl.map(c=>({id:c.id,playerId:c.player_id,points:+c.points,reason:c.reason,at:Date.parse(c.created_at)}));
+    const [pl,ju,mkr,tr,aw,cl,op]=await Promise.all([
+      want('p')?NLM.select('players','select=id,username&order=username'):null,
+      want('j')?NLM.select('jury'):null,
+      mk?NLM.select('markets','select=*&order=created_at.desc'):null,
+      want('t')?NLM.select('trades','select=*&order=id'+(full?'':'&id=gt.'+lastTrade)):null,
+      want('a')?NLM.select('awards','select=*&order=created_at.desc'):null,
+      want('c')?NLM.select('claims','select=*&order=created_at.desc'):null,
+      mk?NLM.select('market_options','select=*&order=idx').catch(()=>null):null]); // null til supabase/flervalg.sql er kjørt
+    if(pl)S.players=pl.map(p=>({id:p.id,name:p.username}));
+    if(ju)S.jury=new Set(ju.map(j=>j.player_id));
+    if(mkr){
+      S.multiOK=!!op;
+      const om={};for(const o of op||[])(om[o.market_id]=om[o.market_id]||[])[o.idx]={label:o.label,p0:+o.p0,q:+o.q};
+      S.markets=mkr.map(m=>({id:m.id,q:m.question,desc:m.description,closes:m.closes,p0:+m.p0,b:+m.b,qy:+m.q_yes,qn:+m.q_no,status:m.status,outcome:m.outcome,creator:m.creator,at:Date.parse(m.created_at),
+        kind:m.kind==='multi'&&om[m.id]?'multi':'yn',win:m.win_option,opts:(om[m.id]||[]).filter(Boolean)}));
+      S.markets=S.markets.filter(m=>!(m.kind==='yn'&&(mkr.find(x=>x.id===m.id)||{}).kind==='multi')); // flervalg uten alternativer vises ikke
+      const ids=new Set(S.markets.map(m=>m.id));S.trades=S.trades.filter(t=>ids.has(t.marketId)); // slettede markeder
+    }
+    if(tr){S.trades=full?tr.map(mapT):S.trades.concat(tr.map(mapT));S.trades.sort((x,y)=>x.at-y.at||x.id-y.id);
+      for(const t of tr)lastTrade=Math.max(lastTrade,+t.id);if(full)lastTrade=tr.reduce((m,t)=>Math.max(m,+t.id),0)}
+    if(aw)S.awards=aw.map(a=>({playerId:a.player_id,points:+a.points,reason:a.reason,at:Date.parse(a.created_at)}));
+    if(cl)S.claims=cl.map(c=>({id:c.id,playerId:c.player_id,points:+c.points,reason:c.reason,at:Date.parse(c.created_at)}));
     S.ready=1;$('#status').textContent='';
   }catch(e){$('#status').textContent=e.message}
   render()}
@@ -445,7 +475,12 @@ $('#rpf').addEventListener('submit',async e=>{e.preventDefault();const pid=$('#r
 
 NLM.loginBox($('#konto'),{onChange:()=>render()});
 route();load();
-setInterval(()=>{if(!document.hidden&&!busy&&document.activeElement?.id!=='amt')load()},8000);
+/* Oppdatering: spør hvert 8. sekund om noe er endret, og henter bare det. Mens beløpsfeltet er i bruk
+   (eller en handling pågår) venter vi, så det du skriver ikke forsvinner. */
+let pend=null,hasPend=false;
+const applyPend=async()=>{if(!hasPend||busy||document.activeElement?.id==='amt')return;const p=pend;pend=null;hasPend=false;await load(p||undefined)};
+NLM.watch(ch=>{if(!hasPend){pend=ch?new Set(ch):null;hasPend=true}else if(pend)ch?ch.forEach(k=>pend.add(k)):pend=null;return applyPend()});
+setInterval(applyPend,2000);
 }
 </script>
 </body>
