@@ -53,6 +53,7 @@ button.ghost{background:transparent;color:var(--ink);border:2px solid rgba(251,2
 #tagline{font-size:15px;color:#ffd27a;margin-top:4px}#extra{font-size:15px;margin-top:2px}#extra .lus{color:#ff9a7a}#extra .hid{color:#a8d88a}
 #help{left:50%;bottom:14px;transform:translateX(-50%);padding:8px 14px;font-size:15px;white-space:nowrap;transition:opacity 1s}
 #keys2{right:14px;bottom:14px;padding:6px 12px;font-size:15px;color:#e8c9b4}
+#demotag{left:50%;top:98px;transform:translateX(-50%);padding:4px 12px;font-size:15px;font-weight:700;letter-spacing:.04em;color:#f2823a}#demotag[hidden]{display:none}.demobox{margin-top:10px;text-align:left}body:not(.demo) .demoonly{display:none}
 #prompt{left:50%;bottom:64px;transform:translateX(-50%);padding:10px 16px;font-size:20px;font-weight:600;display:none;min-width:280px;text-align:center}#prompt .bar{height:8px;margin-top:6px}#prompt .bar i{background:#cfe8ee}
 #duel,#mate{left:50%;bottom:70px;transform:translateX(-50%);width:min(92vw,460px);padding:12px 16px;display:none;text-align:center}
 .dh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:16px}.dh b{font-size:24px;font-weight:800;color:#fff}
@@ -101,7 +102,7 @@ button.ghost{background:transparent;color:var(--ink);border:2px solid rgba(251,2
   <div id="extra"></div>
 </div>
 <div class="hud pnl" id="help">W/S fram og bak · A/D sving · Mellomrom opp · C ned · Shift spurt · F bit · Full fart + mellomrom ved overflaten = hopp</div>
-<div class="hud pnl" id="keys2">1–7 teleport · Esc pause · V fiskeblikk · M kart · midtknapp: se deg rundt · hold P: neste årstid · O: bli måka</div>
+<div class="hud pnl" id="keys2">Esc pause · V fiskeblikk · M kart · midtknapp: se deg rundt · hold P: neste årstid<span class="demoonly"> · 1–7 teleport · O: bli måka · hold U: neste lengde</span></div>
 <div class="hud" id="toast"></div>
 <div class="hud pnl" id="duel"><div class="dh"><span>Du</span><b id="dtitle">Duell!</b><span id="dmname">Rival</span></div>
   <div class="dbars"><div class="bar" id="dph"><i></i></div><div class="bar" id="dmh"><i></i></div></div>
@@ -110,6 +111,7 @@ button.ghost{background:transparent;color:var(--ink);border:2px solid rgba(251,2
 <div class="hud pnl" id="mate"><div class="dh"><b id="mtitle">Parringsdans</b></div>
   <div class="mrow"><span>Interesse</span><div class="bar" id="mint"><i></i></div></div>
   <div id="mbar"><i id="mzone"></i><i id="mmark"></i></div><div id="mtxt">Skjelv i takt: trykk MELLOMROM i det grønne feltet</div></div>
+<div class="hud pnl" id="demotag" hidden>JURY-DEMO · ingen highscore · hold U = neste lengde</div>
 <div class="hud pnl" id="prompt"><span id="prtxt"></span><div class="bar"><i></i></div></div>
 
 <style>
@@ -164,7 +166,7 @@ button.ghost{background:transparent;color:var(--ink);border:2px solid rgba(251,2
       <b>R (hold)</b><span>smoltifiser når du er 12 cm</span>
       <b>G (hold)</b><span>gytedrakt om høsten</span>
       <b>V / M</b><span>fiskeblikk / kart over deteksjonene dine</span>
-      <b>O</b><span>bli måka (eller spis måkebæsj)</span>
+      <b>Måkebæsj</b><span>spis den, så blir du måka i 30 sekunder (O for å lande igjen)</span>
     </div>
     <p class="touchnote" style="display:none">På mobil: styrespaken nede til venstre svømmer, knappene til høyre er opp, ned, bit og spurt. Dra på skjermen for å se deg rundt.</p>
     <button id="go" disabled>Laster …</button>
@@ -740,7 +742,7 @@ function updateGulls(dt){const p=probe(P.pos.x,P.pos.z),surf=p.w===p.w?p.w:null;
   const exposed=!GM&&state==='swim'&&surf!==null&&!P.air&&P.pos.y>surf-.9&&!P.hidden&&!P.underIce&&cm()<45;P.expo=exposed?P.expo+dt:Math.max(0,P.expo-dt*2);gullCd-=dt;
   let shadow=0;const base=(surf??TIDE);
   for(const gl of gulls){gl.t+=dt;if(gl.st==='ctrl')continue;
-    if(gl.st==='circle'){if(Math.random()<dt*.018&&probe(gl.pos.x,gl.pos.z).w===PR.w&&PR.w===PR.w)dropPoop(gl.pos);gl.ang+=dt*gl.sp;gl.pos.set(P.pos.x+gl.ox+Math.cos(gl.ang)*gl.rad,Math.max(base,TIDE)+gl.h+Math.sin(T*.7+gl.ph)*2,P.pos.z+gl.oz+Math.sin(gl.ang)*gl.rad);gl.yaw=Math.atan2(-Math.sin(gl.ang)*gl.sp,Math.cos(gl.ang)*gl.sp);gl.pitch=0;
+    if(gl.st==='circle'){if(Math.random()<dt*.011&&probe(gl.pos.x,gl.pos.z).w===PR.w&&PR.w===PR.w)dropPoop(gl.pos);gl.ang+=dt*gl.sp;gl.pos.set(P.pos.x+gl.ox+Math.cos(gl.ang)*gl.rad,Math.max(base,TIDE)+gl.h+Math.sin(T*.7+gl.ph)*2,P.pos.z+gl.oz+Math.sin(gl.ang)*gl.rad);gl.yaw=Math.atan2(-Math.sin(gl.ang)*gl.sp,Math.cos(gl.ang)*gl.sp);gl.pitch=0;
       if(P.expo>gullNeed&&gullCd<=0&&Math.random()<dt*.45&&state==='swim'&&!gulls.some(q=>q.st==='dive')){gl.st='dive';gl.t=0;gl.from.copy(gl.pos);gullCd=rnd(14,32);gullNeed=rnd(2.5,6.5);noise(.3,.12,3200);tone(1800,.3,'sawtooth',.04,1000);once('gull','Måke!','Den har sett deg i overflaten – dykk ned, eller gjem deg i tareskogen!',3200)}}
     else if(gl.st==='dive'){const u=Math.min(1,gl.t/1.5),e=u*u,ty=base+.2;gl.pos.set(mix(gl.from.x,P.pos.x,e),mix(gl.from.y,ty,e),mix(gl.from.z,P.pos.z,e));gl.yaw=Math.atan2(P.pos.x-gl.from.x,P.pos.z-gl.from.z);gl.pitch=.8;shadow=u;
       if(u>=1){ring(tmp.set(P.pos.x,base+.05,P.pos.z),0xffffff,4,.7);noise(.35,.3,1400);
@@ -897,6 +899,12 @@ const P={pos:START.clone(),yaw:0,speed:0,vy:0,size:SMIN,smoltP:0,hp:100,energy:1
 let state='intro',T=0;const keys=new Set();
 const cm=()=>Math.max(1,Math.round(1+(P.size-SMIN)*27.7));
 const SMOLT_CM=12;
+/* Jury-demo (?demo): dobbel vekst, hold U for neste lengdenivå, ingen highscore. Slås bare på for jury. */
+const DEMO_REQ=new URLSearchParams(location.search).has('demo');let DEMO=false,uSkipT=0;
+const DEMO_LV=[[SMOLT_CM,'Stor nok til å smoltifisere. Hold R inne i elva.'],[CRAB_CM,'Stor nok til å ta krabber.'],[PREY_CM,'Stor nok til å jakte småfisk.'],[30,'Kommer opp det første storstryket.'],[40,'Kommer opp det andre storstryket.'],[48,'Kommer opp det øverste storstryket.']];
+const demoNext=()=>DEMO_LV.find(l=>l[0]>cm());
+function demoJump(){const l=demoNext();if(!l){toast('Største nivå','Du er allerede stor nok til alle storstrykene.',2500);return}
+  P.size=Math.min(2.6,Math.max(P.size,SMIN+(l[0]-1)/27.7+.002));tone(520,.15,'triangle',.08,1040);toast(`${l[0]} cm (demo)`,l[1],3500)}
 const DET=[],TRACK=[];let trackT=0;
 
 /* ================= HUD ================= */
@@ -1110,10 +1118,10 @@ function finishTag(){const g=TG;$('tagwrap').style.display='none';state='swim';s
 
 /* ================= Kontroller ================= */
 addEventListener('keydown',e=>{if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();
-  if(!e.repeat){const dm=/^(Digit|Numpad)([1-7])$/.exec(e.code);if(dm&&state==='swim'){e.preventDefault();teleport(+dm[2])}
+  if(!e.repeat){const dm=/^(Digit|Numpad)([1-7])$/.exec(e.code);if(dm&&DEMO&&state==='swim'){e.preventDefault();teleport(+dm[2])}
     if(e.code==='KeyM'&&state!=='pause'){state==='dmap'?closeDMap():openDMap()}
     if(e.code==='Escape'){if(state==='dmap')closeDMap();else if(state==='pause')resume();else if(['swim','hooked','tagging','gull'].includes(state))pauseGame()}
-    if(e.code==='KeyO'){if(state==='swim')startGull();else if(state==='gull')endGull()}
+    if(e.code==='KeyO'){if(state==='swim'&&DEMO)startGull();else if(state==='gull')endGull()}
     if(e.code==='KeyV'&&state!=='intro'){P.pov=!P.pov;toast(P.pov?'Fiskeblikk':'Tredjeperson','',1200)}}
   keys.add(e.code)});
 const pressedNow=new Set();addEventListener('keydown',e=>{if(!e.repeat)pressedNow.add(e.code)});
@@ -1121,7 +1129,7 @@ addEventListener('keyup',e=>keys.delete(e.code));addEventListener('blur',()=>key
 const k=(...c)=>c.some(x=>keys.has(x));
 /* Mobil: styrespak, knapper og pauseknapp (nlm/touch.js sender tastetrykk) */
 const touchPad=window.NLMTouch&&NLMTouch.pad({stick:{up:'KeyW',down:'KeyS',left:'KeyA',right:'KeyD'},
-  buttons:[{label:'Opp',code:'Space'},{label:'Bit',code:'KeyF'},{label:'Ned',code:'KeyC'},{label:'Spurt',code:'ShiftLeft'},{id:'R',label:'Smolt',code:'KeyR',title:'Smoltifiser (hold)'},{id:'G',label:'Gyte',code:'KeyG',title:'Gytedrakt (hold)'}],
+  buttons:[{label:'Opp',code:'Space'},{label:'Bit',code:'KeyF'},{label:'Ned',code:'KeyC'},{label:'Spurt',code:'ShiftLeft'},{id:'R',label:'Smolt',code:'KeyR',title:'Smoltifiser (hold)'},{id:'G',label:'Gyte',code:'KeyG',title:'Gytedrakt (hold)'},{id:'U',label:'Neste',code:'KeyU',title:'Demo: neste lengdenivå (hold)'}],
   extra:[{label:'Kart',code:'KeyM',title:'Deteksjonskart'},{label:'Blikk',code:'KeyV',title:'Fiskeblikk'},{label:'Måke',code:'KeyO',title:'Bli måka'}]});
 const touchPause=touchPad&&NLMTouch.pauseButton();
 if(touchPad){document.documentElement.classList.add('touchui');
@@ -1130,7 +1138,7 @@ if(touchPad){document.documentElement.classList.add('touchui');
   const touchLookEnd=e=>{if(touchLook&&e.pointerId===touchLook.id){touchLook=null;look.on=false}};addEventListener('pointerup',touchLookEnd);addEventListener('pointercancel',touchLookEnd);
   let touchVis='';setInterval(()=>{const play=['swim','hooked','tagging','gull'].includes(state);const v=play+'|'+state;
     if(v!==touchVis){touchVis=v;touchPad.show(play);touchPause.hidden=!play}
-    if(play){touchPad.buttons.R.hidden=!(!P.smolt&&cm()>=SMOLT_CM);touchPad.buttons.G.hidden=!(seasonIdx()===2&&P.smolt&&P.spawnP<1)}},200)}
+    if(play){touchPad.buttons.R.hidden=!(!P.smolt&&cm()>=SMOLT_CM);touchPad.buttons.G.hidden=!(seasonIdx()===2&&P.smolt&&P.spawnP<1);if(touchPad.buttons.U)touchPad.buttons.U.hidden=!(DEMO&&demoNext());if(touchPad.buttons.KeyO)touchPad.buttons.KeyO.hidden=!(DEMO||state==='gull')}},200)}
 $('go').onclick=()=>{$('start').style.display='none';initAudio();state='swim';
   toast('Vår i Moldelva','Du er en liten parr. Spis insektlarver og fluer, og bli klar for havet.',5500);setTimeout(()=>{$('help').style.opacity=0},30000)};
 $('again').onclick=()=>{$('dead').style.display='none';P.pos.copy(P.fjord&&seasonIdx()!==2?MOUTH:P.checkpoint);P.size=Math.max(SMIN,P.size*.93);P.hp=75;P.energy=70;P.speed=0;P.vy=0;P.sedate=0;P.air=false;
@@ -1206,7 +1214,7 @@ function updateSwim(dt){
   if(Math.floor(P.lice)!==P.liceDrawn){P.liceDrawn=Math.floor(P.lice);blendPlayer()}
   // spise
   const er=.5+SZ*.45,er2=er*er;
-  const eat=(e,g,larva)=>{P.energy=Math.min(100,P.energy+e);P.fat+=g*(P.size<.62?1:.6*(1-.45*ss(.62,2.4,P.size)));tone(620,.12,'triangle',.08,940)};
+  const eat=(e,g,larva)=>{P.energy=Math.min(100,P.energy+e);P.fat+=g*(P.size<.62?1:.6*(1-.45*ss(.62,2.4,P.size)))*(DEMO?2:1);tone(620,.12,'triangle',.08,940)};
   for(const l of larvae)if(l.alive&&(l.x-mouth.x)**2+(l.z-mouth.z)**2+(l.y-mouth.y)**2<er2+.1){l.alive=false;l.rt=30;eat(9,.028,true)}
   for(const f of flies)if(f.alive&&f.pos&&f.pos.distanceToSquared(mouth)<er2+.2){f.alive=false;eat(6,.02,true)}
   if(cm()>=15)for(const q of parrFish)if(q.alive&&q.g.position.distanceToSquared(mouth)<(er+.3)**2)eatParr(q,eat);
@@ -1236,7 +1244,7 @@ function growStep(dt){if(P.fat<=0)return;const tr=Math.min(P.fat,P.fat*(1-Math.e
   if(!P.smolt&&was<SMOLT_CM&&cm()>=SMOLT_CM)toast(`${SMOLT_CM} cm!`,'Nå er du stor nok til å smoltifisere. Hold R inne mens du er i elva.',5000);
   if(was<PREY_CM&&cm()>=PREY_CM)toast(`${PREY_CM} cm!`,'Nå er du stor nok til å jakte småfisk. Se etter de glinsende tobis-stimene.',5000)}
 const fitness=()=>P.eggs+P.parr;
-function submitFit(){try{if(window.NLM&&NLM.user()&&fitness()>0)NLM.submitScore('sjoorret-fitness',fitness())}catch(e){}}
+function submitFit(){if(DEMO)return;try{if(window.NLM&&NLM.user()&&fitness()>0)NLM.submitScore('sjoorret-fitness',fitness())}catch(e){}}
 const parrFish=[];
 function hatchEggs(){const n=P.eggs,sites=P.eggSites&&P.eggSites.length?P.eggSites:FEM_I;P.parr+=n;P.eggs=0;P.eggSites=[];
   const vis=Math.min(24,Math.max(6,Math.round(n/80)));
@@ -1435,6 +1443,7 @@ function frame(){requestAnimationFrame(frame);const dt=Math.min(clock.getDelta()
   if(state==='tagging'){T+=dt;updateTag(dt);pressedNow.clear();return}
   if(state==='dmap'||state==='pause')return;
   T+=dt;
+  if(DEMO&&state==='swim'&&keys.has('KeyU')){uSkipT+=dt;if(uSkipT>1){uSkipT=0;demoJump()}}else uSkipT=0;
   if(state==='swim'&&keys.has('KeyP')){if(skipT>=0){skipT+=dt;if(skipT>1.2){skipT=-1;yearT=(Math.floor(yearT/SEASON_LEN)+1)*SEASON_LEN+.01}}}else skipT=0;
   if(!look.on){look.yaw*=Math.exp(-dt*2.5);look.pitch*=Math.exp(-dt*2.5)}
   if(state==='swim')updateSwim(dt);else if(state==='hooked')updateHooked(dt);else if(state==='gull')updateGullCtrl(dt);
@@ -1476,12 +1485,22 @@ function frame(){requestAnimationFrame(frame);const dt=Math.min(clock.getDelta()
     $('salt').textContent=`Salt ${SAL.toFixed(0)} ‰ (tåler ${TOL.toFixed(0)})`;$('salt').className=SAL>TOL?'warn':'';$('temp').textContent=`${TEMP.toFixed(0)} °C`;
     const rising=Math.cos(T*2*Math.PI/150)>0;$('tide').textContent=`${rising?'Flo ↑':'Fjære ↓'} · vannstand ${TIDE>=0?'+':''}${(TIDE*1.4).toFixed(1)} m`;
     if(state==='gull'&&GM){$('prompt').style.display='block';$('prtxt').textContent=`Du er måka – ${Math.ceil(GM.t)} s igjen · O for å gå tilbake`;$('prompt').lastChild.firstChild.style.width=(GM.t/30*100)+'%'}
-    else{const showDress=state==='swim'&&seasonIdx()===2&&P.smolt&&P.spawnP<1;const showSkip=skipT>0,showP=showSkip||showDress||(state==='swim'&&!P.smolt&&cm()>=SMOLT_CM);$('prompt').style.display=showP?'block':'none';if(!showSkip&&showDress&&(P.smolt)){$('prtxt').textContent=P.dressing?`Skifter til gytedrakt … ${Math.round(P.spawnP*100)} %`:`Hold G for å gå over i gytedrakt (${Math.round(P.spawnP*100)} %)`;$('prompt').lastChild.firstChild.style.width=(P.spawnP*100)+'%'}
+    else{const showDress=state==='swim'&&seasonIdx()===2&&P.smolt&&P.spawnP<1;const showSkip=skipT>0,showU=uSkipT>0,showP=showU||showSkip||showDress||(state==='swim'&&!P.smolt&&cm()>=SMOLT_CM);$('prompt').style.display=showP?'block':'none';if(!showSkip&&showDress&&(P.smolt)){$('prtxt').textContent=P.dressing?`Skifter til gytedrakt … ${Math.round(P.spawnP*100)} %`:`Hold G for å gå over i gytedrakt (${Math.round(P.spawnP*100)} %)`;$('prompt').lastChild.firstChild.style.width=(P.spawnP*100)+'%'}
+    else if(showU){const l=demoNext();$('prtxt').textContent=l?`Hopper til ${l[0]} cm …`:'Største nivå';$('prompt').lastChild.firstChild.style.width=Math.min(100,uSkipT*100)+'%'}
     else if(showSkip){$('prtxt').textContent=`Hopper til ${SEASONS[(seasonIdx()+1)%4].name.toLowerCase()} …`;$('prompt').lastChild.firstChild.style.width=Math.min(100,skipT/1.2*100)+'%'}else if(showP){$('prtxt').textContent=P.smolting?`Smoltifiserer … ${Math.round(P.smoltP*100)} %`:`Hold R for å smoltifisere (${Math.round(P.smoltP*100)} %)`;$('prompt').lastChild.firstChild.style.width=(P.smoltP*100)+'%'}}
     $('extra').innerHTML='';if(P.hidden){const e=document.createElement('div');e.className='hid';e.textContent='Skjult i tareskogen';$('extra').appendChild(e)}if(P.lice>=1){const e=document.createElement('div');e.className='lus';e.textContent=`Lakselus: ${Math.floor(P.lice)}`;$('extra').appendChild(e)}
     $('tagline').textContent=P.tagged?`Sender ${P.tagId} · ${P.dets} deteksjoner`:'Ingen sender';$('tip').textContent=tipText(SAL,TOL);$('objh').textContent=`Mål – ${SEASONS[seasonIdx()].name.toLowerCase()}`;renderObj();drawMap()}}
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);if(state==='tagging')sizeTag();if(state==='dmap')drawDMap()});
 $('loadnote').textContent=touchPad?'Klar. Best med telefonen sidelengs.':'Krever tastatur, eller berøringsskjerm.';$('go').disabled=false;$('go').textContent='Start';
+if(DEMO_REQ){const go=$('go'),note=$('loadnote'),ready=note.textContent,box=document.createElement('div');box.className='demobox';note.after(box);
+  go.disabled=true;go.textContent='Sjekker jury …';
+  const check=async()=>{const u=window.NLM&&NLM.user()&&await NLM.refresh();DEMO=!!(u&&u.jury);
+    if(DEMO){go.disabled=false;go.textContent='Start demo';note.textContent=ready;box.innerHTML='';document.body.classList.add('demo');
+      $('demotag').hidden=false;document.querySelector('#start .sub').textContent='Jury-demo: dobbel vekst, hold U for neste lengde';
+      const ks=document.querySelector('#start .keys');if(!ks.querySelector('.demokey'))ks.insertAdjacentHTML('beforeend','<b class="demokey">U (hold)</b><span class="demokey">demo: hopp til neste lengdenivå</span><b class="demokey">1–7</b><span class="demokey">demo: teleport</span><b class="demokey">O</b><span class="demokey">demo: bli måka når du vil</span>')}
+    else{go.disabled=true;go.textContent='Bare for juryen';note.innerHTML=u?'Demoen er bare for juryen. <a href="./" style="color:inherit">Spill vanlig Sjøørret</a>.':'Demoen er bare for juryen. Logg inn som jury:';
+      if(!u&&window.NLM&&!box.firstChild)NLM.loginBox(box,{onChange:check})}};
+  check()}
 frame();
 </script>
 <script src="../../nlm/config.js"></script>
