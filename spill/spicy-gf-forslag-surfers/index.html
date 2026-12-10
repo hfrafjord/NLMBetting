@@ -258,91 +258,146 @@ function pivot(parts, p) { const g = new THREE.Group(); g.position.set(...p); g.
 /* ---------------- Figurene ---------------- */
 const SKINS = ['#f1c29d', '#e3a983', '#c68a5f', '#8d5a3b', '#f6d2b6'];
 const HAIRS = ['#3b2414', '#7a4a22', '#d9b25c', '#1d1d22', '#a33b1c', '#cfcfd6'];
+// Avrundet boks og kapsel (lages én gang per størrelse)
+const rbCache = new Map();
+function RB(w, h, d, r, seg = 4) {
+  r = Math.min(r ?? Math.min(w, h, d) * .32, w / 2 - .001, h / 2 - .001, d / 2 - .001);
+  const key = [w, h, d, r, seg].map(v => (+v).toFixed(3)).join('|'); let g = rbCache.get(key); if (g) return g;
+  g = new THREE.BoxGeometry(w, h, d, seg, seg, seg);
+  const p = g.attributes.position, n = g.attributes.normal, ix = w / 2 - r, iy = h / 2 - r, iz = d / 2 - r, v = new THREE.Vector3(), c = new THREE.Vector3(), nn = new THREE.Vector3();
+  for (let i = 0; i < p.count; i++) {
+    v.fromBufferAttribute(p, i); c.set(clamp(v.x, -ix, ix), clamp(v.y, -iy, iy), clamp(v.z, -iz, iz));
+    nn.subVectors(v, c); if (nn.lengthSq() < 1e-9) nn.fromBufferAttribute(n, i); nn.normalize();
+    v.copy(c).addScaledVector(nn, r); p.setXYZ(i, v.x, v.y, v.z); n.setXYZ(i, nn.x, nn.y, nn.z);
+  }
+  rbCache.set(key, g); return g;
+}
+const capCache = new Map();
+function CAP(r, len) { const k = r.toFixed(3) + '|' + len.toFixed(3); let g = capCache.get(k); if (!g) { g = new THREE.CapsuleGeometry(r, Math.max(.01, len), 4, 12); capCache.set(k, g); } return g; }
+const at = (parts, p) => parts.map(q => ({ g: q.g, color: q.color, m: new THREE.Matrix4().makeTranslation(...p).multiply(q.m) }));
 
-// Ungdommen: swingklær med seler og sløyfe. Ansiktet vender mot -z (fremover).
+/* Felles skjelett: hofte, overkropp, hode, skuldre/albuer og hofter/knær.
+   Alle figurene ser mot -z. Rekkefølge: root (plass i verden) > sq (squash ved føttene) > fx (salto/snurr rundt magen) > body (hofta). */
+function makeRig(o) {
+  const root = new THREE.Group(), sq = new THREE.Group(), fx = new THREE.Group(), body = new THREE.Group();
+  root.add(sq); sq.add(fx); fx.add(body); fx.position.y = .8; body.position.y = o.hipY - .8;
+  body.add(mesh(o.pelvis));
+  const torso = new THREE.Group(); torso.position.y = .05; body.add(torso); torso.add(mesh(o.chest));
+  const head = pivot(o.head, [0, o.headY, 0]); torso.add(head);
+  const arm = s => {
+    const sh = new THREE.Group(); sh.position.set(s * o.shX, o.shY, 0); torso.add(sh);
+    sh.add(mesh([P(CAP(o.armR, o.upper - o.armR), o.upperC, [0, -o.upper / 2 + .02, 0]), P(GS, o.upperC, [0, 0, 0], [o.armR * 1.25, o.armR * 1.25, o.armR * 1.25])]));
+    const el = new THREE.Group(); el.position.y = -o.upper; sh.add(el);
+    el.add(mesh([P(CAP(o.armR * .88, o.fore - o.armR), o.foreC, [0, -o.fore / 2 + .01, 0]), P(GS, o.skin, [0, -o.fore - .03, 0], [o.hand, o.hand * 1.1, o.hand]), ...((s < 0 ? o.handL : o.handR) || [])]));
+    return [sh, el];
+  };
+  const leg = s => {
+    const th = new THREE.Group(); th.position.set(s * o.hipX, 0, 0); body.add(th);
+    th.add(mesh([P(CAP(o.legR, o.thigh - o.legR), o.thighC, [0, -o.thigh / 2 + .02, 0])]));
+    const kn = new THREE.Group(); kn.position.y = -o.thigh; th.add(kn);
+    kn.add(mesh([P(CAP(o.legR * .9, o.shin - o.legR), o.shinC, [0, -o.shin / 2, 0]), ...at(o.shoe, [0, -o.shin, 0])]));
+    return [th, kn];
+  };
+  const [shL, elL] = arm(-1), [shR, elR] = arm(1), [thL, knL] = leg(-1), [thR, knR] = leg(1);
+  return { root, sq, fx, body, torso, head, shL, elL, shR, elR, thL, knL, thR, knR, hipY: o.hipY };
+}
+function setPivot(c, pv) { c.body.position.y += c.fx.position.y - pv; c.fx.position.y = pv; }
+
+// Ungdommen: swingklær med seler og sløyfe, stort krøllete hår.
 function makeYouth() {
   const skin = '#e9b48e', shirt = '#fffdf6', pants = '#33415f', susp = '#e0362c', hair = '#5a3318';
-  const root = new THREE.Group(), body = new THREE.Group(); root.add(body);
-  const leg = sx => pivot([P(GB, pants, [0, -.38, 0], [.19, .78, .21]), P(GB, '#ffffff', [0, -.81, -.04], [.21, .11, .34]), P(GB, '#1d1d22', [0, -.81, -.18], [.215, .12, .1]), P(GB, '#1d1d22', [0, -.87, -.02], [.22, .03, .36])], [sx * .12, .87, 0]);
-  const legL = leg(-1), legR = leg(1); body.add(legL, legR);
-  body.add(mesh([
-    P(GB, shirt, [0, 1.13, 0], [.46, .54, .27]), P(GB, pants, [0, .87, 0], [.46, .16, .27]),
-    P(GB, susp, [-.12, 1.12, -.142], [.06, .54, .02]), P(GB, susp, [.12, 1.12, -.142], [.06, .54, .02]),
-    P(GB, susp, [-.12, 1.12, .142], [.06, .54, .02]), P(GB, susp, [.12, 1.12, .142], [.06, .54, .02]),
-    P(GB, susp, [-.05, 1.37, -.15], [.09, .07, .03], [0, 0, .5]), P(GB, susp, [.05, 1.37, -.15], [.09, .07, .03], [0, 0, -.5]), P(GS, '#a8231c', [0, 1.37, -.16], [.025, .025, .02]),
-    P(GC, skin, [0, 1.43, 0], [.08, .1, .08])
-  ]));
-  const head = pivot([
-    P(GS, skin, [0, .2, 0], [.2, .23, .21]), P(GS, skin, [-.2, .19, 0], [.04, .06, .04]), P(GS, skin, [.2, .19, 0], [.04, .06, .04]),
-    ...[[0, .38, .02, .14], [-.12, .34, .04, .11], [.12, .34, .04, .11], [-.07, .4, .1, .11], [.08, .41, .08, .1], [0, .33, .14, .13], [-.15, .25, .1, .09], [.15, .25, .1, .09], [0, .37, -.1, .1], [-.1, .36, -.09, .08], [.1, .36, -.09, .08]].map(([x, y, z, r]) => P(GS, hair, [x, y, z], [r, r, r])),
-    P(GS, '#1d1d22', [-.07, .22, -.19], [.025, .035, .02]), P(GS, '#1d1d22', [.07, .22, -.19], [.025, .035, .02]),
-    P(GB, '#b5513a', [0, .11, -.2], [.08, .02, .02])
-  ], [0, 1.43, 0]);
-  body.add(head);
-  const arm = sx => pivot([P(GB, shirt, [0, -.16, 0], [.13, .34, .15]), P(GB, skin, [0, -.43, 0], [.1, .24, .11]), P(GS, skin, [0, -.58, 0], [.065, .07, .065])], [sx * .3, 1.36, 0]);
-  const armL = arm(-1), armR = arm(1); body.add(armL, armR);
-  return { root, body, legL, legR, armL, armR, head };
+  return makeRig({
+    hipY: .9, hipX: .11, thigh: .4, shin: .4, legR: .095, thighC: pants, shinC: pants, skin,
+    shoe: [P(RB(.2, .13, .34, .06), '#ffffff', [0, -.03, -.06]), P(RB(.21, .12, .12, .05), '#1d1d22', [0, -.03, -.18]), P(RB(.22, .04, .36, .02), '#2a2a30', [0, -.09, -.06])],
+    pelvis: [P(RB(.42, .22, .27, .1), pants, [0, .02, 0]), P(RB(.43, .05, .28, .02), '#2a2a30', [0, .12, 0])],
+    chest: [P(RB(.46, .5, .29, .13), shirt, [0, .3, 0]),
+      ...[-1, 1].flatMap(s => [P(RB(.055, .5, .02, .01), susp, [s * .11, .3, -.148], [1, 1, 1], [0, 0, s * .06]), P(RB(.055, .5, .02, .01), susp, [s * .11, .3, .148], [1, 1, 1], [0, 0, -s * .06])]),
+      P(RB(.1, .08, .04, .03), susp, [-.055, .53, -.15], [1, 1, 1], [0, 0, .45]), P(RB(.1, .08, .04, .03), susp, [.055, .53, -.15], [1, 1, 1], [0, 0, -.45]), P(GS, '#a8231c', [0, .53, -.165], [.03, .03, .025]),
+      P(CAP(.075, .06), skin, [0, .58, 0])],
+    headY: .62,
+    head: [P(GS, skin, [0, .21, 0], [.25, .27, .25]), P(GS, skin, [-.245, .2, .01], [.05, .07, .05]), P(GS, skin, [.245, .2, .01], [.05, .07, .05]),
+      ...[[0, .42, .03, .17], [-.14, .38, .05, .13], [.14, .38, .05, .13], [-.08, .46, .1, .12], [.09, .46, .08, .12], [0, .37, .16, .15], [-.18, .28, .12, .1], [.18, .28, .12, .1], [0, .42, -.12, .12], [-.12, .4, -.1, .1], [.12, .4, -.1, .1], [-.05, .33, -.2, .07], [.06, .34, -.19, .07]].map(([x, y, z, r]) => P(GS, hair, [x, y, z], [r, r, r])),
+      P(GS, '#ffffff', [-.085, .23, -.215], [.055, .065, .03]), P(GS, '#ffffff', [.085, .23, -.215], [.055, .065, .03]),
+      P(GS, '#1d1d22', [-.085, .225, -.24], [.03, .038, .015]), P(GS, '#1d1d22', [.085, .225, -.24], [.03, .038, .015]),
+      P(RB(.08, .02, .02, .008), hair, [-.09, .31, -.225], [1, 1, 1], [0, 0, -.15]), P(RB(.08, .02, .02, .008), hair, [.09, .31, -.225], [1, 1, 1], [0, 0, .15]),
+      P(GS, '#e89b7c', [0, .17, -.25], [.035, .04, .03]), P(GT, '#b5513a', [0, .1, -.225], [.045, .025, .03], [0, 0, Math.PI])],
+    shX: .29, shY: .48, upper: .27, fore: .26, armR: .068, upperC: shirt, foreC: skin, hand: .068
+  });
 }
 
 // Den sinte damen: grått hår i knute, briller, perlekjede, lilla cardigan, håndveske og møteklubbe.
 function makeLady() {
-  const skin = '#f0c4a4', card = '#a874c4', skirt = '#3f6b4a', hair = '#d4d4dc';
-  const root = new THREE.Group(), body = new THREE.Group(); root.add(body);
-  const leg = sx => pivot([P(GC, '#d9a98a', [0, -.3, 0], [.07, .6, .07]), P(GB, '#222', [0, -.64, -.04], [.15, .09, .26])], [sx * .11, .7, 0]);
-  const legL = leg(-1), legR = leg(1); body.add(legL, legR);
-  body.add(mesh([
-    P(GK, skirt, [0, .72, 0], [.3, .5, .26]), P(GB, card, [0, 1.15, 0], [.52, .52, .32]), P(GB, '#ffffff', [0, 1.36, -.12], [.2, .12, .1]),
-    ...[-.12, -.06, 0, .06, .12].map((x, i) => P(GS, '#ffffff', [x, 1.32 - Math.abs(x) * -.3 - (2 - Math.abs(i - 2)) * .02, -.165], [.025, .025, .025])),
-    P(GB, '#7c4f99', [0, 1.15, -.163], [.03, .5, .01]), ...[1.25, 1.12, .99].map(y => P(GS, '#f2e6b8', [.03, y, -.17], [.015, .015, .01])),
-    P(GC, skin, [0, 1.44, 0], [.07, .08, .07])
-  ]));
-  const head = pivot([
-    P(GS, skin, [0, .19, 0], [.2, .22, .2]), P(GS, '#e86d6d', [-.11, .13, -.15], [.05, .035, .03]), P(GS, '#e86d6d', [.11, .13, -.15], [.05, .035, .03]),
-    P(GS, hair, [0, .27, .03], [.22, .17, .21]), P(GS, hair, [0, .43, .08], [.11, .1, .1]), P(GS, hair, [-.17, .17, .04], [.07, .11, .12]), P(GS, hair, [.17, .17, .04], [.07, .11, .12]),
-    P(GT, '#2a2a33', [-.075, .2, -.2], [.055, .05, .05]), P(GT, '#2a2a33', [.075, .2, -.2], [.055, .05, .05]), P(GB, '#2a2a33', [0, .21, -.2], [.05, .012, .01]),
-    P(GS, '#1d1d22', [-.075, .2, -.19], [.02, .025, .01]), P(GS, '#1d1d22', [.075, .2, -.19], [.02, .025, .01]),
-    P(GB, '#4a4a55', [-.08, .29, -.19], [.1, .025, .02], [0, 0, -.45]), P(GB, '#4a4a55', [.08, .29, -.19], [.1, .025, .02], [0, 0, .45]),
-    P(GB, '#8a3a30', [0, .07, -.19], [.09, .022, .02], [0, 0, 0]), P(GS, skin, [0, .15, -.21], [.03, .035, .03])
-  ], [0, 1.44, 0]);
-  body.add(head);
-  const armL = pivot([P(GB, card, [0, -.17, 0], [.13, .36, .15]), P(GS, skin, [0, -.4, 0], [.06, .07, .06]), P(GB, '#6b3a1f', [0, -.62, -.02], [.3, .22, .1]), P(GB, '#4a2814', [0, -.48, -.02], [.18, .05, .02])], [-.31, 1.36, 0]);
-  const armR = pivot([P(GB, card, [0, -.17, 0], [.13, .36, .15]), P(GS, skin, [0, -.4, 0], [.06, .07, .06]), P(GC, '#7a4a22', [0, -.42, -.18], [.025, .4, .025], [Math.PI / 2, 0, 0]), P(GC, '#5a3216', [0, -.42, -.38], [.08, .22, .08], [0, 0, Math.PI / 2])], [.31, 1.36, 0]);
-  body.add(armL, armR);
-  return { root, body, legL, legR, armL, armR, head };
+  const skin = '#f0c4a4', card = '#a874c4', skirt = '#3f6b4a', hair = '#d4d4dc', stock = '#d9a98a';
+  return makeRig({
+    hipY: .8, hipX: .1, thigh: .37, shin: .35, legR: .065, thighC: stock, shinC: stock, skin,
+    shoe: [P(RB(.15, .1, .26, .045), '#222', [0, -.02, -.04]), P(RB(.06, .08, .06, .02), '#222', [0, -.06, .07])],
+    pelvis: [P(GK, skirt, [0, -.13, 0], [.3, .56, .27]), P(RB(.44, .12, .3, .05), skirt, [0, .1, 0])],
+    chest: [P(RB(.52, .52, .34, .15), card, [0, .29, 0]), P(RB(.22, .12, .1, .04), '#ffffff', [0, .52, -.12]),
+      ...[-.12, -.06, 0, .06, .12].map(x => P(GS, '#ffffff', [x, .49 - (.12 - Math.abs(x)) * .35, -.17], [.028, .028, .028])),
+      P(RB(.03, .48, .01, .005), '#7c4f99', [0, .28, -.172]), ...[.42, .3, .18].map(y => P(GS, '#f2e6b8', [.035, y, -.175], [.018, .018, .012])),
+      P(CAP(.07, .05), skin, [0, .58, 0])],
+    headY: .62,
+    head: [P(GS, skin, [0, .2, 0], [.23, .25, .23]), P(GS, '#e86d6d', [-.12, .13, -.17], [.055, .035, .03]), P(GS, '#e86d6d', [.12, .13, -.17], [.055, .035, .03]),
+      P(GS, hair, [0, .29, .03], [.25, .19, .24]), P(GS, hair, [0, .47, .09], [.12, .11, .11]), P(GS, hair, [-.19, .18, .05], [.08, .12, .13]), P(GS, hair, [.19, .18, .05], [.08, .12, .13]),
+      P(GT, '#2a2a33', [-.08, .21, -.225], [.06, .055, .05]), P(GT, '#2a2a33', [.08, .21, -.225], [.06, .055, .05]), P(RB(.05, .014, .012, .005), '#2a2a33', [0, .22, -.225]),
+      P(GS, '#ffffff', [-.08, .21, -.215], [.04, .035, .01]), P(GS, '#ffffff', [.08, .21, -.215], [.04, .035, .01]),
+      P(GS, '#1d1d22', [-.07, .205, -.222], [.02, .022, .008]), P(GS, '#1d1d22', [.07, .205, -.222], [.02, .022, .008]),
+      P(RB(.11, .028, .02, .01), '#4a4a55', [-.085, .3, -.21], [1, 1, 1], [0, 0, -.45]), P(RB(.11, .028, .02, .01), '#4a4a55', [.085, .3, -.21], [1, 1, 1], [0, 0, .45]),
+      P(GT, '#8a3a30', [0, .06, -.21], [.045, .025, .03]), P(GS, skin, [0, .15, -.235], [.035, .04, .035])],
+    shX: .3, shY: .46, upper: .25, fore: .24, armR: .07, upperC: card, foreC: card, hand: .062,
+    handL: [P(RB(.3, .22, .1, .04), '#6b3a1f', [0, -.42, -.02]), P(GT, '#4a2814', [0, -.29, -.02], [.09, .07, .05])],
+    handR: [P(GC, '#7a4a22', [0, -.29, -.16], [.025, .34, .025], [Math.PI / 2, 0, 0]), P(RB(.2, .14, .14, .05), '#5a3216', [0, -.29, -.33])]
+  });
 }
 
-// Folk i refleksvest. Vender mot spilleren (+z).
+// Folk i refleksvest. Snudd mot spilleren.
 function makeVest() {
   const skin = pick(SKINS), hair = pick(HAIRS), shirt = pick(['#2f6db5', '#3d3d48', '#7a1f3d', '#2a6d4a']), pants = pick(['#22283a', '#4a3a2a', '#2c3e50']);
-  const root = new THREE.Group();
-  const leg = sx => pivot([P(GB, pants, [0, -.4, 0], [.2, .8, .22]), P(GB, '#1a1a1a', [0, -.83, .05], [.21, .1, .32])], [sx * .13, .88, 0]);
-  const legL = leg(-1), legR = leg(1); root.add(legL, legR);
   const stripe = '#e8ecf2', vest = '#d4f02a';
-  root.add(mesh([
-    P(GB, shirt, [0, 1.17, 0], [.5, .6, .29]), P(GB, vest, [0, 1.13, 0], [.54, .56, .32]),
-    P(GB, stripe, [0, 1.02, 0], [.55, .05, .33]), P(GB, stripe, [0, 1.12, 0], [.55, .05, .33]), P(GB, stripe, [-.13, 1.3, .162], [.05, .3, .01]), P(GB, stripe, [.13, 1.3, .162], [.05, .3, .01]),
-    P(GC, skin, [0, 1.48, 0], [.08, .1, .08]),
-    P(GS, skin, [0, 1.68, 0], [.2, .23, .21]), P(GS, hair, [0, 1.79, -.03], [.205, .14, .2]),
-    P(GS, '#1d1d22', [-.07, 1.7, .19], [.025, .035, .02]), P(GS, '#1d1d22', [.07, 1.7, .19], [.025, .035, .02]),
-    P(GB, '#1d1d22', [-.08, 1.77, .19], [.08, .02, .02], [0, 0, .35]), P(GB, '#1d1d22', [.08, 1.77, .19], [.08, .02, .02], [0, 0, -.35]),
-    P(GB, '#8a3a30', [0, 1.58, .2], [.08, .03, .02])
-  ]));
-  const arm = sx => pivot([P(GB, vest, [0, -.12, 0], [.15, .22, .17]), P(GB, shirt, [0, -.33, 0], [.12, .26, .13]), P(GS, skin, [0, -.52, 0], [.07, .08, .07])], [sx * .33, 1.4, 0]);
-  const armL = arm(-1), armR = arm(1); root.add(armL, armR);
-  return { root, legL, legR, armL, armR, ph: rand(0, 6) };
+  const c = makeRig({
+    hipY: .9, hipX: .12, thigh: .4, shin: .4, legR: .1, thighC: pants, shinC: pants, skin,
+    shoe: [P(RB(.2, .12, .32, .05), '#1a1a1a', [0, -.04, -.05])],
+    pelvis: [P(RB(.44, .22, .28, .1), pants, [0, .02, 0])],
+    chest: [P(RB(.5, .56, .3, .14), shirt, [0, .32, 0]), P(RB(.54, .5, .33, .14), vest, [0, .29, 0]),
+      P(RB(.55, .05, .34, .02), stripe, [0, .16, 0]), P(RB(.55, .05, .34, .02), stripe, [0, .27, 0]), P(RB(.05, .26, .01, .01), stripe, [-.13, .44, -.168]), P(RB(.05, .26, .01, .01), stripe, [.13, .44, -.168]),
+      P(CAP(.08, .06), skin, [0, .62, 0])],
+    headY: .66,
+    head: [P(GS, skin, [0, .2, 0], [.23, .25, .23]), P(GS, hair, [0, .3, .03], [.235, .16, .22]),
+      P(GS, '#ffffff', [-.08, .22, -.2], [.045, .05, .03]), P(GS, '#ffffff', [.08, .22, -.2], [.045, .05, .03]),
+      P(GS, '#1d1d22', [-.08, .215, -.222], [.024, .03, .012]), P(GS, '#1d1d22', [.08, .215, -.222], [.024, .03, .012]),
+      P(RB(.09, .025, .02, .01), '#1d1d22', [-.085, .29, -.21], [1, 1, 1], [0, 0, -.35]), P(RB(.09, .025, .02, .01), '#1d1d22', [.085, .29, -.21], [1, 1, 1], [0, 0, .35]),
+      P(RB(.09, .03, .02, .01), '#8a3a30', [0, .1, -.22]), P(GS, skin, [0, .16, -.23], [.035, .04, .035])],
+    shX: .32, shY: .5, upper: .27, fore: .26, armR: .075, upperC: vest, foreC: shirt, hand: .07
+  });
+  c.root.rotation.y = Math.PI; c.ph = rand(0, 6); return c;
 }
 
-function animRun(c, ph, amp = 1) {
-  const s = Math.sin(ph) * .95 * amp;
-  c.legL.rotation.x = s; c.legR.rotation.x = -s; c.armL.rotation.x = -s * .9; c.armR.rotation.x = s * .9;
-  c.body.position.y = Math.abs(Math.cos(ph)) * .07 * amp;
+/* Positurer: mål for hvert ledd, og glidende overgang mellom dem */
+function runPose(ph, amp = 1, lean = -.22) {
+  const s = Math.sin(ph), c = Math.cos(ph);
+  return { bodyY: Math.abs(c) * .085 * amp - .03, bodyX: 0, bodyZ: 0, torsoX: lean, torsoY: s * .3 * amp, headX: -lean * .7, headY: -s * .2 * amp,
+    tL: s * .95 * amp, tR: -s * .95 * amp, kL: -(.25 + 1.4 * Math.max(0, c)) * amp, kR: -(.25 + 1.4 * Math.max(0, -c)) * amp,
+    aL: -s * .95 * amp, aR: s * .95 * amp, azL: -.15, azR: .15, eL: 1.35 - s * .25, eR: 1.35 + s * .25 };
 }
+const STAND = { bodyY: 0, bodyX: 0, bodyZ: 0, torsoX: 0, torsoY: 0, headX: 0, headY: 0, tL: 0, tR: 0, kL: -.05, kR: -.05, aL: 0, aR: 0, azL: -.1, azR: .1, eL: .2, eR: .2 };
+function applyPose(c, p, k) {
+  const L = (o, key, v) => { o[key] += (v - o[key]) * k; };
+  L(c.body.position, 'y', c.hipY - c.fx.position.y + p.bodyY); L(c.body.rotation, 'x', p.bodyX); L(c.body.rotation, 'z', p.bodyZ);
+  L(c.torso.rotation, 'x', p.torsoX); L(c.torso.rotation, 'y', p.torsoY); L(c.head.rotation, 'x', p.headX); L(c.head.rotation, 'y', p.headY);
+  L(c.thL.rotation, 'x', p.tL); L(c.thR.rotation, 'x', p.tR); L(c.knL.rotation, 'x', p.kL); L(c.knR.rotation, 'x', p.kR);
+  L(c.shL.rotation, 'x', p.aL); L(c.shR.rotation, 'x', p.aR); L(c.shL.rotation, 'z', p.azL); L(c.shR.rotation, 'z', p.azR); L(c.elL.rotation, 'x', p.eL); L(c.elR.rotation, 'x', p.eR);
+}
+const ease = t => t * t * (3 - 2 * t);
 
 /* ---------------- Hindre, mynter og kaffe (geometri lages én gang) ---------------- */
 const WOOD = '#8a5a2b';
-function chair(seat = '#d6453d', wood = WOOD) {
-  return [...[[-.21, -.21], [.21, -.21], [-.21, .21], [.21, .21]].map(([x, z]) => P(GB, wood, [x, .225, z], [.05, .45, .05])),
-    P(GB, seat, [0, .47, 0], [.5, .08, .48]), P(GB, wood, [-.21, .72, .21], [.05, .5, .05]), P(GB, wood, [.21, .72, .21], [.05, .5, .05]), P(GB, seat, [0, .82, .21], [.48, .26, .06])];
+const GC8 = new THREE.CylinderGeometry(1, 1, 1, 8);
+// Stol. q: 2 = avrundet (hindre), 1 = avrundet sete men enkle bein (stabler), 0 = enkel (publikum langt unna)
+function chair(seat = '#d6453d', wood = WOOD, q = 2) {
+  const leg = (x, y, z, h) => q === 2 ? P(GC8, wood, [x, y, z], [.028, h, .028]) : P(GB, wood, [x, y, z], [.05, h, .05]);
+  const S = q ? RB(.5, .08, .48, .035, 2) : GB, B = q ? RB(.48, .26, .06, .028, 2) : GB, ss = q ? [1, 1, 1] : [.5, .08, .48], bs = q ? [1, 1, 1] : [.48, .26, .06];
+  return [...[[-.21, -.21], [.21, -.21], [-.21, .21], [.21, .21]].map(([x, z]) => leg(x, .225, z, .45)),
+    P(S, seat, [0, .47, 0], ss), leg(-.21, .72, .21, .5), leg(.21, .72, .21, .5), P(B, seat, [0, .82, .21], bs)];
 }
 // Stolrekke: tre stoler hektet sammen, vender mot spilleren
 const G_CHAIRS = [merge([...xf(chair(), [-.6, 0, 0], [0, Math.PI, 0]), ...xf(chair(), [0, 0, 0], [0, Math.PI, 0]), ...xf(chair(), [.6, 0, 0], [0, Math.PI, 0]), P(GB, '#9aa3ad', [0, .3, 0], [1.7, .03, .03])]),
@@ -352,10 +407,12 @@ function flipped(x, z, ry) { return xf(xf(chair('#d6453d'), [0, 0, 0], [Math.PI,
 const G_TABLE = merge([
   P(GB, '#c99a5b', [0, 1.04, 0], [1.95, .08, 1.0]), P(GB, '#a77a40', [0, .97, 0], [1.85, .06, .9]),
   ...[[-.88, -.42], [.88, -.42], [-.88, .42], [.88, .42]].map(([x, z]) => P(GB, '#5d5f66', [x, .5, z], [.06, 1.0, .06])),
-  ...flipped(-.6, .3, 0), ...flipped(0, .3, 0), ...flipped(.6, .3, 0), ...flipped(-.3, -.3, Math.PI), ...flipped(.3, -.3, Math.PI)
+  ...flipped(-.6, .3, 0), ...flipped(0, .3, 0), ...flipped(.6, .3, 0), ...flipped(-.3, -.3, Math.PI), ...flipped(.3, -.3, Math.PI),
+  // Stort roll-up-banner bak bordet: for høyt å hoppe over
+  P(GC8, '#5d5f66', [-.93, 2.1, .45], [.03, 4.2, .03]), P(GC8, '#5d5f66', [.93, 2.1, .45], [.03, 4.2, .03]), P(RB(1.9, 2.5, .06, .03, 2), '#0e3a5b', [0, 2.95, .45]), P(RB(1.7, .3, .07, .02, 1), '#f2823a', [0, 3.6, .45]), P(RB(1.5, .12, .07, .02, 1), '#ffffff', [0, 3.05, .45]), P(RB(1.1, .12, .07, .02, 1), '#ffffff', [0, 2.8, .45]), P(RB(1.3, .12, .07, .02, 1), '#ffffff', [0, 2.55, .45]), P(GB, '#ff0b4c', [0, 1.85, .45], [1.9, .18, .07])
 ]);
 // Stablede stoler på tralle: for høyt å hoppe over
-function stack(x, seat) { const p = []; for (let i = 0; i < 11; i++) p.push(...xf(chair(seat), [x, .12 + i * .115, i * .012], [0, Math.PI, 0])); return p; }
+function stack(x, seat) { const p = []; for (let i = 0; i < 26; i++) p.push(...xf(chair(seat, WOOD, 1), [x, .12 + i * .115, i * .01], [0, Math.PI, 0])); return p; }
 const G_STACK = merge([P(GB, '#3a3d44', [0, .06, 0], [1.6, .08, .8]), ...[-.7, .7].flatMap(x => [P(GC, '#1d1d22', [x, .05, -.3], [.05, .05, .05], [0, 0, Math.PI / 2]), P(GC, '#1d1d22', [x, .05, .3], [.05, .05, .05], [0, 0, Math.PI / 2])]), ...stack(-.38, '#d6453d'), ...stack(.38, '#2f6db5')]);
 const G_RAMP = merge([P(GB, '#9aa3ad', [0, .5, 0], [1.8, .1, 4.15], [Math.atan2(1, 4), 0, 0]), P(GB, '#f2c14e', [-.88, .52, 0], [.06, .12, 4.15], [Math.atan2(1, 4), 0, 0]), P(GB, '#f2c14e', [.88, .52, 0], [.06, .12, 4.15], [Math.atan2(1, 4), 0, 0])]);
 // Langbord med duk, kaffekopper og kaker: hopp opp og løp oppå
@@ -368,7 +425,7 @@ function longTable(L) {
   }
   return merge(p);
 }
-const coinTex = new THREE.CanvasTexture(coinCanvas(256)); coinTex.colorSpace = THREE.SRGBColorSpace;
+const coinTex = new THREE.CanvasTexture(coinCanvas(256)); coinTex.colorSpace = THREE.SRGBColorSpace; coinTex.center.set(.5, .5); coinTex.rotation = Math.PI / 2;
 const coinGeo = new THREE.CylinderGeometry(.42, .42, .09, 28); coinGeo.rotateX(Math.PI / 2);
 const coinMats = [new THREE.MeshToonMaterial({ color: '#f0a51c', gradientMap: grad }), new THREE.MeshBasicMaterial({ map: coinTex }), new THREE.MeshBasicMaterial({ map: coinTex })];
 const G_KAFFE = merge([P(GC, '#ffffff', [0, 0, 0], [.22, .34, .22]), P(GC, '#6b3a1f', [0, .171, 0], [.2, .005, .2]), P(GT, '#ffffff', [.25, 0, 0], [.11, .11, .11]), P(GC, '#f2823a', [0, -.02, 0], [.225, .1, .225]), P(GC, '#ffffff', [0, -.19, 0], [.34, .03, .34])]);
@@ -382,8 +439,10 @@ function tex(w, h, draw, rx = 1, ry = 1) {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry);
   t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy()); return t;
 }
-const HALL = 6.6, LEN = 240;
-const hall = new THREE.Group(); scene.add(hall);
+/* ---------------- Salen og tunet: segmenter på 8 m som gjenbrukes ----------------
+   Først 352 m inne i salen, så ut gjennom dørene og 160 m på tunet, inn igjen, og slik fortsetter det. */
+const SEG = 8, NSEG = 18, HALL = 6.6, HALL_LEN = 352, OUT_LEN = 160, CYCLE = 512;
+function zoneAt(z) { const d = -z; if (d < HALL_LEN) return 0; return ((d - HALL_LEN) % CYCLE) < OUT_LEN ? 1 : 0; } // 1 = ute
 const floorTex = tex(256, 256, (x, w, h) => {
   const n = 12, pw = w / n;
   for (let i = 0; i < n; i++) {
@@ -391,14 +450,11 @@ const floorTex = tex(256, 256, (x, w, h) => {
     x.fillStyle = '#7a4f2a55'; x.fillRect(i * pw, 0, 1.5, h); const s = Math.random() * h; x.fillRect(i * pw, s, pw, 2);
     x.fillStyle = '#ffffff14'; x.fillRect(i * pw + 3, 0, 3, h);
   }
-}, 13.2 / 4, LEN / 4);
-const floor = new THREE.Mesh(new THREE.PlaneGeometry(13.2, LEN), new THREE.MeshLambertMaterial({ map: floorTex })); floor.rotation.x = -Math.PI / 2; hall.add(floor);
+}, 13.2 / 4, SEG / 4);
 const carpetTex = tex(64, 128, (x, w, h) => {
   x.fillStyle = '#c8323a'; x.fillRect(0, 0, w, h); x.fillStyle = '#f2c14e'; x.fillRect(3, 0, 4, h); x.fillRect(w - 7, 0, 4, h);
   x.fillStyle = '#a8252c'; for (let y = 0; y < h; y += 32) { x.beginPath(); x.moveTo(w / 2, y + 6); x.lineTo(w / 2 + 12, y + 16); x.lineTo(w / 2, y + 26); x.lineTo(w / 2 - 12, y + 16); x.fill(); }
-}, 1, LEN / 2);
-const carpetMat = new THREE.MeshLambertMaterial({ map: carpetTex });
-for (const l of [-1, 0, 1]) { const c = new THREE.Mesh(new THREE.PlaneGeometry(1.7, LEN), carpetMat); c.rotation.x = -Math.PI / 2; c.position.set(l * 2.2, .012, 0); hall.add(c); }
+}, 1, SEG / 2);
 const wallTex = tex(512, 448, (x, w, h) => {
   const u = 64; x.fillStyle = '#f6ead2'; x.fillRect(0, 0, w, h);
   x.fillStyle = '#b5784a'; x.fillRect(0, h - 1.3 * u, w, 1.3 * u); x.fillStyle = '#8f5a33'; for (let i = 0; i < w; i += 32) x.fillRect(i, h - 1.3 * u, 2, 1.3 * u);
@@ -413,11 +469,130 @@ const wallTex = tex(512, 448, (x, w, h) => {
   x.fillStyle = '#d4682a'; for (let i = 0; i < 3; i++) { x.fillRect(wx - 30 + i * 9, wy - 14, 3, wh + 24); x.fillRect(wx + ww + 8 + i * 9, wy - 14, 3, wh + 24); }
   x.fillStyle = '#0e3a5b'; x.fillRect(wx - 44, wy - 22, ww + 88, 10);
   x.fillStyle = '#ffe9a8'; x.beginPath(); x.arc(20, h - 2.4 * u, 14, 0, 7); x.fill(); x.fillStyle = '#c49a3a'; x.fillRect(14, h - 2.4 * u + 10, 12, 18);
-}, LEN / 8, 1);
-const wallMat = new THREE.MeshLambertMaterial({ map: wallTex });
-for (const s of [-1, 1]) { const w = new THREE.Mesh(new THREE.PlaneGeometry(LEN, 7), wallMat); w.position.set(s * HALL, 3.5, 0); w.rotation.y = -s * Math.PI / 2; hall.add(w); }
-const ceilTex = tex(64, 256, (x, w, h) => { x.fillStyle = '#fbf3e2'; x.fillRect(0, 0, w, h); x.fillStyle = '#9a6a40'; x.fillRect(0, 0, w, 26); x.fillStyle = '#7a4f2a'; x.fillRect(0, 22, w, 4); }, 1, LEN / 4);
-const ceil = new THREE.Mesh(new THREE.PlaneGeometry(13.2, LEN), new THREE.MeshLambertMaterial({ map: ceilTex })); ceil.rotation.x = Math.PI / 2; ceil.position.y = 7; hall.add(ceil);
+}, 1, 1);
+const ceilTex = tex(64, 256, (x, w, h) => { x.fillStyle = '#fbf3e2'; x.fillRect(0, 0, w, h); x.fillStyle = '#9a6a40'; x.fillRect(0, 0, w, 26); x.fillStyle = '#7a4f2a'; x.fillRect(0, 22, w, 4); }, 1, SEG / 4);
+const grassTex = tex(256, 256, (x, w, h) => {
+  x.fillStyle = '#7cc45a'; x.fillRect(0, 0, w, h);
+  for (let i = 0; i < 1400; i++) { x.fillStyle = Math.random() < .5 ? '#6ab34a' : '#8fd468'; x.fillRect(Math.random() * w, Math.random() * h, 2, 6); }
+  for (let i = 0; i < 14; i++) { x.fillStyle = pick(['#ffffff', '#ffe066', '#ff9fb2']); x.beginPath(); x.arc(Math.random() * w, Math.random() * h, 3, 0, 7); x.fill(); }
+}, 80 / 6, SEG / 6);
+const pathTex = tex(256, 256, (x, w, h) => {
+  x.fillStyle = '#e4cfa0'; x.fillRect(0, 0, w, h);
+  for (let i = 0; i < 2600; i++) { x.fillStyle = pick(['#d2b98a', '#f0dfb8', '#c4a878', '#bfae90']); x.fillRect(Math.random() * w, Math.random() * h, 3, 3); }
+  x.fillStyle = '#cdb68833'; x.fillRect(w * .31, 0, w * .05, h); x.fillRect(w * .64, 0, w * .05, h);
+}, 1, SEG / 7.2);
+const M_FLOOR = new THREE.MeshLambertMaterial({ map: floorTex }), M_CARPET = new THREE.MeshLambertMaterial({ map: carpetTex }), M_WALL = new THREE.MeshLambertMaterial({ map: wallTex }), M_CEIL = new THREE.MeshLambertMaterial({ map: ceilTex });
+const M_GRASS = new THREE.MeshLambertMaterial({ map: grassTex }), M_PATH = new THREE.MeshLambertMaterial({ map: pathTex });
+
+// Publikum langs veggene (sitter med ryggen til oss, noen protesterer)
+function seatSegment() {
+  const p = [];
+  for (const side of [-1, 1]) for (let r = 0; r < 6; r++) for (const col of [0, 1]) {
+    const x = side * (4.35 + col * .85), z = -.6 - r * 1.3;
+    p.push(...xf(chair(side < 0 ? '#2f6db5' : '#d6453d', WOOD, 0), [x, 0, z]));
+    if (Math.random() < .5) {
+      const skin = pick(SKINS), hair = pick(HAIRS), top = pick(['#a874c4', '#2f6db5', '#3f6b4a', '#e9e2d0', '#7a1f3d', '#f2823a', '#4a4a55']);
+      p.push(P(RB(.42, .6, .28, .1, 2), top, [x, .85, z + .05]), P(RB(.38, .14, .4, .06, 2), '#2c3e50', [x, .55, z - .1]), P(GS, skin, [x, 1.32, z + .02], [.17, .19, .17]), P(GS, hair, [x, 1.38, z + .06], [.18, .15, .17]));
+      if (Math.random() < .25) p.push(P(CAP(.05, .4), top, [x + .22 * side * -1, 1.45, z]), P(GS, skin, [x + .22 * side * -1, 1.74, z], [.06, .07, .06]));
+    }
+  }
+  return merge(p);
+}
+// Tunet: bjørk og gran, busker, folk med kaffekopper, benker og en flaggstang
+function outSegment() {
+  const p = [];
+  for (const side of [-1, 1]) {
+    p.push(...[-1.2, -3.2, -5.2, -7.2].map(z => P(RB(.5, .22, .4, .1, 2), pick(['#b9b2a6', '#a59e92', '#c8c1b4']), [side * 3.75, .08, z + rand(-.3, .3)])));
+    for (let i = 0; i < 3; i++) {
+      const x = side * rand(6.5, 30), z = -rand(0, SEG);
+      if (Math.random() < .55) { // bjørk
+        const hgt = rand(3.5, 5.5);
+        p.push(P(GC, '#f4f1ea', [x, hgt / 2, z], [.13, hgt, .13]), ...[.25, .45, .65].map(f => P(RB(.27, .07, .27, .03, 2), '#2a2a2a', [x, hgt * f, z])),
+          P(GS, '#5fae3e', [x, hgt + .4, z], [1.2, 1.1, 1.2]), P(GS, '#79c457', [x + .6, hgt, z + .2], [.8, .8, .8]), P(GS, '#4f9a33', [x - .5, hgt + .1, z - .3], [.85, .8, .85]));
+      } else { // gran
+        const hgt = rand(4, 7);
+        p.push(P(GC, '#6b4423', [x, .5, z], [.2, 1, .2]), P(GK, '#2f6b3a', [x, 1 + hgt * .25, z], [1.6, hgt * .5, 1.6]), P(GK, '#3a7d45', [x, 1 + hgt * .55, z], [1.2, hgt * .42, 1.2]), P(GK, '#2f6b3a', [x, 1 + hgt * .82, z], [.75, hgt * .36, .75]));
+      }
+    }
+    if (Math.random() < .7) { const x = side * rand(4.6, 6), z = -rand(1, 7); p.push(P(GS, '#4f9a33', [x, .35, z], [.7, .5, .7]), P(GS, '#5fae3e', [x + .4, .3, z + .3], [.5, .4, .5])); }
+    if (Math.random() < .5) { // folk som står med kaffe
+      const x = side * rand(5, 7.5), z = -rand(1, 7), skin = pick(SKINS), top = pick(['#a874c4', '#2f6db5', '#3f6b4a', '#e9e2d0', '#7a1f3d', '#f2823a']);
+      p.push(P(CAP(.09, .7), '#2c3e50', [x - .1, .45, z]), P(CAP(.09, .7), '#2c3e50', [x + .1, .45, z]), P(RB(.46, .62, .3, .12, 2), top, [x, 1.2, z]), P(GS, skin, [x, 1.75, z], [.2, .22, .2]), P(GS, pick(HAIRS), [x, 1.84, z + .03], [.21, .14, .2]),
+        P(CAP(.06, .4), top, [x - side * .3, 1.2, z - .12], [1, 1, 1], [-.9, 0, 0]), P(GC, '#ffffff', [x - side * .3, 1.32, z - .38], [.06, .1, .06]));
+    }
+    if (Math.random() < .25) { const x = side * rand(5, 7), z = -rand(1, 7); p.push(P(RB(.5, .06, 2, .02, 2), '#a77a40', [x, .45, z]), P(RB(.08, .45, .08, .02, 2), '#6b4423', [x, .22, z - .8]), P(RB(.08, .45, .08, .02, 2), '#6b4423', [x, .22, z + .8])); }
+  }
+  if (Math.random() < .12) { const x = (Math.random() < .5 ? -1 : 1) * 8; p.push(P(GC, '#ffffff', [x, 4.5, -4], [.07, 9, .07]), P(GS, '#f2c14e', [x, 9.05, -4], [.12, .12, .12]), P(RB(.03, .9, 2.4, .01, 1), '#ba0c2f', [x, 8.4, -5.25]), P(RB(.035, .2, 2.4, .01, 1), '#ffffff', [x, 8.4, -5.25]), P(RB(.035, .9, .2, .01, 1), '#ffffff', [x, 8.4, -4.75]), P(RB(.04, .1, 2.4, .01, 1), '#00205b', [x, 8.4, -5.25]), P(RB(.04, .9, .1, .01, 1), '#00205b', [x, 8.4, -4.75])); }
+  return merge(p);
+}
+const SEATS = [seatSegment(), seatSegment(), seatSegment(), seatSegment()];
+const OUTS = [outSegment(), outSegment(), outSegment(), outSegment(), outSegment()];
+const segs = [];
+for (let i = 0; i < NSEG; i++) {
+  const g = new THREE.Group(), h = new THREE.Group(), o = new THREE.Group(); g.add(h, o); scene.add(g);
+  const pl = (geo, mat, x, y, z, rx, ry) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.set(rx, ry, 0); return m; };
+  h.add(pl(new THREE.PlaneGeometry(13.2, SEG), M_FLOOR, 0, 0, -SEG / 2, -Math.PI / 2, 0));
+  for (const l of [-1, 0, 1]) h.add(pl(new THREE.PlaneGeometry(1.7, SEG), M_CARPET, l * 2.2, .012, -SEG / 2, -Math.PI / 2, 0));
+  for (const s of [-1, 1]) h.add(pl(new THREE.PlaneGeometry(SEG, 7), M_WALL, s * HALL, 3.5, -SEG / 2, 0, -s * Math.PI / 2));
+  h.add(pl(new THREE.PlaneGeometry(13.2, SEG), M_CEIL, 0, 7, -SEG / 2, Math.PI / 2, 0));
+  const seats = new THREE.Mesh(SEATS[0], toon); h.add(seats);
+  o.add(pl(new THREE.PlaneGeometry(80, SEG), M_GRASS, 0, -.01, -SEG / 2, -Math.PI / 2, 0));
+  o.add(pl(new THREE.PlaneGeometry(7.2, SEG), M_PATH, 0, .01, -SEG / 2, -Math.PI / 2, 0));
+  const od = new THREE.Mesh(OUTS[0], toon); o.add(od);
+  segs.push({ g, h, o, seats, od });
+}
+function placeSeg(s, z0) { s.g.position.z = z0; const out = zoneAt(z0 - SEG / 2) === 1; s.h.visible = !out; s.o.visible = out; if (out) s.od.geometry = pick(OUTS); else s.seats.geometry = pick(SEATS); }
+function resetSegs() { segs.forEach((s, i) => placeSeg(s, 16 - i * SEG)); }
+resetSegs();
+
+// Dørveggen mellom salen og tunet: tre åpne dobbeltdører, én per spor. Innsiden vender mot +z.
+const doorGeo = (() => {
+  const p = [], inC = '#f6ead2', outC = '#fbfbf7';
+  const pieces = [[-16.575, 26.85, 0, 7], [16.575, 26.85, 0, 7], [-1.1, .3, 0, 4.6], [1.1, .3, 0, 4.6], [0, 6.3, 4.6, 2.4]]; // [x, bredde, y0, y1]
+  for (const [x, w, y0, y1] of pieces) { p.push(P(GB, inC, [x, (y0 + y1) / 2, .1], [w, y1 - y0, .2]), P(GB, outC, [x, (y0 + y1) / 2, -.1], [w, y1 - y0, .2])); }
+  for (const x of [-2.2, 0, 2.2]) {
+    p.push(P(RB(.14, 4.7, .5, .04, 2), '#f2823a', [x - 1.02, 2.35, 0]), P(RB(.14, 4.7, .5, .04, 2), '#f2823a', [x + 1.02, 2.35, 0]), P(RB(2.2, .16, .5, .04, 2), '#f2823a', [x, 4.66, 0]));
+    p.push(P(RB(.08, 4.4, .95, .03, 2), '#2f5f8a', [x - .9, 2.2, -.6]), P(RB(.08, 4.4, .95, .03, 2), '#2f5f8a', [x + .9, 2.2, -.6]));
+    p.push(P(GS, '#f2c14e', [x - .83, 2.1, -.95], [.05, .05, .05]), P(GS, '#f2c14e', [x + .83, 2.1, -.95], [.05, .05, .05]));
+    p.push(P(RB(.08, 4.4, .95, .03, 2), '#2f5f8a', [x - .9, 2.2, .6]), P(RB(.08, 4.4, .95, .03, 2), '#2f5f8a', [x + .9, 2.2, .6]));
+  }
+  for (const x of [-13, -9, -5, 5, 9, 13]) p.push(P(RB(1.6, 2.4, .1, .05, 2), '#ffffff', [x, 3.6, -.25]), P(RB(1.4, 2.2, .1, .02, 1), '#6cc3ff', [x, 3.6, -.28]), P(RB(.08, 2.2, .1, .02, 1), '#ffffff', [x, 3.6, -.32]));
+  const tri = new THREE.Shape(); tri.moveTo(-16, 0); tri.lineTo(16, 0); tri.lineTo(0, 6); tri.lineTo(-16, 0);
+  const gable = new THREE.ShapeGeometry(tri); p.push(P(gable, outC, [0, 7, -.21], [1, 1, 1], [0, Math.PI, 0]), P(gable, outC, [0, 7, -.19]));
+  const a = Math.atan2(6, 16);
+  p.push(P(GB, '#3c4250', [-8.4, 10.1, -1.4], [18, .45, 3], [0, 0, a]), P(GB, '#3c4250', [8.4, 10.1, -1.4], [18, .45, 3], [0, 0, -a]));
+  p.push(P(RB(7, .14, 1.6, .05, 2), '#d6cdb8', [0, .07, -1]));
+  return merge(p);
+})();
+function labelPlane(text, w, h, bg, fg, logo) {
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshLambertMaterial({ map: tex(512, Math.round(512 * h / w), (x, W, H) => {
+    x.fillStyle = bg; x.fillRect(0, 0, W, H); x.fillStyle = fg; x.font = `900 ${Math.round(H * .62)}px "Big Shoulders Display", Impact, sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillText(text, W / 2 + (logo ? H * .35 : 0), H / 2 + 3); if (logo) drawLogo(x, H * .55, H / 2, H * .8, LOGO_RED);
+  }) })); return m;
+}
+const doors = [0, 1].map(() => {
+  const g = new THREE.Group(); g.add(new THREE.Mesh(doorGeo, toon));
+  const s1 = labelPlane('BEDEHUSET', 5.2, 1, '#ffffff', '#0e3a5b', true); s1.position.set(0, 5.75, -.33); s1.rotation.y = Math.PI; g.add(s1);
+  const s2 = labelPlane('UTGANG', 1.4, .45, '#1d8a4c', '#ffffff'); s2.position.set(0, 5.2, .22); g.add(s2);
+  g.visible = false; scene.add(g); return g;
+});
+// Fjell i det fjerne når vi er ute
+const mountains = new THREE.Mesh(new THREE.PlaneGeometry(420, 70), new THREE.MeshBasicMaterial({ fog: false, transparent: true, map: tex(1024, 170, (x, w, h) => {
+  const ridge = (col, base, amp, seed) => { x.fillStyle = col; x.beginPath(); x.moveTo(0, h); for (let i = 0; i <= w; i += 8) x.lineTo(i, base - amp * (Math.sin(i * .011 + seed) * .5 + Math.sin(i * .027 + seed * 2) * .3 + Math.sin(i * .061 + seed) * .2)); x.lineTo(w, h); x.fill(); };
+  ridge('#a9c7de', 80, 60, 1); ridge('#ffffff', 82, 60, 1); ridge('#a9c7de', 92, 60, 1); ridge('#7fa6c4', 125, 40, 4); ridge('#6d9a6a', 158, 14, 7);
+}) }));
+mountains.visible = false; scene.add(mountains);
+const SKY_IN = new THREE.Color('#f7e3c4'), SKY_OUT = new THREE.Color('#bfe3f7');
+let outF = 0;
+function updateWorld(dt) {
+  for (const s of segs) if (s.g.position.z - SEG > Pl.z + 14) placeSeg(s, s.g.position.z - NSEG * SEG);
+  const d0 = -Pl.z - 20, ts = [], k = Math.max(0, Math.floor((d0 - HALL_LEN) / CYCLE));
+  for (let i = 0; i < 3; i++) { const a = HALL_LEN + CYCLE * (k + i); for (const [d, t] of [[a, 0], [a + OUT_LEN, 1]]) if (d > d0 && d < d0 + 175) ts.push([d, t]); }
+  doors.forEach((g, i) => { const t = ts[i]; g.visible = !!t; if (t) { g.position.z = -t[0]; g.rotation.y = t[1] ? Math.PI : 0; } });
+  outF += ((zoneAt(camera.position.z - 2) ? 1 : 0) - outF) * Math.min(1, dt * 2.5);
+  scene.background.copy(SKY_IN).lerp(SKY_OUT, outF); scene.fog.color.copy(scene.background); scene.fog.far = 128 + outF * 30;
+  mountains.visible = outF > .02 || zoneAt(Pl.z - 120) === 1; mountains.position.set(Pl.x * .3, 22, Pl.z - 150);
+}
 
 const deco = []; // { obj, step, z }
 function recycle(obj, step, count, first, onMove) { for (let i = 0; i < count; i++) { const o = i === 0 ? obj : obj.clone(); o.position.z = first - i * step; scene.add(o); deco.push({ o, span: step * count, onMove }); onMove && onMove(o); } }
@@ -443,25 +618,8 @@ function setupBanners() {
   for (const x of [-3.3, 3.3]) { g.add(mesh([P(GB, '#333', [x, 6.5, 0], [.03, 1, .03]), P(GK, '#f2823a', [x, 5.85, 0], [.45, .35, .45])])); const bulb = new THREE.Mesh(GS, new THREE.MeshBasicMaterial({ color: '#fff5c0' })); bulb.scale.setScalar(.2); bulb.position.set(x, 5.65, 0); g.add(bulb); }
   recycle(g, 14, 10, -7);
 }
-// Publikum langs veggene (sitter med ryggen til oss, noen protesterer)
-function seatSegment() {
-  const p = [];
-  for (const side of [-1, 1]) for (let r = 0; r < 9; r++) for (const col of [0, 1]) {
-    const x = side * (4.35 + col * .85), z = -r * 1.3;
-    p.push(...xf(chair(side < 0 ? '#2f6db5' : '#d6453d'), [x, 0, z]));
-    if (Math.random() < .45) {
-      const skin = pick(SKINS), hair = pick(HAIRS), top = pick(['#a874c4', '#2f6db5', '#3f6b4a', '#e9e2d0', '#7a1f3d', '#f2823a', '#4a4a55']);
-      p.push(P(GB, top, [x, .85, z + .05], [.42, .6, .28]), P(GB, '#2c3e50', [x, .55, z - .1], [.38, .14, .4]), P(GS, skin, [x, 1.32, z + .02], [.17, .19, .17]), P(GS, hair, [x, 1.38, z + .06], [.18, .15, .17]));
-      if (Math.random() < .25) p.push(P(GB, top, [x + .22 * side * -1, 1.45, z], [.1, .5, .1]), P(GS, skin, [x + .22 * side * -1, 1.74, z], [.06, .07, .06]));
-    }
-  }
-  return merge(p);
-}
-const SEATS = [seatSegment(), seatSegment(), seatSegment(), seatSegment()];
-recycle(new THREE.Mesh(SEATS[0], toon), 11.7, 12, -2, o => { o.geometry = pick(SEATS); });
-
 /* ---------------- Spilltilstand ---------------- */
-const LANE = 2.2, GRAV = 36, JUMPV = 10.4;
+const LANE = 2.2, GRAV = 40, JUMPV = Math.sqrt(2 * 40 * 3.0), AIR = 2 * JUMPV / GRAV;
 const youth = makeYouth(); scene.add(youth.root);
 const lady = makeLady(); scene.add(lady.root);
 const pShadow = new THREE.Mesh(G_SHADOW, shadowMat), lShadow = new THREE.Mesh(G_SHADOW, shadowMat); scene.add(pShadow, lShadow);
@@ -488,9 +646,9 @@ function clearWorld() {
 function addObs(type, lane, z, opts = {}) {
   const o = { type, lane, x: laneX(lane), vz: opts.vz || 0, hit: false, plat: false };
   if (type === 'chairs') { o.obj = new THREE.Mesh(pick(G_CHAIRS), toon); o.hd = .32; o.y0 = 0; o.y1 = .9; }
-  else if (type === 'table') { o.obj = new THREE.Mesh(G_TABLE, toon); o.hd = .5; o.y0 = .75; o.y1 = 2.2; }
-  else if (type === 'stack') { o.obj = new THREE.Mesh(G_STACK, toon); o.hd = .45; o.y0 = 0; o.y1 = 3; }
-  else if (type === 'vest') { o.c = makeVest(); o.obj = o.c.root; o.hd = .3; o.y0 = 0; o.y1 = 2.2; }
+  else if (type === 'table') { o.obj = new THREE.Mesh(G_TABLE, toon); o.hd = .5; o.y0 = .75; o.y1 = 4.3; }
+  else if (type === 'stack') { o.obj = new THREE.Mesh(G_STACK, toon); o.hd = .45; o.y0 = 0; o.y1 = 4.3; }
+  else if (type === 'vest') { o.c = makeVest(); o.obj = o.c.root; o.hd = .3; o.y0 = 0; o.y1 = 3.6; }
   o.z = z; o.obj.position.set(o.x, 0, z); scene.add(o.obj); obs.push(o); return o;
 }
 function addPlat(lane, zF, len, ramp) {
@@ -532,7 +690,7 @@ function spawnRow(z) {
     const ok = lanes.map((l, i) => i).filter(i => !tall(types[i]));
     if (ok.length) {
       const i = pick(ok), x = laneX(lanes[i]), k = types[i];
-      if (k === 'chairs' && !obs[obs.length - 1]?.vz) for (let j = -3; j <= 3; j++) addCoin(x, .8 + 1.15 * (1 - (j / 3.4) ** 2), z + j * 1.1);
+      if (k === 'chairs' && !obs[obs.length - 1]?.vz) for (let j = -4; j <= 4; j++) addCoin(x, .8 + 2.1 * (1 - (j / 4.5) ** 2), z + j * 1.15);
       else if (k === 'table') for (let j = -2; j <= 3; j++) addCoin(x, .45, z + j * 1.2);
       else if (k === 'none') for (let j = 0; j < 6; j++) addCoin(x, .8, z + 2 + j * 1.5);
     }
@@ -545,7 +703,8 @@ function reset() {
   Object.assign(Pl, { lane: 0, prev: 0, x: 0, y: 0, vy: 0, z: 0, ground: true, slide: 0, slideQ: false, inv: 0, slow: 0, ph: 0 });
   Object.assign(L, { dist: 2.6, alert: 0, x: 0, ph: 0 });
   elapsed = 0; dist = 0; coinCount = 0; magnet = 0; nextRowZ = -32; overShown = false; caughtT = 0;
-  youth.body.rotation.set(0, 0, 0); youth.root.rotation.set(0, 0, 0); lady.root.rotation.set(0, 0, 0); lady.armR.rotation.set(0, 0, 0);
+  youth.root.rotation.set(0, 0, 0); youth.fx.rotation.set(0, 0, 0); youth.sq.scale.set(1, 1, 1); setPivot(youth, .8); Pl.trick = null; Pl.air = 0; Pl.land = 0; Pl.rolling = false;
+  resetSegs();
   $('coins').textContent = 0; $('score').textContent = 0; $('kaffe').hidden = true;
   for (const d of deco) { /* stokk bannerne litt */ }
 }
@@ -569,7 +728,7 @@ function act(a) {
     if (nl < -1 || nl > 1) { shake = .15; return; }
     Pl.prev = Pl.lane; Pl.lane = nl; sfx.lane();
   } else if (a === 'up') {
-    if (Pl.ground) { Pl.vy = JUMPV; Pl.ground = false; Pl.slide = 0; sfx.jump(); }
+    if (Pl.ground) { Pl.vy = JUMPV; Pl.ground = false; Pl.slide = 0; Pl.air = 0; Pl.trick = Math.random() < .4 ? pick(['spin', 'flip', 'spin']) : null; sfx.jump(); }
   } else if (a === 'down') {
     if (Pl.ground) { if (Pl.slide <= 0) sfx.slide(); Pl.slide = .7; }
     else { Pl.vy = Math.min(Pl.vy, -20); Pl.slideQ = true; }
@@ -643,7 +802,7 @@ function update(dt) {
   Pl.vy -= GRAV * dt; Pl.y += Pl.vy * dt;
   const g = collide();
   if (state !== 'run') return;
-  if (Pl.y <= g) { if (!Pl.ground && Pl.slideQ) { Pl.slide = .7; Pl.slideQ = false; sfx.slide(); } Pl.y = g; Pl.vy = 0; Pl.ground = true; }
+  if (Pl.y <= g) { if (!Pl.ground) { Pl.land = .2; Pl.trick = null; if (Pl.slideQ) { Pl.slide = .7; Pl.slideQ = false; sfx.slide(); } } Pl.y = g; Pl.vy = 0; Pl.ground = true; }
   else Pl.ground = Pl.y - g < .03 && Pl.vy <= 0;
   Pl.slide = Math.max(0, Pl.slide - dt);
   // nye rader
@@ -651,7 +810,7 @@ function update(dt) {
   // flytt og rydd
   for (const o of obs) {
     if (o.vz) { o.z += o.vz * dt; o.obj.position.z = o.z; }
-    if (o.c) { o.c.ph += dt * (o.vz ? 9 : 5); const s = o.vz ? Math.sin(o.c.ph) * .7 : 0; o.c.legL.rotation.x = s; o.c.legR.rotation.x = -s; o.c.armL.rotation.z = -1.35 - Math.sin(o.c.ph * .8) * .15; o.c.armR.rotation.z = 1.35 + Math.sin(o.c.ph * .8) * .15; }
+    if (o.c) animVest(o, dt);
     if (o.fly) { o.fly.vy -= 20 * dt; o.obj.position.y += o.fly.vy * dt; o.obj.position.x += o.fly.vx * dt; o.obj.rotation.x += o.fly.vr * dt; o.obj.position.z -= v * .5 * dt; }
   }
   obs = obs.filter(o => { const back = (o.plat ? o.zB : o.z) > Pl.z + 9; if (back) { scene.remove(o.obj); if (o.plat) plats.splice(plats.indexOf(o), 1); } return !back; });
@@ -676,31 +835,70 @@ function update(dt) {
   L.alert = Math.max(0, L.alert - dt);
 }
 
+function animVest(o, dt) {
+  const c = o.c; c.ph += dt * (o.vz ? 9 : 4);
+  const near = Math.abs(o.z - Pl.z) < 8 && Math.abs(o.x - Pl.x) < 1.6, reach = near && !Pl.ground && !o.hit;
+  const w = Math.sin(c.ph * 1.6);
+  const p = o.vz ? runPose(c.ph, .65, -.12) : { ...STAND, kL: -.15, kR: -.15, bodyY: -.03 + Math.abs(Math.sin(c.ph)) * .02 };
+  if (reach) Object.assign(p, { aL: 2.9, aR: 2.9, azL: -.2, azR: .2, eL: .15, eR: .15, bodyY: .12, torsoX: .12, headX: .35 });
+  else Object.assign(p, { aL: .25, aR: .25, azL: -1.3 - w * .15, azR: 1.3 + w * .15, eL: .5 + w * .45, eR: .5 - w * .45 });
+  applyPose(c, p, 1 - Math.exp(-dt * (reach ? 14 : 10)));
+}
 function animate(dt) {
-  const v = state === 'run' ? speed() : 0;
+  const v = state === 'run' ? speed() : 0, k = 1 - Math.exp(-dt * 20);
   // ungdommen
   if (state === 'run') {
-    Pl.ph += dt * v * .62;
-    if (Pl.slide > 0) { youth.body.rotation.x = 1.15; youth.body.position.y = .12; youth.legL.rotation.x = -1.2; youth.legR.rotation.x = -1.0; youth.armL.rotation.x = -2.6; youth.armR.rotation.x = -2.4; }
-    else if (!Pl.ground) { youth.body.rotation.x = -.15; youth.body.position.y = 0; youth.legL.rotation.x = .9; youth.legR.rotation.x = -.3; youth.armL.rotation.x = -2.4; youth.armR.rotation.x = -.8; }
-    else { youth.body.rotation.x = -.12; animRun(youth, Pl.ph); }
-    youth.root.rotation.z = (Pl.x - laneX(Pl.lane)) * .12;
+    Pl.ph += dt * v * .62; Pl.land = Math.max(0, Pl.land - dt);
+    let pose;
+    if (Pl.slide > 0) {
+      if (!Pl.rolling) { Pl.rolling = true; setPivot(youth, .42); }
+      const p = clamp((.7 - Pl.slide) / .5, 0, 1);
+      pose = { ...STAND, bodyY: -.46, torsoX: -.75, headX: -.5, tL: 2.1, tR: 2.0, kL: -2.5, kR: -2.4, aL: 1.4, aR: 1.3, azL: -.15, azR: .15, eL: 1.9, eR: 1.9 };
+      youth.fx.rotation.x = -Math.PI * 2 * ease(p);
+    } else {
+      if (Pl.rolling) { Pl.rolling = false; youth.fx.rotation.x = 0; setPivot(youth, .8); }
+      if (!Pl.ground) {
+        Pl.air += dt; const p = clamp(Pl.air / (AIR * .92), 0, 1);
+        if (Pl.trick === 'flip') { pose = { ...STAND, bodyY: 0, torsoX: -.6, headX: -.4, tL: 2.0, tR: 1.9, kL: -2.4, kR: -2.3, aL: 1.2, aR: 1.2, eL: 1.8, eR: 1.8 }; youth.fx.rotation.x = -Math.PI * 2 * ease(p); }
+        else {
+          pose = Pl.vy > 2 ? { ...STAND, torsoX: -.25, headX: .2, tL: 1.4, kL: -2.0, tR: -.3, kR: -.6, aL: 2.7, aR: -.5, azL: -.45, azR: .7, eL: .4, eR: 1.0 }
+            : { ...STAND, torsoX: -.08, headX: .1, tL: .55, kL: -1.0, tR: .25, kR: -.7, aL: .4, aR: .4, azL: -1.25, azR: 1.25, eL: .35, eR: .35 };
+          youth.fx.rotation.y = Pl.trick === 'spin' ? Math.PI * 2 * ease(p) : 0; youth.fx.rotation.x = 0;
+        }
+      } else {
+        youth.fx.rotation.set(0, 0, 0);
+        pose = runPose(Pl.ph);
+        if (Pl.land > 0) { const q = Pl.land / .2; pose.bodyY -= .18 * q; pose.kL -= .8 * q; pose.kR -= .8 * q; pose.tL += .4 * q; pose.tR += .4 * q; }
+      }
+    }
+    pose.bodyZ = clamp(-(laneX(Pl.lane) - Pl.x) * .3, -.45, .45);
+    if (Pl.inv > .75) { const t = 1.1 - Pl.inv; Object.assign(pose, { torsoX: .5, headX: .3, headY: Math.sin(t * 45) * .4, aL: .7, aR: .7, azL: -1.5, azR: 1.5, eL: .7, eR: .7 }); }
+    else if (Pl.inv > .2 && Pl.ground && Pl.slide <= 0) { pose.headY = 1.15; pose.torsoY = .45; }
+    applyPose(youth, pose, Pl.slide > 0 || Pl.trick === 'flip' ? Math.min(1, k * 1.6) : k);
+    // squash og strekk
+    let sx = 1, sy = 1;
+    if (Pl.land > 0) { const q = Math.sin(Pl.land / .2 * Math.PI); sx = 1 + .12 * q; sy = 1 - .16 * q; }
+    else if (!Pl.ground && Pl.vy > 0) { const q = Pl.vy / JUMPV; sx = 1 - .06 * q; sy = 1 + .12 * q; }
+    youth.sq.scale.x += (sx - youth.sq.scale.x) * .5; youth.sq.scale.z = youth.sq.scale.x; youth.sq.scale.y += (sy - youth.sq.scale.y) * .5;
     youth.root.visible = !(Pl.inv > 0 && Math.floor(Pl.inv * 14) % 3 === 0);
   } else if (state === 'caught') {
-    youth.root.visible = true; youth.body.rotation.x = 0; youth.body.position.y = 0; youth.root.rotation.z = 0;
-    youth.legL.rotation.x = youth.legR.rotation.x = 0; youth.armL.rotation.x = youth.armR.rotation.x = -2.9;
+    if (Pl.rolling) { Pl.rolling = false; setPivot(youth, .8); }
+    youth.root.visible = true; youth.fx.rotation.x += (0 - youth.fx.rotation.x) * k; youth.fx.rotation.y = 0; youth.sq.scale.set(1, 1, 1);
+    applyPose(youth, { ...STAND, aL: 2.9, aR: 2.9, azL: -.35, azR: .35, eL: .35, eR: .35, kL: -.35, kR: -.35, bodyY: -.06, torsoX: .15, headX: .15 }, k);
     youth.root.rotation.y += (Math.PI - youth.root.rotation.y) * Math.min(1, dt * 5);
+  } else if (state === 'menu') {
+    applyPose(youth, runPose(Pl.ph, .7, -.12), k);
   }
   youth.root.position.set(Pl.x, Pl.y, Pl.z);
-  pShadow.position.set(Pl.x, (state === 'run' ? collideGroundCache : 0) + .02, Pl.z); pShadow.scale.setScalar(Math.max(.4, 1 - (Pl.y - collideGroundCache) * .3));
+  pShadow.position.set(Pl.x, (state === 'run' ? collideGroundCache : 0) + .02, Pl.z); pShadow.scale.setScalar(Math.max(.35, 1 - (Pl.y - collideGroundCache) * .22));
   // damen
   const target = state === 'caught' ? 1.05 : (L.alert > 0 ? 1.5 : 15);
   L.dist += (target - L.dist) * Math.min(1, dt * (target < L.dist ? 2.2 : .45));
   const lx = state === 'caught' ? Pl.x + .35 : Pl.x + (Pl.lane < 1 ? .95 : -.95); L.x += (lx - L.x) * Math.min(1, dt * 3.5);
   L.ph += dt * (state === 'run' ? v * .62 : state === 'caught' && caughtT < .6 ? 9 : 0);
   lady.root.position.set(L.x, 0, Pl.z + L.dist);
-  if (state === 'caught' && caughtT > .6) { lady.legL.rotation.x = lady.legR.rotation.x = 0; lady.body.position.y = 0; lady.armR.rotation.x = -2.3 + Math.sin(caughtT * 14) * .5; lady.armL.rotation.x = 0; }
-  else { animRun(lady, L.ph, .8); lady.armR.rotation.x = -2.5 + Math.sin(L.ph * 2) * .4; lady.body.rotation.x = -.1; }
+  if (state === 'caught' && caughtT > .6) applyPose(lady, { ...STAND, aR: 2.6, eR: .3 + Math.sin(caughtT * 14) * .7, azR: .2, aL: -.2, azL: -.55, eL: 1.9, torsoX: -.12, headX: .15, headY: Math.sin(caughtT * 3) * .15 }, k);
+  else { const p = runPose(L.ph, .85, -.28); const g = Math.sin(L.ph * 2); Object.assign(p, { aR: 2.5 + g * .4, eR: .7 + g * .45, azR: .25, headX: .05, headY: g * .1 }); applyPose(lady, p, k); }
   lShadow.position.set(L.x, .02, Pl.z + L.dist);
   // kamera
   const port = camera.aspect < 1;
@@ -718,8 +916,8 @@ function animate(dt) {
   }
   shake = Math.max(0, shake - dt * 1.5);
   // salen følger etter
-  const snap = Math.round(Pl.z / 8) * 8; hall.position.z = snap - LEN / 2 + 25;
-  for (const d of deco) if (d.o.position.z > Pl.z + 12) { d.o.position.z -= d.span; d.onMove && d.onMove(d.o); }
+  updateWorld(dt);
+  for (const d of deco) { if (d.o.position.z > Pl.z + 12) { d.o.position.z -= d.span; d.onMove && d.onMove(d.o); } d.o.visible = zoneAt(d.o.position.z) === 0; }
   // snakkeboble
   const b = $('bubble');
   if (bubbleT > 0) {
@@ -737,7 +935,7 @@ function loop(t) {
   const dt = Math.min(.05, (t - last) / 1000); last = t;
   if (state === 'run') { update(dt); collideGroundCache = Pl.ground ? Pl.y : groundBelow(); }
   if (state !== 'paused') animate(state === 'menu' || state === 'over' ? dt : dt);
-  if (state === 'menu') { Pl.z -= dt * 3; Pl.ph += dt * 5; animRun(youth, Pl.ph, .7); youth.root.position.z = Pl.z; }
+  if (state === 'menu') { Pl.z -= dt * 3; Pl.ph += dt * 5; }
   renderer.render(scene, camera);
 }
 function groundBelow() { let g = 0; for (const p of plats) if (Math.abs(p.x - Pl.x) < 1 && Pl.z <= p.zF && Pl.z >= p.zB) { const h = p.surf(Pl.z); if (h <= Pl.y + .01) g = Math.max(g, h); } return g; }
@@ -770,6 +968,7 @@ async function loadTop() {
 }
 if (window.NLM) { NLM.loginBox($('login1')); NLM.loginBox($('login2')); loadTop(); }
 
+if (location.hash === '#test') window.SPICY = { get state() { return state; }, get obs() { return obs; }, Pl, act, youth, get coins() { return coinCount; }, jump(z) { Pl.z = z; nextRowZ = z - 30; for (const o of obs) scene.remove(o.obj); obs = []; plats = []; } };
 /* Start: vent på skriften til bannerne, så går løkka */
 (async () => {
   try { await Promise.race([document.fonts.load('900 64px "Big Shoulders Display"'), new Promise(r => setTimeout(r, 1500))]); } catch (e) { }
