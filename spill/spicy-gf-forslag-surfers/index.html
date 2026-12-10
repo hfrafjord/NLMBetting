@@ -267,7 +267,8 @@ const mesh = (parts, mat = toon) => new THREE.Mesh(merge(parts), mat);
 // Mørk kontur rundt figurene (forstørret bakside)
 const outlineMat = new THREE.MeshBasicMaterial({ color: '#241a2e', side: THREE.BackSide });
 outlineMat.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <begin_vertex>', 'vec3 transformed = position + normal * 0.013;'); };
-function outline(root) {
+function outline(root) { return root; } // konturen er skrudd av (Håvs ønske)
+function outlineOld(root) {
   const l = []; root.traverse(o => { if (o.isMesh && !o.userData.ol) l.push(o); });
   l.forEach(m => {
     if (m.userData.headOl) { const [p, sc] = m.userData.headOl, o = new THREE.Mesh(GS, outlineMat); o.position.set(...p); o.scale.set(sc[0] + .012, sc[1] + .012, sc[2] + .012); o.userData.ol = 1; m.add(o); return; }
@@ -863,7 +864,7 @@ function addObs(type, lane, z, opts = {}) {
   if (type === 'chairs') { o.obj = new THREE.Mesh(pick(G_CHAIRS), toon); o.hd = .32; o.y0 = 0; o.y1 = .9; }
   else if (type === 'table') { o.obj = new THREE.Mesh(G_TABLE, toon); o.hd = .5; o.y0 = .75; o.y1 = 4.3; }
   else if (type === 'stack') { o.obj = new THREE.Mesh(G_STACK, toon); o.hd = .45; o.y0 = 0; o.y1 = 4.3; }
-  else if (type === 'vest') { o.c = Math.random() < .4 ? makeTellus() : makeVest(); outline(o.c.root); o.obj = o.c.root; o.hd = .3; o.y0 = 0; o.y1 = 3.6; }
+  else if (type === 'vest') { o.c = Math.random() < .1 ? makeTellus() : makeVest(); outline(o.c.root); o.obj = o.c.root; o.hd = .3; o.y0 = 0; o.y1 = 3.6; }
   o.z = z; o.obj.position.set(o.x, 0, z); scene.add(o.obj); obs.push(o); return o;
 }
 function addPlat(lane, zF, len, ramp) {
