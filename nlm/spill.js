@@ -46,7 +46,8 @@ window.NLM_SPILL = {
   'middelsblinkland-fly': 'Middelsblinkland: flytur (stjerner)',
   'tastehelten': 'Tastehelten (stjerner)',
   'tastehelten-fart': 'Tastehelten: tegn per minutt',
-  'spicy-gf-surfers': 'Spicy GF-forslag surfers'
+  'spicy-gf-surfers': 'Spicy GF-forslag surfers',
+  'spicy-gf-surfers-linkus': 'Spicy surfers: Linkus og leirene'
 },
   /* Sider som ikke er plakater, for statistikken på admin/ */
   sider: { '/': 'Forsiden', 'betting/': 'NLM Betting', 'scoreboard/': 'Highscore', 'spill/fjordkamp/': 'Fjordkamp', 'personvern/': 'Personvern' }

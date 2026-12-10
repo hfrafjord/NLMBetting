@@ -54,6 +54,13 @@ h2{font-size:42px}
 .btn{font:900 26px/1 "Big Shoulders Display",Impact,sans-serif;background:var(--orange);color:#fff;border:0;border-radius:12px;min-height:52px;padding:10px 26px;cursor:pointer;box-shadow:0 4px 0 #b85a1e;letter-spacing:.02em}
 .btn:active{transform:translateY(2px);box-shadow:0 2px 0 #b85a1e}
 .btn.ghost{background:#e7eef4;color:var(--blue);box-shadow:0 4px 0 #b9c6d1}
+.picks{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.pick{font:inherit;text-align:left;background:#f1f5f8;border:3px solid transparent;border-radius:14px;padding:10px 12px;cursor:pointer;color:var(--ink)}
+.pick b{display:block;font:900 24px/1 "Big Shoulders Display",Impact,sans-serif;color:var(--blue);margin-bottom:4px}
+.pick span{font-size:13px;line-height:1.3;display:block}
+.pick.on{border-color:var(--orange);background:#fff4ec}
+@media (max-width:420px){.picks{grid-template-columns:1fr}}
+@media (hover:none) and (pointer:coarse){.keys{display:none}}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:14px 0 4px}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
 .stats div{background:#f1f5f8;border-radius:12px;padding:8px;text-align:center}
@@ -88,15 +95,19 @@ h2{font-size:42px}
 <div class="ov" id="start"><div class="card">
   <header><h1><em>Spicy</em> GF-forslag surfers</h1></header>
   <div class="body">
-    <p class="lead">Du sto på talerstolen på Generalforsamlinga og la fram forslaget ditt: <b>Swingkurs på UL</b>. Det falt ikke i god jord. Ei svært misfornøyd dame fra salen er etter deg. Løp!</p>
+    <p class="lead">Velg hvilket forslag du la fram. Uansett falt det ikke i god jord. Løp!</p>
+    <div class="picks">
+      <button class="pick on" data-sc="gf"><b>Swingkurs på UL</b><span>Du foreslo det på Generalforsamlinga. Ei svært misfornøyd dame er etter deg.</span></button>
+      <button class="pick" data-sc="linkus"><b>Færre leirer</b><span>Du foreslo å redusere antall leirer. Linkus er ikke enig.</span></button>
+    </div>
+    <div class="row"><button class="btn" id="go">Løp!</button></div>
     <div class="keys">
       <b>← →</b><span>Bytt spor (eller A / D). På mobil: sveip.</span>
       <b>↑ / mellomrom</b><span>Hopp over stoler (sveip opp)</span>
       <b>↓</b><span>Skli under bord (sveip ned)</span>
       <b>Esc</b><span>Pause</span>
     </div>
-    <p class="muted">Stablede stoler og folk i refleksvest er for høye å hoppe over. Kommer du borti noe, tar damen innpå deg. Gjør du det to ganger før hun har falt bak igjen, tar hun deg. Samle Misjonssambandet-mynter, og ta kirkekaffen for å trekke til deg myntene.</p>
-    <div class="row"><button class="btn" id="go">Løp!</button></div>
+    <p class="muted">Stablede stoler, roll-up-bannere og folk i refleksvest er for høye å hoppe over. Kommer du borti noe, tar forfølgeren innpå deg. Gjør du det to ganger før den har falt bak igjen, er du tatt. Underveis løper du gjennom bedehuset, tunet, UL, Superblinkland og hovedkontoret på Fjellhaug. Samle Misjonssambandet-mynter, og ta kirkekaffen for å trekke til deg myntene.</p>
     <div id="top"></div>
     <div id="login1"></div>
   </div>
@@ -105,7 +116,7 @@ h2{font-size:42px}
 <div class="ov" id="pause" hidden><div class="card">
   <header><h2>Pause</h2></header>
   <div class="body">
-    <p class="lead">Damen venter. Hun har god tid.</p>
+    <p class="lead">Forfølgeren venter. Med god tid.</p>
     <div class="row"><button class="btn" id="resume">Fortsett</button><button class="btn ghost" id="restart">Start på nytt</button><button class="btn ghost" id="mute">Lyd: på</button></div>
     <p class="muted"><a href="../../">Tilbake til forsiden</a></p>
   </div>
@@ -116,7 +127,7 @@ h2{font-size:42px}
   <div class="body">
     <div class="stats"><div><b id="oScore">0</b><span>Poeng</span></div><div><b id="oCoins">0</b><span>Mynter</span></div><div><b id="oDist">0</b><span>Meter</span></div></div>
     <p class="muted" id="oNote"></p>
-    <div class="row"><button class="btn" id="again">Løp igjen</button></div>
+    <div class="row"><button class="btn" id="again">Løp igjen</button><button class="btn ghost" id="menu">Bytt løp</button></div>
     <div id="top2"></div>
     <div id="login2"></div>
   </div>
@@ -130,7 +141,7 @@ h2{font-size:42px}
 <script type="module">
 import * as THREE from 'three';
 
-const GAME = 'spicy-gf-surfers';
+let GAME = 'spicy-gf-surfers';
 const $ = id => document.getElementById(id);
 const rand = (a, b) => a + Math.random() * (b - a);
 const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -217,7 +228,7 @@ const canvas = $('c');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 const scene = new THREE.Scene();
-const BG = new THREE.Color('#f7e3c4'); scene.background = BG; scene.fog = new THREE.Fog(BG, 50, 128);
+const BG = new THREE.Color('#f7e3c4'); scene.background = BG; scene.fog = new THREE.Fog(BG.clone(), 50, 128);
 const camera = new THREE.PerspectiveCamera(60, 1, .1, 200);
 scene.add(new THREE.HemisphereLight('#fff6e4', '#b98a62', 1.7));
 const sun = new THREE.DirectionalLight('#ffffff', 1.9); sun.position.set(-4, 10, 7); scene.add(sun);
@@ -372,6 +383,32 @@ function makeVest() {
   c.root.rotation.y = Math.PI; c.ph = rand(0, 6); return c;
 }
 
+// Linkus: NLM Bettings blå maskot (fra bildet i nlm/linkus.webp): lang hals, antenner, solbriller, rød t-skjorte med stjerne og joggesko.
+function makeLinkus() {
+  const blue = '#1e9fd6', spot = '#1478ad', red = '#d6233c';
+  const c = makeRig({
+    hipY: .52, hipX: .17, thigh: .26, shin: .22, legR: .1, thighC: blue, shinC: blue, skin: blue,
+    shoe: [P(RB(.24, .15, .38, .07), '#ffffff', [0, -.02, -.07]), P(RB(.25, .08, .3, .04), red, [0, .04, -.05]), P(RB(.26, .04, .4, .02), '#c9c9cf', [0, -.09, -.07])],
+    pelvis: [P(GS, blue, [0, .12, 0], [.44, .36, .4]), P(RB(.02, .28, .02, .008, 1), '#d0d4da', [.12, .1, -.39], [1, 1, 1], [0, 0, .35]), P(GS, '#d0d4da', [.06, -.02, -.385], [.03, .03, .02]),
+      P(CAP(.13, .45), blue, [0, .05, .45], [1, 1, 1], [-1.15, 0, 0]), P(CAP(.09, .4), blue, [0, -.18, .8], [1, 1, 1], [-1.4, 0, 0]), P(GS, blue, [0, -.3, 1.05], [.07, .07, .07]),
+      ...[[.25, .2, -.2], [-.3, .05, -.15], [.2, -.05, .25], [-.15, .25, .25]].map(([x, y, z]) => P(GS, spot, [x * 1.1, y, z * 1.2], [.05, .05, .03]))],
+    chest: [P(GS, red, [0, .33, 0], [.45, .32, .41]), P(new THREE.OctahedronGeometry(1, 0), '#ffffff', [.18, .42, -.37], [.1, .1, .03], [0, -.4, 0]),
+      P(CAP(.13, .42), blue, [0, .76, -.03], [1, 1, 1], [.12, 0, 0]), P(CAP(.115, .4), blue, [0, 1.13, -.12], [1, 1, 1], [.3, 0, 0]),
+      ...[.6, .78, .96, 1.12, 1.26].map((y, i) => P(RB(.05, .09, .06, .02, 1), red, [0, y, .1 - i * .03])),
+      ...[[.1, .7, -.13], [-.11, .9, -.1], [.09, 1.1, -.2], [-.08, 1.22, -.22]].map(([x, y, z]) => P(GS, spot, [x, y, z], [.035, .035, .02]))],
+    headY: 1.35,
+    head: [P(GS, blue, [0, .08, -.16], [.25, .21, .38]), P(GS, blue, [0, .15, .04], [.24, .23, .24]),
+      P(GS, '#ffffff', [-.17, .16, -.14], [.07, .08, .07]), P(GS, '#ffffff', [.17, .16, -.14], [.07, .08, .07]), P(GS, '#1d1d22', [-.21, .16, -.16], [.035, .045, .035]), P(GS, '#1d1d22', [.21, .16, -.16], [.035, .045, .035]),
+      P(RB(.5, .08, .06, .02, 1), '#ffd23f', [0, .3, -.12], [1, 1, 1], [-.3, 0, 0]), P(RB(.17, .08, .02, .02, 1), '#7be07b', [-.13, .29, -.16], [1, 1, 1], [-.3, 0, 0]), P(RB(.17, .08, .02, .02, 1), '#7be07b', [.13, .29, -.16], [1, 1, 1], [-.3, 0, 0]),
+      P(GC8, '#9aa3ad', [-.09, .5, .04], [.014, .36, .014], [0, 0, .3]), P(GC8, '#9aa3ad', [.09, .5, .04], [.014, .36, .014], [0, 0, -.3]), P(GS, '#c9c9cf', [-.145, .67, .04], [.04, .04, .04]), P(GS, '#c9c9cf', [.145, .67, .04], [.04, .04, .04]),
+      P(GT, '#0c4a6e', [0, .0, -.5], [.08, .04, .04], [0, 0, Math.PI]), P(GS, '#0c4a6e', [-.06, .1, -.53], [.015, .015, .012]), P(GS, '#0c4a6e', [.06, .1, -.53], [.015, .015, .012]),
+      ...[[.12, .2, .1], [-.12, .18, .05], [.05, .25, -.08]].map(([x, y, z]) => P(GS, spot, [x, y, z], [.03, .03, .02])), P(RB(.05, .08, .2, .02, 1), red, [0, .3, .05])],
+    shX: .4, shY: .36, upper: .17, fore: .16, armR: .07, upperC: red, foreC: blue, hand: .065,
+    handL: [P(RB(.1, .05, .1, .02, 1), '#7be07b', [0, -.1, 0])]
+  });
+  c.sq.scale.setScalar(1.12); return c;
+}
+
 /* Positurer: mål for hvert ledd, og glidende overgang mellom dem */
 function runPose(ph, amp = 1, lean = -.22) {
   const s = Math.sin(ph), c = Math.cos(ph);
@@ -439,10 +476,20 @@ function tex(w, h, draw, rx = 1, ry = 1) {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry);
   t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy()); return t;
 }
-/* ---------------- Salen og tunet: segmenter på 8 m som gjenbrukes ----------------
-   Først 352 m inne i salen, så ut gjennom dørene og 160 m på tunet, inn igjen, og slik fortsetter det. */
-const SEG = 8, NSEG = 18, HALL = 6.6, HALL_LEN = 352, OUT_LEN = 160, CYCLE = 512;
-function zoneAt(z) { const d = -z; if (d < HALL_LEN) return 0; return ((d - HALL_LEN) % CYCLE) < OUT_LEN ? 1 : 0; } // 1 = ute
+/* ---------------- Miljøene: segmenter på 8 m som gjenbrukes ----------------
+   Rekkefølge: (start) > tunet > UL > Superblinkland > tunet > Fjellhaug > tunet > bedehussalen > tunet > ... */
+const SEG = 8, NSEG = 18, HALL = 6.6;
+const CYC = [['out', 96], ['ul', 224], ['sbl', 224], ['out', 64], ['fjell', 224], ['out', 64], ['hall', 288]];
+const CYC_LEN = CYC.reduce((a, b) => a + b[1], 0);
+let FIRST = ['hall', 352]; // settes av løpet man velger
+const INDOOR = { hall: 1, fjell: 1 };
+function zoneAt(z) { let d = -z; if (d < FIRST[1]) return FIRST[0]; d = (d - FIRST[1]) % CYC_LEN; for (const [t, l] of CYC) { if (d < l) return t; d -= l; } return 'out'; }
+function boundaries(d0, d1) {
+  const r = []; if (FIRST[1] > d0 && FIRST[1] < d1) r.push({ d: FIRST[1], from: FIRST[0], to: CYC[0][0] });
+  const k = Math.max(0, Math.floor((d0 - FIRST[1]) / CYC_LEN));
+  for (let c = k; c < k + 2; c++) { let d = FIRST[1] + c * CYC_LEN; CYC.forEach(([t, l], i) => { d += l; if (d > d0 && d < d1) r.push({ d, from: t, to: CYC[(i + 1) % CYC.length][0] }); }); }
+  return r;
+}
 const floorTex = tex(256, 256, (x, w, h) => {
   const n = 12, pw = w / n;
   for (let i = 0; i < n; i++) {
@@ -527,71 +574,234 @@ function outSegment() {
 }
 const SEATS = [seatSegment(), seatSegment(), seatSegment(), seatSegment()];
 const OUTS = [outSegment(), outSegment(), outSegment(), outSegment(), outSegment()];
-const segs = [];
-for (let i = 0; i < NSEG; i++) {
-  const g = new THREE.Group(), h = new THREE.Group(), o = new THREE.Group(); g.add(h, o); scene.add(g);
-  const pl = (geo, mat, x, y, z, rx, ry) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.set(rx, ry, 0); return m; };
-  h.add(pl(new THREE.PlaneGeometry(13.2, SEG), M_FLOOR, 0, 0, -SEG / 2, -Math.PI / 2, 0));
-  for (const l of [-1, 0, 1]) h.add(pl(new THREE.PlaneGeometry(1.7, SEG), M_CARPET, l * 2.2, .012, -SEG / 2, -Math.PI / 2, 0));
-  for (const s of [-1, 1]) h.add(pl(new THREE.PlaneGeometry(SEG, 7), M_WALL, s * HALL, 3.5, -SEG / 2, 0, -s * Math.PI / 2));
-  h.add(pl(new THREE.PlaneGeometry(13.2, SEG), M_CEIL, 0, 7, -SEG / 2, Math.PI / 2, 0));
-  const seats = new THREE.Mesh(SEATS[0], toon); h.add(seats);
-  o.add(pl(new THREE.PlaneGeometry(80, SEG), M_GRASS, 0, -.01, -SEG / 2, -Math.PI / 2, 0));
-  o.add(pl(new THREE.PlaneGeometry(7.2, SEG), M_PATH, 0, .01, -SEG / 2, -Math.PI / 2, 0));
-  const od = new THREE.Mesh(OUTS[0], toon); o.add(od);
-  segs.push({ g, h, o, seats, od });
+// UL: festivalområde med telt, scene, lysslynger og publikum som danser swing
+const ulPathTex = tex(256, 256, (x, w, h) => {
+  x.fillStyle = '#4a5160'; x.fillRect(0, 0, w, h);
+  for (let i = 0; i < 1800; i++) { x.fillStyle = pick(['#555c6b', '#3f4654', '#5d6575']); x.fillRect(Math.random() * w, Math.random() * h, 3, 3); }
+  x.fillStyle = '#f2c14e'; x.fillRect(w * .325, 0, 5, h * .5); x.fillRect(w * .66, 0, 5, h * .5);
+}, 1, SEG / 7.2);
+const M_ULPATH = new THREE.MeshLambertMaterial({ map: ulPathTex });
+const DRESS = ['#e0362c', '#f2823a', '#ffd23f', '#2f6db5', '#a874c4', '#1d8a4c', '#ff9fb2', '#ffffff'];
+function dancerPair() {
+  const p = [], a = pick(SKINS), b = pick(SKINS);
+  // to dansere som holder hender, vender mot hverandre langs x
+  for (const [s, skin, girl] of [[-1, a, true], [1, b, false]]) {
+    const x = s * .32, top = pick(DRESS);
+    if (girl) p.push(P(GK, top, [x, .55, 0], [.28, .7, .28]), P(CAP(.05, .45), skin, [x - .07, .25, 0]), P(CAP(.05, .45), skin, [x + .07, .25, 0]));
+    else p.push(P(CAP(.08, .6), '#2c3e50', [x - .08, .38, 0]), P(CAP(.08, .6), '#2c3e50', [x + .08, .38, 0]));
+    p.push(P(RB(.36, .5, .24, .1, 2), top, [x, 1.05, 0]), P(GS, skin, [x, 1.5, 0], [.17, .19, .17]), P(GS, pick(HAIRS), [x, 1.58, 0], [.18, .13, .17]));
+    if (girl) p.push(P(GS, p[p.length - 1].color, [x, 1.62, .12], [.08, .08, .08]));
+    p.push(P(CAP(.05, .36), top, [x - s * .2, 1.1, 0], [1, 1, 1], [0, 0, s * 1.2]), P(CAP(.05, .4), top, [x + s * .15, 1.32, 0], [1, 1, 1], [0, 0, -s * .5]), P(GS, skin, [x + s * .27, 1.55, 0], [.05, .05, .05]));
+  }
+  return merge(p);
 }
-function placeSeg(s, z0) { s.g.position.z = z0; const out = zoneAt(z0 - SEG / 2) === 1; s.h.visible = !out; s.o.visible = out; if (out) s.od.geometry = pick(OUTS); else s.seats.geometry = pick(SEATS); }
+const PAIRS = Array.from({ length: 6 }, dancerPair);
+function ulSegment() {
+  const p = [];
+  for (const side of [-1, 1]) {
+    // lysstolper og lysslynge over veien
+    p.push(P(GC8, '#3a3d44', [side * 4.2, 2.8, -4], [.07, 5.6, .07]));
+    // publikum som står
+    for (let i = 0; i < 3; i++) { const x = side * rand(9.5, 13), z = -rand(0, 8), skin = pick(SKINS), top = pick(DRESS); p.push(P(CAP(.08, .65), '#2c3e50', [x, .4, z]), P(RB(.4, .55, .26, .1, 2), top, [x, 1.05, z]), P(GS, skin, [x, 1.5, z], [.17, .19, .17]), P(GS, pick(HAIRS), [x, 1.58, z + .02], [.18, .13, .17]), P(CAP(.05, .45), top, [x + .2, 1.6, z], [1, 1, 1], [0, 0, -.3])); }
+    if (Math.random() < .55) { // telt
+      const x = side * rand(15, 20), z = -4, c = pick(['#ffffff', '#f2823a', '#0e3a5b', '#e0362c']);
+      p.push(P(RB(4, 2.2, 4, .05, 1), '#ffffff', [x, 1.1, z]), P(new THREE.CylinderGeometry(0, 1, 1, 4), c, [x, 3.0, z], [3.1, 1.6, 3.1], [0, Math.PI / 4, 0]), P(RB(1.6, 1.8, .05, .02, 1), '#3a2a1a', [x - side * 2.0, .9, z], [1, 1, 1], [0, Math.PI / 2, 0]));
+    } else { // matbod
+      const x = side * rand(15, 19), z = -4;
+      p.push(P(RB(3.2, 2.2, 2.2, .1, 2), '#ffd23f', [x, 1.1, z]), P(RB(3.6, .2, 2.8, .05, 1), '#e0362c', [x, 2.5, z]), P(RB(2.4, .9, .1, .03, 1), '#3a2a1a', [x - side * 1.12, 1.5, z], [1, 1, 1], [0, Math.PI / 2, 0]));
+    }
+  }
+  // lysslynge
+  for (let i = 0; i <= 12; i++) { const t = i / 12, x = -4.2 + 8.4 * t, y = 5.4 - Math.sin(t * Math.PI) * .9; p.push(P(GS, pick(['#ffd23f', '#ff6b6b', '#6cc3ff', '#7be07b', '#ff9fb2']), [x, y, -4], [.12, .12, .12])); }
+  return merge(p);
+}
+const ULS = [ulSegment(), ulSegment(), ulSegment(), ulSegment()];
+// Stor scene med lysrigg og skjerm (dukker opp av og til på siden)
+const G_STAGE = merge([
+  P(RB(14, 1.4, 8, .1, 2), '#2a2d36', [0, .7, 0]), P(RB(14.4, .3, 8.4, .05, 1), '#f2823a', [0, 1.45, 0]),
+  P(GC8, '#9aa3ad', [-6.8, 5, 3.6], [.12, 10, .12]), P(GC8, '#9aa3ad', [6.8, 5, 3.6], [.12, 10, .12]), P(GC8, '#9aa3ad', [-6.8, 5, -3.6], [.12, 10, .12]), P(GC8, '#9aa3ad', [6.8, 5, -3.6], [.12, 10, .12]),
+  P(RB(14, .35, .35, .05, 1), '#9aa3ad', [0, 9.8, 3.6]), P(RB(14, .35, .35, .05, 1), '#9aa3ad', [0, 9.8, -3.6]),
+  P(RB(9, 4.6, .2, .1, 2), '#14263a', [0, 5.2, -3.5]),
+  ...[-5, -3, -1, 1, 3, 5].map(x => P(GC8, pick(['#ffd23f', '#ff6b6b', '#6cc3ff', '#ffffff']), [x, 9.4, 3.6], [.25, .4, .25], [.5, 0, 0])),
+  ...[-2.5, 0, 2.5].map(x => P(CAP(.12, .8), '#f2823a', [x, 2.2, 1]))
+]);
+const ulScreenMat = new THREE.MeshBasicMaterial({ map: null });
+
+// Superblinkland: vårt eget fargerike barneland (nabolandet til Middelsblinkland)
+const candyTex = tex(128, 128, (x, w, h) => { for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { x.fillStyle = (i + j) % 2 ? '#ffd6ec' : '#c9f4e1'; x.fillRect(i * 32, j * 32, 32, 32); } x.fillStyle = '#ffffff55'; for (let i = 0; i < 30; i++) { x.beginPath(); x.arc(Math.random() * w, Math.random() * h, 2, 0, 7); x.fill(); } }, 80 / 4, SEG / 4);
+const rainbowTex = tex(256, 32, (x, w, h) => { const c = ['#ff6b6b', '#ffb84d', '#ffe066', '#7be07b', '#6cc3ff', '#b48cff']; const bw = w / 3; for (let l = 0; l < 3; l++) { x.fillStyle = ['#ff8fa3', '#ffe066', '#8fd3ff'][l]; x.fillRect(l * bw, 0, bw, h); x.fillStyle = '#ffffff'; x.fillRect(l * bw, 0, 4, h); } x.fillStyle = '#ffffff99'; for (let i = 0; i < 3; i++) x.fillRect(i * bw + bw / 2 - 6, 0, 12, h / 2); }, 1, SEG / 2);
+const M_CANDY = new THREE.MeshLambertMaterial({ map: candyTex }), M_RAINBOW = new THREE.MeshLambertMaterial({ map: rainbowTex });
+const PASTEL = ['#ff8fa3', '#ffb84d', '#ffe066', '#7be07b', '#6cc3ff', '#b48cff', '#ff9fe0'];
+function sblSegment() {
+  const p = [];
+  for (const side of [-1, 1]) {
+    for (let i = 0; i < 2; i++) {
+      const x = side * rand(5.5, 14), z = -rand(0, 8), r = Math.random();
+      if (r < .3) { // kjempekjærlighet på pinne
+        const c = pick(PASTEL), hh = rand(2.5, 4);
+        p.push(P(GC8, '#ffffff', [x, hh / 2, z], [.08, hh, .08]), P(GC, c, [x, hh + .7, z], [.8, .18, .8], [Math.PI / 2, 0, 0]), P(GT, '#ffffff', [x, hh + .7, z - .1], [.5, .5, .5]), P(GT, pick(PASTEL), [x, hh + .7, z - .1], [.25, .25, .4]));
+      } else if (r < .6) { // sopphus
+        const c = pick(['#ff6b6b', '#b48cff', '#6cc3ff']);
+        p.push(P(GC, '#fff6dc', [x, 1.1, z], [1.1, 2.2, 1.1]), P(GS, c, [x, 2.4, z], [2, 1.2, 2]), ...[[.8, 2.9, .9], [-.9, 2.7, .7], [.2, 3.3, -.6], [-.4, 2.6, -1.3]].map(([a, b, d]) => P(GS, '#ffffff', [x + a, b, z + d], [.28, .2, .28])),
+          P(RB(.6, 1.1, .1, .25, 2), '#a8653a', [x - side * 1.08, .6, z], [1, 1, 1], [0, Math.PI / 2, 0]), P(GS, '#fff2a8', [x - side * 1.05, 1.7, z + .5], [.22, .22, .1], [0, Math.PI / 2, 0]));
+      } else if (r < .8) { // ballonger
+        for (let b = 0; b < 3; b++) { const bx = x + rand(-.6, .6), by = rand(3.5, 5.5), bz = z + rand(-.6, .6); p.push(P(GS, pick(PASTEL), [bx, by, bz], [.35, .42, .35]), P(GC8, '#ffffff', [(bx + x) / 2, by / 2, (bz + z) / 2], [.01, by, .01])); }
+      } else { // hoppeslott-tårn
+        const c = pick(PASTEL); p.push(P(RB(2.2, 1.4, 2.2, .4, 3), c, [x, .7, z]), P(CAP(.35, 1.2), pick(PASTEL), [x - .8, 1.9, z - .8]), P(CAP(.35, 1.2), pick(PASTEL), [x + .8, 1.9, z + .8]), P(GS, '#ffe066', [x - .8, 2.9, z - .8], [.3, .3, .3]), P(GS, '#ffe066', [x + .8, 2.9, z + .8], [.3, .3, .3]));
+      }
+    }
+    // stjerner og skyer
+    if (Math.random() < .5) p.push(P(new THREE.OctahedronGeometry(1, 0), '#ffe066', [side * rand(6, 12), rand(5, 7), -rand(0, 8)], [.45, .45, .15]));
+    if (Math.random() < .6) { const x = side * rand(8, 20), y = rand(7, 10), z = -rand(0, 8); p.push(P(GS, '#ffffff', [x, y, z], [1.4, .7, .8]), P(GS, '#ffffff', [x + 1, y + .2, z], [1, .6, .7]), P(GS, '#ffffff', [x - 1, y - .1, z], [.9, .5, .6])); }
+    p.push(P(RB(.35, .5, .35, .15, 2), pick(PASTEL), [side * 3.8, .25, -2]), P(RB(.35, .5, .35, .15, 2), pick(PASTEL), [side * 3.8, .25, -6]));
+  }
+  return merge(p);
+}
+const SBLS = [sblSegment(), sblSegment(), sblSegment(), sblSegment()];
+
+// Fjellhaug: hovedkontoret. Kontorlandskap med pulter, skjermer, bokhyller og planter
+const officeFloorTex = tex(128, 128, (x, w, h) => { x.fillStyle = '#5c6f84'; x.fillRect(0, 0, w, h); for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) { x.fillStyle = (i + j) % 2 ? '#62768c' : '#56697e'; x.fillRect(i * 64 + 1, j * 64 + 1, 62, 62); } }, 13.2 / 2, SEG / 2);
+const officeWallTex = tex(512, 448, (x, w, h) => {
+  const u = 64; x.fillStyle = '#f3f5f7'; x.fillRect(0, 0, w, h); x.fillStyle = '#d9dee4'; x.fillRect(0, h - 10, w, 10);
+  // glassvegg mot møterom
+  x.fillStyle = '#cfe7f3'; x.fillRect(40, 70, 300, 300); x.strokeStyle = '#9aa3ad'; x.lineWidth = 6; x.strokeRect(40, 70, 300, 300); x.beginPath(); x.moveTo(190, 70); x.lineTo(190, 370); x.stroke();
+  x.fillStyle = '#ffffff88'; x.fillRect(40, 200, 300, 14);
+  x.fillStyle = '#7a4a22'; x.fillRect(80, 300, 200, 16); x.fillStyle = '#2f6db5'; x.fillRect(90, 270, 36, 30); x.fillRect(230, 270, 36, 30);
+  // plakat med logoen
+  x.fillStyle = '#ffffff'; x.fillRect(380, 120, 100, 140); x.strokeStyle = '#0e3a5b'; x.lineWidth = 4; x.strokeRect(380, 120, 100, 140); drawLogo(x, 430, 180, 90, LOGO_RED);
+  x.fillStyle = '#0e3a5b'; x.font = '700 14px "Work Sans", sans-serif'; x.textAlign = 'center'; x.fillText('Misjonssambandet', 430, 245);
+}, 1, 1);
+const officeCeilTex = tex(128, 128, (x, w, h) => { x.fillStyle = '#e9edf1'; x.fillRect(0, 0, w, h); x.strokeStyle = '#c9cfd6'; x.lineWidth = 2; for (let i = 0; i <= w; i += 32) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i, h); x.moveTo(0, i); x.lineTo(w, i); x.stroke(); } x.fillStyle = '#fffbe6'; x.fillRect(36, 36, 56, 56); }, 13.2 / 4, SEG / 4);
+const M_OFLOOR = new THREE.MeshLambertMaterial({ map: officeFloorTex }), M_OWALL = new THREE.MeshLambertMaterial({ map: officeWallTex }), M_OCEIL = new THREE.MeshBasicMaterial({ map: officeCeilTex, color: '#e4e8ec' });
+function officeChair(x, z, ry) { return xf([P(RB(.5, .1, .48, .05, 2), '#22283a', [0, .5, 0]), P(RB(.48, .55, .08, .06, 2), '#22283a', [0, .85, .22]), P(GC8, '#9aa3ad', [0, .25, 0], [.04, .5, .04]), P(RB(.6, .04, .08, .02, 1), '#3a3d44', [0, .04, 0]), P(RB(.08, .04, .6, .02, 1), '#3a3d44', [0, .04, 0])], [x, 0, z], [0, ry, 0]); }
+function fjellSegment() {
+  const p = [];
+  for (const side of [-1, 1]) {
+    // pulter med skjerm og kontorstol
+    for (const z of [-2, -6]) {
+      const x = side * 5.1;
+      p.push(P(RB(1.4, .06, .8, .02, 1), '#e8e2d6', [x, .75, z]), P(RB(.06, .75, .7, .02, 1), '#9aa3ad', [x - .65, .37, z]), P(RB(.06, .75, .7, .02, 1), '#9aa3ad', [x + .65, .37, z]),
+        P(RB(.7, .42, .05, .03, 2), '#1d1d22', [x, 1.12, z + side * .25 * 0 - .25], [1, 1, 1], [0, 0, 0]), P(RB(.62, .34, .02, .02, 1), '#6cc3ff', [x, 1.12, z - .225]), P(RB(.1, .2, .1, .02, 1), '#3a3d44', [x, .86, z - .25]),
+        ...officeChair(x, z + .6, Math.PI));
+      if (Math.random() < .6) { const skin = pick(SKINS); p.push(P(RB(.42, .55, .26, .1, 2), pick(['#2f6db5', '#ffffff', '#4a4a55', '#a874c4', '#3f6b4a']), [x, 1.0, z + .62]), P(GS, skin, [x, 1.45, z + .6], [.17, .19, .17]), P(GS, pick(HAIRS), [x, 1.52, z + .64], [.18, .14, .17])); }
+      if (Math.random() < .5) p.push(P(GC, '#ffffff', [x + .45, .82, z + .1], [.05, .1, .05]));
+    }
+    // bokhylle eller plante ved veggen
+    if (Math.random() < .5) { const x = side * 6.3; p.push(P(RB(.5, 2.4, 2.4, .03, 1), '#a77a40', [x, 1.2, -4])); for (let s = 0; s < 4; s++) for (let b = 0; b < 9; b++) p.push(P(RB(.3, .4, .2, .02, 1), pick(['#e0362c', '#0e3a5b', '#f2823a', '#1d8a4c', '#ffd23f', '#6b3a1f']), [x - side * .05, .4 + s * .55, -5.05 + b * .26])); }
+    else { const x = side * 6.0, z = -4; p.push(P(GC, '#ffffff', [x, .3, z], [.3, .6, .3]), P(GS, '#3a8d45', [x, 1.1, z], [.55, .7, .55]), P(GS, '#4fa85a', [x + .2, 1.5, z + .1], [.35, .45, .35])); }
+  }
+  return merge(p);
+}
+const FJELLS = [fjellSegment(), fjellSegment(), fjellSegment(), fjellSegment()];
+
+const segs = [];
+const dancers = [];
+for (let i = 0; i < NSEG; i++) {
+  const g = new THREE.Group(), Z = { hall: new THREE.Group(), out: new THREE.Group(), ul: new THREE.Group(), sbl: new THREE.Group(), fjell: new THREE.Group() };
+  Object.values(Z).forEach(z => g.add(z)); scene.add(g);
+  const pl = (geo, mat, x, y, z, rx, ry) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.set(rx, ry, 0); return m; };
+  const inside = (grp, fl, wall, ceil) => { grp.add(pl(new THREE.PlaneGeometry(13.2, SEG), fl, 0, 0, -SEG / 2, -Math.PI / 2, 0)); for (const s of [-1, 1]) grp.add(pl(new THREE.PlaneGeometry(SEG, 7), wall, s * HALL, 3.5, -SEG / 2, 0, -s * Math.PI / 2)); grp.add(pl(new THREE.PlaneGeometry(13.2, SEG), ceil, 0, 7, -SEG / 2, Math.PI / 2, 0)); };
+  inside(Z.hall, M_FLOOR, M_WALL, M_CEIL);
+  for (const l of [-1, 0, 1]) Z.hall.add(pl(new THREE.PlaneGeometry(1.7, SEG), M_CARPET, l * 2.2, .012, -SEG / 2, -Math.PI / 2, 0));
+  const seats = new THREE.Mesh(SEATS[0], toon); Z.hall.add(seats);
+  Z.out.add(pl(new THREE.PlaneGeometry(80, SEG), M_GRASS, 0, -.01, -SEG / 2, -Math.PI / 2, 0), pl(new THREE.PlaneGeometry(7.2, SEG), M_PATH, 0, .01, -SEG / 2, -Math.PI / 2, 0));
+  const od = new THREE.Mesh(OUTS[0], toon); Z.out.add(od);
+  Z.ul.add(pl(new THREE.PlaneGeometry(80, SEG), M_GRASS, 0, -.01, -SEG / 2, -Math.PI / 2, 0), pl(new THREE.PlaneGeometry(7.2, SEG), M_ULPATH, 0, .01, -SEG / 2, -Math.PI / 2, 0));
+  const ud = new THREE.Mesh(ULS[0], toon); Z.ul.add(ud);
+  const stage = new THREE.Mesh(G_STAGE, toon); stage.position.set(-16, 0, -4); stage.rotation.y = Math.PI / 2; Z.ul.add(stage);
+  const pairs = [];
+  for (const side of [-1, 1]) for (let j = 0; j < 2; j++) { const m = new THREE.Mesh(PAIRS[0], toon); m.position.set(side * (5.2 + j * 1.9), 0, -2 - j * 4 + rand(-.5, .5)); m.userData.ph = rand(0, 6); Z.ul.add(m); pairs.push(m); dancers.push(m); }
+  Z.sbl.add(pl(new THREE.PlaneGeometry(80, SEG), M_CANDY, 0, -.01, -SEG / 2, -Math.PI / 2, 0), pl(new THREE.PlaneGeometry(7.2, SEG), M_RAINBOW, 0, .01, -SEG / 2, -Math.PI / 2, 0));
+  const sd = new THREE.Mesh(SBLS[0], toon); Z.sbl.add(sd);
+  inside(Z.fjell, M_OFLOOR, M_OWALL, M_OCEIL);
+  const fd = new THREE.Mesh(FJELLS[0], toon); Z.fjell.add(fd);
+  segs.push({ g, Z, seats, od, ud, sd, fd, stage, pairs });
+}
+function placeSeg(s, z0) {
+  s.g.position.z = z0; const t = zoneAt(z0 - SEG / 2); s.zone = t;
+  for (const k in s.Z) s.Z[k].visible = k === t;
+  if (t === 'hall') s.seats.geometry = pick(SEATS); else if (t === 'out') s.od.geometry = pick(OUTS); else if (t === 'sbl') s.sd.geometry = pick(SBLS); else if (t === 'fjell') s.fd.geometry = pick(FJELLS);
+  else if (t === 'ul') { s.ud.geometry = pick(ULS); s.stage.visible = Math.random() < .3; s.stage.position.x = Math.random() < .5 ? -16 : 16; s.stage.rotation.y = s.stage.position.x < 0 ? Math.PI / 2 : -Math.PI / 2; s.pairs.forEach(m => m.geometry = pick(PAIRS)); }
+}
 function resetSegs() { segs.forEach((s, i) => placeSeg(s, 16 - i * SEG)); }
 resetSegs();
 
-// Dørveggen mellom salen og tunet: tre åpne dobbeltdører, én per spor. Innsiden vender mot +z.
-const doorGeo = (() => {
-  const p = [], inC = '#f6ead2', outC = '#fbfbf7';
-  const pieces = [[-16.575, 26.85, 0, 7], [16.575, 26.85, 0, 7], [-1.1, .3, 0, 4.6], [1.1, .3, 0, 4.6], [0, 6.3, 4.6, 2.4]]; // [x, bredde, y0, y1]
+// Dørvegger (bedehuset og Fjellhaug) og porter (UL og Superblinkland). Innsiden vender mot +z.
+function makeDoorGeo(o) {
+  const p = [], inC = o.inC, outC = o.outC;
+  const pieces = [[-16.575, 26.85, 0, 7], [16.575, 26.85, 0, 7], [-1.1, .3, 0, 4.6], [1.1, .3, 0, 4.6], [0, 6.3, 4.6, 2.4]];
   for (const [x, w, y0, y1] of pieces) { p.push(P(GB, inC, [x, (y0 + y1) / 2, .1], [w, y1 - y0, .2]), P(GB, outC, [x, (y0 + y1) / 2, -.1], [w, y1 - y0, .2])); }
   for (const x of [-2.2, 0, 2.2]) {
-    p.push(P(RB(.14, 4.7, .5, .04, 2), '#f2823a', [x - 1.02, 2.35, 0]), P(RB(.14, 4.7, .5, .04, 2), '#f2823a', [x + 1.02, 2.35, 0]), P(RB(2.2, .16, .5, .04, 2), '#f2823a', [x, 4.66, 0]));
-    p.push(P(RB(.08, 4.4, .95, .03, 2), '#2f5f8a', [x - .9, 2.2, -.6]), P(RB(.08, 4.4, .95, .03, 2), '#2f5f8a', [x + .9, 2.2, -.6]));
-    p.push(P(GS, '#f2c14e', [x - .83, 2.1, -.95], [.05, .05, .05]), P(GS, '#f2c14e', [x + .83, 2.1, -.95], [.05, .05, .05]));
-    p.push(P(RB(.08, 4.4, .95, .03, 2), '#2f5f8a', [x - .9, 2.2, .6]), P(RB(.08, 4.4, .95, .03, 2), '#2f5f8a', [x + .9, 2.2, .6]));
+    p.push(P(RB(.14, 4.7, .5, .04, 2), o.trim, [x - 1.02, 2.35, 0]), P(RB(.14, 4.7, .5, .04, 2), o.trim, [x + 1.02, 2.35, 0]), P(RB(2.2, .16, .5, .04, 2), o.trim, [x, 4.66, 0]));
+    p.push(P(RB(.08, 4.4, .95, .03, 2), o.door, [x - .9, 2.2, -.6]), P(RB(.08, 4.4, .95, .03, 2), o.door, [x + .9, 2.2, -.6]), P(RB(.08, 4.4, .95, .03, 2), o.door, [x - .9, 2.2, .6]), P(RB(.08, 4.4, .95, .03, 2), o.door, [x + .9, 2.2, .6]));
   }
-  for (const x of [-13, -9, -5, 5, 9, 13]) p.push(P(RB(1.6, 2.4, .1, .05, 2), '#ffffff', [x, 3.6, -.25]), P(RB(1.4, 2.2, .1, .02, 1), '#6cc3ff', [x, 3.6, -.28]), P(RB(.08, 2.2, .1, .02, 1), '#ffffff', [x, 3.6, -.32]));
-  const tri = new THREE.Shape(); tri.moveTo(-16, 0); tri.lineTo(16, 0); tri.lineTo(0, 6); tri.lineTo(-16, 0);
-  const gable = new THREE.ShapeGeometry(tri); p.push(P(gable, outC, [0, 7, -.21], [1, 1, 1], [0, Math.PI, 0]), P(gable, outC, [0, 7, -.19]));
-  const a = Math.atan2(6, 16);
-  p.push(P(GB, '#3c4250', [-8.4, 10.1, -1.4], [18, .45, 3], [0, 0, a]), P(GB, '#3c4250', [8.4, 10.1, -1.4], [18, .45, 3], [0, 0, -a]));
-  p.push(P(RB(7, .14, 1.6, .05, 2), '#d6cdb8', [0, .07, -1]));
+  for (const x of [-13, -9, -5, 5, 9, 13]) p.push(...(o.gable ? [P(RB(1.6, 2.4, .1, .05, 2), '#ffffff', [x, 3.6, -.25]), P(RB(1.4, 2.2, .1, .02, 1), '#6cc3ff', [x, 3.6, -.28]), P(RB(.08, 2.2, .1, .02, 1), '#ffffff', [x, 3.6, -.32])]
+    : [P(RB(3.4, 1.6, .1, .02, 1), '#9fd3ee', [x, 2.2, -.25]), P(RB(3.4, 1.6, .1, .02, 1), '#9fd3ee', [x, 5.0, -.25])]));
+  if (o.gable) {
+    const tri = new THREE.Shape(); tri.moveTo(-16, 0); tri.lineTo(16, 0); tri.lineTo(0, 6); tri.lineTo(-16, 0);
+    const gable = new THREE.ShapeGeometry(tri); p.push(P(gable, outC, [0, 7, -.21], [1, 1, 1], [0, Math.PI, 0]), P(gable, outC, [0, 7, -.19]));
+    const a = Math.atan2(6, 16); p.push(P(GB, '#3c4250', [-8.4, 10.1, -1.4], [18, .45, 3], [0, 0, a]), P(GB, '#3c4250', [8.4, 10.1, -1.4], [18, .45, 3], [0, 0, -a]));
+  } else p.push(P(GB, outC, [0, 8.5, -.1], [60, 3, .2]), P(GB, '#3a3d44', [0, 10.1, -.6], [60.4, .3, 1.2]), ...[-13, -9, -5, 0, 5, 9, 13].map(x => P(RB(3.4, 1.6, .1, .02, 1), '#9fd3ee', [x, 8.4, -.25])));
+  p.push(P(RB(7, .14, 1.6, .05, 2), o.step, [0, .07, -1]));
   return merge(p);
-})();
-function labelPlane(text, w, h, bg, fg, logo) {
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshLambertMaterial({ map: tex(512, Math.round(512 * h / w), (x, W, H) => {
-    x.fillStyle = bg; x.fillRect(0, 0, W, H); x.fillStyle = fg; x.font = `900 ${Math.round(H * .62)}px "Big Shoulders Display", Impact, sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle';
-    x.fillText(text, W / 2 + (logo ? H * .35 : 0), H / 2 + 3); if (logo) drawLogo(x, H * .55, H / 2, H * .8, LOGO_RED);
-  }) })); return m;
 }
-const doors = [0, 1].map(() => {
-  const g = new THREE.Group(); g.add(new THREE.Mesh(doorGeo, toon));
-  const s1 = labelPlane('BEDEHUSET', 5.2, 1, '#ffffff', '#0e3a5b', true); s1.position.set(0, 5.75, -.33); s1.rotation.y = Math.PI; g.add(s1);
-  const s2 = labelPlane('UTGANG', 1.4, .45, '#1d8a4c', '#ffffff'); s2.position.set(0, 5.2, .22); g.add(s2);
-  g.visible = false; scene.add(g); return g;
-});
+function labelPlane(text, w, h, bg, fg, logo) {
+  return new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshLambertMaterial({ side: THREE.DoubleSide, map: tex(512, Math.round(512 * h / w), (x, W, H) => {
+    x.fillStyle = bg; x.fillRect(0, 0, W, H); x.fillStyle = fg; x.font = `900 ${Math.round(H * .62)}px "Big Shoulders Display", Impact, sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle';
+    let fs = Math.round(H * .62); while (x.measureText(text).width > W * .86 - (logo ? H : 0) && fs > 10) { fs -= 2; x.font = `900 ${fs}px "Big Shoulders Display", Impact, sans-serif`; }
+    x.fillText(text, W / 2 + (logo ? H * .35 : 0), H / 2 + 3); if (logo) drawLogo(x, H * .55, H / 2, H * .8, LOGO_RED);
+  }) }));
+}
+const GATE_MAKERS = {
+  hall() {
+    const g = new THREE.Group(); g.add(new THREE.Mesh(makeDoorGeo({ inC: '#f6ead2', outC: '#fbfbf7', trim: '#f2823a', door: '#2f5f8a', gable: true, step: '#d6cdb8' }), toon));
+    const s1 = labelPlane('BEDEHUSET', 5.2, 1, '#ffffff', '#0e3a5b', true); s1.position.set(0, 5.75, -.33); s1.rotation.y = Math.PI; g.add(s1);
+    const s2 = labelPlane('UTGANG', 1.4, .45, '#1d8a4c', '#ffffff'); s2.position.set(0, 5.2, .22); g.add(s2); return g;
+  },
+  fjell() {
+    const g = new THREE.Group(); g.add(new THREE.Mesh(makeDoorGeo({ inC: '#f3f5f7', outC: '#a4573a', trim: '#3a3d44', door: '#9fd3ee', gable: false, step: '#9aa3ad' }), toon));
+    const s1 = labelPlane('FJELLHAUG', 6.2, 1.1, '#0e3a5b', '#ffffff', true); s1.position.set(0, 5.8, -.33); s1.rotation.y = Math.PI; g.add(s1);
+    const s3 = labelPlane('MISJONSSAMBANDETS HOVEDKONTOR', 6, .5, '#ffffff', '#0e3a5b'); s3.position.set(0, 6.75, -.33); s3.rotation.y = Math.PI; g.add(s3);
+    const s2 = labelPlane('UTGANG', 1.4, .45, '#1d8a4c', '#ffffff'); s2.position.set(0, 5.2, .22); g.add(s2); return g;
+  },
+  ul() {
+    const g = new THREE.Group();
+    g.add(new THREE.Mesh(merge([...[-4.4, 4.4].flatMap(x => [P(RB(.6, 6, .6, .05, 1), '#9aa3ad', [x, 3, 0]), ...[1, 2.5, 4].map(y => P(RB(.62, .06, .62, .02, 1), '#5d5f66', [x, y, 0]))]),
+      P(RB(9.4, .6, .6, .05, 1), '#9aa3ad', [0, 6.1, 0]), ...[-3, -1, 1, 3].map(x => P(GC8, pick(['#ffd23f', '#ff6b6b', '#6cc3ff']), [x, 5.6, -.2], [.22, .35, .22], [.4, 0, 0]))]), toon));
+    const s = labelPlane('UL – UNGDOMSFESTIVALEN', 8.2, 1.1, '#f2823a', '#ffffff', true); s.position.set(0, 5.3, -.35); s.rotation.y = Math.PI; g.add(s); return g;
+  },
+  sbl() {
+    const g = new THREE.Group(); const cols = ['#ff6b6b', '#ffb84d', '#ffe066', '#7be07b', '#6cc3ff', '#b48cff'];
+    g.add(new THREE.Mesh(merge([...cols.map((c, i) => P(new THREE.TorusGeometry(5.6 - i * .32, .17, 8, 40, Math.PI), c, [0, 0, 0])),
+      ...[-1, 1].flatMap(s => [P(GS, '#ffffff', [s * 4.7, .4, 0], [1.4, .8, 1]), P(GS, '#ffffff', [s * 5.6, .6, .3], [1, .7, .8]), P(GS, '#ffffff', [s * 3.9, .5, -.3], [.9, .6, .8])])]), toon));
+    const s = labelPlane('SUPERBLINKLAND', 6.4, 1.1, '#b48cff', '#ffffff'); s.position.set(0, 6.4, .1); g.add(s);
+    const s2 = labelPlane('→ MIDDELSBLINKLAND', 2.6, .45, '#3a7d2c', '#ffffff'); s2.position.set(7.2, 2.2, 0); g.add(s2);
+    g.add(new THREE.Mesh(merge([P(GC8, '#a77a40', [7.2, 1, .05], [.06, 2.2, .06])]), toon)); return g;
+  }
+};
+const gates = Object.fromEntries(Object.entries(GATE_MAKERS).map(([k, f]) => [k, [f(), f()].map(g => { g.visible = false; scene.add(g); return g; })]));
 // Fjell i det fjerne når vi er ute
 const mountains = new THREE.Mesh(new THREE.PlaneGeometry(420, 70), new THREE.MeshBasicMaterial({ fog: false, transparent: true, map: tex(1024, 170, (x, w, h) => {
   const ridge = (col, base, amp, seed) => { x.fillStyle = col; x.beginPath(); x.moveTo(0, h); for (let i = 0; i <= w; i += 8) x.lineTo(i, base - amp * (Math.sin(i * .011 + seed) * .5 + Math.sin(i * .027 + seed * 2) * .3 + Math.sin(i * .061 + seed) * .2)); x.lineTo(w, h); x.fill(); };
   ridge('#a9c7de', 80, 60, 1); ridge('#ffffff', 82, 60, 1); ridge('#a9c7de', 92, 60, 1); ridge('#7fa6c4', 125, 40, 4); ridge('#6d9a6a', 158, 14, 7);
 }) }));
 mountains.visible = false; scene.add(mountains);
-const SKY_IN = new THREE.Color('#f7e3c4'), SKY_OUT = new THREE.Color('#bfe3f7');
-let outF = 0;
+const SKY = { hall: new THREE.Color('#f7e3c4'), out: new THREE.Color('#bfe3f7'), ul: new THREE.Color('#ffc29a'), sbl: new THREE.Color('#ffdcf3'), fjell: new THREE.Color('#e6edf3') };
 function updateWorld(dt) {
   for (const s of segs) if (s.g.position.z - SEG > Pl.z + 14) placeSeg(s, s.g.position.z - NSEG * SEG);
-  const d0 = -Pl.z - 20, ts = [], k = Math.max(0, Math.floor((d0 - HALL_LEN) / CYCLE));
-  for (let i = 0; i < 3; i++) { const a = HALL_LEN + CYCLE * (k + i); for (const [d, t] of [[a, 0], [a + OUT_LEN, 1]]) if (d > d0 && d < d0 + 175) ts.push([d, t]); }
-  doors.forEach((g, i) => { const t = ts[i]; g.visible = !!t; if (t) { g.position.z = -t[0]; g.rotation.y = t[1] ? Math.PI : 0; } });
-  outF += ((zoneAt(camera.position.z - 2) ? 1 : 0) - outF) * Math.min(1, dt * 2.5);
-  scene.background.copy(SKY_IN).lerp(SKY_OUT, outF); scene.fog.color.copy(scene.background); scene.fog.far = 128 + outF * 30;
-  mountains.visible = outF > .02 || zoneAt(Pl.z - 120) === 1; mountains.position.set(Pl.x * .3, 22, Pl.z - 150);
+  for (const k in gates) gates[k].forEach(g => g.visible = false);
+  const used = {};
+  for (const b of boundaries(-Pl.z - 20, -Pl.z + 175)) {
+    let type = null, rot = 0;
+    if (INDOOR[b.from]) type = b.from; else if (INDOOR[b.to]) { type = b.to; rot = Math.PI; } else if (b.to === 'ul' || b.to === 'sbl') type = b.to;
+    if (!type) continue; const i = used[type] = (used[type] || 0) + 1, g = gates[type][i - 1]; if (!g) continue;
+    g.visible = true; g.position.z = -b.d; g.rotation.y = rot;
+  }
+  const z = zoneAt(camera.position.z - 2), t = performance.now() / 1000;
+  scene.background.lerp(SKY[z], Math.min(1, dt * 2.5)); scene.fog.color.copy(scene.background); scene.fog.far += ((INDOOR[z] ? 128 : 160) - scene.fog.far) * Math.min(1, dt * 2);
+  const far = zoneAt(Pl.z - 120); mountains.visible = !INDOOR[z] || !INDOOR[far]; mountains.position.set(Pl.x * .3, 22, Pl.z - 150);
+  // swingdansere
+  for (const s of segs) if (s.zone === 'ul') for (const m of s.pairs) { const ph = m.userData.ph + t * 3.2; m.rotation.y = ph; m.position.y = Math.abs(Math.sin(ph * 2)) * .12; m.rotation.z = Math.sin(ph * 2) * .08; }
 }
 
 const deco = []; // { obj, step, z }
@@ -622,6 +832,8 @@ function setupBanners() {
 const LANE = 2.2, GRAV = 40, JUMPV = Math.sqrt(2 * 40 * 3.0), AIR = 2 * JUMPV / GRAV;
 const youth = makeYouth(); scene.add(youth.root);
 const lady = makeLady(); scene.add(lady.root);
+const linkus = makeLinkus(); scene.add(linkus.root); linkus.root.visible = false;
+let chaser = lady;
 const pShadow = new THREE.Mesh(G_SHADOW, shadowMat), lShadow = new THREE.Mesh(G_SHADOW, shadowMat); scene.add(pShadow, lShadow);
 let state = 'menu', elapsed = 0, dist = 0, coinCount = 0, shake = 0, magnet = 0, nextRowZ = 0, best = 0, overShown = false, caughtT = 0;
 const Pl = { lane: 0, prev: 0, x: 0, y: 0, vy: 0, z: 0, ground: true, slide: 0, slideQ: false, inv: 0, slow: 0, ph: 0 };
@@ -634,6 +846,19 @@ const score = () => Math.floor(dist) + coinCount * 5;
 const LINES_HIT = ['Kom tilbake hit!', 'Dette skal til redaksjonskomiteen!', 'Forslaget er herved avvist!', 'Vi har aldri danset på UL, og vi skal ikke begynne nå!', 'Jeg ber om ordet!', 'Til dagsorden!', 'Hva sier vedtektene om swing?!', 'Stå stille, unge menneske!', 'Jeg har sittet i styret i 40 år!', 'Swing er bare et steg unna polka!'];
 const LINES_CAUGHT = ['Forslaget faller. Enstemmig.', 'Saken er avgjort. Nå blir det kirkekaffe og en alvorsprat.', 'Swingkurs? Over mitt lik.', 'Du får heller foreslå strikkekurs neste år.', 'Det står i protokollen nå.'];
 const LINE_START = 'Swingkurs på UL?! Over mitt lik!';
+const SCEN = {
+  gf: { game: 'spicy-gf-surfers', first: ['hall', 352], start: LINE_START, hit: LINES_HIT, caught: LINES_CAUGHT, who: 'lady', head: 2.05, near: 1.5, grab: 1.05 },
+  linkus: { game: 'spicy-gf-surfers-linkus', first: ['sbl', 200], who: 'linkus', head: 2.75, near: 2.5, grab: 1.45,
+    start: 'Færre leirer?! Ikke så lenge jeg har antenner!',
+    hit: ['Barna trenger leir!', 'Jeg har vært på leir siden juratiden!', 'Kom tilbake, din budsjettkutter!', 'Hvem skal grille pølsene da?', 'Leir er det beste som finnes!', 'Pensjonen min går til leirkiosken!', 'Jeg har lange bein, jeg altså!', 'Antennene mine fanger opp alt!'],
+    caught: ['Forslaget er trukket. Nå blir det tre leirer til.', 'Du får være leirsjef i sommer.', 'Ingen kutt så lenge jeg er her.', 'Neste år foreslår du flere leirer, ikke sant?'] }
+};
+let SC = SCEN.gf;
+function chooseScen(id) {
+  SC = SCEN[id]; GAME = SC.game; chaser = id === 'linkus' ? linkus : lady; lady.root.visible = chaser === lady; linkus.root.visible = chaser === linkus;
+  document.querySelectorAll('.pick').forEach(b => b.classList.toggle('on', b.dataset.sc === id));
+  if (state === 'menu' || state === 'over') reset(); loadTop();
+}
 
 let bubbleT = 0;
 function say(t, d = 2.4) { const b = $('bubble'); b.textContent = t; b.classList.add('on'); bubbleT = d; }
@@ -704,7 +929,7 @@ function reset() {
   Object.assign(L, { dist: 2.6, alert: 0, x: 0, ph: 0 });
   elapsed = 0; dist = 0; coinCount = 0; magnet = 0; nextRowZ = -32; overShown = false; caughtT = 0;
   youth.root.rotation.set(0, 0, 0); youth.fx.rotation.set(0, 0, 0); youth.sq.scale.set(1, 1, 1); setPivot(youth, .8); Pl.trick = null; Pl.air = 0; Pl.land = 0; Pl.rolling = false;
-  resetSegs();
+  FIRST = SC.first; resetSegs();
   $('coins').textContent = 0; $('score').textContent = 0; $('kaffe').hidden = true;
   for (const d of deco) { /* stokk bannerne litt */ }
 }
@@ -713,7 +938,7 @@ function start() {
   audioInit(); reset(); state = 'run';
   ['start', 'over', 'pause'].forEach(id => $(id).hidden = true); $('hud').hidden = false;
   if (touchPad) touchPad.hidden = false;
-  setTimeout(() => state === 'run' && say(LINE_START, 2.6), 250);
+  setTimeout(() => state === 'run' && say(SC.start, 2.6), 250);
 }
 function pause(on) {
   if (on && state === 'run') { state = 'paused'; $('pause').hidden = false; }
@@ -753,7 +978,8 @@ addEventListener('pointermove', e => {
 });
 addEventListener('pointerup', () => sw = null); addEventListener('pointercancel', () => sw = null);
 const touchPad = window.NLMTouch ? NLMTouch.pauseButton() : null; if (touchPad) touchPad.hidden = true;
-$('go').onclick = start; $('again').onclick = start; $('resume').onclick = () => pause(false);
+$('go').onclick = start; $('again').onclick = start; $('menu').onclick = () => { $('over').hidden = true; state = 'menu'; reset(); $('start').hidden = false; };
+document.querySelectorAll('.pick').forEach(b => b.onclick = () => chooseScen(b.dataset.sc)); $('resume').onclick = () => pause(false);
 $('restart').onclick = start; $('mute').onclick = () => setMute(A.on);
 document.addEventListener('visibilitychange', () => { if (document.hidden) pause(true); });
 
@@ -762,7 +988,7 @@ function stumble() {
   if (Pl.inv > 0) return;
   sfx.hit(); Pl.inv = 1.1; Pl.slow = 1; shake = .45;
   if (L.alert > 0) { caught(); return; }
-  L.alert = 9; say(pick(LINES_HIT), 2.4);
+  L.alert = 9; say(pick(SC.hit), 2.4);
 }
 function sideBump() { const inv = Pl.inv; Pl.lane = Pl.prev; if (inv <= 0) stumble(); }
 function knock(o) { o.hit = true; o.fly = { vy: 5, vx: (Math.random() - .5) * 6, vr: rand(-8, 8) }; }
@@ -789,7 +1015,7 @@ function caught() {
   for (const o of obs) if (!o.hit && !o.plat && o.z > Pl.z - 7 && o.z < Pl.z + 3) knock(o);
   coins = coins.filter(c => { if (c.z > Pl.z - 7) { scene.remove(c.obj); return false; } return true; });
   Pl.y = Math.max(Pl.y, groundBelow(), 0); Pl.vy = 0;
-  state = 'caught'; caughtT = 0; sfx.caught(); say(pick(LINES_CAUGHT), 4); Pl.slide = 0; }
+  state = 'caught'; caughtT = 0; sfx.caught(); say(pick(SC.caught), 4); Pl.slide = 0; }
 
 /* ---------------- Hovedløkke ---------------- */
 let last = performance.now(), camY = 3.3, camX = 0;
@@ -892,13 +1118,18 @@ function animate(dt) {
   youth.root.position.set(Pl.x, Pl.y, Pl.z);
   pShadow.position.set(Pl.x, (state === 'run' ? collideGroundCache : 0) + .02, Pl.z); pShadow.scale.setScalar(Math.max(.35, 1 - (Pl.y - collideGroundCache) * .22));
   // damen
-  const target = state === 'caught' ? 1.05 : (L.alert > 0 ? 1.5 : 15);
+  const target = state === 'caught' ? SC.grab : (L.alert > 0 ? SC.near : 15);
   L.dist += (target - L.dist) * Math.min(1, dt * (target < L.dist ? 2.2 : .45));
   const lx = state === 'caught' ? Pl.x + .35 : Pl.x + (Pl.lane < 1 ? .95 : -.95); L.x += (lx - L.x) * Math.min(1, dt * 3.5);
   L.ph += dt * (state === 'run' ? v * .62 : state === 'caught' && caughtT < .6 ? 9 : 0);
-  lady.root.position.set(L.x, 0, Pl.z + L.dist);
-  if (state === 'caught' && caughtT > .6) applyPose(lady, { ...STAND, aR: 2.6, eR: .3 + Math.sin(caughtT * 14) * .7, azR: .2, aL: -.2, azL: -.55, eL: 1.9, torsoX: -.12, headX: .15, headY: Math.sin(caughtT * 3) * .15 }, k);
-  else { const p = runPose(L.ph, .85, -.28); const g = Math.sin(L.ph * 2); Object.assign(p, { aR: 2.5 + g * .4, eR: .7 + g * .45, azR: .25, headX: .05, headY: g * .1 }); applyPose(lady, p, k); }
+  chaser.root.position.set(L.x, 0, Pl.z + L.dist);
+  if (chaser === lady) {
+    if (state === 'caught' && caughtT > .6) applyPose(lady, { ...STAND, aR: 2.6, eR: .3 + Math.sin(caughtT * 14) * .7, azR: .2, aL: -.2, azL: -.55, eL: 1.9, torsoX: -.12, headX: .15, headY: Math.sin(caughtT * 3) * .15 }, k);
+    else { const p = runPose(L.ph, .85, -.28); const g = Math.sin(L.ph * 2); Object.assign(p, { aR: 2.5 + g * .4, eR: .7 + g * .45, azR: .25, headX: .05, headY: g * .1 }); applyPose(lady, p, k); }
+  } else {
+    if (state === 'caught' && caughtT > .6) applyPose(linkus, { ...STAND, aL: .5, aR: .5, azL: -.5, azR: .5, eL: 2.0, eR: 2.0, torsoX: -.1, headX: .25, headY: Math.sin(caughtT * 5) * .35 }, k);
+    else { const p = runPose(L.ph * .8, .9, -.15); Object.assign(p, { headX: .1 + Math.sin(L.ph * 1.6) * .08, headY: Math.sin(L.ph * .8) * .15, eL: 1.6, eR: 1.6 }); applyPose(linkus, p, k); }
+  }
   lShadow.position.set(L.x, .02, Pl.z + L.dist);
   // kamera
   const port = camera.aspect < 1;
@@ -917,12 +1148,12 @@ function animate(dt) {
   shake = Math.max(0, shake - dt * 1.5);
   // salen følger etter
   updateWorld(dt);
-  for (const d of deco) { if (d.o.position.z > Pl.z + 12) { d.o.position.z -= d.span; d.onMove && d.onMove(d.o); } d.o.visible = zoneAt(d.o.position.z) === 0; }
+  for (const d of deco) { if (d.o.position.z > Pl.z + 12) { d.o.position.z -= d.span; d.onMove && d.onMove(d.o); } d.o.visible = zoneAt(d.o.position.z) === 'hall'; }
   // snakkeboble
   const b = $('bubble');
   if (bubbleT > 0) {
     bubbleT -= dt; if (bubbleT <= 0) b.classList.remove('on');
-    V3.set(L.x, 2.05, Pl.z + L.dist).project(camera);
+    V3.set(L.x, SC.head, Pl.z + L.dist).project(camera);
     if (V3.z < 1 && V3.y < 1.1 && V3.y > -.9) { b.classList.remove('low'); b.style.left = clamp((V3.x + 1) / 2 * innerWidth, 140, innerWidth - 140) + 'px'; b.style.top = Math.max(70, (1 - V3.y) / 2 * innerHeight - 10) + 'px'; }
     else { b.classList.add('low'); b.style.left = innerWidth / 2 + 'px'; b.style.top = (innerHeight - 30) + 'px'; }
   }
