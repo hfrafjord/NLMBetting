@@ -24,12 +24,11 @@
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;background:#f7e7c9;font:16px/1.45 "Work Sans",system-ui,sans-serif;color:var(--ink);-webkit-user-select:none;user-select:none}
 canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
-#hud[hidden]{display:none!important}#hud{position:fixed;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;gap:10px;align-items:center;pointer-events:none;z-index:5}
+#hud[hidden]{display:none!important}#hud{position:fixed;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;width:max-content;max-width:calc(100vw - 360px);gap:8px 10px;align-items:center;pointer-events:none;z-index:5}
 .pill{background:#0e3a5bdd;color:#fff;border-radius:99px;padding:4px 16px 2px;font:900 30px/1.1 "Big Shoulders Display",Impact,sans-serif;display:flex;align-items:center;gap:8px;box-shadow:0 3px 0 #0006;white-space:nowrap}
 .pill img{width:28px;height:28px}
 .pill small{font:600 12px "Work Sans",sans-serif;opacity:.8;text-transform:uppercase;letter-spacing:.06em}
-#kaffe{background:#6b3d1fdd}
-#kaffe[hidden]{display:none}
+.pu[hidden]{display:none}.pu{font-size:24px;padding:3px 11px 1px}#pu-kaffe{background:#6b3d1fdd}#pu-vaffel{background:#b5651ddd}#pu-salme{background:#1f3f8add}#pu-sko{background:#d9531edd}#pu-brus{background:#1f8a4add}
 .pop{animation:pop .25s}
 @keyframes pop{50%{transform:scale(1.15)}}
 #warn{position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 -120px 120px -60px #ff0b4c;opacity:0;transition:opacity .3s;z-index:4}
@@ -78,7 +77,7 @@ h2{font-size:42px}
 .nlm-box .nlm-sw{background:#dfe7ee;color:var(--blue)}
 .nlm-in{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .nlm-err{grid-column:1/3;color:#b3261e;font-size:14px}
-@media (max-width:640px) and (orientation:portrait){#hud{top:max(62px,calc(env(safe-area-inset-top) + 54px))}.ov{padding-top:60px;align-items:start}}
+@media (max-width:640px) and (orientation:portrait){#hud{top:max(62px,calc(env(safe-area-inset-top) + 54px));max-width:calc(100vw - 20px)}.ov{padding-top:60px;align-items:start}}
 @media (max-height:500px){.card header{padding:12px 18px 28px}h1{font-size:34px}.lead{font-size:14px}.keys{font-size:13px}}
 </style>
 </head>
@@ -88,7 +87,11 @@ h2{font-size:42px}
 <div id="hud" hidden>
   <div class="pill"><small>Poeng</small><span id="score">0</span></div>
   <div class="pill" id="coinPill"><img id="coinIcon" alt="Mynter"><span id="coins">0</span></div>
-  <div class="pill" id="kaffe" hidden>☕ <span id="kaffeT">0</span></div>
+  <div class="pill pu" id="pu-kaffe" hidden>☕ <span>0</span></div>
+  <div class="pill pu" id="pu-vaffel" hidden>🧇 <span>0</span></div>
+  <div class="pill pu" id="pu-salme" hidden>📖 <span>0</span></div>
+  <div class="pill pu" id="pu-sko" hidden>👟 <span>0</span></div>
+  <div class="pill pu" id="pu-brus" hidden>🥤 <span>0</span></div>
 </div>
 <div id="bubble"></div>
 
@@ -107,7 +110,8 @@ h2{font-size:42px}
       <b>↓</b><span>Skli under bord (sveip ned)</span>
       <b>Esc</b><span>Pause</span>
     </div>
-    <p class="muted">Stablede stoler, roll-up-bannere og folk i refleksvest er for høye å hoppe over. Kommer du borti noe, tar forfølgeren innpå deg. Gjør du det to ganger før den har falt bak igjen, er du tatt. Underveis løper du gjennom bedehuset, tunet, UL og hovedkontoret på Fjellhaug. Samle Misjonssambandet-mynter, og ta kirkekaffen for å trekke til deg myntene.</p>
+    <p class="muted">Stablede stoler, roll-up-bannere og folk i refleksvest er for høye å hoppe over. Kommer du borti noe, tar forfølgeren innpå deg. Gjør du det to ganger før den har falt bak igjen, er du tatt. Underveis løper du gjennom bedehuset, tunet, UL og hovedkontoret på Fjellhaug. Samle Misjonssambandet-mynter og plukk opp ekstra hjelp underveis:</p>
+    <p class="muted">☕ Kirkekaffe trekker til seg myntene. 🧇 Vaffel med syltetøy gir dobbelt så mange mynter. 📖 Sangboka tar den neste smellen for deg. 👟 Leirsko gir superhopp. 🥤 Brus gir full fart gjennom alt.</p>
     <div id="top"></div>
     <div id="login1"></div>
   </div>
@@ -499,6 +503,13 @@ const coinTex = new THREE.CanvasTexture(coinCanvas(256)); coinTex.colorSpace = T
 const coinGeo = new THREE.CylinderGeometry(.42, .42, .09, 28); coinGeo.rotateX(Math.PI / 2);
 const coinMats = [new THREE.MeshToonMaterial({ color: '#f0a51c', gradientMap: grad }), new THREE.MeshBasicMaterial({ map: coinTex }), new THREE.MeshBasicMaterial({ map: coinTex })];
 const G_KAFFE = merge([P(GC, '#ffffff', [0, 0, 0], [.22, .34, .22]), P(GC, '#6b3a1f', [0, .171, 0], [.2, .005, .2]), P(GT, '#ffffff', [.25, 0, 0], [.11, .11, .11]), P(GC, '#f2823a', [0, -.02, 0], [.225, .1, .225]), P(GC, '#ffffff', [0, -.19, 0], [.34, .03, .34])]);
+const G_VAFFEL = merge([P(GC, '#e3a446', [0, 0, 0], [.4, .08, .4]), ...[-1, 0, 1].flatMap(i => [P(GB, '#b87326', [i * .2, .045, 0], [.04, .03, .72]), P(GB, '#b87326', [0, .045, i * .2], [.72, .03, .04])]), P(GS, '#c8102e', [.05, .07, .06], [.13, .05, .11]), P(GS, '#ffffff', [-.1, .07, -.08], [.1, .06, .1])]).rotateX(Math.PI / 2 - .25);
+const G_SALME = merge([P(GB, '#1f3f8a', [0, 0, 0], [.5, .66, .15]), P(GB, '#fdf6e3', [.03, 0, 0], [.47, .62, .17]), P(GB, '#f2c14e', [0, .07, -.08], [.06, .32, .01]), P(GB, '#f2c14e', [0, .13, -.08], [.22, .06, .01])]);
+const G_SKO = merge([P(GB, '#ffffff', [0, -.12, 0], [.3, .08, .62]), P(GS, '#f2823a', [0, 0, .05], [.16, .14, .3]), P(GC, '#f2823a', [0, .06, .2], [.13, .26, .13]), P(GB, '#ffffff', [0, .04, -.05], [.32, .03, .03]), P(GB, '#ffffff', [0, .1, .05], [.32, .03, .03]), P(GB, '#fff2b0', [.24, .12, .18], [.04, .16, .3], [.4, 0, 0]), P(GB, '#fff2b0', [-.24, .12, .18], [.04, .16, .3], [.4, 0, 0])]);
+const G_BRUS = merge([P(GC, '#2e9e4a', [0, 0, 0], [.14, .46, .14]), P(GK, '#2e9e4a', [0, .32, 0], [.075, .18, .075]), P(GC, '#c8102e', [0, .44, 0], [.06, .06, .06]), P(GC, '#ffffff', [0, 0, 0], [.145, .18, .145]), P(GC, '#f2823a', [0, 0, 0], [.15, .04, .15])]);
+const PU_GEO = { kaffe: G_KAFFE, vaffel: G_VAFFEL, salme: G_SALME, sko: G_SKO, brus: G_BRUS };
+const PU_DUR = { kaffe: 10, vaffel: 10, salme: 15, sko: 10, brus: 4 };
+const PU_SAY = { kaffe: 'Kirkekaffe! Myntene kommer til deg.', vaffel: 'Vaffel med syltetøy! Dobbelt opp med mynter.', salme: 'Sangboka! Den tar neste smell.', sko: 'Leirsko! Superhopp.', brus: 'Brus! Full fart gjennom alt.' };
 const glowMat = new THREE.MeshBasicMaterial({ color: '#fff2b0', transparent: true, opacity: .45, depthWrite: false });
 const shadowMat = new THREE.MeshBasicMaterial({ color: '#000', transparent: true, opacity: .22, depthWrite: false });
 const G_SHADOW = new THREE.CircleGeometry(.45, 20).rotateX(-Math.PI / 2);
@@ -798,6 +809,7 @@ function updateWorld(dt) {
 const deco = []; // { obj, step, z }
 function recycle(obj, step, count, first, onMove) { for (let i = 0; i < count; i++) { const o = i === 0 ? obj : obj.clone(); o.position.z = first - i * step; scene.add(o); deco.push({ o, span: step * count, onMove }); onMove && onMove(o); } }
 // Bannere tvers over salen
+const bannerList = [];
 const BANNERS = [['GENERALFORSAMLING 2026', '#0e3a5b', '#ffffff', true], ['SAK 14: SWINGKURS PÅ UL?', '#f2823a', '#ffffff'], ['KIRKEKAFFE I KJELLERSALEN', '#ffffff', '#0e3a5b'], ['VELKOMMEN TIL GF!', '#ff0b4c', '#ffffff', true], ['ORDET ER FRITT (INNENFOR RIMELIGHETENS GRENSER)', '#0e3a5b', '#ffd28a'], ['TALETID: 3 MINUTTER', '#ffffff', '#ff0b4c']];
 let bannerMats = [];
 function makeBannerMats() {
@@ -809,7 +821,7 @@ function makeBannerMats() {
 }
 let bannerI = 0;
 function setupBanners() {
-  const g = new THREE.Group(); const b = new THREE.Mesh(new THREE.PlaneGeometry(10.5, 1.35), bannerMats[0]); b.position.y = 5.25; b.name = 'b'; g.add(b);
+  const g = new THREE.Group(); const b = new THREE.Mesh(new THREE.PlaneGeometry(10.5, 1.35), bannerMats[0]); b.position.y = 5.7; b.name = 'b'; g.add(b); bannerList.push(g);
   g.add(mesh([P(GB, '#5d5f66', [-5.2, 6.2, 0], [.02, 1.6, .02]), P(GB, '#5d5f66', [5.2, 6.2, 0], [.02, 1.6, .02])]));
   recycle(g, 42, 4, -30, o => { o.getObjectByName('b').material = bannerMats[bannerI++ % bannerMats.length]; });
 }
@@ -820,18 +832,19 @@ function setupBanners() {
   recycle(g, 14, 10, -7);
 }
 /* ---------------- Spilltilstand ---------------- */
-const LANE = 2.2, GRAV = 40, JUMPV = Math.sqrt(2 * 40 * 3.0), AIR = 2 * JUMPV / GRAV;
+const LANE = 2.2, GRAV = 40, JUMPV = Math.sqrt(2 * 40 * 3.0), JUMPV2 = Math.sqrt(2 * 40 * 4.6), AIR = 2 * JUMPV / GRAV;
 const youth = makeYouth(); scene.add(outline(youth.root));
 const lady = makeLady(); scene.add(outline(lady.root));
 const linkus = makeLinkus(); scene.add(outline(linkus.root)); linkus.root.visible = false;
 let chaser = lady;
 const pShadow = new THREE.Mesh(G_SHADOW, shadowMat), lShadow = new THREE.Mesh(G_SHADOW, shadowMat); scene.add(pShadow, lShadow);
+const pu = { kaffe: 0, vaffel: 0, salme: 0, sko: 0, brus: 0 };
 let state = 'menu', elapsed = 0, dist = 0, coinCount = 0, shake = 0, magnet = 0, nextRowZ = 0, best = 0, overShown = false, caughtT = 0;
 const Pl = { lane: 0, prev: 0, x: 0, y: 0, vy: 0, z: 0, ground: true, slide: 0, slideQ: false, inv: 0, slow: 0, ph: 0 };
 const L = { dist: 2.6, alert: 0, x: 0, ph: 0 };
 let obs = [], coins = [], items = [], plats = [];
 const laneX = l => l * LANE;
-const speed = () => Math.min(25, 12 + elapsed * .075) * (1 - .4 * clamp(Pl.slow, 0, 1));
+const speed = () => Math.min(28, 16 + elapsed * .1) * (1 - .4 * clamp(Pl.slow, 0, 1)) * (pu.brus > 0 ? 1.45 : 1);
 const score = () => Math.floor(dist) + coinCount * 5;
 
 const LINES_HIT = ['Kom tilbake hit!', 'Dette skal til redaksjonskomiteen!', 'Forslaget er herved avvist!', 'Vi har aldri danset på UL, og vi skal ikke begynne nå!', 'Jeg ber om ordet!', 'Til dagsorden!', 'Hva sier vedtektene om swing?!', 'Stå stille, unge menneske!', 'Jeg har sittet i styret i 40 år!', 'Swing er bare et steg unna polka!'];
@@ -876,7 +889,7 @@ function addPlat(lane, zF, len, ramp) {
   return o;
 }
 function addCoin(x, y, z) { const m = new THREE.Mesh(coinGeo, coinMats); m.position.set(x, y, z); scene.add(m); coins.push({ obj: m, x, y, z }); }
-function addKaffe(x, z) { const g = new THREE.Group(); g.add(new THREE.Mesh(G_KAFFE, toon)); const ring = new THREE.Mesh(GS, glowMat); ring.scale.setScalar(.55); g.add(ring); g.position.set(x, 1, z); scene.add(g); items.push({ obj: g, x, z }); }
+function addItem(type, x, z) { const g = new THREE.Group(); g.add(new THREE.Mesh(PU_GEO[type], toon)); const ring = new THREE.Mesh(GS, glowMat); ring.scale.setScalar(.55); g.add(ring); g.scale.setScalar(1.3); g.position.set(x, 1, z); scene.add(g); items.push({ obj: g, x, z, type }); }
 
 function spawnRow(z) {
   const t = elapsed, lanes = [-1, 0, 1];
@@ -911,17 +924,20 @@ function spawnRow(z) {
       else if (k === 'none') for (let j = 0; j < 6; j++) addCoin(x, .8, z + 2 + j * 1.5);
     }
   }
-  if (magnet <= 0 && t > 8 && Math.random() < .05) { const i = types.findIndex(k => k === 'none'); if (i >= 0) addKaffe(laneX(lanes[i]), z - 3); }
+  if (t > 6 && !items.length && Math.random() < .09) {
+    const free = Object.keys(pu).filter(k => pu[k] <= 0), i = types.findIndex(k => k === 'none');
+    if (free.length && i >= 0) addItem(pick(free), laneX(lanes[i]), z - 3);
+  }
 }
 
 function reset() {
   clearWorld();
   Object.assign(Pl, { lane: 0, prev: 0, x: 0, y: 0, vy: 0, z: 0, ground: true, slide: 0, slideQ: false, inv: 0, slow: 0, ph: 0 });
   Object.assign(L, { dist: 2.6, alert: 0, x: 0, ph: 0 });
-  elapsed = 0; dist = 0; coinCount = 0; magnet = 0; nextRowZ = -32; overShown = false; caughtT = 0;
+  elapsed = 0; dist = 0; coinCount = 0; magnet = 0; for (const k in pu) pu[k] = 0; nextRowZ = -32; overShown = false; caughtT = 0;
   youth.root.rotation.set(0, 0, 0); youth.fx.rotation.set(0, 0, 0); youth.sq.scale.set(1, 1, 1); setPivot(youth, .8); Pl.trick = null; Pl.air = 0; Pl.land = 0; Pl.rolling = false;
   FIRST = SC.first; resetSegs(); podium.visible = true; bubbleOn = 'chaser'; Pl.y = .5; podLabels.forEach(l => l.visible = l.userData.k === (SC === SCEN.gf ? 'gf' : 'linkus'));
-  $('coins').textContent = 0; $('score').textContent = 0; $('kaffe').hidden = true;
+  $('coins').textContent = 0; $('score').textContent = 0; document.querySelectorAll('.pu').forEach(e => e.hidden = true);
   for (const d of deco) { /* stokk bannerne litt */ }
 }
 
@@ -964,7 +980,7 @@ function act(a) {
     if (nl < -1 || nl > 1) { shake = .15; return; }
     Pl.prev = Pl.lane; Pl.lane = nl; sfx.lane();
   } else if (a === 'up') {
-    if (Pl.ground) { Pl.vy = JUMPV; Pl.ground = false; Pl.slide = 0; Pl.air = 0; Pl.trick = Math.random() < .4 ? pick(['spin', 'flip', 'spin']) : null; sfx.jump(); }
+    if (Pl.ground) { Pl.vy = pu.sko > 0 ? JUMPV2 : JUMPV; Pl.ground = false; Pl.slide = 0; Pl.air = 0; Pl.trick = Math.random() < .4 ? pick(['spin', 'flip', 'spin']) : null; sfx.jump(); }
   } else if (a === 'down') {
     if (Pl.ground) { if (Pl.slide <= 0) sfx.slide(); Pl.slide = .7; }
     else { Pl.vy = Math.min(Pl.vy, -20); Pl.slideQ = true; }
@@ -996,7 +1012,8 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) pause
 
 /* ---------------- Kollisjoner ---------------- */
 function stumble() {
-  if (Pl.inv > 0) return;
+  if (Pl.inv > 0 || pu.brus > 0) return;
+  if (pu.salme > 0) { pu.salme = 0; Pl.inv = 1.1; shake = .2; sfx.slide(); say('Sangboka tok smellen!', 1.6); return; }
   sfx.hit(); Pl.inv = 1.1; Pl.slow = 1; shake = .45;
   if (L.alert > 0) { caught(); return; }
   L.alert = 9; say(pick(SC.hit), 2.4);
@@ -1052,22 +1069,22 @@ function update(dt) {
   }
   obs = obs.filter(o => { const back = (o.plat ? o.zB : o.z) > Pl.z + 9; if (back) { scene.remove(o.obj); if (o.plat) plats.splice(plats.indexOf(o), 1); } return !back; });
   // mynter
-  magnet = Math.max(0, magnet - dt);
+  for (const k in pu) pu[k] = Math.max(0, pu[k] - dt); magnet = pu.kaffe; if (pu.brus > 0) L.alert = 0;
   const cy = Pl.y + .8;
   coins = coins.filter(c => {
     if (magnet > 0 && c.z < Pl.z + 1 && c.z > Pl.z - 16) { const k = Math.min(1, dt * 9); c.x += (Pl.x - c.x) * k; c.y += (cy - c.y) * k; c.z += (Pl.z - c.z) * k * 1.4; c.obj.position.set(c.x, c.y, c.z); }
     c.obj.rotation.y += dt * 3;
     if (Math.abs(c.x - Pl.x) < .9 && Math.abs(c.z - Pl.z) < .85 && Math.abs(c.y - cy) < 1.15) {
-      scene.remove(c.obj); coinCount++; sfx.coin(); const el = $('coins'); el.textContent = coinCount; const pl = $('coinPill'); pl.classList.remove('pop'); void pl.offsetWidth; pl.classList.add('pop'); return false;
+      scene.remove(c.obj); coinCount += pu.vaffel > 0 ? 2 : 1; sfx.coin(); const el = $('coins'); el.textContent = coinCount; const pl = $('coinPill'); pl.classList.remove('pop'); void pl.offsetWidth; pl.classList.add('pop'); return false;
     }
     if (c.z > Pl.z + 1.5) { scene.remove(c.obj); return false; } return true;
   });
   items = items.filter(it => {
     it.obj.rotation.y += dt * 2; it.obj.position.y = 1 + Math.sin(elapsed * 4) * .15;
-    if (Math.abs(it.x - Pl.x) < .9 && Math.abs(it.z - Pl.z) < .9 && Pl.y < 1.8) { scene.remove(it.obj); magnet = 10; sfx.kaffe(); say('Kirkekaffe! Myntene kommer til deg.', 1.6); return false; }
+    if (Math.abs(it.x - Pl.x) < .9 && Math.abs(it.z - Pl.z) < .9 && Pl.y < 1.8) { scene.remove(it.obj); pu[it.type] = PU_DUR[it.type]; magnet = pu.kaffe; if (it.type === 'brus') { Pl.slow = 0; L.alert = 0; } sfx.kaffe(); say(PU_SAY[it.type], 1.6); return false; }
     if (it.z > Pl.z + 1.5) { scene.remove(it.obj); return false; } return true;
   });
-  $('kaffe').hidden = magnet <= 0; $('kaffeT').textContent = Math.ceil(magnet);
+  for (const k in pu) { const e = $('pu-' + k); e.hidden = pu[k] <= 0; if (pu[k] > 0) e.lastElementChild.textContent = Math.ceil(pu[k]); }
   $('score').textContent = score();
   L.alert = Math.max(0, L.alert - dt);
 }
@@ -1181,7 +1198,7 @@ function animate(dt) {
     camera.position.set(cx + Math.sin(ang) * R, 2.1 + Pl.y, cz + Math.cos(ang) * R); camera.lookAt(cx, 1.1 + Pl.y, cz);
     if (caughtT > 2.6 && !overShown) gameOver();
   } else {
-    camY += (3.2 + Pl.y * .6 - camY) * Math.min(1, dt * 6); camX += (Pl.x * .8 - camX) * Math.min(1, dt * 8);
+    camY += (3.2 + Math.min(Pl.y, 2.6) * .6 - camY) * Math.min(1, dt * 6); camX += (Pl.x * .8 - camX) * Math.min(1, dt * 8);
     const back = port ? 6.6 : 6.0;
     camera.position.set(camX + (Math.random() - .5) * shake, camY + (port ? .4 : 0) + (Math.random() - .5) * shake, Pl.z + back);
     camera.lookAt(camX * .9, 1.1 + Pl.y * .5, Pl.z - 9);
@@ -1189,7 +1206,7 @@ function animate(dt) {
   shake = Math.max(0, shake - dt * 1.5);
   // salen følger etter
   updateWorld(dt);
-  for (const d of deco) { if (d.o.position.z > Pl.z + 12) { d.o.position.z -= d.span; d.onMove && d.onMove(d.o); } d.o.visible = zoneAt(d.o.position.z) === 'hall'; }
+  for (const d of deco) { if (d.o.position.z > Pl.z + 12) { d.o.position.z -= d.span; d.onMove && d.onMove(d.o); } d.o.visible = zoneAt(d.o.position.z) === 'hall' && !(Pl.y > 1.6 && bannerList.includes(d.o) && d.o.position.z - Pl.z > -10 && d.o.position.z - Pl.z < 3); }
   // snakkeboble
   const b = $('bubble');
   if (bubbleT > 0) {
@@ -1240,7 +1257,7 @@ async function loadTop() {
 }
 if (window.NLM) { NLM.loginBox($('login1')); NLM.loginBox($('login2')); loadTop(); }
 
-if (location.hash === '#test') window.SPICY = { pause, get state() { return state; }, get obs() { return obs; }, Pl, act, youth, get coins() { return coinCount; }, jump(z) { Pl.z = z; nextRowZ = z - 30; for (const o of obs) scene.remove(o.obj); obs = []; plats = []; } };
+if (location.hash === '#test') window.SPICY = { pause, get state() { return state; }, get obs() { return obs; }, Pl, act, youth, get coins() { return coinCount; }, pu, addItem: (t, x, z) => addItem(t, x, z), get speed() { return speed(); }, jump(z) { Pl.z = z; nextRowZ = z - 30; for (const o of obs) scene.remove(o.obj); obs = []; plats = []; } };
 /* Start: vent på skriften til bannerne, så går løkka */
 (async () => {
   try { await Promise.race([document.fonts.load('900 64px "Big Shoulders Display"'), new Promise(r => setTimeout(r, 1500))]); } catch (e) { }
