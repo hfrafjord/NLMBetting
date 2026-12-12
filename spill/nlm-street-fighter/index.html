@@ -236,8 +236,8 @@ const CHARS=[
   sp:{type:'quake',name:'Halesmellen',color:'#9fd0ff',glyph:'🦕',tail:true},
   bio:'Misjonssambandets egen krusjuguru. Pensjonert fra Superblink, driver NLM Betting på si – og har en hale som ikke er til å spøke med.',quote:'Oddsen på at du reiser deg igjen? Den var dårlig.'},
  {name:'Tellus',title:'Den nyeste maskoten',mascot:'tellus',skin:'#26304f',arm:'#46b83a',hair:'#46b83a',suit:'#46b83a',pants:'#26304f',tie:'#46b83a',spd:1.1,pow:0.95,wide:true,
-  sp:{type:'projectile',name:'Tommelkastet',color:'#a8f08a',glyph:'👍',size:42,shout:'TOMMEL OPP!',shoutColor:'#7dff5a'},
-  bio:'NLMs nyeste maskot, i grønn hettegenser og med et smil som når rundt hele jorda. Blid, rask – og alltid klar med en tommel opp.',quote:'Tommel opp for en god kamp! 👍'}
+  sp:{type:'projectile',name:'Gi det videre',color:'#a8f08a',glyph:'👍',glyphs:['💚','👍','🔥'],count:3,size:34,shout:'♪ GI DET VIDERE! ♪',shoutColor:'#7dff5a'},
+  bio:'NLMs nyeste maskot, i grønn hettegenser og med et smil som når rundt hele jorda. Blid og rask, og synger NLM Ung-sangen «Gi det videre» – med full kraft.',quote:'Tommel opp for en god kamp! 👍'}
 ];
 const RANDOM_IDX=CHARS.length;
 function shortName(ch){const p=ch.name.split(' '),l=p[p.length-1];return CHARS.filter(c=>c.name.endsWith(' '+l)).length>1?p[0][0]+'. '+l:l;}
