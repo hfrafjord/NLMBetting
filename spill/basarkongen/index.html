@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="../../nlm/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../nlm/apple-touch-icon.png">
+<link rel="canonical" href="https://hfrafjord.github.io/NLMBetting/spill/basarkongen/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="nb_NO">
+<meta property="og:site_name" content="NLM spill">
+<meta property="og:title" content="Basarkongen">
+<meta property="og:description" content="Basarkongen: stek vafler og driv basar for misjonsforeningen. Klikk på vaffelen, kjøp vaffeljern, kakebord, strikkeklubb og åresalg som tjener for deg, og send pengene til misjonsprosjekter.">
+<meta property="og:url" content="https://hfrafjord.github.io/NLMBetting/spill/basarkongen/">
+<meta property="og:image" content="https://hfrafjord.github.io/NLMBetting/nlm/deling.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Basarkongen</title>
+<meta name="description" content="Basarkongen: stek vafler og driv basar for misjonsforeningen. Klikk på vaffelen, kjøp vaffeljern, kakebord, strikkeklubb og åresalg som tjener for deg, og send pengene til misjonsprosjekter.">
+<link rel="stylesheet" href="../../nlm/fonts/fredoka-nunito.css">
+<style>
+:root{color-scheme:light;--red:#c8174a;--deep:#7d0b2c;--gold:#f3b13c;--ink:#2a0b16;--mute:#7a5a64;--card:#fff;--line:#f0d9df}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--red);color:var(--ink);font:16px/1.4 Fredoka,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;cursor:pointer;color:inherit}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+#app{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);min-height:100dvh}
+#pane{position:relative;padding-top:60px!important;background-color:var(--red);background-image:linear-gradient(90deg,#ffffff2e 50%,transparent 50%),linear-gradient(#ffffff2e 50%,transparent 50%);background-size:44px 44px;display:flex;flex-direction:column;align-items:center;padding:20px 16px 28px;overflow:hidden}
+.sign{background:#fff;border-radius:18px;padding:12px 22px;text-align:center;box-shadow:0 6px 0 var(--deep);max-width:420px;width:100%}
+.sign h1{margin:0;font-size:15px;font-weight:600;color:var(--red);letter-spacing:.02em}
+#kr{font-size:clamp(30px,6vw,46px);font-weight:600;line-height:1.1}
+#kps{color:var(--mute);font-size:15px}
+#rank{display:inline-block;margin-top:6px;background:var(--gold);color:var(--ink);border-radius:999px;padding:2px 12px;font-size:14px;font-weight:600}
+#wrap{flex:1;display:grid;place-items:center;width:100%;position:relative;min-height:280px}
+#waf{border:0;background:none;padding:0;width:min(340px,70vw);aspect-ratio:1;border-radius:50%;transition:transform .08s;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#waf:hover{transform:scale(1.03)}#waf:active,#waf.hit{transform:scale(.95)}
+#waf svg{width:100%;height:100%;display:block;filter:drop-shadow(0 10px 0 #0003)}
+.pop{position:absolute;pointer-events:none;font-weight:600;font-size:22px;color:#fff;text-shadow:0 2px 0 var(--deep);animation:rise .9s ease-out forwards;white-space:nowrap}
+@keyframes rise{to{transform:translateY(-80px);opacity:0}}
+#gold{position:absolute;width:74px;height:74px;border:0;background:none;padding:0;display:none;animation:glow 1.2s ease-in-out infinite alternate;z-index:3}
+#gold svg{width:100%;height:100%}
+@keyframes glow{from{transform:scale(.92) rotate(-8deg);filter:drop-shadow(0 0 4px #fff8)}to{transform:scale(1.08) rotate(8deg);filter:drop-shadow(0 0 16px #fff)}}
+#buff{color:#fff;font-weight:600;text-shadow:0 2px 0 var(--deep);min-height:1.4em;text-align:center}
+#shop{background:#fff8f2;display:flex;flex-direction:column;max-height:100dvh}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:14px 14px 10px;background:#fff;border-bottom:2px solid var(--line);position:sticky;top:0;z-index:2}
+.tabs button{min-height:46px;border-radius:14px;border:2px solid var(--line);background:#fff;font-weight:600;font-size:15px}
+.tabs button[aria-selected=true]{background:var(--red);border-color:var(--red);color:#fff}
+#list{flex:1;overflow:auto;padding:12px 14px 20px;display:grid;gap:10px;align-content:start}
+.it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;text-align:left;width:100%;padding:12px 14px;border-radius:16px;border:2px solid var(--line);background:#fff;min-height:64px}
+.it:not(:disabled):hover{border-color:var(--gold);background:#fffaf0}
+.it:disabled{opacity:.55;cursor:default}
+.it b{font-size:17px;font-weight:600}
+.it .d{grid-column:1;color:var(--mute);font-size:14px}
+.it .c{grid-row:1/3;grid-column:2;text-align:right;font-weight:600}
+.it .c small{display:block;color:var(--mute);font-weight:400;font-size:13px}
+.it .n{font-size:28px;color:var(--red);font-weight:600;line-height:1}
+.empty{color:var(--mute);padding:12px 4px}
+.qty{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.qty span{color:var(--mute);font-size:14px;margin-right:2px}
+.qty button{min-height:40px;min-width:52px;border-radius:12px;border:2px solid var(--line);background:#fff;font-weight:600;font-size:14px}
+.qty button[aria-pressed=true]{background:var(--gold);border-color:var(--gold)}
+.prj{background:#fff;border:2px solid var(--line);border-radius:16px;padding:16px}
+.prj h3{margin:0 0 4px;font-size:19px;font-weight:600}
+.prj p{margin:0 0 10px;color:var(--mute);font-size:14px}
+.bar{height:16px;background:var(--line);border-radius:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--gold);border-radius:8px;transition:width .3s}
+.prj .row{display:flex;justify-content:space-between;font-size:14px;margin:6px 0 12px;color:var(--mute)}
+.give{width:100%;min-height:48px;border-radius:14px;border:0;background:var(--red);color:#fff;font-weight:600}
+.give:disabled{opacity:.5;cursor:default}
+.done{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.done li{background:#fff;border-radius:12px;padding:8px 12px;border:2px solid var(--line);font-size:15px}
+.done li::before{content:"✓ ";color:var(--red);font-weight:600}
+.foot{padding:10px 14px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;color:var(--mute);font-size:13px;border-top:2px solid var(--line)}
+.foot button{border:2px solid var(--line);background:#fff;border-radius:12px;min-height:40px;padding:0 12px;font-size:14px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(calc(100% + 40px));visibility:hidden;background:var(--ink);color:#fff;padding:12px 18px;border-radius:14px;max-width:min(92vw,460px);text-align:center;transition:transform .3s;z-index:9;box-shadow:0 8px 24px #0005}
+#toast.on{transform:translateX(-50%) translateY(0);visibility:visible}
+@media(max-width:780px){#app{grid-template-columns:1fr}#shop{max-height:none}#list{overflow:visible}.tabs{top:0}#wrap{min-height:260px}}
+@media (prefers-reduced-motion:reduce){#waf,.pop,#gold{transition:none;animation:none}}
+</style>
+</head>
+<body>
+<div id="app">
+  <section id="pane">
+    <div class="sign"><h1>Basarkongen · til inntekt for misjonen</h1><div id="kr">0 kr</div><div id="kps">0 kr per sekund</div><span id="rank"></span></div>
+    <div id="wrap">
+      <button id="waf" aria-label="Stek og selg en vaffel">
+        <svg viewBox="-110 -110 220 220" aria-hidden="true">
+          <defs><pattern id="grid" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#d9912c"/><rect x="2" y="2" width="8" height="8" rx="1.5" fill="#f3b94e"/></pattern>
+          <path id="h" d="M0 -6C-14 -16 -46 -40 -42 -68C-38 -88 -12 -92 0 -74C12 -92 38 -88 42 -68C46 -40 14 -16 0 -6Z"/></defs>
+          <circle r="104" fill="#fff" opacity=".9"/><circle r="104" fill="none" stroke="#e9d6db" stroke-width="4"/>
+          <g stroke="#b87420" stroke-width="3">
+            <use href="#h" fill="url(#grid)"/><use href="#h" fill="url(#grid)" transform="rotate(72)"/><use href="#h" fill="url(#grid)" transform="rotate(144)"/><use href="#h" fill="url(#grid)" transform="rotate(216)"/><use href="#h" fill="url(#grid)" transform="rotate(288)"/>
+          </g>
+          <path d="M-22 -58Q-26 -76 -8 -78Q4 -90 16 -78Q30 -76 24 -60Q14 -48 0 -52Q-14 -48 -22 -58Z" fill="#fffdf8" stroke="#e8e0d6" stroke-width="2"/>
+          <path d="M-6 -68Q-2 -76 6 -72Q12 -66 6 -62Q0 -58 -6 -62Z" fill="#c4122f"/>
+        </svg>
+      </button>
+      <button id="gold" aria-label="Gullvaffel! Trykk for bonus"><svg viewBox="-110 -110 220 220"><g fill="#ffd94a" stroke="#c99a00" stroke-width="6"><use href="#h"/><use href="#h" transform="rotate(72)"/><use href="#h" transform="rotate(144)"/><use href="#h" transform="rotate(216)"/><use href="#h" transform="rotate(288)"/></g></svg></button>
+    </div>
+    <div id="buff" aria-live="polite"></div>
+  </section>
+  <section id="shop">
+    <div class="tabs" role="tablist">
+      <button role="tab" data-t="b" aria-selected="true">Utstyr</button>
+      <button role="tab" data-t="u" aria-selected="false">Oppgraderinger</button>
+      <button role="tab" data-t="m" aria-selected="false">Misjon</button>
+    </div>
+    <div id="list"></div>
+    <div class="foot"><span id="stat"></span><button id="reset">Start på nytt</button></div>
+  </section>
+</div>
+<div id="toast" role="status"></div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const B=[
+ {id:'jern',n:'Vaffeljern',d:'Steker vafler mens du ser på.',c:15,p:.2,u:'Fersk vaffelrøre'},
+ {id:'kaffe',n:'Kaffetrakter',d:'Kaffe til 10 kroner koppen, påfyll gratis.',c:100,p:1,u:'Kokekaffe på komfyren'},
+ {id:'kake',n:'Kakebord',d:'Bløtkake, sjokoladekake og tre slags sukkerbrød.',c:1100,p:8,u:'Fløte fra bonden'},
+ {id:'strikk',n:'Strikkeklubb',d:'Luer, votter og grytekluter i bøtter og spann.',c:12000,p:47,u:'Ull fra nabogården'},
+ {id:'lodd',n:'Åresalg',d:'Tre lodd for 50! Hovedgevinst: hjemmestrikket kofte.',c:130000,p:260,u:'Fruktkurv på gevinstbordet'},
+ {id:'brukt',n:'Bruktmarked',d:'Alt fra skiskøyter til gamle sangbøker.',c:1.4e6,p:1400,u:'Gratis henting'},
+ {id:'stevne',n:'Misjonsstevne',d:'Hele kretsen kommer, og alle er sultne.',c:2e7,p:7800,u:'Ekstra telt på jordet'},
+ {id:'messe',n:'Julemesse',d:'Grøt, nisser og loddsalg til langt på kveld.',c:3.3e8,p:44000,u:'Pepperkakehus i lotteriet'},
+ {id:'gjen',n:'Gjenbruksbutikk',d:'Åpen seks dager i uka, med frivillige i kassa.',c:5.1e9,p:260000,u:'Vintage-hylle'},
+ {id:'nett',n:'Nettbutikk',d:'Hjemmestrikkede luer sendes over hele landet.',c:7.5e10,p:1.6e6,u:'Gratis frakt'},
+ {id:'aksjon',n:'Landsinnsamling',d:'Bøsser i hver eneste bygd fra Lindesnes til Nordkapp.',c:1e12,p:1e7,u:'Bøssebærere på ski'},
+ {id:'fabrikk',n:'Vaffelfabrikk',d:'Industriell vaffelproduksjon. Fortsatt hjerteformet.',c:1.4e13,p:6.5e7,u:'Sjuhjerters vaffeljern'}
+];
+const SYN=[
+ {id:'s1',n:'Kaffe og vafler',a:'kaffe',b:'jern',pct:.05,c:5e4,need:10,d:'Vaffeljern gir 5 % mer for hver kaffetrakter.'},
+ {id:'s2',n:'Kaker som gevinster',a:'kake',b:'lodd',pct:.02,c:2e6,need:10,d:'Åresalg gir 2 % mer for hvert kakebord.'},
+ {id:'s3',n:'Strikkede gevinster',a:'strikk',b:'lodd',pct:.02,c:5e6,need:10,d:'Åresalg gir 2 % mer for hver strikkeklubb.'},
+ {id:'s4',n:'Bruktbod på stevnet',a:'brukt',b:'stevne',pct:.01,c:3e8,need:10,d:'Misjonsstevne gir 1 % mer for hvert bruktmarked.'},
+ {id:'s5',n:'Julevarer på nett',a:'messe',b:'nett',pct:.01,c:1e12,need:10,d:'Nettbutikk gir 1 % mer for hver julemesse.'},
+ {id:'s6',n:'Gjenbruk av vaffeljern',a:'gjen',b:'jern',pct:.1,c:2e10,need:5,d:'Vaffeljern gir 10 % mer for hver gjenbruksbutikk.'}
+];
+const U=[
+ {id:'c1',n:'Dobbelt vaffeljern',d:'Hvert klikk gir dobbelt så mye.',c:100,click:2,req:()=>true},
+ {id:'c2',n:'Rømme og syltetøy',d:'Hvert klikk gir dobbelt så mye.',c:2500,click:2,req:()=>S.tot>=800},
+ {id:'c3',n:'Brunost på toppen',d:'Hvert klikk gir dobbelt så mye.',c:60000,click:2,req:()=>S.tot>=20000},
+ {id:'c4',n:'Gullvaffeljern',d:'Hvert klikk gir dobbelt så mye.',c:3e6,click:2,req:()=>S.tot>=1e6},
+ {id:'kj',n:'Kjent i hele bygda',d:'Hvert klikk gir i tillegg 3 % av inntekten per sekund.',c:250000,req:()=>S.tot>=100000},
+ {id:'g1',n:'Plakat på butikken',d:'All produksjon +20 %.',c:6000,glob:1.2,req:()=>S.tot>=2000},
+ {id:'g2',n:'Annonse i lokalavisa',d:'All produksjon +25 %.',c:1.5e6,glob:1.25,req:()=>S.tot>=5e5},
+ {id:'g3',n:'Arrangement på nett',d:'All produksjon +30 %.',c:8e7,glob:1.3,req:()=>S.tot>=3e7},
+ {id:'c5',n:'Vaffeljern med sju hjerter',d:'Hvert klikk gir dobbelt så mye.',c:3e8,click:2,req:()=>S.tot>=1e8},
+ {id:'c6',n:'Vaffelkunstner',d:'Hvert klikk gir dobbelt så mye.',c:5e10,click:2,req:()=>S.tot>=1e10},
+ {id:'kj2',n:'Kjent i hele landet',d:'Hvert klikk gir i tillegg 3 % til av inntekten per sekund.',c:6e8,req:()=>has('kj')&&S.tot>=2e8},
+ {id:'g4',n:'Egen basarnettside',d:'All produksjon +30 %.',c:2e9,glob:1.3,req:()=>S.tot>=5e8},
+ {id:'g5',n:'Reklame på riksdekkende radio',d:'All produksjon +40 %.',c:5e11,glob:1.4,req:()=>S.tot>=1e11},
+ {id:'g6',n:'Dugnadsånd',d:'All produksjon +50 %.',c:1e14,glob:1.5,req:()=>S.tot>=2e13},
+ {id:'gs',n:'Gullvaffelsans',d:'Gullvaffelen dukker opp dobbelt så ofte.',c:30000,req:()=>S.gold>=1},
+ {id:'gl',n:'Lengre kaffekø',d:'Kaffekøen varer i 60 sekunder i stedet for 30.',c:3e6,req:()=>S.gold>=3},
+ {id:'gv',n:'Rausere givere',d:'Gavmilde givere gir dobbelt så mye.',c:5e7,req:()=>S.gold>=5},
+ ...B.map(b=>({id:'b_'+b.id,n:b.u,d:b.n+' produserer dobbelt så mye.',c:b.c*12,bd:b.id,req:()=>(S.cnt[b.id]||0)>=5})),
+ ...B.map(b=>({id:'b2_'+b.id,n:b.u+', nivå 2',d:b.n+' produserer dobbelt så mye igjen.',c:b.c*150,bd:b.id,req:()=>(S.cnt[b.id]||0)>=25})),
+ ...B.map(b=>({id:'b3_'+b.id,n:b.u+', nivå 3',d:b.n+' produserer dobbelt så mye en gang til.',c:b.c*3000,bd:b.id,req:()=>(S.cnt[b.id]||0)>=50})),
+ ...B.map(b=>({id:'b4_'+b.id,n:b.u+', mesternivå',d:b.n+' produserer tre ganger så mye.',c:b.c*1e5,bd:b.id,req:()=>(S.cnt[b.id]||0)>=100})),
+ ...SYN.map(s=>({id:s.id,n:s.n,d:s.d,c:s.c,req:()=>(S.cnt[s.a]||0)>=s.need&&(S.cnt[s.b]||0)>=s.need}))
+];
+const PRJ=[['Skolebøker til en landsbyskole',1000],['Medisiner til en helsestasjon',20000],['Solcellepanel til klinikken',300000],['En ny brønn',3e6],['Bibler på et nytt språk',3e7],['Radioprogram i et helt år',3e8],['Ny misjonsskole',3e9],['Ny sykehusfløy',3e10],['Et misjonsfly',3e11],['Bibeloversettelse til et helt folk',3e12],['Strøm til en hel landsby',3e13],['Universitet for lærere og sykepleiere',3e14]];
+const RANK=[[0,'Vaffelsteker'],[1000,'Kakeselger'],[25000,'Loddselger'],[500000,'Basarvert'],[1e7,'Basarsjef'],[3e8,'Stevnegeneral'],[1e10,'Basarkongen'],[1e12,'Basarkeiser'],[1e14,'Legendarisk basarkonge']];
+const KEY='basarkongen:v1';
+const nf=new Intl.NumberFormat('nb-NO',{maximumFractionDigits:0});
+function fmt(n){if(n>=1e6){for(const[v,s]of[[1e15,'billd.'],[1e12,'bill.'],[1e9,'mrd.'],[1e6,'mill.']])if(n>=v)return(n/v).toFixed(2).replace('.',',')+' '+s}if(n<10&&n%1)return n.toFixed(1).replace('.',',');return nf.format(Math.floor(n))}
+let S;
+function fresh(){return{kr:0,tot:0,don:0,clicks:0,cnt:{},up:[],prj:0,pp:0,gold:0,t:Date.now()}}
+try{S=Object.assign(fresh(),JSON.parse(localStorage.getItem(KEY))||{})}catch(e){S=fresh()}
+function save(){S.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const has=id=>S.up.includes(id);
+let frenzy=0,frenzyEnd=0;
+function bMult(id){let m=1;if(has('b_'+id))m*=2;if(has('b2_'+id))m*=2;if(has('b3_'+id))m*=2;if(has('b4_'+id))m*=3;SYN.forEach(s=>{if(s.b===id&&has(s.id))m*=1+s.pct*(S.cnt[s.a]||0)});return m}
+function glob(){let m=1+.1*S.prj;U.forEach(u=>{if(u.glob&&has(u.id))m*=u.glob});return m}
+function kps(){let s=0;B.forEach(b=>s+=(S.cnt[b.id]||0)*b.p*bMult(b.id));return s*glob()*(frenzy?7:1)}
+function clickVal(){let c=1;U.forEach(u=>{if(u.click&&has(u.id))c*=u.click});c*=1+.1*S.prj;if(has('kj'))c+=kps()*.03;if(has('kj2'))c+=kps()*.03;return c}
+let buyN=1;
+function qty(b){if(buyN!=='max')return buyN;const p0=b.c*1.15**(S.cnt[b.id]||0);return Math.max(1,Math.floor(Math.log(S.kr*.15/p0+1)/Math.log(1.15)))}
+function price(b,n){n=n||qty(b);const p0=b.c*1.15**(S.cnt[b.id]||0);return Math.ceil(p0*(1.15**n-1)/.15)}
+function earn(x){S.kr+=x;S.tot+=x}
+
+// offline
+{const away=Math.min((Date.now()-S.t)/1000,8*3600);if(S.tot>0&&away>60){const g=kps()*away*.5;if(g>=1){earn(g);setTimeout(()=>toast('Mens du var borte, solgte dugnadsgjengen for '+fmt(g)+' kr.'),600)}}}
+
+let tab='b',sig='';
+function renderShop(){
+  const L=$('list');
+  if(tab==='b'){L.innerHTML='<div class="qty" role="group" aria-label="Antall å kjøpe"><span>Kjøp:</span>'+[1,10,100,'max'].map(n=>'<button data-q="'+n+'" aria-pressed="'+(buyN===n)+'">'+(n==='max'?'Maks':n)+'</button>').join('')+'</div>'+B.map((b,i)=>{if(i>0&&!(S.cnt[B[i-1].id]||S.tot>=b.c*.5))return'';return'<button class="it" data-b="'+b.id+'"><b>'+b.n+'</b><span class="c"><span class="n">'+(S.cnt[b.id]||0)+'</span><small data-p="'+b.id+'"></small></span><span class="d">'+b.d+' <br>'+fmt(b.p*bMult(b.id)*glob())+' kr/s hver</span></button>'}).join('')}
+  if(tab==='u'){const av=U.filter(u=>!has(u.id)&&u.req()).sort((a,b)=>a.c-b.c);
+    L.innerHTML=av.length?av.map(u=>'<button class="it" data-u="'+u.id+'"><b>'+u.n+'</b><span class="c">'+fmt(u.c)+' kr</span><span class="d">'+u.d+'</span></button>').join(''):'<p class="empty">Ingen nye oppgraderinger akkurat nå. Selg mer, så dukker det opp flere.</p>'}
+  if(tab==='m'){const p=PRJ[S.prj];
+    L.innerHTML=(p?'<div class="prj"><h3>'+p[0]+'</h3><p>Hvert fullførte prosjekt gjør flere engasjert: +10 % på all inntekt og alle klikk.</p><div class="bar"><i id="pb"></i></div><div class="row"><span id="pt"></span><span>'+fmt(p[1])+' kr</span></div><button class="give" id="give"></button></div>':'<div class="prj"><h3>Alle prosjektene er fullført!</h3><p>Du er en ekte basarkonge.</p></div>')+
+    (S.prj?'<h3 style="margin:8px 2px 0;font-weight:600">Fullført</h3><ul class="done">'+PRJ.slice(0,S.prj).map(x=>'<li>'+x[0]+'</li>').join('')+'</ul>':'')}
+  tick(true);
+}
+function shopSig(){return tab+'|'+B.map((b,i)=>i>0&&!(S.cnt[B[i-1].id]||S.tot>=b.c*.5)?0:1).join('')+'|'+U.filter(u=>!has(u.id)&&u.req()).map(u=>u.id).join()+'|'+S.prj}
+$('list').onclick=e=>{
+  const bb=e.target.closest('[data-b]'),ub=e.target.closest('[data-u]');
+  const qb=e.target.closest('[data-q]');if(qb){buyN=qb.dataset.q==='max'?'max':+qb.dataset.q;renderShop();return}
+  if(bb){const b=B.find(x=>x.id===bb.dataset.b),n=qty(b),c=price(b,n);if(S.kr>=c){S.kr-=c;S.cnt[b.id]=(S.cnt[b.id]||0)+n;renderShop()}}
+  if(ub){const u=U.find(x=>x.id===ub.dataset.u);if(S.kr>=u.c){S.kr-=u.c;S.up.push(u.id);toast(u.n+' kjøpt!');renderShop()}}
+  if(e.target.id==='give'){const p=PRJ[S.prj];const g=Math.min(S.kr,p[1]-S.pp);if(g<=0)return;S.kr-=g;S.pp+=g;S.don+=g;
+    if(S.pp>=p[1]){S.prj++;S.pp=0;toast('Takk! «'+p[0]+'» er fullført. Inntekten øker med 10 %.')}renderShop()}
+};
+document.querySelectorAll('.tabs button').forEach(t=>t.onclick=()=>{tab=t.dataset.t;document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===t));renderShop()});
+
+function tick(force){
+  const k=kps();
+  $('kr').textContent=fmt(S.kr)+' kr';
+  $('kps').textContent=fmt(k)+' kr per sekund · '+fmt(clickVal())+' kr per klikk';
+  let r=RANK[0][1];RANK.forEach(([v,n])=>{if(S.tot>=v)r=n});$('rank').textContent=r;
+  $('stat').textContent='Solgt totalt: '+fmt(S.tot)+' kr · Sendt til misjonen: '+fmt(S.don)+' kr';
+  const sg=shopSig();if(!force&&sg!==sig){sig=sg;renderShop();return}sig=sg;
+  document.querySelectorAll('[data-b]').forEach(el=>{const b=B.find(x=>x.id===el.dataset.b),c=price(b);el.disabled=S.kr<c;el.querySelector('[data-p]').textContent=(qty(b)>1?qty(b)+' stk: ':'')+fmt(c)+' kr'});
+  document.querySelectorAll('[data-u]').forEach(el=>{el.disabled=S.kr<U.find(x=>x.id===el.dataset.u).c});
+  const p=PRJ[S.prj],g=$('give');
+  if(p&&g){$('pb').style.width=(S.pp/p[1]*100)+'%';$('pt').textContent='Samlet inn: '+fmt(S.pp)+' kr';const n=Math.min(S.kr,p[1]-S.pp);g.disabled=n<1;g.textContent=n<1?'Selg mer for å kunne gi':'Gi '+fmt(n)+' kr'}
+  if(frenzy){const s=Math.ceil((frenzyEnd-performance.now())/1000);$('buff').textContent='Kaffekø! Alt selger sju ganger så mye i '+s+' sekunder'}else $('buff').textContent='';
+}
+
+const waf=$('waf'),wrap=$('wrap');
+waf.addEventListener('click',e=>{
+  const v=clickVal();earn(v);S.clicks++;
+  waf.classList.remove('hit');void waf.offsetWidth;waf.classList.add('hit');setTimeout(()=>waf.classList.remove('hit'),90);
+  const r=wrap.getBoundingClientRect();let x=e.clientX-r.left,y=e.clientY-r.top;
+  if(!e.clientX&&!e.clientY){x=r.width/2;y=r.height/2}
+  const s=document.createElement('span');s.className='pop';s.textContent='+'+fmt(v)+' kr';s.style.left=(x-30+Math.random()*20)+'px';s.style.top=(y-20)+'px';
+  wrap.appendChild(s);setTimeout(()=>s.remove(),900);tick();
+});
+
+const gold=$('gold');let goldT=performance.now()+(30+Math.random()*40)*1000,goldHide=0;
+gold.onclick=()=>{gold.style.display='none';S.gold=(S.gold||0)+1;
+  if(Math.random()<.5){const s=has('gl')?60:30;frenzy=1;frenzyEnd=performance.now()+s*1000;toast('Gullvaffel: Kaffekø! Alt selger sju ganger så mye i '+s+' sekunder.')}
+  else{const g=Math.max(25,Math.min(S.kr*.15,kps()*900)*(has('gv')?2:1)+13);earn(g);toast('Gullvaffel: En gavmild giver kjøpte hele kakebordet for '+fmt(g)+' kr!')}};
+
+let tt;function toast(t){const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on'),3600)}
+
+let last=performance.now(),acc=0,sv=0;
+function loop(now){
+  const dt=Math.min(1,(now-last)/1000);last=now;
+  if(frenzy&&now>frenzyEnd)frenzy=0;
+  earn(kps()*dt);
+  if(now>goldT&&gold.style.display!=='block'){const r=wrap.getBoundingClientRect();gold.style.left=(10+Math.random()*Math.max(10,r.width-90))+'px';gold.style.top=(10+Math.random()*Math.max(10,r.height-90))+'px';gold.style.display='block';goldHide=now+12000;goldT=now+(45+Math.random()*60)*1000/(has('gs')?2:1)}
+  if(gold.style.display==='block'&&now>goldHide)gold.style.display='none';
+  acc+=dt;if(acc>.1){acc=0;tick()}
+  sv+=dt;if(sv>5){sv=0;save()}
+  requestAnimationFrame(loop);
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)save();else last=performance.now()});
+addEventListener('pagehide',save);
+let armed=0;$('reset').onclick=()=>{const b=$('reset');if(!armed){armed=1;b.textContent='Sikker? Trykk igjen';setTimeout(()=>{armed=0;b.textContent='Start på nytt'},3000);return}
+  S=fresh();save();armed=0;b.textContent='Start på nytt';frenzy=0;renderShop();toast('Ny basar! Lykke til.')};
+renderShop();requestAnimationFrame(loop);
+}
+</script>
+<script src="../../nlm/config.js"></script>
+<script src="../../nlm/nlm.js"></script>
+<script src="../../nlm/bar.js"></script>
+<script>
+{/* Highscore: solgt totalt, sendt til NLM for innloggede (maks hvert andre minutt og når siden lukkes). */
+let sent=0,last=0;
+function send(){try{const raw=JSON.parse(localStorage.getItem('basarkongen:v1')||'null');const t=raw&&Math.floor(raw.tot||0);
+ if(window.NLM&&NLM.user()&&t>0&&t>sent){sent=t;last=Date.now();NLM.submitScore('basarkongen',t).catch(()=>{sent=0})}}catch(e){}}
+setInterval(()=>{if(Date.now()-last>120000)send()},20000);
+addEventListener('pagehide',()=>setTimeout(send,0));
+document.addEventListener('visibilitychange',()=>{if(document.hidden)setTimeout(send,0)});}
+</script>
+</body>
+</html>

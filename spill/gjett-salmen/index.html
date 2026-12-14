@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="../../nlm/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../nlm/apple-touch-icon.png">
+<link rel="canonical" href="https://hfrafjord.github.io/NLMBetting/spill/gjett-salmen/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="nb_NO">
+<meta property="og:site_name" content="NLM spill">
+<meta property="og:title" content="Gjett salmen">
+<meta property="og:description" content="Gjett salmen: hør de første tonene av en kjent salmemelodi og gjett hvilken det er. Én ny salme hver dag, seks forsøk og øvingsmodus med over 70 salmer.">
+<meta property="og:url" content="https://hfrafjord.github.io/NLMBetting/spill/gjett-salmen/">
+<meta property="og:image" content="https://hfrafjord.github.io/NLMBetting/nlm/deling.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gjett salmen</title>
+<meta name="description" content="Gjett salmen: hør de første tonene av en kjent salmemelodi og gjett hvilken det er. Én ny salme hver dag, seks forsøk og øvingsmodus med over 70 salmer.">
+<link rel="stylesheet" href="../../nlm/fonts/literata.css">
+<link rel="stylesheet" href="../../nlm/fonts/fredoka-nunito.css">
+<style>
+:root{color-scheme:dark;--bg:#1b1840;--bg2:#262257;--line:#3a3577;--ink:#f7f4ff;--mute:#b4afd8;--gold:#f5c542;--ok:#3fbf7f;--bad:#e0564f;--skip:#5d5a86}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+main{max-width:560px;margin:0 auto;padding:60px 16px 40px}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+h1{font-family:Literata,Georgia,serif;font-size:clamp(32px,7vw,44px);line-height:1.05;margin:0}
+#sub{color:var(--mute);font-size:15px}
+.mode{display:flex;background:var(--bg2);border-radius:999px;padding:4px;border:1px solid var(--line)}
+.mode button{border:0;background:none;border-radius:999px;min-height:40px;padding:0 14px;font-weight:600;font-size:14px}
+.mode button[aria-pressed=true]{background:var(--gold);color:#1b1840}
+#organ{display:block;width:100%;height:auto;margin:14px 0 6px}
+#organ .p{fill:url(#pipe);transition:fill .1s}
+#organ .p.on{fill:#fff3c4}
+#rows{display:grid;gap:6px;margin:8px 0 14px}
+.r{min-height:42px;border-radius:10px;border:1px solid var(--line);display:flex;align-items:center;padding:6px 12px;font-size:15px;gap:8px}
+.r.bad{background:#e0564f26;border-color:var(--bad)}
+.r.skip{background:#5d5a8640;border-color:var(--skip);color:var(--mute)}
+.r.ok{background:#3fbf7f33;border-color:var(--ok);font-weight:700}
+.r i{width:12px;height:12px;border-radius:3px;flex:none;background:var(--line)}
+.r.bad i{background:var(--bad)}.r.skip i{background:var(--skip)}.r.ok i{background:var(--ok)}
+.prog{position:relative;height:14px;background:var(--bg2);border-radius:7px;overflow:hidden;border:1px solid var(--line)}
+.prog .un{position:absolute;inset:0 auto 0 0;background:#f5c54240}
+.prog .pl{position:absolute;inset:0 auto 0 0;background:var(--gold);width:0}
+.prog .tk{position:absolute;top:0;bottom:0;width:2px;background:var(--bg)}
+.ctl{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0 16px}
+#play{width:64px;height:64px;border-radius:50%;border:0;background:var(--gold);color:#1b1840;display:grid;place-items:center;flex:none}
+#play svg{width:26px;height:26px}
+#info{color:var(--mute);font-size:14px;flex:1;text-align:center}
+#skip{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);padding:0 14px;font-weight:600;font-size:14px}
+form{position:relative}
+.in{display:flex;gap:8px}
+#g{flex:1;min-height:50px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);padding:0 14px;font-size:16px}
+#send{min-height:50px;border-radius:12px;border:0;background:var(--gold);color:#1b1840;font-weight:700;padding:0 18px}
+#sug{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:4px}
+#sug button{width:100%;text-align:left;min-height:44px;border-radius:10px;border:1px solid var(--line);background:#211d4c;padding:6px 12px}
+#sug button:hover,#sug button.sel{border-color:var(--gold)}
+#msg{color:var(--gold);min-height:1.5em;font-size:14px;margin:6px 2px 0}
+#end{display:none;background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:20px;text-align:center}
+#end.on{display:block}
+#end h2{font-family:Literata,Georgia,serif;font-size:28px;line-height:1.1;margin:4px 0 6px}
+#end .lead{color:var(--mute);margin:0 0 6px}
+#end .song{font-size:20px;font-weight:700}
+.sq{display:flex;justify-content:center;gap:5px;margin:12px 0}
+.sq i{width:22px;height:22px;border-radius:5px;background:var(--line)}
+.sq .bad{background:var(--bad)}.sq .skip{background:var(--skip)}.sq .ok{background:var(--ok)}
+.acts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0 4px}
+.acts button{min-height:46px;border-radius:12px;border:1px solid var(--line);background:#1b1840;padding:0 16px;font-weight:600}
+.acts button.pri{background:var(--gold);color:#1b1840;border-color:var(--gold)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:16px 0 4px}
+.stats b{display:block;font-size:26px;font-family:Literata,Georgia,serif}
+.stats span{font-size:12px;color:var(--mute)}
+.dist{display:grid;gap:4px;margin-top:10px;text-align:left}
+.dist div{display:grid;grid-template-columns:16px minmax(0,1fr);gap:8px;align-items:center;font-size:13px}
+.dist em{display:block;background:var(--skip);border-radius:4px;padding:1px 6px;text-align:right;font-style:normal;min-width:22px}
+.dist em.cur{background:var(--ok)}
+.note{color:var(--mute);font-size:13px;margin-top:26px;border-top:1px solid var(--line);padding-top:12px}
+#share{width:100%;margin-top:8px;background:#1b1840;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px;font-size:14px;display:none}
+@media (prefers-reduced-motion:reduce){#organ .p{transition:none}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div><h1>Gjett salmen</h1><div id="sub"></div></div>
+    <div class="mode" role="group" aria-label="Spillmodus"><button id="mDay" aria-pressed="true">Dagens</button><button id="mPrac" aria-pressed="false">Øving</button></div>
+  </header>
+  <svg id="organ" viewBox="0 0 520 150" aria-hidden="true">
+    <defs><linearGradient id="pipe" x1="0" x2="1"><stop offset="0" stop-color="#a77d1e"/><stop offset=".45" stop-color="#f5d27a"/><stop offset="1" stop-color="#8a6413"/></linearGradient></defs>
+    <path d="M10 150V40Q260 -10 510 40V150Z" fill="#2c275f"/>
+    <g id="pipes"></g>
+    <rect x="10" y="132" width="500" height="18" fill="#3a3577"/>
+  </svg>
+  <div id="rows"></div>
+  <div class="prog" id="prog"><div class="un" id="un"></div><div class="pl" id="pl"></div></div>
+  <div class="ctl">
+    <button id="play" aria-label="Spill av"><svg viewBox="0 0 24 24"><path d="M6 4l15 8-15 8z" fill="currentColor"/></svg></button>
+    <span id="info"></span>
+    <button id="skip">Hopp over</button>
+  </div>
+  <form id="f" autocomplete="off">
+    <div class="in"><input id="g" type="text" placeholder="Skriv navnet på salmen" aria-label="Ditt gjett"><button id="send" type="submit">Gjett</button></div>
+    <ul id="sug"></ul>
+    <div id="msg" aria-live="polite"></div>
+  </form>
+  <section id="end" aria-live="polite"></section>
+  <p class="note">Melodiene er gamle, frie salmetoner som spilles av nettleseren. Ingen sangtekster brukes. Noen melodier kan avvike litt fra varianten du kjenner. En ny salme kommer hver dag ved midnatt.</p>
+</main>
+<script>
+{
+const $=id=>document.getElementById(id);
+const SONGS=[
+{t:'Deilig er jorden',i:'Schlesisk folketone (1842)',b:104,n:[[63,2],[63,1],[63,1],[65,1],[62,1],[63,2],[67,2],[67,1],[67,1],[68,1],[65,1],[67,2],[70,2],[75,1],[72,1],[70,2],[68,1],[67,1],[68,2],[67,2],[65,4],[70,2],[72,1],[70,1],[70,1],[67,1],[68,2],[68,2],[70,1],[68,1],[68,1],[65,1],[67,2],[67,2],[67,1],[67,1],[70,3],[68,1],[67,2],[65,2],[63,4]]},
+{t:'Stille natt, hellige natt',a:['Glade jul, hellige jul','Glade jul'],i:'Franz Xaver Gruber (1818)',b:104,n:[[65,.75],[67,.25],[65,.5],[62,1.5],[65,.75],[67,.25],[65,.5],[62,1.5],[72,1],[72,.5],[69,1.5],[70,1],[70,.5],[65,1.5],[67,1],[67,.5],[70,.75],[69,.25],[67,.5],[65,.75],[67,.25],[65,.5],[62,1.5],[67,1],[67,.5],[70,.75],[69,.25],[67,.5],[65,.75],[67,.25],[65,.5],[62,1.5],[72,1],[72,.5],[75,.75],[72,.25],[69,.5],[70,1.5],[74,1.5],[70,.5],[65,.5],[62,.5],[65,.75],[63,.25],[60,.5],[58,3]]},
+{t:'Fra himlen høyt jeg kommer her',i:'Martin Luther (1539)',b:100,n:[[72,.5],[71,1],[69,1],[71,1],[67,1],[69,1],[71,1],[72,1],[0,.5],[72,.5],[72,1],[67,1],[67,1],[64,1],[67,1],[65,1],[64,1],[0,.5],[64,.5],[69,1],[69,1],[67,1],[71,1],[72,1],[69,1],[67,1],[0,.5],[72,.5],[71,1],[69,1],[67,1],[67,1],[65,.5],[64,.5],[62,1],[60,1]]},
+{t:'Den store, hvite flokk',i:'Norsk folketone',b:92,n:[[63,.5],[67,.5],[70,2],[70,1],[72,2],[70,1],[67,1.5],[63,.5],[67,.5],[70,.5],[65,2],[65,.5],[67,.5],[68,2],[65,1],[63,1.5],[65,.5],[67,.5],[68,.5],[70,2],[62,1],[63,2],[67,.5],[68,.5],[70,1.5],[67,.5],[72,.5],[70,.5],[70,2],[72,1],[70,1.5],[65,.5],[68,1],[67,2],[63,.5],[65,.5],[67,1.5],[68,.5],[67,1],[65,1.5],[67,.5],[65,1],[63,5]]},
+{t:'Store Gud, vi lover deg',i:'Wien (1774)',b:120,n:[[67,2],[67,1],[67,1],[66,1],[67,1],[69,1],[67,1],[69,1],[67,3],[71,2],[71,1],[71,1],[72,1],[74,1],[74,1],[72,1],[71,1],[71,1],[69,1],[0,1],[67,2],[67,1],[67,1],[66,1],[67,1],[69,1],[67,1],[69,1],[67,3],[71,2],[71,1],[71,1],[72,1],[74,1],[74,1],[72,1],[71,1],[71,1],[69,1],[0,1],[69,1],[71,1],[72,1],[72,1],[71,1],[69,1],[71,2],[72,1],[74,3],[76,2],[76,1],[74,1],[72,1],[71,1],[72,1],[71,1],[69,1],[67,3]]},
+{t:'Hellig, hellig, hellig',i:'John B. Dykes (1861)',b:92,n:[[62,1],[62,1],[66,1],[66,1],[69,2],[69,2],[71,2],[71,1],[71,1],[69,2],[66,2],[69,1.5],[69,.5],[69,1],[69,1],[74,2],[73,1],[69,1],[64,1],[69,1],[71,1.5],[69,.5],[69,4],[62,1],[62,1],[66,1],[66,1],[69,2],[69,2],[71,1.5],[71,.5],[71,1],[71,1],[69,2],[69,2],[74,2],[69,1],[69,1],[71,2],[66,2],[67,1],[64,1],[64,1.5],[62,.5],[62,4]]},
+{t:'Å nåde underfull og stor',a:['Amazing Grace'],i:'Amerikansk folketone (1829)',b:100,n:[[62,1],[67,2],[71,.5],[67,.5],[71,2],[69,1],[67,2],[64,1],[62,2],[62,1],[67,2],[71,.5],[67,.5],[71,2],[69,1],[74,5],[71,1],[74,1.5],[71,.5],[74,.5],[71,.5],[67,2],[62,1],[64,1.5],[67,.5],[67,.5],[64,.5],[62,2],[62,1],[67,2],[71,.5],[67,.5],[71,2],[69,1],[67,5]]},
+{t:'Hvilken venn vi har i Jesus',i:'Charles C. Converse (1868)',b:96,n:[[72,1.5],[72,.5],[74,.5],[72,.5],[69,.5],[65,.5],[65,2],[62,2],[60,1.5],[65,.5],[69,.5],[65,.5],[72,.5],[69,.5],[67,3],[0,1],[72,1.5],[72,.5],[74,.5],[72,.5],[69,.5],[65,.5],[65,2],[62,2],[60,1.5],[65,.5],[69,.5],[67,.5],[65,.5],[64,.5],[65,3],[0,1],[67,1.5],[66,.5],[67,.5],[69,.5],[70,.5],[67,.5],[69,2],[72,2],[74,1.5],[74,.5],[72,.5],[69,.5],[70,.5],[69,.5],[67,3],[0,1],[72,1.5],[72,.5],[74,.5],[72,.5],[69,.5],[65,.5],[65,2],[62,2],[60,1.5],[65,.5],[69,.5],[67,.5],[65,.5],[64,.5],[65,3]]},
+{t:'Vår Gud han er så fast en borg',i:'Martin Luther (1529)',b:104,n:[[72,1],[72,1],[72,1],[67,1],[71,1],[72,.5],[71,.5],[69,1],[67,1],[72,1],[71,1],[69,1],[67,1],[69,1],[65,.5],[64,.5],[62,1],[60,1],[72,1],[72,1],[72,1],[67,1],[71,1],[72,.5],[71,.5],[69,1],[67,1],[72,1],[71,1],[69,1],[67,1],[69,1],[65,.5],[64,.5],[62,1],[60,1],[60,1],[67,1],[69,1],[67,1],[66,1],[67,3],[60,1],[67,2],[69,1],[71,1],[72,3],[71,1],[72,1],[71,1],[69,2],[67,3],[69,1],[69,1],[67,1],[69,1],[65,1],[64,3],[72,1],[71,1],[69,1],[67,1],[69,1],[65,.5],[64,.5],[62,1],[60,1]]},
+{t:'Nå la oss takke Gud',i:'Johann Crüger (1647)',b:92,n:[[72,2],[72,1.5],[72,.5],[74,1],[74,1],[72,3],[69,1],[70,1],[69,1],[67,1],[65,1],[64,2],[65,2],[72,2],[72,1.5],[72,.5],[74,1],[74,1],[72,3],[69,1],[70,1],[69,1],[67,1],[65,1],[64,2],[65,2],[67,2],[67,1.5],[67,.5],[69,1],[69,1],[67,3],[67,1],[69,1],[72,1],[72,1],[71,1],[72,3],[72,1],[74,1],[72,1],[70,1],[69,1],[70,2],[69,2],[67,1],[65,1],[65,1],[64,1],[65,4]]},
+{t:'Lovsyng vår Herre, den mektige konge',i:'Stralsund (1665)',b:132,n:[[67,1],[67,1],[74,1],[71,1],[69,1],[67,1],[66,1],[64,1],[62,1],[64,1],[66,1],[67,1],[69,3],[67,2],[0,1],[67,1],[67,1],[74,1],[71,1],[69,1],[67,1],[66,1],[64,1],[62,1],[64,1],[66,1],[67,1],[69,3],[67,2],[0,1],[74,1],[74,1],[74,1],[76,3],[71,1],[72,1],[74,1],[74,1],[72,1],[71,1],[69,3],[62,1],[64,1],[66,1],[67,1],[69,1],[71,1],[69,3],[67,2]]},
+{t:'O, bli hos meg',i:'William H. Monk (1861)',b:92,n:[[67,2],[67,1],[65,1],[63,2],[70,2],[72,1],[70,1],[70,1],[68,1],[67,4],[67,2],[68,1],[70,1],[72,2],[70,2],[68,1],[65,1],[67,1],[69,1],[70,4],[67,2],[67,1],[65,1],[63,2],[70,2],[70,1],[68,1],[68,1],[67,1],[65,4],[65,2],[67,1],[68,1],[67,1],[65,1],[63,1],[68,1],[67,2],[65,2],[63,4]]},
+{t:'Så ta da mine hender',i:'Friedrich Silcher (1842)',b:92,n:[[72,1],[74,1],[72,1],[70,1],[69,1],[69,2],[67,1],[69,1],[70,2],[72,2],[69,3],[72,1],[74,1],[72,1],[70,1],[69,1],[69,2],[67,1],[69,1],[70,2],[72,2],[69,3],[69,1],[67,1],[72,1],[71,1],[74,1],[72,1.5],[74,.5],[76,1],[77,1],[76,2],[74,2],[72,3],[72,1],[77,1],[76,.5],[74,.5],[72,1],[72,1],[74,2],[72,1],[70,1],[69,1],[70,2],[67,1],[65,3]]},
+{t:'Gud er her til stede',a:['Underfulle konge'],i:'Joachim Neander (1680)',b:110,n:[[71,1],[71,1],[71,1],[71,1],[69,2],[69,2],[67,1],[67,1],[67,1],[67,1],[66,2],[66,2],[64,1],[64,1],[62,1],[67,1],[69,1],[71,1],[69,2],[67,4],[71,2],[71,2],[72,4],[69,2],[69,2],[71,4],[74,1],[74,1],[72,1],[71,1],[69,2],[71,2],[74,1],[74,1],[72,1],[71,1],[69,2],[67,2]]},
+{t:'Blott en dag',a:['Blott en dag, ett ögonblick i sänder','Bare en dag'],i:'Oscar Ahnfelt (1872)',b:80,n:[[68,.5],[66,.5],[64,1.5],[64,.5],[64,.5],[64,.5],[66,.5],[68,.5],[68,1],[66,1],[0,1],[66,.5],[64,.5],[63,1.5],[63,.5],[63,.5],[64,.5],[66,.5],[63,.5],[64,2],[0,1],[68,.5],[66,.5],[64,1.5],[64,.5],[64,.5],[64,.5],[66,.5],[68,.5],[68,1],[66,1],[0,1],[66,.5],[64,.5],[63,1.5],[63,.5],[63,.5],[64,.5],[66,.5],[63,.5],[64,2],[0,1],[68,.75],[69,.25],[71,1.5],[71,.5],[71,.5],[71,.5],[76,.5],[75,.5],[75,1],[73,1],[0,1],[66,.5],[68,.5],[69,1.5],[69,.5],[69,.5],[73,.5],[71,.5],[69,.5],[68,2]]},
+{t:'Kron ham, Guds offerlam',i:'George J. Elvey (1868)',b:100,n:[[62,1],[62,.5],[62,.5],[66,1],[66,1],[71,3],[71,1],[69,1],[62,1],[67,1],[66,1],[64,3],[64,1],[66,1],[69,1],[71,1],[69,1],[68,1],[66,.5],[64,.5],[69,1],[74,1],[73,1],[74,1],[71,1],[71,1],[69,3],[69,1],[69,1],[66,1],[64,1],[62,1],[71,3],[71,1],[71,1],[68,1],[66,1],[64,1],[73,3],[73,1],[74,1.5],[73,.5],[71,1],[69,1],[67,1],[64,1],[66,1],[69,1],[67,1],[66,1],[64,1],[64,1],[62,4]]},
+{t:'O hode, høyt forhånet',i:'Hans Leo Hassler (1601)',b:84,n:[[64,1],[69,1],[67,1],[65,1],[64,1],[62,2],[64,1],[71,1],[72,1],[72,1],[71,.5],[69,.5],[71,1],[69,3],[64,1],[69,1],[67,1],[65,1],[64,1],[62,2],[64,1],[71,1],[72,1],[72,1],[71,.5],[69,.5],[71,1],[69,3],[72,1],[71,.5],[69,.5],[67,1],[69,1],[71,1],[72,2],[72,1],[67,1],[69,1],[67,1],[65,1],[65,1],[64,3],[72,1],[71,.5],[72,.5],[74,1],[72,1],[71,1],[69,2],[71,1],[64,1],[65,1],[64,1],[62,1],[67,1],[64,3]]},
+{t:'Nå hviler skog og enger',i:'Heinrich Isaac (ca. 1500)',b:92,n:[[71,1],[67,1],[69,1],[71,.5],[72,.5],[74,1],[72,2],[71,2],[71,.5],[72,.5],[74,1],[74,1],[69,1],[71,1],[67,2],[66,2],[62,1],[67,1],[69,1],[71,1],[71,1],[69,6],[71,1],[67,1],[69,1],[71,.5],[72,.5],[74,1],[72,2],[71,2],[71,.5],[72,.5],[74,1],[74,1],[69,1],[71,1],[67,2],[66,2],[62,1],[67,1],[69,1],[71,1],[72,1],[71,1],[69,1],[67,2]]},
+{t:'Jesus Kristus er oppstanden',i:'Lyra Davidica (1708)',b:92,n:[[60,1],[64,1],[67,1],[60,1],[65,1],[69,1],[69,1],[67,1],[64,.5],[65,.5],[67,.5],[60,.5],[65,1],[64,.5],[65,.5],[64,1],[62,1],[60,2],[65,1],[67,1],[69,1],[67,1],[65,1],[64,1],[64,1],[62,1],[64,.5],[65,.5],[67,.5],[60,.5],[65,1],[64,.5],[65,.5],[64,1],[62,1],[60,2]]},
+{t:'Klippe, du som brast for meg',i:'Thomas Hastings (1830)',b:138,n:[[65,1.5],[67,.5],[65,2],[62,2],[70,1.5],[67,.5],[65,4],[70,1.5],[72,.5],[74,3],[72,1],[70,1],[69,1],[70,4],[69,1.5],[70,.5],[72,3],[72,1],[69,1],[65,1],[70,4],[69,1.5],[70,.5],[72,3],[72,1],[69,1],[65,1],[70,4],[65,1.5],[67,.5],[65,2],[62,2],[70,1.5],[67,.5],[65,4],[70,1.5],[72,.5],[74,3],[72,1],[70,1],[69,1],[70,4]]},
+{t:'Det hev ei rose sprunge',a:['Det hev ei rose sprunge'],i:'Tysk tone, Köln (1599)',b:96,n:[[72,2],[72,1],[72,1],[74,1],[72,1],[72,2],[69,2],[70,2],[69,1],[67,2],[65,2],[64,1],[65,3],[72,2],[72,1],[72,1],[74,1],[72,1],[72,2],[69,2],[70,2],[69,1],[67,2],[65,2],[64,1],[65,3],[69,1],[67,1],[64,1],[65,1],[62,1],[60,3],[72,1],[72,1],[72,1],[74,1],[72,1],[72,2],[69,2],[70,2],[69,1],[67,2],[65,2],[64,1],[65,3]]},
+{t:'Jesus, du min glede',i:'Johann Crüger (1653)',b:92,n:[[69,1],[69,1],[67,1],[65,1],[64,2],[62,2],[69,1],[71,1],[72,1],[69,1],[74,2],[73,2],[74,.5],[76,.5],[77,1],[76,1],[76,1],[74,4],[69,1],[69,1],[70,1],[69,1],[67,1],[67,1],[65,2],[69,1],[71,1],[72,.5],[71,.5],[69,1],[74,1],[72,.5],[71,.5],[71,2],[69,2],[69,1],[69,1],[67,1],[65,1],[64,2],[62,4]]},
+{t:'Gud sign vår konge god',i:'Engelsk tone (1700-tallet)',b:100,n:[[65,1],[65,1],[67,1],[64,1.5],[65,.5],[67,1],[69,1],[69,1],[70,1],[69,1.5],[67,.5],[65,1],[67,1],[65,1],[64,1],[65,3],[72,1],[72,1],[72,1],[72,1.5],[70,.5],[69,1],[70,1],[70,1],[70,1],[70,1.5],[69,.5],[67,1],[69,1],[70,.5],[69,.5],[67,.5],[65,.5],[69,1.5],[70,.5],[72,1],[74,.5],[70,.5],[69,1],[67,1],[65,3]]},
+{t:'Folkefrelsar, til oss kom',i:'«Nun komm, der Heiden Heiland» (1524)',b:92,n:[[67,1],[67,1],[65,1],[70,1],[69,.5],[67,.5],[69,1],[67,2],[67,1],[70,1],[72,1.5],[70,.5],[72,1],[74,1],[70,2],[70,1],[72,1],[74,1],[70,1],[72,1],[70,.5],[69,.5],[67,2],[67,1],[67,1],[65,1],[70,1],[69,.5],[67,.5],[69,1],[67,2]]},
+{t:'Å kom, å kom, Immanuel',i:'Fransk tone (1400-tallet)',b:100,n:[[64,1],[67,1],[71,1],[71,1],[71,1],[69,1],[72,1],[71,1],[69,1],[67,3],[69,1],[71,1],[67,1],[64,1],[67,1],[69,1],[66,1],[64,1],[62,1],[64,3],[69,1],[69,1],[64,1],[64,1],[66,1],[67,2],[66,1],[64,1],[62,3],[67,1],[69,1],[71,1],[71,1],[71,1],[69,1],[72,1],[71,1],[69,1],[67,3],[74,1],[74,3],[71,1],[71,3]]},
+{t:'Hvorledes skal jeg møte',i:'Johann Crüger (1653)',b:96,n:[[63,2],[67,1],[68,1],[70,1],[70,1],[68,2],[67,1],[68,1],[67,1],[63,1],[65,1],[65,1],[63,2],[63,2],[67,1],[68,1],[70,1],[70,1],[68,2],[67,1],[68,1],[67,1],[63,1],[65,1],[65,1],[63,2],[70,2],[72,1],[74,1],[75,1],[74,1],[72,2],[70,1],[67,1],[72,1],[70,1],[68,1],[67,1],[65,2]]},
+{t:'Fryd deg, du Kristi brud',i:'Lindemans koralbok (1882)',b:88,n:[[64,1],[64,1],[66,1],[67,1],[69,1],[71,2],[0,1],[71,1],[71,1],[69,1],[67,1],[69,1],[66,2],[0,1],[66,1],[67,1],[69,1],[71,1],[71,1],[69,2],[71,.5],[0,.5],[71,1],[67,1],[69,1],[71,1],[71,1],[69,2],[67,.5],[0,.5],[71,1],[74,1],[71,1],[71,1],[71,1],[69,2],[69,.5],[0,.5],[69,1],[71,1],[69,1],[67,1],[69,1],[66,2],[64,2]]},
+{t:'Våkn opp, du som sover',i:'Lindemans koralbok (1882)',b:100,n:[[64,1],[67,1],[64,1],[62,1],[60,1],[64,1],[67,1],[69,1.5],[72,.5],[71,1],[69,1],[72,.5],[0,.5],[76,1],[74,1],[71,1],[69,1],[67,1],[0,1],[64,1],[67,1],[64,1],[62,1],[60,1],[64,1],[67,1],[69,1.5],[72,.5],[71,1],[69,1],[72,.5],[0,.5],[76,1],[74,1],[71,1],[69,1],[67,1]]},
+{t:'Et barn er født i Betlehem',i:'Lindemans koralbok (1882)',b:88,n:[[69,1],[69,1],[69,1],[71,1],[71,1],[72,1],[69,1],[67,.5],[0,.5],[67,1],[72,1.5],[71,.5],[72,.5],[0,.5],[72,1],[72,1],[72,1],[71,1],[69,1],[69,1],[68,1],[69,.5],[0,.5],[69,1],[68,1.5],[69,.5],[71,1],[71,1],[69,1],[68,1],[69,2]]},
+{t:'Du være lovet, Jesus Krist',i:'«Gelobet seist du» (1524)',b:92,n:[[67,1],[67,1],[67,1],[69,1],[67,1],[72,1],[74,1],[72,2],[71,1],[74,1],[76,1],[74,1],[71,1],[69,1],[67,2],[67,1],[72,1],[71,1],[74,1],[69,1],[67,1],[64,1],[62,2],[62,1],[69,1],[69,1],[69,1],[74,1],[72,1],[69,1],[67,.5],[69,.5],[71,1],[69,2],[67,1],[67,1],[67,1],[67,2]]},
+{t:'Jeg synger julekvad',i:'Lindemans koralbok (1882)',b:100,n:[[65,1],[65,2],[65,1],[69,2],[70,1],[72,2],[74,1],[72,1],[0,1],[72,1],[65,2],[65,1],[69,2],[70,1],[72,2],[74,1],[72,1],[0,1],[72,1],[72,2],[74,1],[72,2],[70,1],[69,3],[65,1],[0,1],[65,1],[67,2],[67,1],[69,2],[67,1],[65,2],[67,1],[69,1]]},
+{t:'Mitt hjerte alltid vanker',i:'Lindemans koralbok (1882)',b:88,n:[[69,1],[73,1],[71,1],[73,1],[74,1],[71,2],[73,.5],[0,.5],[69,1],[68,1],[71,.5],[69,.5],[66,1],[66,1],[64,2],[0,1],[69,1],[73,1],[71,1],[73,1],[74,1],[71,2],[73,.5],[0,.5],[69,1],[68,1],[71,.5],[69,.5],[66,1],[66,1],[64,2],[0,1],[71,1],[71,1],[73,1],[74,1],[71,1],[68,2]]},
+{t:'O Guds Lam uskyldig',i:'Nikolaus Decius (1531)',b:92,n:[[65,1],[65,1],[65,1],[72,1],[72,1],[74,2],[72,1],[72,1],[65,1],[67,1],[69,1],[70,1],[69,1],[67,.5],[65,.5],[65,1],[69,1],[69,1],[69,1],[67,1],[69,1],[65,.5],[64,.5],[62,1],[60,1],[72,1],[74,1],[72,1],[72,1],[69,.5],[70,.5],[72,1],[70,1],[69,1],[74,1],[72,.5],[70,.5],[69,1],[67,1],[69,1],[72,1],[69,1],[67,2],[65,3]]},
+{t:'Jesus, dine dype vunder',i:'Lindemans koralbok (1882)',b:88,n:[[73,1],[71,1],[69,1],[66,1],[69,1],[68,1],[65,1],[61,.5],[0,.5],[66,1.5],[68,.5],[69,1],[68,1],[73,1],[71,1],[69,2],[73,1],[71,1],[69,1],[66,1],[69,1],[68,1],[65,1],[61,.5],[0,.5],[66,1.5],[68,.5],[69,1],[68,1],[73,1],[71,1],[69,2]]},
+{t:'Naglet til et kors på jorden',i:'Lindemans koralbok (1882)',b:88,n:[[65,1],[67,1],[68,1],[68,1],[70,1],[70,1],[72,1],[72,.5],[0,.5],[72,1.5],[68,.5],[67,1],[68,1],[70,1],[68,1],[67,1],[67,.5],[0,.5],[68,1.5],[70,.5],[72,1],[65,1],[68,1],[65,1],[67,1],[0,1],[72,1],[70,1],[68,1],[68,1],[70,1],[70,1],[72,1],[68,.5],[0,.5],[68,1.5],[67,.5],[70,1],[70,1],[70,1],[68,1],[67,1]]},
+{t:'Hill deg, Frelser og forsoner',i:'Lindemans koralbok (1882)',b:88,n:[[73,1],[66,1],[69,1],[69,1],[69,1.5],[68,.5],[66,1],[65,.5],[0,.5],[66,1],[68,1],[69,1],[69,1],[71,1.5],[73,.5],[71,1],[69,.5],[0,.5],[73,1],[74,1],[71,1],[68,1],[73,1],[66,1],[69,1],[68,.5],[0,.5],[73,1.5],[71,.5],[69,1],[66,1],[65,1.5],[66,.5],[68,1],[68,.5],[0,.5],[69,1],[71,1],[73,1],[69,1],[68,1],[68,1],[66,2]]},
+{t:'Se Krist, som lå i dødens bånd',i:'«Christ lag in Todesbanden» (1524)',b:92,n:[[69,2],[67,1],[69,1],[72,1],[74,1],[72,1],[71,1],[69,1.5],[69,.5],[65,1],[67,1],[69,1],[67,.5],[65,.5],[64,1],[62,2],[69,2],[67,1],[69,1],[72,1],[74,1],[72,1],[71,1],[69,1.5],[69,.5],[65,1],[67,1],[69,1],[67,.5],[65,.5],[64,1],[62,2]]},
+{t:'Som den gylne sol frembryter',i:'Johann Schop (1642)',b:100,n:[[69,1],[70,1],[72,1],[72,1],[70,1],[69,1],[67,1],[67,1],[69,1.5],[70,.5],[72,1],[69,1],[67,1],[67,1],[65,1.5],[0,.5],[69,1],[70,1],[72,1],[72,1],[70,1],[69,1],[67,1],[67,1],[69,1.5],[70,.5],[72,1],[69,1],[67,1],[67,1],[65,1.5],[0,.5],[67,1],[69,1],[70,1],[70,1],[69,1],[69,1],[67,1.5]]},
+{t:'Krist stod opp av døde',i:'«Christ ist erstanden» (1100-tallet)',b:110,n:[[69,1],[67,1],[69,.5],[71,.5],[72,1],[74,1],[69,2],[69,1],[65,.5],[67,.5],[69,.5],[67,.5],[65,1],[64,.5],[62,.5],[64,1],[62,2],[0,1],[65,1],[67,1],[67,1],[62,1],[60,1],[65,1],[67,1],[69,1],[69,.5],[67,.5],[65,1],[67,1],[69,.5],[67,.5],[65,1],[64,1],[62,1],[64,2],[62,1],[62,1],[62,2]]},
+{t:'Kom, Hellig Ånd med skapermakt',i:'«Komm, Gott Schöpfer» (1533)',b:92,n:[[72,1],[67,1],[69,1],[72,1],[74,1],[76,1],[76,1],[74,4],[0,1],[74,1],[76,1],[72,1],[69,1],[67,1],[71,1],[72,1],[74,4],[0,1],[67,1],[72,1],[69,1],[65,1],[69,2],[67,1],[67,4],[67,4],[0,.5],[67,2],[69,1],[67,1],[65,1],[67,1],[72,1],[74,1],[72,4]]},
+{t:'Nå ber vi Gud, den Hellig Ånd',i:'«Nun bitten wir» (1524)',b:150,n:[[65,2],[67,1],[67,1],[65,2],[62,2],[60,2],[62,2],[64,2],[65,4],[69,2],[72,2],[74,2],[72,2],[69,2],[65,2],[62,2],[64,2],[65,4],[69,1.5],[69,.5],[69,1],[67,1],[69,2],[65,1],[65,1],[67,1],[67,1],[69,2],[65,2],[67,1],[67,1],[69,2],[65,2]]},
+{t:'O Hellig Ånd, kom til oss ned',i:'Philipp Nicolai (1599)',b:140,n:[[63,2],[70,2],[67,2],[63,2],[70,2],[72,1],[72,1],[70,2],[0,1],[70,1],[72,1],[74,1],[75,1],[74,1],[72,1],[72,1],[70,2],[0,1],[70,1],[72,2],[70,2],[68,1],[67,1],[65,2],[63,4],[0,2],[63,2],[70,2],[67,2],[63,2],[70,2],[72,1],[72,1],[70,2]]},
+{t:'Guds kirkes grunnvoll ene',i:'Samuel S. Wesley (1864)',b:100,n:[[66,1],[66,1],[66,1],[67,1],[66,1],[66,2],[64,1],[62,1],[62,1],[71,1],[69,1],[67,1],[66,3],[67,1],[69,1],[74,1],[74,1],[73,1],[73,2],[71,1],[69,1],[67,1],[69,1],[66,1],[62,1],[64,3],[64,1],[66,1],[67,1],[69,1],[71,1],[71,2],[69,1],[74,1],[74,1.5],[73,.5],[71,1],[66,1],[67,3]]},
+{t:'O Gud, vårt vern i farne år',i:'William Croft (1708)',b:92,n:[[67,1],[64,1],[69,1],[67,1],[72,1],[72,1],[71,1],[72,1],[67,1],[72,1],[67,1],[69,1],[66,1],[67,3],[71,1],[72,1],[69,1],[74,1],[71,1],[72,1],[69,1],[71,1],[67,1],[69,1],[72,1],[74,1],[71,1],[72,3]]},
+{t:'I Jesu navn skal all vår gjerning skje',i:'Lindemans koralbok (1882)',b:88,n:[[67,1],[66,1],[64,1],[63,.5],[0,.5],[63,1],[64,1.5],[66,.5],[67,1],[69,1],[71,2],[0,1],[66,1],[67,1],[64,1],[69,1],[67,1],[66,1.5],[64,.5],[62,1],[61,1],[59,1],[0,1],[67,1],[69,1],[71,1],[69,1],[67,1],[66,1],[64,1],[0,1],[66,2],[66,1],[66,1],[66,2],[67,1],[69,1],[71,2]]},
+{t:'Store profet',i:'Lindemans koralbok (1882)',b:100,n:[[65,1],[69,1],[72,1],[69,1],[67,1],[65,1],[67,1],[69,1],[70,1],[69,1],[69,1],[0,1],[69,1],[69,1],[67,1],[69,1],[71,1],[72,1],[72,1],[74,1],[71,1],[72,2],[0,1],[65,1],[69,1],[72,1],[69,1],[67,1],[65,1],[67,1],[69,1],[70,1],[69,1],[69,1]]},
+{t:'O du store seierherre',i:'Lindemans koralbok (1882)',b:88,n:[[62,1],[64,1],[66,1],[64,1],[66,1],[68,1],[69,1],[69,.5],[0,.5],[74,1.5],[74,.5],[73,1],[73,1],[71,1],[71,1],[69,1],[0,1],[62,1],[64,1],[66,1],[64,1],[66,1],[68,1],[69,1],[69,.5],[0,.5],[74,1.5],[74,.5],[73,1],[73,1],[71,1],[71,1],[69,1]]},
+{t:'Herre, jeg har handlet ille',i:'Lindemans koralbok (1882)',b:88,n:[[71,1],[69,1],[67,1.5],[64,.5],[72,1],[71,1],[71,1],[69,.5],[0,.5],[67,1],[69,1],[71,1.5],[74,.5],[69,1],[71,1],[67,1],[0,1],[71,1],[69,1],[67,1.5],[64,.5],[72,1],[71,1],[71,1],[69,.5],[0,.5],[67,1],[69,1],[71,1.5],[74,.5],[69,1],[71,1],[67,1]]},
+{t:'Gud er nådig',i:'Lindemans koralbok (1882)',b:88,n:[[60,1],[64,1],[67,1],[67,1],[69,1.5],[72,.5],[67,1],[64,.5],[0,.5],[69,1],[67,1],[65,1],[64,1],[67,1],[64,1],[62,1],[0,1],[60,1],[64,1],[67,1],[67,1],[69,1.5],[72,.5],[67,1],[64,.5],[0,.5],[69,1],[67,1],[65,1],[64,1],[67,1],[64,1],[62,1]]},
+{t:'Av dypest nød jeg roper må',i:'Martin Luther (1524)',b:92,n:[[71,2],[64,1],[71,1],[72,1],[71,.5],[69,.5],[67,1],[69,1],[71,2],[71,2],[72,1],[74,1],[72,.5],[71,.5],[69,1],[67,1],[65,1],[64,2],[71,2],[64,1],[71,1],[72,1],[71,.5],[69,.5],[67,1],[69,1],[71,2],[71,2],[72,1],[74,1],[72,.5],[71,.5],[69,1],[67,1],[65,1],[64,2]]},
+{t:'Når i vår største nød vi ser',i:'Louis Bourgeois (1547)',b:92,n:[[65,1],[65,1],[67,1],[69,1],[67,.5],[69,.5],[70,1],[69,1],[67,1.5],[67,.5],[65,2],[0,1],[69,1],[70,1],[69,1],[67,1],[65,1],[64,1],[65,1],[67,1],[72,1],[70,1],[69,1],[67,.5],[65,.5],[64,1],[65,1],[62,1],[60,1],[69,1],[70,1],[69,1],[67,1],[65,1],[69,1],[67,1],[65,1]]},
+{t:'Ett nødvendig er, det ene',i:'Adam Krieger (1667)',b:104,n:[[70,1],[70,1],[72,1],[74,1],[75,1],[75,1],[74,1],[74,1],[72,1],[72,1],[70,1],[67,1],[68,1],[65,1],[63,2],[70,1],[70,1],[72,1],[74,1],[75,1],[75,1],[74,1],[74,1],[72,1],[72,1],[70,1],[67,1],[68,1],[65,1],[63,2]]},
+{t:'Hvor salig er den lille flokk',i:'Lindemans koralbok (1882)',b:88,n:[[72,1],[67,1.5],[69,.5],[67,1],[65,1],[64,1.5],[62,.5],[64,.5],[0,.5],[67,1],[69,1],[72,1],[71,1],[69,1],[67,2],[0,1],[67,1.5],[69,.5],[67,1],[65,1],[64,1.5],[62,.5],[64,.5],[0,.5],[67,1],[69,1],[72,1],[71,1],[69,1],[67,2]]},
+{t:'Jesus, din søte forening å smake',i:'Lindemans koralbok (1882)',b:100,n:[[63,1],[65,1],[67,1],[67,1],[65,1],[70,1],[72,1],[70,1],[72,1],[70,1.5],[68,.5],[67,.5],[0,.5],[65,1],[67,1],[68,1],[67,1],[65,1],[70,1],[70,1],[72,1],[69,1],[70,2],[0,1],[63,1],[65,1],[67,1],[67,1],[65,1],[70,1],[72,1],[70,1],[72,1],[70,1.5]]},
+{t:'Kjemp alvorlig',i:'Lindemans koralbok (1882)',b:88,n:[[65,1],[67,1],[69,1],[67,1],[69,1],[70,1],[72,1],[69,.5],[0,.5],[74,1.5],[72,.5],[70,1],[69,1],[67,1],[67,1],[69,1],[0,1],[72,1],[72,1],[72,1],[69,.5],[70,.5],[72,1],[72,.5],[70,.5],[69,1],[67,.5],[0,.5],[65,1.5],[67,.5],[69,1],[70,1],[69,1],[67,1],[65,2]]},
+{t:'Sorgen og gleden',a:['Sorgen og gleden de vandrer til hope'],i:'Lindemans koralbok (1882)',b:100,n:[[67,1],[66,1],[67,1],[69,1],[62,1],[74,1],[74,1],[72,1],[70,1],[70,1],[69,1],[0,1],[70,1],[69,1],[67,1],[72,1],[70,1],[69,1],[67,1],[67,1],[66,1],[67,2],[0,1],[67,1],[66,1],[67,1],[69,1],[62,1],[74,1],[74,1],[72,1],[70,1],[70,1],[69,1]]},
+{t:'Vær trøstig, mitt hjerte',i:'Lindemans koralbok (1882)',b:100,n:[[69,1],[66,1],[67,1],[64,1],[62,1.5],[64,.5],[66,1],[67,1],[69,1],[71,1],[64,1],[0,1],[67,1],[66,1],[71,1],[73,1],[74,1.5],[73,.5],[71,1],[73,1],[73,1],[71,1],[69,1],[0,1],[71,1],[64,1],[66,1],[67,1],[67,1],[66,.5],[0,.5],[67,1],[69,1.5],[69,.5],[71,1],[72,1]]},
+{t:'Hvor godt det er i Jesu armer',i:'Lindemans koralbok (1882)',b:88,n:[[67,1],[71,1],[71,1],[69,1.5],[74,.5],[67,1],[72,1],[71,1],[69,1],[0,1],[71,1],[74,1],[69,1],[69,1],[71,1],[67,1],[67,1],[66,2],[0,1],[67,1],[71,1],[71,1],[69,1.5],[74,.5],[67,1],[72,1],[71,1],[69,1],[0,1],[71,1],[74,1],[69,1],[69,1],[71,1],[67,1],[67,1],[66,2]]},
+{t:'Den som i alt lar Herren råde',i:'Georg Neumark (1657)',b:92,n:[[64,1],[69,1],[71,1],[72,1],[71,1],[69,1],[71,1],[68,1.5],[66,.5],[64,1],[67,1],[67,1],[65,1],[64,1],[69,1],[69,.5],[71,.5],[68,1],[69,3],[71,1],[72,1],[74,1],[76,1],[76,1],[74,.5],[76,.5],[74,1],[72,1],[76,1],[74,1],[72,1],[71,1],[69,.5],[71,.5],[72,.5],[71,.5],[71,1],[69,1]]},
+{t:'Den signede dag',i:'Lindemans koralbok (1882)',b:88,n:[[62,1],[66,1],[66,.5],[66,.5],[69,1],[69,1],[74,1],[71,1],[69,.5],[0,.5],[66,1],[71,1],[69,.5],[69,.5],[67,1],[64,1],[66,2],[64,.5],[0,.5],[69,1],[69,1],[69,.5],[69,.5],[71,1],[71,1],[73,1],[74,1],[76,.5],[0,.5],[76,1],[69,1],[69,.5],[69,.5],[73,1],[74,1],[71,2],[69,.5],[0,.5],[69,1],[66,1],[66,.5],[66,.5],[67,1],[69,1],[71,1],[71,1],[69,.5],[0,.5],[69,1],[74,1],[74,.5],[74,.5],[73,1],[74,1],[76,2],[74,2]]},
+{t:'Alene Gud i himmelrik',i:'Nikolaus Decius (1539)',b:92,n:[[67,.5],[69,.5],[71,1],[72,1],[74,1],[72,1],[71,1],[69,1],[71,1],[71,1],[71,1],[69,.5],[71,.5],[72,.5],[71,.5],[69,1],[67,.5],[64,.5],[66,1],[67,1],[67,1],[69,1],[71,1],[72,1],[71,1],[69,.75],[71,.25],[71,1],[69,1],[69,1],[71,1],[72,1],[74,1],[72,1],[71,1],[69,1],[71,1],[67,1]]},
+{t:'Min sjel, min sjel, lov Herren',i:'Johann Kugelmann (1540)',b:132,n:[[67,1],[64,1],[67,2],[66,1],[64,2],[62,1],[67,2],[69,1],[71,2],[71,1],[71,2],[71,1],[71,2],[69,1],[67,2],[66,1],[67,4],[64,1],[67,2],[66,1],[64,2],[62,1],[67,2],[69,1],[71,2],[71,1],[71,2],[71,1],[71,2],[69,1],[67,2],[66,1],[67,4]]},
+{t:'Å prektige himler',i:'Lindemans koralbok (1882)',b:88,n:[[62,2],[66,2],[66,1],[67,1],[69,2],[69,1],[69,1],[66,2],[64,1],[62,1],[71,4],[69,1],[0,1],[74,2],[73,2],[66,1],[66,1],[71,2],[69,1],[69,1],[68,2],[69,1],[73,1],[71,4],[69,1],[0,1],[66,2],[71,1],[69,1],[67,1],[66,1],[67,2],[64,1]]},
+{t:'O du min Immanuel',i:'Lindemans koralbok (1882)',b:88,n:[[69,1],[69,1],[71,1],[69,1],[74,1],[74,1],[73,1],[0,1],[71,1],[74,1],[73,1],[71,1],[69,2],[66,1],[0,1],[64,1],[68,1],[69,1],[71,1],[73,1],[74,1],[71,1],[0,1],[76,1],[74,1],[73,1],[74,1],[71,2],[69,1],[0,1],[69,1],[66,1],[67,1],[69,1],[71,1],[74,1],[69,1]]},
+{t:'I himmelen, i himmelen',i:'Lindemans koralbok (1882)',b:88,n:[[65,1],[69,1],[74,1],[72,1],[69,1],[77,1.5],[70,.5],[69,.5],[0,.5],[65,1],[62,1],[64,1],[65,1],[69,1],[67,2],[0,1],[67,1],[67,1],[65,1],[64,1],[67,1],[72,1.5],[71,.5],[69,.5],[0,.5],[74,1],[71,1],[72,1],[76,1],[74,1],[72,2],[0,1],[60,1],[64,1],[67,1],[69,1.5],[67,.5],[65,1.5],[64,.5],[62,.5]]},
+{t:'Der mange skal komme',i:'Lindemans koralbok (1882)',b:100,n:[[71,1],[66,1],[66,1],[66,1],[71,1],[71,1],[69,1],[74,1],[73,1],[71,1],[69,1],[0,1],[73,1],[74,1],[73,1],[71,1],[70,1],[71,1],[73,1],[71,3],[71,1],[0,1],[71,1],[66,1],[66,1],[66,1],[71,1],[71,1],[69,1],[74,1],[73,1],[71,1],[69,1]]},
+{t:'Med fred og glede',i:'Martin Luther (1524)',b:92,n:[[62,2],[69,1],[69,1],[67,1],[74,1],[72,1],[71,1],[69,2],[72,2],[69,1],[72,1],[71,.5],[69,.5],[71,1],[69,1],[0,.5],[69,.5],[72,1.5],[71,.5],[72,1],[69,.5],[67,1],[65,.5],[64,1],[62,2],[69,1.5],[67,.5],[65,1],[62,1],[60,2]]},
+{t:'Jesus er mitt håp og trøst',i:'Lindemans koralbok (1882)',b:88,n:[[67,1],[64,1],[69,1],[71,1],[72,1],[72,1],[71,1],[0,1],[69,1],[72,1],[67,1],[64,1],[65,1.5],[64,.5],[62,1],[60,1],[67,1],[64,1],[69,1],[71,1],[72,1],[72,1],[71,1],[0,1],[69,1],[72,1],[67,1],[64,1],[65,1.5],[64,.5],[62,1],[60,1]]},
+{t:'Sions vekter hever røsten',i:'Philipp Nicolai (1599)',b:112,n:[[60,2],[64,2],[67,3],[67,1],[67,1],[67,1],[69,1],[67,1],[69,2],[67,2],[0,.5],[67,1],[72,1],[67,1],[72,1],[76,1],[74,1],[76,1],[74,2],[67,2],[0,.5],[67,1],[72,1],[67,1],[69,1],[64,1],[65,1],[62,1],[60,4]]},
+{t:'Nå rinner solen opp',i:'Lindemans koralbok (1882)',b:88,n:[[62,1],[69,1],[67,1],[66,1],[64,1],[66,2],[0,1],[69,1],[74,1],[73,1],[71,2],[69,2],[0,1],[62,1],[69,1],[67,1],[66,1],[64,1],[66,2],[0,1],[69,1],[74,1],[73,1],[71,2],[69,2],[0,1],[69,1],[66,1],[69,1],[71,1],[73,1],[74,1],[73,1],[71,1]]},
+{t:'Den lyse dag forgangen er',i:'Lindemans koralbok (1882)',b:88,n:[[67,1],[67,1],[70,1],[69,1],[67,1],[74,1],[76,1],[74,.5],[0,.5],[72,1],[70,1],[69,.5],[67,.5],[72,1],[72,.5],[70,.5],[69,1],[69,1],[0,1],[69,1],[74,1],[74,1],[72,1.5],[69,.5],[70,1],[74,1],[69,.5],[0,.5],[65,1],[67,1],[70,1],[69,1.5],[67,.5],[65,1],[64,1],[62,1]]},
+{t:'Vær nå glad og vel til mote',i:'Lindemans koralbok (1882)',b:88,n:[[69,1.5],[70,.5],[72,1],[72,1],[70,1],[69,1],[67,1],[67,.5],[0,.5],[69,1.5],[70,.5],[72,1],[69,1],[67,1],[67,1],[65,1],[0,1],[69,1.5],[70,.5],[72,1],[72,1],[70,1],[69,1],[67,1],[67,.5],[0,.5],[69,1.5],[70,.5],[72,1],[69,1],[67,1],[67,1],[65,1]]},
+{t:'Herre Jesus Krist, deg til oss vend',i:'Gochsheim (1628)',b:138,n:[[65,2],[69,2],[72,1],[69,2],[67,1],[69,1],[71,1],[72,2],[74,2],[72,2],[69,1],[67,2],[65,1],[65,1],[64,1],[65,2],[67,2],[69,2],[69,1],[67,2],[72,1],[72,1],[71,1],[72,2],[69,2],[70,2],[69,1],[67,2],[65,1],[65,1],[64,1],[65,2]]},
+{t:'Vår Jesus mottar syndere',i:'Darmstadt (1698)',b:96,n:[[67,1],[67,1],[66,1],[67,1],[64,1],[66,1],[67,2],[71,1],[71,1],[69,1],[74,1],[72,1],[71,1],[69,2],[67,2],[67,1],[67,1],[66,1],[67,1],[64,1],[66,1],[67,2],[71,1],[71,1],[69,1],[74,1],[72,1],[71,1],[69,2],[67,2]]}
+];
+const DECOY=['Navnet Jesus blekner aldri','Jeg er så glad hver julekveld','Kjærlighet fra Gud','Det er makt i de foldede hender','Han er oppstanden, store bud','Alltid freidig når du går','Jesus, du er den beste venn','Med Jesus vil eg fara','Ingen er så trygg i fare','Kjenner du Jesus','Velsign oss, Gud, med fred','Leid, milde lys','Jeg vet meg en søvn i Jesu navn','Herre Gud, ditt dyre navn og ære','Å, at jeg kunne min Jesus prise','Her kommer, Jesus, dine små','Kjære Gud, jeg har det godt','O du som metter liljer små','Til himlene rekker din miskunnhet'];
+const STG=[2,4,7,11,16,24];
+const ALL=[...new Set([...SONGS.flatMap(s=>[s.t,...(s.a||[])]),...DECOY])].sort((a,b)=>a.localeCompare(b,'nb'));
+const norm=s=>s.toLowerCase().replace(/[^a-zæøå0-9 ]/g,'').replace(/\s+/g,' ').trim();
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const order=(()=>{const r=rng(20261214),o=SONGS.map((_,i)=>i);for(let i=o.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[o[i],o[j]]=[o[j],o[i]]}return o})();
+const now=new Date(),dayNo=Math.round((new Date(now.getFullYear(),now.getMonth(),now.getDate())-new Date(2026,11,14))/864e5);
+const dayIdx=order[((dayNo%SONGS.length)+SONGS.length)%SONGS.length];
+
+let mode='day',G;
+function load(){
+  if(mode==='day'){G=store.get('gjettsalmen:d'+dayNo)||{g:[],done:false,won:false};G.idx=dayIdx}
+  else{let i;do{i=Math.floor(Math.random()*SONGS.length)}while(G&&i===G.idx&&SONGS.length>1);G={g:[],done:false,won:false,idx:i}}
+  render();
+}
+function persist(){if(mode==='day')store.set('gjettsalmen:d'+dayNo,{g:G.g,done:G.done,won:G.won})}
+const song=()=>SONGS[G.idx];
+const stage=()=>G.done?STG.length-1:Math.min(G.g.length,STG.length-1);
+
+// pipes
+const PN=13;
+$('pipes').innerHTML=Array.from({length:PN},(_,i)=>{const w=30,gap=7,x=22+i*(w+gap),h=100-Math.abs(i-6)*9+(i%2?-6:0),y=132-h;return '<rect class="p" id="p'+i+'" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="3"/><path d="M'+(x+6)+' '+(y+h-16)+'h'+(w-12)+'l-'+(w/2-6)+' -8z" fill="#1b1840" opacity=".7"/>'}).join('');
+const pipeOf=m=>Math.max(0,Math.min(PN-1,Math.round((m-58)*(PN-1)/20)));
+
+// lyd
+let ac,master,timers=[],playing=false;
+function audio(){if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=.45;const c=ac.createDynamicsCompressor();master.connect(c);c.connect(ac.destination)}if(ac.state==='suspended')ac.resume();return ac}
+const hz=m=>440*2**((m-69)/12);
+function organ(m,t,d){const g=ac.createGain();g.connect(master);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.22,t+.04);g.gain.setValueAtTime(.22,t+Math.max(.06,d-.06));g.gain.linearRampToValueAtTime(0,t+d);
+  [[1,.7],[2,.35],[3,.18],[4,.12],[.5,.25]].forEach(([k,a])=>{const o=ac.createOscillator();o.type='sine';o.frequency.value=hz(m)*k;const og=ac.createGain();og.gain.value=a;o.connect(og);og.connect(g);o.start(t);o.stop(t+d+.05)})}
+function span(count){const s=song(),spb=60/s.b;let beat=0,c=0,out=[];for(const[m,d]of s.n){if(count!==Infinity&&c>=count)break;out.push({m,t:beat*spb,d:d*spb});beat+=d;if(m)c++}const total=out.length?out[out.length-1].t+out[out.length-1].d:0;return{out,total}}
+function stop(){timers.forEach(clearTimeout);timers=[];playing=false;document.querySelectorAll('#organ .p.on').forEach(p=>p.classList.remove('on'));$('pl').style.transition='none';$('pl').style.width='0';setPlayIcon()}
+function play(count){
+  audio();stop();playing=true;setPlayIcon();
+  const {out,total}=span(count),t0=ac.currentTime+.08,full=span(STG[STG.length-1]).total;
+  out.forEach(n=>{if(!n.m)return;organ(n.m,t0+n.t,Math.max(.12,n.d*.95));const p=$('p'+pipeOf(n.m));
+    timers.push(setTimeout(()=>p.classList.add('on'),(n.t+.08)*1000),setTimeout(()=>p.classList.remove('on'),(n.t+n.d+.04)*1000))});
+  const pl=$('pl');pl.style.transition='none';pl.style.width='0';
+  if(count!==Infinity)requestAnimationFrame(()=>{pl.style.transition='width '+total+'s linear';pl.style.width=Math.min(100,total/full*100)+'%'});
+  timers.push(setTimeout(stop,(total+.25)*1000));
+}
+function setPlayIcon(){$('play').innerHTML=playing?'<svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" fill="currentColor"/><rect x="14" y="5" width="4" height="14" fill="currentColor"/></svg>':'<svg viewBox="0 0 24 24"><path d="M6 4l15 8-15 8z" fill="currentColor"/></svg>';$('play').setAttribute('aria-label',playing?'Stopp':'Spill av')}
+
+function render(){
+  $('mDay').setAttribute('aria-pressed',mode==='day');$('mPrac').setAttribute('aria-pressed',mode!=='day');
+  $('sub').textContent=mode==='day'?'Dagens salme · nr. '+(dayNo+1):'Øvingsmodus · ubegrenset antall salmer';
+  $('rows').innerHTML=STG.map((_,i)=>{const g=G.g[i];if(!g)return'<div class="r"><i></i></div>';const c=g.ok?'ok':g.t?'bad':'skip';return'<div class="r '+c+'"><i></i>'+(g.t?esc(g.t):'Hoppet over')+'</div>'}).join('');
+  const full=span(STG[STG.length-1]).total,cur=span(STG[stage()]).total;
+  $('prog').querySelectorAll('.tk').forEach(e=>e.remove());
+  STG.slice(0,-1).forEach(c=>{const d=document.createElement('div');d.className='tk';d.style.left=(span(c).total/full*100)+'%';$('prog').appendChild(d)});
+  $('un').style.width=(G.done?100:cur/full*100)+'%';
+  const n=STG[stage()];$('info').textContent=G.done?'Hør hele melodien':'Du hører de første '+n+' tonene';
+  const left=STG.length-1-G.g.length;$('skip').textContent=left>0?'Hopp over (+'+(STG[stage()+1]-n)+' toner)':'Gi opp';
+  $('f').style.display=G.done?'none':'';$('skip').style.display=G.done?'none':'';
+  renderEnd();
+}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function squares(){return STG.map((_,i)=>{const g=G.g[i];return g?(g.ok?'ok':g.t?'bad':'skip'):''})}
+function shareText(){return'Gjett salmen'+(mode==='day'?' nr. '+(dayNo+1):'')+' '+(G.won?G.g.length:'X')+'/6\n'+squares().map(c=>({ok:'🟩',bad:'🟥',skip:'⬛'}[c]||'⬜')).join('')}
+function renderEnd(){
+  const E=$('end');if(!G.done){E.className='';E.innerHTML='';return}
+  const s=song(),st=store.get('gjettsalmen:stats')||{pl:0,won:0,cur:0,max:0,dist:[0,0,0,0,0,0]};
+  E.className='on';
+  E.innerHTML='<p class="lead">'+(G.won?'Riktig på '+G.g.length+'. forsøk!':'Ikke denne gangen.')+'</p><h2>'+(G.won?['Fantastisk!','Strålende!','Godt hørt!','Bra!','Det satt!','På hengende håret!'][G.g.length-1]:'Svaret var')+'</h2>'+
+  '<div class="song">'+esc(s.t)+'</div><div class="lead">Melodi: '+esc(s.i)+'</div>'+
+  '<div class="sq">'+squares().map(c=>'<i class="'+c+'"></i>').join('')+'</div>'+
+  '<div class="acts"><button class="pri" id="full">Spill hele melodien</button><button id="copy">Kopier resultat</button>'+(mode==='prac'?'<button id="next">Ny salme</button>':'')+'</div><textarea id="share" rows="2" readonly></textarea>'+
+  (mode==='day'?'<div class="stats"><div><b>'+st.pl+'</b><span>Spilt</span></div><div><b>'+(st.pl?Math.round(st.won/st.pl*100):0)+'</b><span>% vunnet</span></div><div><b>'+st.cur+'</b><span>På rad</span></div><div><b>'+st.max+'</b><span>Beste rekke</span></div></div>'+
+  '<div class="dist">'+st.dist.map((v,i)=>{const mx=Math.max(1,...st.dist);return'<div><span>'+(i+1)+'</span><em class="'+(G.won&&G.g.length===i+1?'cur':'')+'" style="width:'+Math.max(8,v/mx*100)+'%">'+v+'</em></div>'}).join('')+'</div><p class="lead" style="margin-top:12px">Ny salme i morgen. Prøv øvingsmodus i mellomtiden!</p>':'');
+  $('full').onclick=()=>playing?stop():play(Infinity);
+  $('copy').onclick=async()=>{const t=shareText();try{await navigator.clipboard.writeText(t);$('copy').textContent='Kopiert!'}catch(e){const a=$('share');a.style.display='block';a.value=t;a.select();$('copy').textContent='Kopier teksten under'}};
+  if($('next'))$('next').onclick=()=>{stop();load()};
+}
+function finish(won){
+  G.done=true;G.won=won;persist();
+  if(mode==='day'){const st=store.get('gjettsalmen:stats')||{pl:0,won:0,cur:0,max:0,dist:[0,0,0,0,0,0],last:null};
+    if(st.last!==dayNo){st.pl++;if(won){st.won++;st.dist[G.g.length-1]++;st.cur=(st.last===dayNo-1?st.cur:0)+1;st.max=Math.max(st.max,st.cur)}else st.cur=0;st.last=dayNo;store.set('gjettsalmen:stats',st);try{if(window.NLM&&NLM.user()&&st.max>0)NLM.submitScore('gjett-salmen',st.max).catch(()=>{})}catch(e){}}}
+  render();$('end').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'nearest'});setTimeout(()=>play(Infinity),300);
+}
+function guess(t){
+  if(G.done)return;
+  const s=song(),ok=[s.t,...(s.a||[])].some(x=>norm(x)===norm(t));
+  G.g.push({t,ok});persist();$('g').value='';$('sug').innerHTML='';$('msg').textContent=ok?'':'Feil. Hør litt mer av melodien.';
+  if(ok)return finish(true);
+  if(G.g.length>=STG.length)return finish(false);
+  render();play(STG[stage()]);
+}
+$('skip').onclick=()=>{if(G.done)return;G.g.push({t:null,ok:false});persist();$('msg').textContent='';if(G.g.length>=STG.length)return finish(false);render();play(STG[stage()])};
+$('play').onclick=()=>playing?stop():play(G.done?Infinity:STG[stage()]);
+let sel=-1,matches=[];
+function suggest(){const q=norm($('g').value);sel=-1;matches=q?ALL.filter(t=>norm(t).includes(q)).slice(0,6):[];$('sug').innerHTML=matches.map((t,i)=>'<li><button type="button" data-i="'+i+'">'+esc(t)+'</button></li>').join('')}
+$('g').oninput=()=>{$('msg').textContent='';suggest()};
+$('g').onkeydown=e=>{if(!matches.length)return;if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();sel=(sel+(e.key==='ArrowDown'?1:-1)+matches.length)%matches.length;document.querySelectorAll('#sug button').forEach((b,i)=>b.classList.toggle('sel',i===sel))}};
+$('sug').onclick=e=>{const b=e.target.closest('button');if(b){$('g').value=matches[+b.dataset.i];$('sug').innerHTML='';matches=[];$('g').focus()}};
+$('f').onsubmit=e=>{e.preventDefault();let v=$('g').value.trim();if(sel>=0&&matches[sel])v=matches[sel];
+  const hit=ALL.find(t=>norm(t)===norm(v))||(matches.length===1?matches[0]:null);
+  if(!hit){$('msg').textContent=v?'Velg en salme fra lista under feltet.':'Skriv noen bokstaver av salmenavnet.';return}
+  if(G.g.some(g=>g.t===hit)){$('msg').textContent='Den har du allerede gjettet.';return}
+  guess(hit)};
+$('mDay').onclick=()=>{if(mode==='day')return;stop();mode='day';load()};
+$('mPrac').onclick=()=>{if(mode==='prac')return;stop();mode='prac';G=null;load()};
+setPlayIcon();load();
+}
+</script>
+<script src="../../nlm/config.js"></script>
+<script src="../../nlm/nlm.js"></script>
+<script src="../../nlm/bar.js"></script>
+</body>
+</html>
