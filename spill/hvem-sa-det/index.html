@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="../../nlm/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../nlm/apple-touch-icon.png">
+<link rel="canonical" href="https://hfrafjord.github.io/NLMBetting/spill/hvem-sa-det/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="nb_NO">
+<meta property="og:site_name" content="NLM spill">
+<meta property="og:title" content="Hvem sa det?">
+<meta property="og:description" content="Hvem sa det? Kjenner du sitatene fra Bibelen, kirkehistorien og misjonen? Velg riktig person blant fire navn. Raske svar gir mer poeng.">
+<meta property="og:url" content="https://hfrafjord.github.io/NLMBetting/spill/hvem-sa-det/">
+<meta property="og:image" content="https://hfrafjord.github.io/NLMBetting/nlm/deling.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Hvem sa det?</title>
+<meta name="description" content="Hvem sa det? Kjenner du sitatene fra Bibelen, kirkehistorien og misjonen? Velg riktig person blant fire navn. Raske svar gir mer poeng.">
+<link rel="stylesheet" href="../../nlm/fonts/literata.css">
+<link rel="stylesheet" href="../../nlm/fonts/fredoka-nunito.css">
+<style>
+:root{--bg:#14324a;--ink:#1e2a33;--paper:#fbf6ec;--gold:#e9b949;--ok:#2f9a62;--bad:#cf4a3f;--mute:#6a7680}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;min-height:100%}
+body{background:radial-gradient(circle at 50% -10%,#24557a,#0f2638 70%);color:#fff;font:16px/1.45 Nunito,system-ui,sans-serif}
+.disp{font-family:Fredoka,Nunito,sans-serif;font-weight:600}
+button{font:inherit;cursor:pointer;color:inherit}
+main{max-width:620px;margin:0 auto;padding:60px 16px 30px}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+header h1{margin:0;font-size:28px}
+.pills{display:flex;gap:6px}
+.pill{background:#ffffff1c;border-radius:99px;padding:4px 12px;font-size:14px;white-space:nowrap}
+#timer{height:8px;background:#ffffff22;border-radius:4px;overflow:hidden;margin-bottom:14px}
+#timer i{display:block;height:100%;background:var(--gold);width:100%}
+.q{background:var(--paper);color:var(--ink);border-radius:22px;padding:26px 24px 20px;position:relative;box-shadow:0 10px 0 #0003}
+.q::before{content:"\201C";position:absolute;left:14px;top:-18px;font:72px/1 Literata,serif;color:var(--gold)}
+.q blockquote{margin:0;font:italic 23px/1.4 Literata,Georgia,serif}
+.q .num{color:var(--mute);font-size:13px;margin-top:10px;display:flex;justify-content:space-between}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.opts button{min-height:64px;border-radius:16px;border:0;background:#ffffff;color:var(--ink);font:600 17px Fredoka,sans-serif;padding:8px 10px;box-shadow:0 5px 0 #0003;transition:transform .1s}
+.opts button:not(:disabled):hover{transform:translateY(-2px)}
+.opts button:disabled{cursor:default}
+.opts button.ok{background:var(--ok);color:#fff}
+.opts button.bad{background:var(--bad);color:#fff}
+.opts button.dim{opacity:.45}
+#info{margin-top:14px;background:#ffffff14;border-radius:16px;padding:12px 16px;display:none}
+#info.on{display:block}
+#info b{color:var(--gold)}
+#info p{margin:4px 0}
+#nextB,.go{margin-top:12px;width:100%;min-height:54px;border:0;border-radius:16px;background:var(--gold);color:#2b2208;font:600 19px Fredoka,sans-serif;box-shadow:0 5px 0 #a8801f}
+.card{background:var(--paper);color:var(--ink);border-radius:22px;padding:24px;text-align:center;box-shadow:0 10px 0 #0003}
+.card h2{margin:0 0 6px;font-size:30px;color:#14324a}
+.card p{color:var(--mute);margin:8px 0}
+.modes{display:grid;gap:10px;margin:16px 0 4px}
+.modes button{border:2px solid #e8dcc6;background:#fff;border-radius:16px;padding:12px 14px;text-align:left;display:grid;gap:2px}
+.modes button b{font:600 18px Fredoka,sans-serif;color:#14324a}
+.modes button span{color:var(--mute);font-size:14px}
+.modes button small{color:#b0892a;font-size:13px}
+.big{font:600 56px Fredoka,sans-serif;color:#14324a;line-height:1}
+.rev{text-align:left;margin-top:14px;display:grid;gap:6px;max-height:40vh;overflow:auto}
+.rev div{border-radius:10px;padding:6px 10px;font-size:14px;background:#f1e8d8}
+.rev div.ok{border-left:5px solid var(--ok)}.rev div.bad{border-left:5px solid var(--bad)}
+#pop{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);font:600 40px Fredoka,sans-serif;color:var(--gold);text-shadow:0 3px 0 #0006;pointer-events:none;opacity:0}
+#pop.on{animation:pp 1s ease-out}
+@keyframes pp{0%{opacity:0;transform:translate(-50%,-30%) scale(.7)}25%{opacity:1;transform:translate(-50%,-50%) scale(1.1)}100%{opacity:0;transform:translate(-50%,-90%) scale(1)}}
+@media(max-width:480px){.q blockquote{font-size:20px}.opts{grid-template-columns:1fr}.opts button{min-height:54px}}
+</style>
+</head>
+<body>
+<main id="m"></main>
+<div id="pop"></div>
+<script>
+{
+const $=id=>document.getElementById(id);
+// [sitat, hvem, gruppe, kilde, forklaring]
+const Q=[
+['Jeg er veien, sannheten og livet.','Jesus','b','Joh 14,6','Svar til Tomas, som spurte hvordan de kunne vite veien.'],
+['Her er jeg, send meg!','Jesaja','b','Jes 6,8','Profeten svarte da Herren spurte hvem han skulle sende.'],
+['Er jeg min brors vokter?','Kain','b','1 Mos 4,9','Svaret da Gud spurte hvor Abel var.'],
+['Dit du går, vil jeg gå, og der du bor, vil jeg bo. Ditt folk er mitt folk, og din Gud er min Gud.','Rut','b','Rut 1,16','Rut sa det til svigermoren Noomi.'],
+['Herren gav, og Herren tok. Herrens navn være lovet.','Job','b','Job 1,21','Etter at Job hadde mistet nesten alt han eide.'],
+['Hva er sannhet?','Pilatus','b','Joh 18,38','Under forhøret av Jesus.'],
+['Min Herre og min Gud!','Tomas','b','Joh 20,28','Da han fikk se den oppstandne Jesus.'],
+['Han skal bli større, jeg skal bli mindre.','Johannes døperen','b','Joh 3,30','Om Jesus, da disiplene hans var bekymret.'],
+['Se, jeg er Herrens tjenerinne. La det skje med meg som du har sagt.','Maria','b','Luk 1,38','Svaret til engelen Gabriel.'],
+['Jeg og mitt hus, vi vil tjene Herren.','Josva','b','Jos 24,15','På folkemøtet i Sikem.'],
+['For meg er livet Kristus og døden en vinning.','Paulus','b','Fil 1,21','Skrevet fra fengselet til menigheten i Filippi.'],
+['Sølv og gull har jeg ikke, men det jeg har, gir jeg deg: I Jesu Kristi, nasareerens navn: Stå opp og gå!','Peter','b','Apg 3,6','Til den lamme mannen ved tempelporten.'],
+['Herren er min hyrde, jeg mangler ingen ting.','David','b','Sal 23,1','Åpningen av den kjente hyrdesalmen.'],
+['Tal, Herre, din tjener hører.','Samuel','b','1 Sam 3,10','Gutten Samuel i templet om natten.'],
+['Jeg vet at min gjenløser lever.','Job','b','Job 19,25','Midt i lidelsene.'],
+['Gud, vær meg synder nådig!','Tolleren','b','Luk 18,13','Fra Jesu lignelse om fariseeren og tolleren.'],
+['Jesus, husk på meg når du kommer i ditt rike.','Røveren på korset','b','Luk 23,42','En av de to som ble korsfestet sammen med Jesus.'],
+['Herre, til hvem skulle vi gå? Du har det evige livs ord.','Peter','b','Joh 6,68','Da mange disipler forlot Jesus.'],
+['Jeg tror! Hjelp meg i min vantro!','Faren til den syke gutten','b','Mark 9,24','Han ba Jesus om å helbrede sønnen.'],
+['Hva skal jeg gjøre for å bli frelst?','Fangevokteren i Filippi','b','Apg 16,30','Etter jordskjelvet i fengselet der Paulus og Silas satt.'],
+['Den som er uten synd blant dere, skal kaste den første steinen.','Jesus','b','Joh 8,7','Om kvinnen som var grepet i ekteskapsbrudd.'],
+['Jeg skammer meg ikke over evangeliet.','Paulus','b','Rom 1,16','Fra brevet til romerne.'],
+['La mitt folk dra!','Moses','b','2 Mos 5,1','Budskapet Moses og Aron bar fram for farao.'],
+['Hvor lenge vil dere halte til begge sider?','Elia','b','1 Kong 18,21','Til folket på Karmel, før oppgjøret med Baals profeter.'],
+['Hvem vet om ikke du er kommet til kongeverdigheten nettopp for en tid som denne?','Mordekai','b','Est 4,14','Til dronning Ester.'],
+['Omkommer jeg, så omkommer jeg.','Ester','b','Est 4,16','Før hun gikk uinnbudt til kongen.'],
+['Herre, jeg er ikke verdig til at du går inn under mitt tak.','Offiseren i Kapernaum','b','Matt 8,8','Han ba Jesus helbrede tjeneren sin.'],
+['Mester, vi har strevd hele natten og ikke fått noe.','Peter','b','Luk 5,5','Før den store fiskefangsten.'],
+['Det er fullbrakt.','Jesus','b','Joh 19,30','Jesu siste ord på korset ifølge Johannes.'],
+['Jeg har sett Herren!','Maria Magdalena','b','Joh 20,18','Til disiplene påskemorgen.'],
+['Herre, halvparten av det jeg eier, gir jeg til de fattige.','Sakkeus','b','Luk 19,8','Etter at Jesus kom på besøk.'],
+['Ikke min vilje, men din skje.','Jesus','b','Luk 22,42','Bønnen i Getsemane.'],
+['Jeg kjenner ikke det mennesket.','Peter','b','Matt 26,72','En av de tre gangene han fornektet Jesus.'],
+['Sannelig, denne mannen var Guds Sønn.','Offiseren ved korset','b','Mark 15,39','Da Jesus døde.'],
+['Brant ikke hjertet i oss da han talte til oss på veien?','Emmaus-vandrerne','b','Luk 24,32','Etter at de hadde kjent igjen Jesus.'],
+['Herre, lær oss å be.','En av disiplene','b','Luk 11,1','Svaret ble Fadervår.'],
+['Kan det komme noe godt fra Nasaret?','Natanael','b','Joh 1,46','Da Filip fortalte om Jesus.'],
+['Jeg er ikke verdig til å løse sandalremmen hans.','Johannes døperen','b','Joh 1,27','Om Jesus som skulle komme.'],
+['Vi kan ikke la være å tale om det vi har sett og hørt.','Peter og Johannes','b','Apg 4,20','Til Rådet som forbød dem å forkynne.'],
+['Gå ut i hele verden og forkynn evangeliet for all skapningen.','Jesus','b','Mark 16,15','Misjonsbefalingen.'],
+['Fra nå av skal du fange mennesker.','Jesus','b','Luk 5,10','Til Simon Peter etter fiskefangsten.'],
+['Her er jeg! Du kalte på meg.','Samuel','b','1 Sam 3,5','Samuel trodde det var Eli som ropte på ham om natten.'],
+['Gå hjem og gjør klar huset ditt, for du skal dø.','Jesaja','b','2 Kong 20,1','Til kong Hiskia, som så ba og fikk femten år til.'],
+['Du er mannen!','Natan','b','2 Sam 12,7','Profeten til kong David etter historien om lammet.'],
+['Gud ser ikke slik mennesker ser.','Herren','b','1 Sam 16,7','Til Samuel da David skulle salves.'],
+['Skulle ikke han som er dommer over hele jorden, gjøre rett?','Abraham','b','1 Mos 18,25','Da Abraham ba for Sodoma.'],
+['Gud skal selv utse seg lammet til brennofferet, min sønn.','Abraham','b','1 Mos 22,8','Svaret til Isak på vei opp på fjellet Moria.'],
+['Jeg slipper deg ikke før du velsigner meg.','Jakob','b','1 Mos 32,26','Under kampen ved Jabbok-vadet.'],
+['Dere tenkte ondt mot meg, men Gud tenkte det om til det gode.','Josef','b','1 Mos 50,20','Til brødrene som hadde solgt ham som slave.'],
+['Hvem er jeg, at jeg skulle gå til farao?','Moses','b','2 Mos 3,11','Ved den brennende tornebusken.'],
+['Jeg er den jeg er.','Herren','b','2 Mos 3,14','Guds svar da Moses spurte hva han het.'],
+['Hør, Israel! Herren vår Gud, Herren er én.','Moses','b','5 Mos 6,4','Begynnelsen på den jødiske trosbekjennelsen, Sjema.'],
+['Vær sterk og modig! La deg ikke skremme, for Herren din Gud er med deg.','Herren','b','Jos 1,9','Til Josva før de gikk inn i landet.'],
+['Skulle vi ta imot det gode fra Gud, men ikke det onde?','Job','b','Job 2,10','Svaret til kona hans.'],
+['Du kommer mot meg med sverd og spyd, men jeg kommer mot deg i Herrens navn.','David','b','1 Sam 17,45','Til kjempen Goliat.'],
+['Saul har slått sine tusen, men David sine titusen!','Kvinnene i Israel','b','1 Sam 18,7','Sangen som gjorde kong Saul sjalu.'],
+['Gi din tjener et hjerte som lytter.','Salomo','b','1 Kong 3,9','Da Gud lot ham be om hva han ville.'],
+['Det er nok! Ta nå mitt liv, Herre.','Elia','b','1 Kong 19,4','Under gyvelbusken i ørkenen.'],
+['Herre, åpne øynene hans så han kan se!','Elisja','b','2 Kong 6,17','For tjeneren, som da så hærene av ildvogner.'],
+['Ve meg, jeg er fortapt! For jeg er en mann med urene lepper.','Jesaja','b','Jes 6,5','Da han så Herren i templet.'],
+['Å, Herre Gud! Jeg kan ikke tale, for jeg er bare ung.','Jeremia','b','Jer 1,6','Da han ble kalt til profet.'],
+['Min Gud sendte sin engel og lukket løvenes gap.','Daniel','b','Dan 6,23','Til kong Dareios morgenen etter natten i løvehulen.'],
+['Jeg visste at du er en nådig og barmhjertig Gud.','Jona','b','Jona 4,2','Han var sint fordi Gud sparte Ninive.'],
+['Omvend dere, for himmelriket er kommet nær!','Johannes døperen','b','Matt 3,2','Forkynnelsen i Judeas ørken.'],
+['Se, Guds lam, som bærer verdens synd!','Johannes døperen','b','Joh 1,29','Da han så Jesus komme.'],
+['Du har spart den gode vinen til nå!','Kjøkemesteren i Kana','b','Joh 2,10','Etter at Jesus hadde gjort vann til vin.'],
+['Kom og se en mann som har sagt meg alt det jeg har gjort!','Den samaritanske kvinnen','b','Joh 4,29','Til folket i byen etter samtalen ved brønnen.'],
+['Ett vet jeg: Jeg var blind, og nå ser jeg.','Den blindfødte mannen','b','Joh 9,25','Til fariseerne som forhørte ham.'],
+['Herre, hadde du vært her, var ikke min bror død.','Marta','b','Joh 11,21','Da Jesus kom til Betania etter at Lasarus døde.'],
+['Lasarus, kom ut!','Jesus','b','Joh 11,43','Ved graven i Betania.'],
+['Marta, Marta! Du gjør deg strev og uro med mange ting.','Jesus','b','Luk 10,41','Mens Maria satt ved føttene hans.'],
+['Herre, du skal aldri i evighet vaske føttene mine!','Peter','b','Joh 13,8','Ved det siste måltidet.'],
+['Herre, vis oss Faderen, så er det nok for oss.','Filip','b','Joh 14,8','Samtalen ved det siste måltidet.'],
+['Er det meg, Herre?','Disiplene','b','Matt 26,22','Da Jesus sa at en av dem skulle forråde ham.'],
+['Jeg er uskyldig i denne manns blod.','Pilatus','b','Matt 27,24','Mens han vasket hendene foran folket.'],
+['Korsfest ham!','Folkemengden','b','Mark 15,13','Ropet foran Pilatus.'],
+['Hvis jeg ikke får se naglemerkene i hendene hans, vil jeg ikke tro.','Tomas','b','Joh 20,25','Før Jesus viste seg for ham.'],
+['Herre, du vet alt. Du vet at jeg har deg kjær.','Peter','b','Joh 21,17','Ved Tiberiassjøen etter oppstandelsen.'],
+['Vi må lyde Gud mer enn mennesker.','Peter og apostlene','b','Apg 5,29','Svaret til Rådet i Jerusalem.'],
+['Herre Jesus, ta imot min ånd!','Stefanus','b','Apg 7,59','Den første kristne martyren, mens han ble steinet.'],
+['Forstår du det du leser?','Filip','b','Apg 8,30','Til hoffmannen fra Etiopia på veien til Gaza.'],
+['Hvem er du, Herre?','Paulus','b','Apg 9,5','Da han ble blendet av lyset på veien til Damaskus.'],
+['Kom over til Makedonia og hjelp oss!','Mannen fra Makedonia','b','Apg 16,9','I et syn Paulus fikk om natten.'],
+['Tro på Herren Jesus, så skal du bli frelst, du og ditt hus.','Paulus og Silas','b','Apg 16,31','Til fangevokteren i Filippi.'],
+['Snart overtaler du meg til å bli en kristen!','Kong Agrippa','b','Apg 26,28','Etter Paulus’ forsvarstale.'],
+['Jeg har kjempet den gode kampen, fullført løpet og holdt fast på troen.','Paulus','b','2 Tim 4,7','I det siste brevet til Timoteus.'],
+['Min nåde er nok for deg, for kraften fullendes i svakhet.','Herren','b','2 Kor 12,9','Svaret Paulus fikk om tornen i kjødet.'],
+['Gud er kjærlighet.','Apostelen Johannes','b','1 Joh 4,8','Fra hans første brev.'],
+['Min sjel opphøyer Herren.','Maria','b','Luk 1,46','Begynnelsen på Marias lovsang.'],
+['Herre, nå lar du din tjener fare herfra i fred.','Simeon','b','Luk 2,29','Da han holdt Jesusbarnet i templet.'],
+['Ære være Gud i det høyeste, og fred på jorden.','Englene','b','Luk 2,14','Over markene ved Betlehem julenatt.'],
+['Visste dere ikke at jeg må være i min Fars hus?','Jesus','b','Luk 2,49','Som tolvåring i templet.'],
+['Lærer, bryr du deg ikke om at vi går under?','Disiplene','b','Mark 4,38','I stormen på sjøen.'],
+['Du er Messias, den levende Guds Sønn.','Peter','b','Matt 16,16','Ved Cæsarea Filippi.'],
+['Gjør dette til minne om meg.','Jesus','b','Luk 22,19','Ved innstiftelsen av nattverden.'],
+['Kom, Herre Jesus!','Apostelen Johannes','b','Åp 22,20','Nesten de siste ordene i Bibelen.'],
+['En kristen er en fri herre over alle ting og ingen underdanig.','Martin Luther','h','Om et kristenmenneskes frihet, 1520','Skriftet fortsetter med at en kristen også er alles tjener.'],
+['Elsk, og gjør hva du vil.','Augustin','h','Preken over Første Johannesbrev','Kjærligheten til Gud og nesten skal styre alt man gjør.'],
+['Når Kristus kaller et menneske, byr han det å komme og dø.','Dietrich Bonhoeffer','h','Etterfølgelse, 1937','Bonhoeffer ble henrettet av nazistene i 1945.'],
+['Jeg kjente hjertet mitt bli underlig varmt.','John Wesley','h','Dagboken, 24. mai 1738','Om møtet i Aldersgate Street i London, der en leste fra Luthers forord til Romerbrevet.'],
+['Jeg ser på hele verden som mitt sogn.','John Wesley','h','Brev, 1739','Svar til dem som mente han ikke kunne forkynne hvor han ville.'],
+['Hadde jeg tusen liv, ville Kina få dem alle.','Hudson Taylor','h','Grunnleggeren av Kinamisjonen','Han reiste til Kina første gang i 1853.'],
+['Jeg går hvor som helst, bare det er framover.','David Livingstone','h','Misjonær og oppdagelsesreisende i Afrika','Skotsk lege og misjonær på 1800-tallet.'],
+['I åttiseks år har jeg tjent ham, og han har aldri gjort meg noe vondt. Hvordan kan jeg spotte min konge, som har frelst meg?','Polykarp','h','Polykarps martyrium','Biskopen i Smyrna, da han ble bedt om å fornekte Kristus.'],
+['Martyrenes blod er kirkens såkorn.','Tertullian','h','Apologeticum, år 197','Kirkefaren skrev det under forfølgelsene i Romerriket. Ordlyden er en kjent forkortelse.'],
+['Jeg er en stor synder, og Kristus er en stor frelser.','John Newton','h','Sagt i alderdommen','Den tidligere slavehandleren som skrev «Amazing Grace».'],
+['Livet må forstås baklengs, men det må leves forlengs.','Søren Kierkegaard','h','Dagbøkene, 1843','Den danske filosofen og teologen.'],
+['Ingen avgrunn er så dyp at Gud ikke er dypere.','Betsie ten Boom','h','Fortalt i boka «Skjulestedet»','Sagt i konsentrasjonsleiren Ravensbrück, der hun døde i 1944. Søsteren Corrie fortalte det videre.'],
+['Jeg tror på kristendommen slik jeg tror at solen har stått opp: ikke bare fordi jeg ser den, men fordi jeg ser alt annet ved den.','C.S. Lewis','h','Foredraget «Is Theology Poetry?», 1945','Forfatteren av Narnia-bøkene.'],
+['Rettferdig og synder på samme tid.','Martin Luther','h','Latin: simul iustus et peccator','En av de mest kjente formuleringene i Luthers teologi.'],
+['Her står jeg. Jeg kan ikke annet. Gud hjelpe meg. Amen.','Martin Luther','h','Riksdagen i Worms, 1521','Slik tradisjonen gjengir avslutningen på forsvarstalen hans.'],
+['Du har skapt oss til deg, og vårt hjerte er urolig til det finner hvile i deg.','Augustin','h','Bekjennelser, bok 1','Fra åpningen av hans kjente selvbiografi.'],
+['Billig nåde er vår kirkes dødsfiende.','Dietrich Bonhoeffer','h','Etterfølgelse, 1937','Om nåde uten etterfølgelse.'],
+['Forvent store ting fra Gud, forsøk store ting for Gud.','William Carey','h','Preken i Nottingham, 1792','Prekenen som ble starten på moderne protestantisk misjon.'],
+['Guds verk gjort på Guds måte vil aldri mangle Guds forsyninger.','Hudson Taylor','h','Grunnleggeren av Kinamisjonen','Han bygget misjonen på tro uten å be folk om penger.'],
+['Han er ingen tosk som gir det han ikke kan beholde, for å vinne det han ikke kan miste.','Jim Elliot','h','Dagboken, 1949','Misjonær i Ecuador, drept i 1956.'],
+['Gi meg Skottland, ellers dør jeg!','John Knox','h','Bønn tradisjonelt tilskrevet ham','Reformatoren i Skottland på 1500-tallet.']
+];
+const GROUP={b:[...new Set(Q.filter(q=>q[2]==='b').map(q=>q[1]))],h:[...new Set(Q.filter(q=>q[2]==='h').map(q=>q[1])),'Hans Nielsen Hauge','Jean Calvin','Ole Hallesby','Corrie ten Boom','Lars Skrefsrud','Johan Sverdrup']};
+const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let best=store.get('hvemsadet:best',{});
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let ac;function A(){if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==='suspended')ac.resume();return ac}
+function beep(f,d,type,v,delay){const a=A();if(!a)return;const t=a.currentTime+(delay||0),o=a.createOscillator(),g=a.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(v||.06,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.02)}
+const sOk=()=>[659,880].forEach((f,i)=>beep(f,.18,'triangle',.07,i*.09)),sBad=()=>beep(150,.3,'sawtooth',.06);
+
+const MODES=[{id:'bibel',n:'Bibelen',d:'Hvem i Bibelen sa det?',f:q=>q[2]==='b',len:10,t:20},{id:'kirke',n:'Kirkehistorie og misjon',d:'Luther, Augustin, misjonærer og flere.',f:q=>q[2]==='h',len:10,t:20},{id:'lyn',n:'Lynrunde',d:'15 sitater fra alt, bare 8 sekunder på hvert.',f:q=>true,len:15,t:8}];
+let R=null;
+function menu(){R=null;$('m').innerHTML='<header><h1 class="disp">Hvem sa det?</h1></header><div class="card"><h2 class="disp">Kjenner du sitatene?</h2><p>Du får et kjent sitat og fire navn. Raske svar gir mer poeng, og flere riktige på rad gir bonus.</p><div class="modes">'+MODES.map(m=>'<button data-m="'+m.id+'"><b>'+m.n+'</b><span>'+m.d+'</span><small>'+(best[m.id]?'Rekord: '+best[m.id]+' poeng':'Ikke spilt ennå')+'</small></button>').join('')+'</div></div>';
+  $('m').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>start(MODES.find(m=>m.id===b.dataset.m)))}
+function start(mode){A();const pool=shuf(Q.filter(mode.f)).slice(0,mode.len);R={mode,pool,i:0,score:0,streak:0,right:0,log:[]};ask()}
+let timer=0,tStart=0,raf=0,answered=false;
+function ask(){const q=R.pool[R.i];const grp=GROUP[q[2]].filter(n=>n!==q[1]);const opts=shuf([q[1],...shuf(grp).slice(0,3)]);answered=false;
+  $('m').innerHTML='<header><h1 class="disp">Hvem sa det?</h1><div class="pills"><span class="pill">'+(R.i+1)+'/'+R.pool.length+'</span><span class="pill">'+R.score+' p</span>'+(R.streak>1?'<span class="pill">🔥 '+R.streak+'</span>':'')+'</div></header><div id="timer"><i id="ti"></i></div><div class="q"><blockquote>'+q[0]+'</blockquote><div class="num"><span>'+R.mode.n+'</span><span id="left"></span></div></div><div class="opts">'+opts.map(o=>'<button data-o="'+o+'">'+o+'</button>').join('')+'</div><div id="info"></div>';
+  $('m').querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>answer(b.dataset.o));
+  tStart=performance.now();cancelAnimationFrame(raf);const T=R.mode.t*1000;
+  const tick=now=>{if(answered)return;const f=Math.max(0,1-(now-tStart)/T);$('ti').style.width=f*100+'%';$('ti').style.background=f>.4?'#e9b949':'#cf4a3f';$('left').textContent=Math.ceil(f*R.mode.t)+' s';if(f<=0){answer(null);return}raf=requestAnimationFrame(tick)};raf=requestAnimationFrame(tick)}
+function answer(o){if(answered)return;answered=true;cancelAnimationFrame(raf);const q=R.pool[R.i],ok=o===q[1];const el=(performance.now()-tStart)/1000,f=Math.max(0,1-el/R.mode.t);
+  let pts=0;if(ok){R.streak++;R.right++;pts=Math.round(100+100*f);if(R.streak>=3)pts=Math.round(pts*(1+Math.min(5,R.streak-2)*.1));R.score+=pts;sOk();pop('+'+pts)}else{R.streak=0;sBad()}
+  R.log.push({q,ok,o});
+  $('m').querySelectorAll('[data-o]').forEach(b=>{b.disabled=true;if(b.dataset.o===q[1])b.classList.add('ok');else if(b.dataset.o===o)b.classList.add('bad');else b.classList.add('dim')});
+  const inf=$('info');inf.className='on';inf.innerHTML='<p>'+(ok?'<b>Riktig!</b> ':o?'<b>Feil.</b> ':'<b>Tiden er ute.</b> ')+'Det var <b>'+q[1]+'</b> · '+q[3]+'</p><p>'+q[4]+'</p><button id="nextB">'+(R.i+1<R.pool.length?'Neste sitat':'Se resultatet')+'</button>';
+  $('nextB').onclick=()=>{R.i++;R.i<R.pool.length?ask():done()};$('nextB').focus({preventScroll:true})}
+let pt;function pop(t){const p=$('pop');p.textContent=t;p.classList.remove('on');void p.offsetWidth;p.classList.add('on')}
+function done(){const m=R.mode,nb=R.score>(best[m.id]||0);if(nb){best[m.id]=R.score;store.set('hvemsadet:best',best)}
+  const pct=R.right/R.pool.length,tt=pct===1?'Skriftlærd!':pct>=.8?'Bibelskoleelev med glans':pct>=.5?'Trofast søndagsskolegjenger':'Litt mer bibellesing, kanskje?';
+  $('m').innerHTML='<header><h1 class="disp">Hvem sa det?</h1></header><div class="card"><p>'+m.n+'</p><div class="big">'+R.score+'</div><p>poeng · '+R.right+' av '+R.pool.length+' riktige'+(nb?' · <b>ny rekord!</b>':'')+'</p><h2 class="disp" style="font-size:22px">'+tt+'</h2><div class="rev">'+R.log.map(l=>'<div class="'+(l.ok?'ok':'bad')+'">«'+l.q[0]+'»<br><b>'+l.q[1]+'</b>, '+l.q[3]+'</div>').join('')+'</div><button class="go" id="again">Spill igjen</button><button class="go" id="back" style="background:#dfe6eb;box-shadow:0 5px 0 #9fb0bc">Til menyen</button></div>';
+  $('again').onclick=()=>start(m);$('back').onclick=menu;if(window.__nlm)window.__nlm('hvem-sa-det-'+m.id,R.score)}
+addEventListener('keydown',e=>{if(!R)return;if(!answered&&/^[1-4]$/.test(e.key)){const b=$('m').querySelectorAll('[data-o]')[+e.key-1];if(b)b.click()}});
+menu();
+}
+</script>
+<script src="../../nlm/config.js"></script>
+<script src="../../nlm/nlm.js"></script>
+<script src="../../nlm/bar.js"></script>
+<script>
+/* Highscore: sendes til NLM bare for innloggede. */
+window.__nlm=function(game,score){try{if(window.NLM&&NLM.user()&&score>0)NLM.submitScore(game,score).catch(()=>{})}catch(e){}};
+</script>
+</body>
+</html>
