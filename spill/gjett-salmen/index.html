@@ -217,15 +217,15 @@ $('pipes').innerHTML=Array.from({length:PN},(_,i)=>{const w=30,gap=7,x=22+i*(w+g
 const pipeOf=m=>Math.max(0,Math.min(PN-1,Math.round((m-58)*(PN-1)/20)));
 
 // lyd
-let ac,master,timers=[],playing=false;
+let ac,master,bus=null,timers=[],playing=false;
 function audio(){if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=.45;const c=ac.createDynamicsCompressor();master.connect(c);c.connect(ac.destination)}if(ac.state==='suspended')ac.resume();return ac}
 const hz=m=>440*2**((m-69)/12);
-function organ(m,t,d){const g=ac.createGain();g.connect(master);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.22,t+.04);g.gain.setValueAtTime(.22,t+Math.max(.06,d-.06));g.gain.linearRampToValueAtTime(0,t+d);
+function organ(m,t,d){const g=ac.createGain();g.connect(bus);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.22,t+.04);g.gain.setValueAtTime(.22,t+Math.max(.06,d-.06));g.gain.linearRampToValueAtTime(0,t+d);
   [[1,.7],[2,.35],[3,.18],[4,.12],[.5,.25]].forEach(([k,a])=>{const o=ac.createOscillator();o.type='sine';o.frequency.value=hz(m)*k;const og=ac.createGain();og.gain.value=a;o.connect(og);og.connect(g);o.start(t);o.stop(t+d+.05)})}
 function span(count){const s=song(),spb=60/s.b;let beat=0,c=0,out=[];for(const[m,d]of s.n){if(count!==Infinity&&c>=count)break;out.push({m,t:beat*spb,d:d*spb});beat+=d;if(m)c++}const total=out.length?out[out.length-1].t+out[out.length-1].d:0;return{out,total}}
-function stop(){timers.forEach(clearTimeout);timers=[];playing=false;document.querySelectorAll('#organ .p.on').forEach(p=>p.classList.remove('on'));$('pl').style.transition='none';$('pl').style.width='0';setPlayIcon()}
+function stop(){timers.forEach(clearTimeout);timers=[];playing=false;if(bus){try{bus.gain.cancelScheduledValues(ac.currentTime);bus.gain.setValueAtTime(bus.gain.value,ac.currentTime);bus.gain.linearRampToValueAtTime(0,ac.currentTime+.04);const b=bus;setTimeout(()=>{try{b.disconnect()}catch(e){}},80)}catch(e){}bus=null}document.querySelectorAll('#organ .p.on').forEach(p=>p.classList.remove('on'));$('pl').style.transition='none';$('pl').style.width='0';setPlayIcon()}
 function play(count){
-  audio();stop();playing=true;setPlayIcon();
+  audio();stop();bus=ac.createGain();bus.connect(master);playing=true;setPlayIcon();
   const {out,total}=span(count),t0=ac.currentTime+.08,full=span(STG[STG.length-1]).total;
   out.forEach(n=>{if(!n.m)return;organ(n.m,t0+n.t,Math.max(.12,n.d*.95));const p=$('p'+pipeOf(n.m));
     timers.push(setTimeout(()=>p.classList.add('on'),(n.t+.08)*1000),setTimeout(()=>p.classList.remove('on'),(n.t+n.d+.04)*1000))});
