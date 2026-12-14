@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="../../nlm/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../nlm/apple-touch-icon.png">
+<link rel="canonical" href="https://hfrafjord.github.io/NLMBetting/spill/forstanderen/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="nb_NO">
+<meta property="og:site_name" content="NLM spill">
+<meta property="og:title" content="Forstanderen">
+<meta property="og:description" content="Forstanderen: et sveipespill der du er forstander i en misjonsforening. Svar ja eller nei på forslag fra kasserer, ungdomsleder, organist, misjonær og naboer, og hold kassa, de eldre, ungdommen og misjonen i balanse.">
+<meta property="og:url" content="https://hfrafjord.github.io/NLMBetting/spill/forstanderen/">
+<meta property="og:image" content="https://hfrafjord.github.io/NLMBetting/nlm/deling.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Forstanderen</title>
+<meta name="description" content="Forstanderen: et sveipespill der du er forstander i en misjonsforening. Svar ja eller nei på forslag fra kasserer, ungdomsleder, organist, misjonær og naboer, og hold kassa, de eldre, ungdommen og misjonen i balanse.">
+<link rel="stylesheet" href="../../nlm/fonts/bungee-rubik.css">
+<style>
+:root{color-scheme:dark;--bg:#1d2b4a;--bar:#13203a;--ink:#fff;--mute:#aab6d3;--acc:#ffc94a;--up:#7ee0a1;--down:#ff7a7a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Rubik,system-ui,sans-serif;overflow-x:hidden;overflow-y:auto;-webkit-user-select:none;user-select:none}
+button{font:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+#app{max-width:520px;margin:0 auto;height:100dvh;min-height:470px;display:flex;flex-direction:column;padding:0 16px}
+header{display:flex;justify-content:space-between;align-items:baseline;padding:12px 2px 6px;gap:8px}
+@media(max-width:900px){header{padding-top:54px}}
+@media(max-width:900px) and (max-height:600px){header{padding-top:12px;padding-left:58px}}
+header h1{font-size:20px;font-weight:800;margin:0}
+#time{color:var(--mute);font-size:15px}
+#season{color:var(--acc);font-size:13px;font-weight:600;min-height:1.2em;text-align:center;margin:-2px 0 4px}
+#meters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--bar);border-radius:16px;padding:12px 8px 10px}
+.m{display:flex;flex-direction:column;align-items:center;gap:4px;position:relative}
+.m .ic{position:relative;width:42px;height:42px}
+.m svg{position:absolute;inset:0;width:100%;height:100%}
+.m .base{fill:#ffffff26}
+.m .fill{fill:var(--acc);transition:clip-path .45s ease}
+.m.up .fill{fill:var(--up)}.m.down .fill{fill:var(--down)}
+.m.warn .ic{animation:warn 1s ease-in-out infinite}
+.m.warn .base{fill:#ff7a7a55}
+@keyframes warn{50%{transform:scale(1.12)}}
+.m .lb{font-size:13px;color:var(--mute)}
+.dot{position:absolute;top:-8px;left:50%;border-radius:50%;background:#fff;transform:translateX(-50%) scale(0);transition:transform .15s}
+#q{min-height:4.6em;display:flex;align-items:flex-end;justify-content:center;text-align:center;font-size:clamp(16px,4vw,19px);line-height:1.35;padding:8px 6px 10px;text-wrap:balance;flex:none}
+#stage{flex:1 1 0;display:flex;align-items:center;justify-content:center;position:relative;min-height:110px;padding:2px 0}
+#card{height:min(100%,360px);width:auto;max-width:78vw;aspect-ratio:3/3.7;flex:none;background:#fff;color:#1d2b4a;border-radius:20px;box-shadow:0 14px 40px #0008;position:relative;overflow:hidden;touch-action:none;cursor:grab;transition:transform .3s ease,opacity .3s}
+#card:active{cursor:grabbing}
+#card .pic{position:absolute;inset:0 0 54px 0}
+#card .pic svg{width:100%;height:100%;display:block}
+#card .who{position:absolute;left:0;right:0;bottom:0;height:54px;display:flex;flex-direction:column;justify-content:center;align-items:center;background:#fff;line-height:1.15}
+#card .who b{font-size:18px}#card .who span{font-size:13px;color:#5b6684}
+#card .tag{position:absolute;top:10px;right:10px;background:var(--acc);color:#1d2b4a;font-size:12px;font-weight:800;padding:3px 9px;border-radius:999px;display:none}
+#card .tag.on{display:block}
+#lab{position:absolute;top:0;left:0;right:0;padding:14px 16px;background:linear-gradient(#1d2b4aee,#1d2b4a00);color:#fff;font-weight:800;font-size:18px;opacity:0;transition:opacity .12s;z-index:2}
+#lab.on{opacity:1}#lab.r{text-align:right}
+#btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px 0 max(12px,env(safe-area-inset-bottom));flex:none;position:relative;z-index:3}
+header,#season,#meters{flex:none}
+@media(max-height:560px){#card .who{height:40px}#card .pic{bottom:40px}#card .who b{font-size:15px}#season{display:none}}
+#btns button{min-height:52px;border-radius:26px;border:2px solid #ffffff40;background:transparent;color:#fff;padding:6px 14px;font-weight:600;line-height:1.2}
+#btns button:hover{border-color:var(--acc);color:var(--acc)}
+.ov{position:fixed;inset:0;background:var(--bg);display:none;overflow:auto;z-index:5}
+.ov.on{display:block}
+.ov .in{max-width:520px;margin:0 auto;padding:60px 20px 40px;text-align:center}
+.ov svg.scene{width:100%;height:auto;display:block;border-radius:18px}
+.ov h2{font-size:clamp(34px,8vw,48px);line-height:1.05;margin:18px 0 8px;font-weight:800}
+.ov h3{font-size:18px;margin:26px 0 10px;text-align:left}
+.ov p{color:#d8def0;margin:0 auto 14px;max-width:44ch}
+.ov .big{min-height:52px;padding:0 30px;border-radius:26px;border:0;background:var(--acc);color:#1d2b4a;font-weight:800;font-size:18px;margin-top:6px}
+.ov .sec{min-height:44px;padding:0 20px;border-radius:22px;border:2px solid #ffffff40;background:none;color:#fff;font-weight:600;margin:6px 4px 0}
+.ov .rec{color:var(--acc);font-weight:600}
+.legend{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:16px 0;font-size:13px;color:var(--mute)}
+.legend svg{width:30px;height:30px;fill:var(--acc);display:block;margin:0 auto 4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;text-align:left}
+.tile{background:var(--bar);border-radius:12px;padding:10px 12px;border:1px solid #ffffff14}
+.tile b{display:block;font-size:15px}
+.tile span{font-size:13px;color:var(--mute);line-height:1.3;display:block}
+.tile.got{border-color:var(--acc)}
+.tile.got b{color:var(--acc)}
+.tile.no b{color:#6f7ea3}
+.cnt{color:var(--mute);font-size:14px;font-weight:400}
+#konto{margin:18px auto 0;max-width:360px;text-align:left}
+#toast{position:fixed;left:50%;top:14px;transform:translate(-50%,-160%);background:var(--acc);color:#1d2b4a;padding:10px 18px;border-radius:14px;font-weight:600;z-index:9;transition:transform .3s;max-width:min(92vw,420px);text-align:center;box-shadow:0 8px 24px #0006;visibility:hidden}
+#toast.on{transform:translate(-50%,0);visibility:visible}
+@media (prefers-reduced-motion:reduce){#card,.m .fill,.dot,#toast{transition:none}.m.warn .ic{animation:none}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header><h1>Forstanderen</h1><span id="time">År 1 · januar</span></header>
+  <div id="season"></div>
+  <div id="meters"></div>
+  <div id="q" aria-live="polite"></div>
+  <div id="stage"><div id="card" tabindex="-1"><div class="pic"></div><span class="tag" id="tag"></span><div class="who"><b></b><span></span></div><div id="lab"></div></div></div>
+  <div id="btns"><button id="bl"></button><button id="br"></button></div>
+</div>
+
+<div class="ov on" id="start"><div class="in">
+  <svg class="scene" viewBox="0 0 400 260" aria-hidden="true">
+    <rect width="400" height="260" fill="#13203a"/>
+    <path d="M0 90Q90 40 170 80T330 60T400 70V0H0Z" fill="#2fd39a" opacity=".18"/>
+    <path d="M0 110Q100 60 200 100T400 90V60Q300 30 200 70T0 80Z" fill="#7a7cff" opacity=".18"/>
+    <g fill="#fff"><circle cx="40" cy="30" r="1.5"/><circle cx="120" cy="20" r="1"/><circle cx="210" cy="36" r="1.5"/><circle cx="300" cy="18" r="1"/><circle cx="360" cy="40" r="1.5"/><circle cx="80" cy="60" r="1"/><circle cx="260" cy="50" r="1"/></g>
+    <rect y="210" width="400" height="50" fill="#e8eef8"/>
+    <path d="M110 130L200 70L290 130Z" fill="#3a4560"/>
+    <rect x="120" y="128" width="160" height="86" fill="#f4f1ea"/>
+    <path d="M186 214V178Q200 164 214 178V214Z" fill="#7a4b2a"/>
+    <g fill="#ffd877"><path d="M136 196V160Q148 148 160 160V196Z"/><path d="M240 196V160Q252 148 264 160V196Z"/><circle cx="200" cy="108" r="11"/></g>
+    <rect x="176" y="136" width="48" height="14" rx="2" fill="#3a4560"/>
+    <text x="200" y="146.5" fill="#fff" font-size="9" font-family="Rubik,sans-serif" text-anchor="middle" font-weight="600">BEDEHUSET</text>
+    <path d="M60 214L76 170L92 214Z M310 214L326 160L342 214Z M340 214L352 182L364 214Z" fill="#20314f"/>
+  </svg>
+  <h2>Forstanderen</h2>
+  <p>Gratulerer, du er valgt til forstander i misjonsforeningen! Alle har en mening om hvordan bedehuset skal drives. Sveip kortet til venstre eller høyre for å svare.</p>
+  <div class="legend" id="leg"></div>
+  <p>Hold alle fire i balanse. Går én av dem helt tom eller helt full, er tiden din over. Valgene dine kan få følger flere måneder senere, og hvert år kommer basar, sommerleir, julefest og årsmøte.</p>
+  <p class="rec" id="best0"></p>
+  <button class="big" id="go">Ta vervet</button>
+  <div id="konto"></div>
+  <h3>Merker <span class="cnt" id="achc"></span></h3>
+  <div class="grid" id="achs"></div>
+  <h3>Slutter du har opplevd <span class="cnt" id="endc"></span></h3>
+  <div class="grid" id="ends"></div>
+</div></div>
+
+<div class="ov" id="kj"><div class="in">
+  <h2>Hvem er du?</h2>
+  <p>Før valget kan godkjennes, må valgkomiteen vite litt om kandidaten.</p>
+  <button class="big" id="kM">Jeg er mann</button><br>
+  <button class="big" id="kK" style="margin-top:12px">Jeg er kvinne</button>
+</div></div>
+<div class="ov" id="nei"><div class="in">
+  <div id="neipic"></div>
+  <h2>Beklager!</h2>
+  <p>Valgkomiteen har gått gjennom vedtektene. I denne foreningen er vervet som forstander forbeholdt menn, fordi vi forstår Bibelen slik. Saken kommer ikke opp på generalforsamlingen.</p>
+  <p>Du er likevel hjertelig velkommen til å steke vafler, lede strikkeklubben og telle kollekten.</p>
+  <button class="sec" id="neiB">Tilbake</button>
+</div></div>
+
+<div class="ov" id="end"><div class="in">
+  <div id="endpic"></div>
+  <h2 id="endh"></h2>
+  <p id="endt"></p>
+  <p class="rec" id="endr"></p>
+  <button class="big" id="again">Bli valgt på nytt</button><br>
+  <button class="sec" id="menu">Merker og slutter</button>
+</div></div>
+<div id="toast" role="status"></div>
+
+<script src="../../nlm/config.js"></script>
+<script src="../../nlm/nlm.js"></script>
+<script src="../../nlm/bar.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const K=['k','e','u','m'];
+const LBL={k:'Kassa',e:'De eldre',u:'Ungdommen',m:'Misjonen'};
+const ICON={
+k:'<ellipse cx="20" cy="31" rx="13" ry="5"/><rect x="7" y="21" width="26" height="10"/><ellipse cx="20" cy="21" rx="13" ry="5"/><rect x="7" y="12" width="26" height="9"/><ellipse cx="20" cy="12" rx="13" ry="5"/>',
+e:'<path d="M3 31h34v4H3z M11 31V13q0-4 4-4h10q4 0 4 4v18z"/>',
+u:'<circle cx="13" cy="30" r="7"/><rect x="16" y="5" width="4" height="26"/><path d="M16 5h16v8H16z"/>',
+m:'<path d="M20 4a16 16 0 1 0 0.01 0Z M8 14q6 3 10 0t6 5q-4 4-2 8t-6 6q-2-6-6-8T8 14Z M26 7q4 4 2 7t4 6l2 1q-2-9-8-14Z" fill-rule="evenodd"/>'};
+const P={
+ olga:{n:'Olga',r:'Kasserer',sk:'#f2c9a8',h:'bun',hc:'#d9d9d9',g:1,s:'#7a4b8c',bg:'#e9dcf2'},
+ jonas:{n:'Jonas',r:'Ungdomsleder',sk:'#e8b48f',h:'short',hc:'#5a3b22',s:'#2e86de',bg:'#d6e8fb'},
+ kari:{n:'Kari',r:'Misjonær hjemme på besøk',sk:'#f0c6a0',h:'long',hc:'#c9a063',s:'#e67e22',bg:'#fde3c8'},
+ arne:{n:'Arne',r:'Vaktmester',sk:'#e3a983',h:'bald',hc:'#9a9a9a',b:1,s:'#5b6b7a',bg:'#dfe5ea'},
+ halvor:{n:'Halvor',r:'Predikant',sk:'#efc19c',h:'short',hc:'#b5b5b5',g:1,s:'#2b2b33',bg:'#e3e3ea',tie:1},
+ gunvor:{n:'Gunvor',r:'Leder av strikkeklubben',sk:'#f3cdb0',h:'bun',hc:'#f4f4f4',s:'#c0392b',bg:'#f8d9d5'},
+ emma:{n:'Emma',r:'Ungdom i foreningen',sk:'#c98e6a',h:'long',hc:'#2c1a10',s:'#ff6fa8',bg:'#ffe0ee'},
+ per:{n:'Per',r:'Kretssekretær',sk:'#eebd96',h:'short',hc:'#8a6d4b',g:1,s:'#1b4f72',bg:'#d5e3ee',tie:1},
+ lise:{n:'Lise',r:'Journalist i lokalavisa',sk:'#f1c9a5',h:'long',hc:'#1a1a1a',s:'#f1c40f',bg:'#fbf1c4'},
+ rolf:{n:'Rolf',r:'Nabo',sk:'#e0a07c',h:'cap',hc:'#c0392b',b:1,bc:'#7a5232',s:'#7f8c8d',bg:'#e2e6e7'},
+ ingrid:{n:'Ingrid',r:'Organist',sk:'#f1cbb0',h:'bun',hc:'#6b4a3a',g:1,s:'#2f6f73',bg:'#d6ecec'},
+ tor:{n:'Tor',r:'Leder i barneforeningen',sk:'#f0c39f',h:'cap',hc:'#2e86de',s:'#f39c12',bg:'#fdebd0'},
+ amal:{n:'Amal',r:'Ny i bygda',sk:'#8d5a3b',h:'long',hc:'#141414',s:'#16a085',bg:'#d1f2eb'},
+ bjorn:{n:'Bjørn',r:'Bedriftseier',sk:'#eab894',h:'short',hc:'#d4b26a',s:'#34495e',bg:'#dfe6ee',tie:1},
+ sigrid:{n:'Sigrid',r:'Møteleder på årsmøtet',sk:'#f3cdb0',h:'short',hc:'#a0522d',g:1,s:'#8e44ad',bg:'#ecdcf4'}
+};
+// [hvem, tekst, venstre, effekt, høyre, effekt, valg]  Effekt: k/e/u/m+-tall, @kort:måneder, !slutt, #merke
+const C=(w,q,lt,le,rt,re,o)=>Object.assign({w,q,l:[lt,le],r:[rt,re]},o||{});
+const CARDS=[
+C('olga','Basaren gikk med underskudd i år. Skal vi øke loddprisen til 50 kroner?','Nei','k-10 e+5','Ja','k+15 e-10'),
+C('jonas','Kan ungdommene ha lovsangsband på søndagsmøtet? Vi har fått tak i et trommesett!','Nei','u-15 e+10','Ja','u+15 e-15 @band:2',{once:1}),
+C('kari','Jeg er hjemme fra misjonsfeltet. Kan jeg holde misjonsmøte med lysbilder?','Ikke nå','m-15','Selvsagt','m+15 u-5'),
+C('arne','Taket lekker rett over talerstolen. Nytt tak koster 200 000 kroner.','Sett ut en bøtte','e-10 k+5 @tak:2','Legg nytt tak','k-20 e+10',{once:1}),
+C('halvor','Jeg kan holde møteuke, med møte hver kveld i to uker.','Én uke holder','e-5 u+5','To uker!','e+15 u-10 m+5'),
+C('gunvor','Strikkeklubben vil strikke 300 luer til misjonsfeltet. Vi trenger penger til garn.','Bruk restegarn','e-5','Kjøp garn','k-10 m+15 e+5'),
+C('emma','Kan vi ha overnatting med film og pizza på bedehuset?','Nei','u-15','Ja','u+15 k-5 e-5'),
+C('per','Kretsen ønsker at dere gir 30 prosent av basarinntektene til misjonen i år.','Vi trenger dem selv','m-15 k+10','Gjerne','m+15 k-15'),
+C('lise','Lokalavisa vil skrive om bedehuset. Kan vi ta bilder under møtet?','Nei takk','e+5 u-5','Velkommen','u+10 e-5 k+5'),
+C('rolf','Kan jeg leie bedehuset til 50-årslaget mitt? Det blir dans.','Nei','e+10 k-5','Ja, mot leie','k+15 e-15'),
+C('olga','Kaffetrakteren er fra 1974. En ny koster 8000 kroner.','Den virker fortsatt','e+5 u-5','Kjøp ny','k-10 u+5'),
+C('jonas','Kan vi lage TikTok-konto for bedehuset?','Nei','u-10 e+5','Ja','u+15 e-10 @tiktok:2',{once:1}),
+C('kari','Klinikken på misjonsfeltet trenger solcellepanel. Kan vi ha en ekstra innsamling?','Ikke i år','m-10','Ja!','m+15 k-10'),
+C('arne','Noen parkerer foran bedehusdøra hver søndag. Skal jeg sette opp skilt?','La det være','e-5 u+5','Sett opp skilt','e+5 u-5'),
+C('halvor','Skal vi bytte ut sangbøkene med lerret og prosjektor?','Sangboken!','e+15 u-10','Prosjektor','u+10 e-15 k-5'),
+C('gunvor','Vi vil ha utlodning av en hjemmestrikket kofte på hvert eneste møte.','Bare på basaren','e-5','Kjør på','k+10 e+5 u-5'),
+C('emma','Venninna mi er ikke kristen. Kan hun bli med på leir?','Hm, nei','u-10 m-10','Selvsagt!','u+10 m+10 k-5'),
+C('lise','Er det sant at dere serverer vafler uten rømme her?','Syltetøy holder','u+5 e-5','Rømme kommer!','k-5 e+5'),
+C('rolf','Gresset rundt bedehuset er en meter høyt. Skal jeg slå det mot betaling?','Ungdommene tar det','u-5 k+5','Ja takk','k-10 e+5'),
+C('olga','Noen har testamentert 500 000 kroner til foreningen!','Spar alt','k+25 m-5','Send halvparten ut','k+10 m+15',{once:1}),
+C('kari','Kan foreningen sende en av ungdommene på et kort misjonsoppdrag?','Ikke i år','m-10 u-5','Vi sender Emma!','m+10 u+5 k-10 @emma1:3',{once:1}),
+C('kari','Jeg trenger forbedere. Kan vi ha bønnemøte for misjonen hver tirsdag?','Én gang i måneden','m-5','Hver tirsdag','m+10 e+10 u-5'),
+C('arne','Orgelet har begynt å pipe på feil tone. Reparasjonen koster 40 000.','Bruk gitar','u+10 e-15','Reparer','k-15 e+10'),
+C('gunvor','Kakebordet trenger flere bløtkaker. Kan foreningen betale for fløten?','Ta med selv','e-10','Vi betaler','k-5 e+10'),
+C('emma','Kan jeg spille piano på møtet? Jeg har øvd i tre uker.','Neste gang','u-10','Ja, så fint','u+10 e+5'),
+C('per','Generalforsamlingen trenger en utsending fra foreningen.','Ingen har tid','m-10 e+5','Jeg reiser selv','m+10 k-5'),
+C('lise','Vil foreningen ha en annonse i juleavisa?','Nei','k+5 u-5','Ja','k-10 u+5 m+5'),
+C('rolf','Kan barna i nabolaget spille fotball på bedehusplenen?','Plenen er ny','u-10 e+5','Klart!','u+10 e-5 m+5'),
+C('olga','Skal vi ta Vipps på basaren, eller bare kontanter?','Kontanter','e+10 k-10','Vipps','k+15 e-10 u+5'),
+C('jonas','Vi vil ha gamingkveld med FIFA i kjelleren.','Nei','u-10 e+5','Med andakt','u+10 e-5'),
+C('kari','Kan foreningen ta ansvar for å støtte én misjonær fast hver måned?','Kanskje senere','m-10','Ja!','m+20 k-15'),
+C('arne','Etter 41 år vil jeg pensjonere meg som vaktmester.','Du kan ikke slutte!','e+5 u-5','Takk for innsatsen','e-10 k-5 u+5',{once:1}),
+C('halvor','Skal vi ha møter på engelsk for de nye innflytterne i bygda?','Hold det på norsk','m-10 e+5','God idé','m+15 e-5'),
+C('gunvor','Vi trenger nye stoler. De gamle knirker under bønnen.','Knirk er koselig','e+5 u-5','Nye stoler','k-15 u+5 e+5'),
+C('per','Kretsen vil holde stort sommerstevne hos dere.','For mye jobb','m-10 e+5','Velkommen!','m+10 k+10 e-10'),
+C('olga','Banken tilbyr et lån til ny kjøkkeninnredning.','Ikke lån','e+5 u-5','Ta lånet','k-15 e+5 u+5'),
+C('jonas','Ungdomsforeningen vil starte en fotballturnering for hele bygda.','Ikke nå','u-10','Kjør!','u+15 m+5 k-5'),
+C('lise','Vil du bli med på debatt om bedehusets framtid på radioen?','Nei takk','e+5 m-5','Ja','u+10 e-10 m+5'),
+C('rolf','Bedehuset ligger så fint til. Vil dere selge tomta til meg?','Aldri!','e+10 k-5','La oss høre','k+5 e-10 @tomt:2',{once:1}),
+C('rolf','Jeg har aldri vært på et møte. Hva skjer der egentlig?','Det er ikke noe for deg','m-10','Kom på torsdag!','m+5 @rolf2:2',{once:1}),
+C('amal','Familien min er ny i bygda. Kan vi komme på møtene selv om vi ikke kan så mye norsk?','Vi har ikke tolk','m-10 e+5','Hjertelig velkommen','m+10 e-5 @amal2:3',{once:1}),
+C('ingrid','Kan vi kjøpe nye noter til orgelet? De gamle er fulle av kaffeflekker.','Bruk de gamle','e-5','Kjøp nye','k-5 e+10'),
+C('ingrid','Jeg vil starte et kor. Kan vi øve på torsdager?','Nei','e-10','Ja!','e+10 u+5 k-5'),
+C('ingrid','Kan vi synge alle versene i salmene igjen, ikke bare tre?','Tre holder','u+5 e-10','Alle versene','e+10 u-10'),
+C('tor','Søndagsskolen har bare tre barn igjen. Skal vi slå oss sammen med nabobygda?','Fortsett alene','u-5 k-5','Slå sammen','u+10 e-5'),
+C('tor','Kan barna få hoppeslott på sommerfesten?','Nei','u-10','Ja!','u+10 k-10'),
+C('tor','Barna vil gå sponsorløp for en misjonsskole. Kan foreningen gi premier?','Nei','m-5 u-5','Ja!','m+10 u+5 k-5'),
+C('bjorn','Jeg sponser gjerne bedehuset med 50 000, men da vil jeg ha logoen min over talerstolen.','Aldri','e+10 k-5','Greit','k+20 e-15'),
+C('bjorn','Firmaet mitt kan gi foreningen en brukt varebil.','Nei takk','u-5','Takk!','u+10 k-10'),
+C('halvor','Talen min på søndag er på 90 minutter. Får jeg bruke hele tiden?','45 minutter','e-5 u+10','Selvsagt','e+10 u-15'),
+C('halvor','Skal vi sende møtene direkte på nett?','Nei','e+5 m-5','Ja','u+10 m+5 e-5 k-5'),
+C('jonas','Ungdommene vil male kjellerrommet svart og henge opp lyslenker.','Nei','u-10 e+5','Ja','u+10 e-10'),
+C('jonas','Kan vi ha ungdomsweekend på en hytte på fjellet?','For dyrt','u-10','Ja','u+15 k-10'),
+C('emma','Jeg vil bli misjonær når jeg blir stor! Kan jeg fortelle om det på misjonsmøtet?','Når du er eldre','u-5 m-5','Ja!','m+10 u+5'),
+C('olga','Vi har fått momskompensasjon! 30 000 kroner ekstra.','Spar dem','k+15','Del med misjonen','k+5 m+10'),
+C('olga','Strømregningen har tredoblet seg. Skal vi senke temperaturen til 16 grader?','Nei, folk fryser','k-15 e+5','Ta på ullgenser','k+10 e-15'),
+C('arne','Det har kommet mus på kjøkkenet. Felle eller katt?','Musefelle','k-5','Bedehuskatt!','u+10 e-5'),
+C('arne','Snøen har knekt flaggstanga.','Vi klarer oss','e-5','Ny flaggstang','k-10 e+5'),
+C('gunvor','Vi vil ha strikkekafé på biblioteket for å bli kjent med folk.','Hold dere her','m-5','Flott idé','m+10 e+5'),
+C('gunvor','Noen har tatt vafler uten å betale. Skal vi innføre forskuddsbetaling?','Vi har tillit','k-5 e+5','Forskudd','k+10 e-10 u-5'),
+C('per','Kretsen inviterer til lederkurs. Det koster 3000 kroner.','Ikke nødvendig','m-5','Jeg melder meg på','k-5 m+5 e+5 u+5'),
+C('per','Kan foreningen ta imot en misjonærfamilie på besøk i en uke?','Ingen plass','m-10','Vi ordner det','m+15 k-5'),
+C('lise','Avisa kårer bygdas beste bløtkake. Vil foreningen stille?','Nei','e-5','Klart!','e+10 k+5'),
+C('lise','En leser spør om bedehuset er åpent for alle. Vil du svare i avisa?','Ingen kommentar','m-5 u-5','Alle er velkommen','m+10 u+5 e-5'),
+C('rolf','Hunden min elsker vaffellukta. Kan den være med på basaren?','Nei','e+5 u-5','Ja','u+5 e-5')
+];
+const CH={
+ band:C('ingrid','Bandet spiller så høyt at ingen hører orgelet. Hvis det fortsetter, slutter jeg!','Bandet skrur ned','u-10 e+5','Takk for innsatsen','e-15 u+5',{tag:'Følge'}),
+ tak:C('arne','Bøtta er full, og nå drypper det rett på orgelet!','Flere bøtter','e-15 k+5','Greit, nytt tak','k-25 e+5',{tag:'Følge'}),
+ tiktok:C('lise','TikTok-videoen deres av vaffelsteking har fått 200 000 visninger!','Slett den','u-15 e+5','Lag flere!','u+15 e-10 k+5',{tag:'Følge'}),
+ emma1:C('emma','Hilsen fra misjonsfeltet! Jeg har det fantastisk. Kan jeg bli et halvår til?','Kom hjem nå','u-5 m-5','Bli så lenge du vil','m+10 k-5 @emma2:4',{tag:'Følge'}),
+ emma2:C('emma','Jeg er hjemme igjen! Kan jeg starte en misjonsgruppe for ungdommene?','Senere','u-5','Ja!','u+10 m+10 #emma',{tag:'Følge'}),
+ tomt:C('rolf','Jeg byr to millioner for tomta. Bedehuset kan dere flytte til skolen.','Nei, aldri','e+10 k-5','Solgt!','!solgt',{tag:'Følge'}),
+ rolf2:C('rolf','Jeg var på møtet. Kaffen var god, og talen ga meg noe å tenke på. Kan jeg komme igjen?','Hvis du vil','m+5','Vi henter deg!','m+10 e+5 #rolf',{tag:'Følge'}),
+ amal2:C('amal','Takk for at vi fikk komme. Kan jeg lage mat fra hjemlandet mitt til basaren?','Vafler holder','e+5 m-5','Ja, gjerne!','k+10 m+10 e-5 #amal',{tag:'Følge'})
+};
+const SEA=[
+ ['Nyttår',C('halvor','Nytt år! Skal vi starte med bønneuke?','Ikke i år','e-5 m-5','Ja','e+10 m+5 u-5')],
+ ['Årsmøte',null],
+ ['Vårrengjøring',C('arne','Dugnad på bedehuset! Skal vi bestille pizza til de som møter opp?','Kaffe holder','u-10 e+5','Pizza!','u+10 k-5')],
+ ['Påske',C('tor','Kan vi ha påskeeggjakt for barna etter påskemøtet?','Nei','u-5','Ja!','u+10 k-5 e+5')],
+ ['17. mai',C('jonas','Skal bedehuset ha kafé på 17. mai?','Stengt i dag','u-5 k-5','Pølser og is!','k+15 u+5 e-5')],
+ ['Sommerstevne',C('per','Sommerstevnet trenger noen til å kjøre buss. Kan foreningen stille sjåfør?','Ingen ledige','m-5 e-5','Arne kjører!','m+10 e+5 k-5')],
+ ['Sommerleir',C('tor','Barneleiren mangler fem ledere. Kan ungdommene stille?','Avlys leiren','u-15','Ungdommene stiller','u+10 m+5 e-5')],
+ ['Høstoppstart',C('gunvor','Høstens første strikkekveld! Skal vi bestille garn for hele året?','Bare litt','e-5','Hele året','k-10 e+10 m+5')],
+ ['Skolestart',C('jonas','Ungdomsforeningen starter opp igjen. Grillfest for hele bygda?','Vanlig møte','u-5','Grillfest!','u+15 k-10')],
+ ['Misjonsmåned',C('kari','Det er misjonsmåned. Skal vi ha ekstra misjonsoffer hver søndag?','Bare én gang','m-5','Hver søndag','m+15 k-5 e+5')],
+ ['Julebasar',C('olga','Julebasaren nærmer seg! Hvor mange lodd skal vi trykke?','Som i fjor','k+5','Dobbelt så mange','k+20 e-10 u-5')],
+ ['Julefest',C('halvor','Julefest: skal vi gå rundt juletreet eller ha krybbespill?','Rundt juletreet','e+10 u-5','Krybbespill','u+10 e-5')]
+];
+const MON=['januar','februar','mars','april','mai','juni','juli','august','september','oktober','november','desember'];
+const END={
+k0:['Konkurs','Kassa er tom. Strømmen er stengt, og bedehuset er solgt til en frisørsalong.','olga'],
+k1:['Revisjon','Foreningen har mer penger enn noen gang, men ingen vet hva de skal brukes til. Kretsen kommer på uanmeldt besøk, og du blir «takket av».','per'],
+e0:['Utbrytere','De eldre har startet sitt eget bedehus i garasjen til Gunvor. De tok med seg orgelet og vaffeljernet.','gunvor'],
+e1:['Gamle dager','De eldre styrer alt. Møtene er klokka 15 på søndager, med orgel og to timers tale. Ungdommene er aldri sett igjen.','halvor'],
+u0:['Tomme benker','Ungdomsforeningen er lagt ned. Den siste ungdommen flyttet til byen for å studere.','jonas'],
+u1:['Røykmaskin','Ungdommene har tatt over. Bedehuset er nå en e-sportarena med røykmaskin og lysshow.','emma'],
+m0:['Støvete bøsse','Misjonsbøssa har samlet støv i to år. På årsmøtet spør noen om dette fortsatt er en misjonsforening.','kari'],
+m1:['Alle reiste ut','Hele foreningen har reist ut som misjonærer. Det er ingen igjen til å koke kaffe på bedehuset!','kari'],
+solgt:['Solgt','Rolf har kjøpt tomta og bygger leiligheter. Foreningen holder nå møtene sine i kantina på skolen.','rolf'],
+ret:['Hederlig avgang','Årsmøtet takker deg med blomster, bløtkake og et innrammet bilde av bedehuset. Du gikk av med æren i behold.','sigrid']};
+const ACH=[['ar1','Første år','Vær forstander i ett år'],['ar5','Trofast','Vær forstander i fem år'],['ar10','Livsverk','Vær forstander i ti år'],['bal','Balansekunstner','Ha alle fire mellom 40 og 60 ved et nyttår'],['emma','Utsendt','Følg Emmas misjonsreise helt hjem'],['rolf','Nabokontakt','Få Rolf med på møte'],['amal','Velkommen hit','Ønsk Amal velkommen og smak maten'],['ret','Hederlig avgang','Gå av frivillig på årsmøtet'],['e5','Litt av hvert','Opplev fem ulike slutter'],['eall','Sett alt','Opplev alle ti sluttene']];
+function eff(s){const o={d:{}};s.split(' ').filter(Boolean).forEach(x=>{if(x[0]==='@'){const[id,n]=x.slice(1).split(':');o.next=[id,+n||2]}else if(x[0]==='!')o.end=x.slice(1);else if(x[0]==='#')o.ach=x.slice(1);else o.d[x[0]]=+x.slice(1)});return o}
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+function face(p){
+  const bc=p.bc||p.hc;
+  const cap='<path d="M57 92Q54 40 100 38Q146 40 143 92Q138 64 100 60Q62 64 57 92Z" fill="'+p.hc+'"/>';
+  let back='',front='';
+  if(p.h==='short')front=cap;
+  if(p.h==='bun')front='<circle cx="100" cy="34" r="17" fill="'+p.hc+'"/>'+cap;
+  if(p.h==='long'){back='<path d="M52 168Q44 40 100 38Q156 40 148 168Q134 150 134 100H66Q66 150 52 168Z" fill="'+p.hc+'"/>';front=cap}
+  if(p.h==='bald')front='<path d="M58 104Q55 82 63 74L67 104Z M142 104Q145 82 137 74L133 104Z" fill="'+p.hc+'"/>';
+  if(p.h==='cap')front='<path d="M56 80Q58 34 100 34Q142 34 144 80Z" fill="'+p.hc+'"/><path d="M110 72H166Q172 78 166 82H110Z" fill="'+p.hc+'"/>';
+  return '<svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMax slice"><rect width="200" height="200" fill="'+p.bg+'"/>'+back+
+  '<rect x="88" y="128" width="24" height="26" fill="'+p.sk+'"/><path d="M26 200Q32 150 100 146Q168 150 174 200Z" fill="'+p.s+'"/>'+
+  (p.tie?'<path d="M84 147L100 160L116 147Z" fill="#fff"/><path d="M100 158L94 166L100 200L106 166Z" fill="#9b2c2c"/>':'')+
+  '<circle cx="58" cy="102" r="8" fill="'+p.sk+'"/><circle cx="142" cy="102" r="8" fill="'+p.sk+'"/><ellipse cx="100" cy="98" rx="42" ry="48" fill="'+p.sk+'"/>'+front+
+  (p.b?'<path d="M60 106Q62 152 100 152Q138 152 140 106Q132 130 100 132Q68 130 60 106Z" fill="'+bc+'"/>':'')+
+  '<circle cx="74" cy="116" r="7" fill="#e8777a" opacity=".25"/><circle cx="126" cy="116" r="7" fill="#e8777a" opacity=".25"/>'+
+  '<circle cx="84" cy="100" r="4.5" fill="#2a2a2a"/><circle cx="116" cy="100" r="4.5" fill="#2a2a2a"/>'+
+  '<path d="M76 88h14M110 88h14" stroke="'+(p.h==='bald'||p.h==='cap'?'#5a4434':p.hc)+'" stroke-width="3.5" stroke-linecap="round" opacity=".8"/>'+
+  (p.g?'<g fill="none" stroke="#333" stroke-width="3"><circle cx="84" cy="100" r="12"/><circle cx="116" cy="100" r="12"/><path d="M96 100h8"/></g>':'')+
+  '<path d="M87 122Q100 132 113 122" stroke="#7a3b2e" stroke-width="4" fill="none" stroke-linecap="round"/></svg>';
+}
+
+const iconSvg=(k,c)=>'<svg viewBox="0 0 40 40" class="'+c+'">'+ICON[k]+'</svg>';
+$('meters').innerHTML=K.map(k=>'<div class="m" id="m'+k+'"><span class="dot" id="d'+k+'"></span><div class="ic">'+iconSvg(k,'base')+iconSvg(k,'fill')+'</div><span class="lb">'+LBL[k]+'</span></div>').join('');
+$('leg').innerHTML=K.map(k=>'<div><svg viewBox="0 0 40 40">'+ICON[k]+'</svg>'+LBL[k]+'</div>').join('');
+
+let S,cur=null,busy=false;
+function fmtTime(mo){const y=Math.floor(mo/12),r=mo%12;return (y?y+' år':'')+(y&&r?' og ':'')+(r?r+(r===1?' måned':' måneder'):'')||'under en måned'}
+function renderMenu(){
+  const b=store.get('forstanderen:best');$('best0').textContent=b?'Rekorden din: '+fmtTime(b)+' som forstander':'';
+  const got=store.get('forstanderen:ach')||[],seen=store.get('forstanderen:ends')||[];
+  $('achc').textContent=got.length+' av '+ACH.length;
+  $('achs').innerHTML=ACH.map(([id,n,d])=>'<div class="tile '+(got.includes(id)?'got':'no')+'"><b>'+n+'</b><span>'+d+'</span></div>').join('');
+  $('endc').textContent=seen.length+' av '+Object.keys(END).length;
+  $('ends').innerHTML=Object.keys(END).map(k=>seen.includes(k)?'<div class="tile got"><b>'+END[k][0]+'</b><span>'+END[k][1].split('. ')[0]+'.</span></div>':'<div class="tile no"><b>Ukjent slutt</b><span>Spill videre for å finne den</span></div>').join('');
+}
+let tt;function toast(t){const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on'),3200)}
+function award(id){const got=store.get('forstanderen:ach')||[];if(got.includes(id))return;got.push(id);store.set('forstanderen:ach',got);const a=ACH.find(x=>x[0]===id);if(a)setTimeout(()=>toast('Nytt merke: '+a[1]),400)}
+
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function setCur(c,tag){cur={p:P[c.w],q:c.q,l:[c.l[0],eff(c.l[1])],r:[c.r[0],eff(c.r[1])],tag:tag||c.tag||''}}
+function aarsmote(){const y=Math.floor(S.mo/12);return C('sigrid','Velkommen til årsmøtet! Du har vært forstander i '+y+(y===1?' år':' år')+'. Stiller du til gjenvalg?','Nei, takk for meg','!ret #ret','Ja, ett år til!','')}
+function draw(){
+  const m=S.mo%12;
+  const qi=S.q.findIndex(x=>x.at<=S.mo);
+  if(qi>=0){const id=S.q.splice(qi,1)[0].id;return setCur(CH[id])}
+  if(m===1&&S.mo>=13)return setCur(aarsmote(),'Årsmøte');
+  if(SEA[m][1]&&Math.random()<.35)return setCur(SEA[m][1],SEA[m][0]);
+  let i;
+  do{if(!S.deck.length)S.deck=shuffle(CARDS.map((_,j)=>j).filter(j=>!S.used.includes(j)));i=S.deck.pop()}while(i===S.last&&S.deck.length);
+  S.last=i;if(CARDS[i].once)S.used.push(i);
+  setCur(CARDS[i]);
+}
+function render(){
+  K.forEach(k=>{const m=$('m'+k);m.querySelector('.fill').style.clipPath='inset('+(100-S.v[k])+'% 0 0 0)';m.classList.toggle('warn',S.v[k]<=15||S.v[k]>=85)});
+  $('time').textContent='År '+(Math.floor(S.mo/12)+1)+' · '+MON[S.mo%12];
+}
+function showCard(){
+  const card=$('card');
+  card.querySelector('.pic').innerHTML=face(cur.p);
+  card.querySelector('.who b').textContent=cur.p.n;
+  card.querySelector('.who span').textContent=cur.p.r;
+  $('tag').textContent=cur.tag;$('tag').classList.toggle('on',!!cur.tag);
+  $('season').textContent=cur.tag&&cur.tag!=='Følge'?cur.tag:'';
+  $('q').textContent=cur.q;
+  $('bl').textContent='← '+cur.l[0];$('br').textContent=cur.r[0]+' →';
+  card.style.transition='none';card.style.opacity='0';card.style.transform='scale(.9)';
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{card.style.transition='';card.style.opacity='1';card.style.transform='';busy=false}));
+}
+function preview(side){
+  const lab=$('lab');
+  if(!side||!cur){lab.className='';K.forEach(k=>$('d'+k).style.transform='translateX(-50%) scale(0)');return}
+  lab.textContent=cur[side][0];lab.className='on '+side;
+  const e=cur[side][1].d;
+  K.forEach(k=>{const d=$('d'+k),a=Math.abs(e[k]||0);const s=a?(a>=15?11:7):0;d.style.width=d.style.height=s+'px';d.style.transform='translateX(-50%) scale('+(a?1:0)+')'});
+}
+function choose(side){
+  if(busy||!cur)return;busy=true;
+  const card=$('card');preview(null);
+  card.style.transform='translateX('+(side==='r'?140:-140)+'vw) rotate('+(side==='r'?30:-30)+'deg)';card.style.opacity='0';
+  const e=cur[side][1];
+  setTimeout(()=>{
+    let dead=e.end||null;
+    K.forEach(k=>{if(!e.d[k])return;S.v[k]=Math.max(0,Math.min(100,S.v[k]+e.d[k]));const m=$('m'+k);m.classList.remove('up','down');void m.offsetWidth;m.classList.add(e.d[k]>0?'up':'down');setTimeout(()=>m.classList.remove('up','down'),700);
+      if(!dead&&S.v[k]<=0)dead=k+'0';if(!dead&&S.v[k]>=100)dead=k+'1'});
+    if(e.next)S.q.push({id:e.next[0],at:S.mo+e.next[1]});
+    if(e.ach)award(e.ach);
+    S.mo++;
+    if(S.mo===12)award('ar1');if(S.mo===60)award('ar5');if(S.mo===120)award('ar10');
+    if(S.mo%12===0&&K.every(k=>S.v[k]>=40&&S.v[k]<=60))award('bal');
+    render();
+    if(dead){setTimeout(()=>over(dead),650);return}
+    draw();showCard();
+  },260);
+}
+function over(key){
+  const [h,t,who]=END[key];const best=Math.max(store.get('forstanderen:best')||0,S.mo);store.set('forstanderen:best',best);
+  const seen=store.get('forstanderen:ends')||[];const isNew=!seen.includes(key);if(isNew)seen.push(key);store.set('forstanderen:ends',seen);
+  if(seen.length>=5)award('e5');if(seen.length>=Object.keys(END).length)award('eall');
+  $('endpic').innerHTML='<div style="width:150px;margin:0 auto;border-radius:50%;overflow:hidden;aspect-ratio:1">'+face(P[who])+'</div>';
+  $('endh').textContent=h;$('endt').textContent=t;
+  $('endr').textContent='Du var forstander i '+fmtTime(S.mo)+'. '+(S.mo>=best?'Ny rekord! ':'Rekord: '+fmtTime(best)+'. ')+(isNew?'Ny slutt oppdaget ('+seen.length+' av '+Object.keys(END).length+').':'');
+  try{if(window.NLM&&NLM.user()&&S.mo>0)NLM.submitScore('forstanderen',S.mo).catch(()=>{})}catch(e){}
+  $('end').classList.add('on');$('again').focus();
+}
+function newGame(){
+  S={v:{k:50,e:50,u:50,m:50},mo:0,deck:[],last:-1,used:[],q:[]};
+  ov(null);
+  render();draw();showCard();
+}
+let mann=false;
+const ov=id=>{['start','kj','nei','end'].forEach(x=>$(x).classList.toggle('on',x===id))};
+$('go').onclick=()=>{if(mann)return newGame();ov('kj');$('kM').focus()};
+$('kM').onclick=()=>{mann=true;newGame()};
+$('kK').onclick=()=>{$('neipic').innerHTML='<div style="width:150px;margin:0 auto;border-radius:50%;overflow:hidden;aspect-ratio:1">'+face(P.sigrid)+'</div>';ov('nei');$('neiB').focus()};
+$('neiB').onclick=()=>{renderMenu();ov('start')};
+$('again').onclick=newGame;
+$('menu').onclick=()=>{renderMenu();$('end').classList.remove('on');$('start').classList.add('on');$('start').scrollTop=0};
+$('bl').onclick=()=>choose('l');$('br').onclick=()=>choose('r');
+[['bl','l'],['br','r']].forEach(([id,s])=>{const b=$(id);b.onmouseenter=b.onfocus=()=>preview(s);b.onmouseleave=b.onblur=()=>preview(null)});
+document.addEventListener('keydown',e=>{if(document.querySelector('.ov.on'))return;if(e.key==='ArrowLeft')choose('l');if(e.key==='ArrowRight')choose('r')});
+const card=$('card');let sx=null,dx=0;
+card.addEventListener('pointerdown',e=>{if(busy)return;sx=e.clientX;dx=0;card.setPointerCapture(e.pointerId);card.style.transition='none'});
+card.addEventListener('pointermove',e=>{if(sx===null)return;dx=e.clientX-sx;card.style.transform='translateX('+dx+'px) rotate('+dx/16+'deg)';preview(dx>25?'r':dx<-25?'l':null)});
+const up=()=>{if(sx===null)return;sx=null;card.style.transition='';if(Math.abs(dx)>80)choose(dx>0?'r':'l');else{card.style.transform='';preview(null)}};
+card.addEventListener('pointerup',up);card.addEventListener('pointercancel',up);
+renderMenu();
+if(window.NLM&&NLM.loginBox)NLM.loginBox($('konto'));
+}
+</script>
+</body>
+</html>
