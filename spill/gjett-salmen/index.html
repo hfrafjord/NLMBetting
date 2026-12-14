@@ -217,15 +217,16 @@ $('pipes').innerHTML=Array.from({length:PN},(_,i)=>{const w=30,gap=7,x=22+i*(w+g
 const pipeOf=m=>Math.max(0,Math.min(PN-1,Math.round((m-58)*(PN-1)/20)));
 
 // lyd
-let ac,master,bus=null,timers=[],oscs=[],playing=false;
-function audio(){if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=.45;const c=ac.createDynamicsCompressor();master.connect(c);c.connect(ac.destination)}if(ac.state==='suspended')ac.resume();return ac}
+let ac,master,bus=null,timers=[],oscs=[],playing=false,autoT=0;
+function audio(){if(!ac){addEventListener('pagehide',()=>stop());document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});ac=new(window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=.45;const c=ac.createDynamicsCompressor();master.connect(c);c.connect(ac.destination)}if(ac.state==='suspended')ac.resume();return ac}
 const hz=m=>440*2**((m-69)/12);
 function organ(m,t,d){const g=ac.createGain();g.connect(bus);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.22,t+.04);g.gain.setValueAtTime(.22,t+Math.max(.06,d-.06));g.gain.linearRampToValueAtTime(0,t+d);
   [[1,.7],[2,.35],[3,.18],[4,.12],[.5,.25]].forEach(([k,a])=>{const o=ac.createOscillator();oscs.push(o);o.type='sine';o.frequency.value=hz(m)*k;const og=ac.createGain();og.gain.value=a;o.connect(og);og.connect(g);o.start(t);o.stop(t+d+.05)})}
 function span(count){const s=song(),spb=60/s.b;let beat=0,c=0,out=[];for(const[m,d]of s.n){if(count!==Infinity&&c>=count)break;out.push({m,t:beat*spb,d:d*spb});beat+=d;if(m)c++}const total=out.length?out[out.length-1].t+out[out.length-1].d:0;return{out,total}}
-function stop(){timers.forEach(clearTimeout);timers=[];playing=false;oscs.forEach(o=>{try{o.stop()}catch(e){}try{o.disconnect()}catch(e){}});oscs=[];if(bus){try{bus.gain.cancelScheduledValues(0);bus.gain.value=0;bus.disconnect()}catch(e){}bus=null}document.querySelectorAll('#organ .p.on').forEach(p=>p.classList.remove('on'));$('pl').style.transition='none';$('pl').style.width='0';setPlayIcon()}
+function stop(){halt();try{if(ac&&ac.state==='running')ac.suspend()}catch(e){}}
+function halt(){clearTimeout(autoT);timers.forEach(clearTimeout);timers=[];playing=false;oscs.forEach(o=>{try{o.stop()}catch(e){}try{o.disconnect()}catch(e){}});oscs=[];if(bus){try{bus.gain.cancelScheduledValues(0);bus.gain.value=0;bus.disconnect()}catch(e){}bus=null}document.querySelectorAll('#organ .p.on').forEach(p=>p.classList.remove('on'));$('pl').style.transition='none';$('pl').style.width='0';setPlayIcon()}
 function play(count){
-  audio();stop();bus=ac.createGain();bus.connect(master);playing=true;setPlayIcon();
+  halt();audio();bus=ac.createGain();bus.connect(master);playing=true;setPlayIcon();
   const {out,total}=span(count),t0=ac.currentTime+.08,full=span(STG[STG.length-1]).total;
   out.forEach(n=>{if(!n.m)return;organ(n.m,t0+n.t,Math.max(.12,n.d*.95));const p=$('p'+pipeOf(n.m));
     timers.push(setTimeout(()=>p.classList.add('on'),(n.t+.08)*1000),setTimeout(()=>p.classList.remove('on'),(n.t+n.d+.04)*1000))});
@@ -233,7 +234,7 @@ function play(count){
   if(count!==Infinity)requestAnimationFrame(()=>{pl.style.transition='width '+total+'s linear';pl.style.width=Math.min(100,total/full*100)+'%'});
   timers.push(setTimeout(stop,(total+.25)*1000));
 }
-function setPlayIcon(){$('play').innerHTML=playing?'<svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" fill="currentColor"/><rect x="14" y="5" width="4" height="14" fill="currentColor"/></svg>':'<svg viewBox="0 0 24 24"><path d="M6 4l15 8-15 8z" fill="currentColor"/></svg>';$('play').setAttribute('aria-label',playing?'Stopp':'Spill av')}
+function setPlayIcon(){$('play').innerHTML=playing?'<svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" fill="currentColor"/><rect x="14" y="5" width="4" height="14" fill="currentColor"/></svg>':'<svg viewBox="0 0 24 24"><path d="M6 4l15 8-15 8z" fill="currentColor"/></svg>';$('play').setAttribute('aria-label',playing?'Stopp':'Spill av');const f=document.getElementById('full');if(f)f.textContent=playing?'Stopp melodien':'Spill hele melodien'}
 
 function render(){
   $('mDay').setAttribute('aria-pressed',mode==='day');$('mPrac').setAttribute('aria-pressed',mode!=='day');
@@ -269,7 +270,7 @@ function finish(won){
   G.done=true;G.won=won;persist();
   if(mode==='day'){const st=store.get('gjettsalmen:stats')||{pl:0,won:0,cur:0,max:0,dist:[0,0,0,0,0,0],last:null};
     if(st.last!==dayNo){st.pl++;if(won){st.won++;st.dist[G.g.length-1]++;st.cur=(st.last===dayNo-1?st.cur:0)+1;st.max=Math.max(st.max,st.cur)}else st.cur=0;st.last=dayNo;store.set('gjettsalmen:stats',st);try{if(window.NLM&&NLM.user()&&st.max>0)NLM.submitScore('gjett-salmen',st.max).catch(()=>{})}catch(e){}}}
-  render();$('end').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'nearest'});setTimeout(()=>play(Infinity),300);
+  render();$('end').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'nearest'});autoT=setTimeout(()=>play(Infinity),300);
 }
 function guess(t){
   if(G.done)return;
