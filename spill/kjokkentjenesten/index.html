@@ -224,7 +224,7 @@ function newDay(d){day=d;cells.forEach(c=>{c.item=null;c.t=0;c.prog=0;c.st='tom'
   G={t:LEN,score:0,served:0,lost:0,burnt:0,orders:[],next:1,over:false,paused:false,uid:0};$('tickets').innerHTML='';hud()}
 function hud(){$('sDay').textContent=day+1;const s=Math.max(0,Math.ceil(G.t));$('sTime').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');$('sScore').textContent=G.score}
 let tt;function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),1500)}
-function addOrder(){if(G.orders.length>=5)return;const D=DAYS[day];const it=D.items[Math.random()<.3?0:Math.floor(Math.random()*D.items.length)];
+function addOrder(){if(G.orders.length>=5)return;const D=DAYS[day];const w=D.items.map(x=>(x==='kaffe'?.8:1.2)*Math.pow(.3,G.orders.filter(o=>o.it===x).length)*(x===G.lastIt?.4:1)),sum=w.reduce((s,v)=>s+v,0);let r=Math.random()*sum,k=0;while(k<w.length-1&&(r-=w[k])>0)k++;const it=D.items[k];G.lastIt=it;
   const o={id:++G.uid,it,p:D.pat,p0:D.pat,who:PEOPLE[Math.floor(Math.random()*PEOPLE.length)]};G.orders.push(o);
   const el=document.createElement('div');el.className='tk';el.id='tk'+o.id;el.innerHTML=ICON[it]+'<div class="nm">'+o.who+'</div><div class="pat"><i></i></div>';$('tickets').appendChild(el);sDing()}
 function removeTicket(o){const el=$('tk'+o.id);if(el){el.classList.add('out');setTimeout(()=>el.remove(),350)}}
