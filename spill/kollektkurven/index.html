@@ -49,7 +49,7 @@ button.go:active{transform:translateY(3px);box-shadow:0 2px 0 #7a1d17}
 <canvas id="c"></canvas>
 <div id="score" class="disp" hidden>0</div>
 <div id="coins" class="disp"><i></i><span id="cn">0</span></div>
-<div class="ov" id="start"><div class="card"><h1 class="disp">Kollektkurven</h1><p>Kollekten skal fram til alteret, men bedehuset er fullt av bokhyller. Trykk for å løfte kurven, og samle mynter på veien.</p><p class="hint">Trykk på skjermen, mellomrom eller pil opp.</p><button class="go" id="play">Start</button><p class="hint" id="bestS"></p></div></div>
+<div class="ov" id="start"><div class="card"><h1 class="disp">Kollektkurven</h1><p>Kollekten skal fram til kassereren bak i salen, men bedehuset er fullt av bokhyller. Trykk for å løfte kurven, og samle mynter på veien.</p><p class="hint">Trykk på skjermen, mellomrom eller pil opp.</p><button class="go" id="play">Start</button><p class="hint" id="bestS"></p></div></div>
 <div class="ov" id="ready" hidden><div id="tap" class="disp">Trykk for å fly<small>Hold kurven unna hyllene</small></div></div>
 <div class="ov" id="over" hidden><div class="card"><h1 class="disp" id="ohead">Kollekten falt!</h1><div class="title" id="otitle"></div><div class="row"><div><small>Hyller</small><b class="disp" id="os">0</b></div><div><small>Mynter</small><b class="disp" id="oc">0</b></div><div><small>Rekord</small><b class="disp" id="ob">0</b></div></div><p id="omsg"></p><button class="go" id="again">Prøv igjen</button></div></div>
 <script>
@@ -80,7 +80,7 @@ function startGame(){A();reset();st='ready';['start','over'].forEach(i=>$(i).hid
 function die(){if(st!=='play')return;st='dying';sHit();shake=.35;for(let i=0;i<14;i++)parts.push({x:p.x,y:p.y,vx:(Math.random()-.5)*300,vy:-Math.random()*300,l:1,c:Math.random()<.5?'#f2b632':'#c9a06a'});
   setTimeout(()=>{st='over';const nb=score>best;if(nb){best=score;store.set('kollektkurven:best',best)}
     $('os').textContent=score;$('oc').textContent=coins;$('ob').textContent=best;
-    const T=[[0,'Nybegynner i kollekten'],[5,'Kirkevert'],[15,'Kirketjener'],[30,'Kasserer'],[50,'Kollektlegende'],[100,'Kollektkurvens mester']];let tt=T[0][1];T.forEach(([v,n])=>{if(score>=v)tt=n});$('otitle').textContent=tt;
+    const T=[[0,'Nybegynner i kollekten'],[5,'Møtevert'],[15,'Kollektansvarlig'],[30,'Kasserer'],[50,'Kollektlegende'],[100,'Kollektkurvens mester']];let tt=T[0][1];T.forEach(([v,n])=>{if(score>=v)tt=n});$('otitle').textContent=tt;
     $('ohead').textContent=nb&&score>0?'Ny rekord!':'Kollekten falt!';
     $('omsg').textContent=coins?'Du samlet '+coins+' mynt'+(coins>1?'er':'')+' til misjonen.':'Ingen mynter denne gangen. Prøv å fly gjennom midten.';
     $('over').hidden=false;$('score').hidden=true;
@@ -124,23 +124,26 @@ function shelf(o,top){const y0=top?0:o.gy+o.gap,y1=top?o.gy:H-FLOOR,x=o.x,SH=46;
   cx.fillStyle='#3e220e';const sg=KINDS[o.kind].sign;cx.font='bold '+(sg.length>10?7:8.5)+'px Nunito,sans-serif';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(sg,x+o.w/2,py+8)}
 function coin(c,t){if(c.got)return;const s=Math.abs(Math.cos(t*3+c.ph));cx.save();cx.translate(c.x,c.y);cx.scale(Math.max(.15,s),1);cx.fillStyle='#f2b632';cx.beginPath();cx.arc(0,0,12,0,7);cx.fill();cx.strokeStyle='#c8901a';cx.lineWidth=3;cx.stroke();cx.fillStyle='#c8901a';cx.fillRect(-1.5,-6,3,12);cx.restore()}
 function basket(){cx.save();cx.translate(p.x,p.y);cx.rotate(p.rot);cx.scale(1.15,1.15);
-  // langt skaft bakover
-  cx.strokeStyle='#5a3418';cx.lineWidth=6;cx.lineCap='round';cx.beginPath();cx.moveTo(-18,-2);cx.lineTo(-62,-20);cx.stroke();
-  cx.strokeStyle='#8a5a2e';cx.lineWidth=2;cx.beginPath();cx.moveTo(-20,-4);cx.lineTo(-60,-21);cx.stroke();
-  cx.fillStyle='#d9b04a';cx.beginPath();cx.arc(-64,-21,5,0,7);cx.fill();cx.fillStyle='#d9b04a';cx.fillRect(-24,-7,6,8);
-  // kurvkropp
-  cx.fillStyle='#b07a3c';cx.beginPath();cx.moveTo(-22,-6);cx.lineTo(22,-6);cx.quadraticCurveTo(20,18,0,20);cx.quadraticCurveTo(-20,18,-22,-6);cx.fill();
-  cx.save();cx.clip();cx.strokeStyle='#7d5222';cx.lineWidth=2;
-  for(let y=-2;y<22;y+=5){cx.beginPath();cx.moveTo(-24,y);cx.quadraticCurveTo(0,y+4,24,y);cx.stroke()}
-  for(let i=-3;i<=3;i++){cx.beginPath();cx.moveTo(i*6.5,-6);cx.lineTo(i*4.5,22);cx.stroke()}cx.restore();
-  // innside med rødt fôr og mynter
-  cx.fillStyle='#8f1d2c';cx.beginPath();cx.ellipse(0,-6,21,7,0,0,7);cx.fill();
-  cx.fillStyle='#b8283a';cx.beginPath();cx.ellipse(0,-5,17,4.5,0,0,7);cx.fill();
+  // hank over kurven
+  cx.strokeStyle='#7d5222';cx.lineWidth=5;cx.lineCap='round';cx.beginPath();cx.moveTo(-17,-6);cx.bezierCurveTo(-17,-34,17,-34,17,-6);cx.stroke();
+  cx.strokeStyle='#c8955a';cx.lineWidth=2;cx.setLineDash([3,3]);cx.beginPath();cx.moveTo(-17,-6);cx.bezierCurveTo(-17,-34,17,-34,17,-6);cx.stroke();cx.setLineDash([]);
+  // papirlapp på hanken
+  cx.save();cx.translate(10,-26);cx.rotate(.25);cx.strokeStyle='#5a3418';cx.lineWidth=1;cx.beginPath();cx.moveTo(0,0);cx.lineTo(4,6);cx.stroke();
+  cx.fillStyle='#fffdf3';cx.fillRect(-2,6,22,11);cx.strokeStyle='#bbb';cx.strokeRect(-2,6,22,11);cx.fillStyle='#2c3e70';cx.font='bold 5.5px Nunito,sans-serif';cx.textAlign='center';cx.textBaseline='middle';cx.fillText('Misjonen',9,11.7);cx.restore();
+  // kurvkropp, lav og rund som en brødkurv
+  cx.fillStyle='#c48a4e';cx.beginPath();cx.moveTo(-23,-6);cx.lineTo(23,-6);cx.quadraticCurveTo(22,12,14,14);cx.lineTo(-14,14);cx.quadraticCurveTo(-22,12,-23,-6);cx.fill();
+  cx.save();cx.clip();cx.strokeStyle='#8f5f2b';cx.lineWidth=1.6;
+  for(let y=-3;y<16;y+=4){cx.beginPath();cx.moveTo(-25,y);cx.lineTo(25,y);cx.stroke()}
+  for(let y=-3,r=0;y<16;y+=4,r++)for(let x=-24+(r%2)*4;x<25;x+=8){cx.fillStyle='#d9a466';cx.fillRect(x,y+.8,4,2.4)}cx.restore();
+  cx.fillStyle='#8f5f2b';cx.fillRect(-15,13,30,2.5);
+  // rutete serviett og innsamlede penger
+  cx.fillStyle='#fff';cx.beginPath();cx.ellipse(0,-6,21,6,0,0,7);cx.fill();
+  cx.save();cx.clip();cx.fillStyle='#e05a5a';for(let i=-22;i<22;i+=6)for(let j=-12;j<0;j+=6)if(((i+j)/6|0)%2===0)cx.fillRect(i,j,3,3);cx.restore();
+  cx.fillStyle='#fff';cx.beginPath();cx.moveTo(-21,-6);cx.lineTo(-26,2);cx.lineTo(-18,-2);cx.fill();cx.beginPath();cx.moveTo(21,-6);cx.lineTo(26,2);cx.lineTo(18,-2);cx.fill();
   cx.fillStyle='#7fbf8a';cx.save();cx.translate(5,-9);cx.rotate(-.35);cx.fillRect(-7,-5,14,8);cx.fillStyle='#5a9a66';cx.fillRect(-7,-5,14,2);cx.restore();
-  cx.fillStyle='#f2c230';[[-8,-7],[-1,-5],[10,-6]].forEach(([a,b])=>{cx.beginPath();cx.arc(a,b,3.6,0,7);cx.fill()});cx.fillStyle='#c8901a';[[-8,-7],[-1,-5],[10,-6]].forEach(([a,b])=>{cx.beginPath();cx.arc(a,b,1.4,0,7);cx.fill()});
-  // gullkant og kors
-  cx.strokeStyle='#d9b04a';cx.lineWidth=3;cx.beginPath();cx.ellipse(0,-6,22,7.5,0,0,7);cx.stroke();
-  cx.fillStyle='#f4d77a';cx.fillRect(-1.5,2,3,11);cx.fillRect(-5,5,10,3);
+  cx.fillStyle='#e7b54a';cx.save();cx.translate(-6,-10);cx.rotate(.3);cx.fillRect(-6,-4,12,7);cx.restore();
+  cx.fillStyle='#c9c9c9';[[-10,-6],[-1,-5],[11,-6]].forEach(([a,b])=>{cx.beginPath();cx.arc(a,b,3.4,0,7);cx.fill()});cx.fillStyle='#9a9a9a';[[-10,-6],[-1,-5],[11,-6]].forEach(([a,b])=>{cx.beginPath();cx.arc(a,b,1.3,0,7);cx.fill()});
+  cx.strokeStyle='#8f5f2b';cx.lineWidth=2.5;cx.beginPath();cx.ellipse(0,-6,23,6.5,0,0,7);cx.stroke();
   cx.restore()}
 
 let last=performance.now();
