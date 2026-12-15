@@ -112,6 +112,11 @@ function spotBy(tag){return SPOTS.find(s=>s.tag===tag)}
 function obbCorners(o){const c=Math.cos(o.a),s=Math.sin(o.a),hw=o.w/2,hh=o.h/2;return[[-hw,-hh],[hw,-hh],[hw,hh],[-hw,hh]].map(([x,y])=>[o.x+x*c-y*s,o.y+x*s+y*c])}
 function sat(A,B){const pa=obbCorners(A),pb=obbCorners(B);for(const P of[pa,pb])for(let i=0;i<2;i++){const ax=P[i+1][0]-P[i][0],ay=P[i+1][1]-P[i][1];let a1=1e9,a2=-1e9,b1=1e9,b2=-1e9;
   pa.forEach(p=>{const d=p[0]*ax+p[1]*ay;a1=Math.min(a1,d);a2=Math.max(a2,d)});pb.forEach(p=>{const d=p[0]*ax+p[1]*ay;b1=Math.min(b1,d);b2=Math.max(b2,d)});if(a2<b1||b2<a1)return false}return true}
+// minste skyv som får A ut av B (null hvis de ikke overlapper)
+function mtv(A,B){const pa=obbCorners(A),pb=obbCorners(B);let best=null;for(const P of[pa,pb])for(let i=0;i<2;i++){let ax=P[i+1][0]-P[i][0],ay=P[i+1][1]-P[i][1];const l=Math.hypot(ax,ay);ax/=l;ay/=l;
+  let a1=1e9,a2=-1e9,b1=1e9,b2=-1e9;pa.forEach(p=>{const d=p[0]*ax+p[1]*ay;a1=Math.min(a1,d);a2=Math.max(a2,d)});pb.forEach(p=>{const d=p[0]*ax+p[1]*ay;b1=Math.min(b1,d);b2=Math.max(b2,d)});
+  const o=Math.min(a2,b2)-Math.max(a1,b1);if(o<=0)return null;if(!best||o<best.d){const s=(A.x-B.x)*ax+(A.y-B.y)*ay>=0?1:-1;best={x:ax*s,y:ay*s,d:o}}}return best}
+function obstacles(){return WALLS.map(w=>({x:w.x,y:w.y,w:w.w,h:w.h,a:0})).concat(parked)}
 function carBox(c){return{x:c.x,y:c.y,w:CL,h:CWID,a:c.a}}
 function load(i){lv=i;const L=LEVELS[i];parked=[];goal=null;gun=null;
   const keep=L.spot?spotBy(L.spot):null,startS=L.start?spotBy(L.start):null;
@@ -151,9 +156,14 @@ function step(dt){const L=LEVELS[lv];t+=dt;
   fv=Math.max(-55,Math.min(110,fv));lv2*=Math.pow(L.ice?.4:.0005,dt);
   car.a+=fv/(CL*.85)*Math.tan(car.steer)*dt;const nfx=Math.cos(car.a),nfy=Math.sin(car.a);car.vx=nfx*fv-nfy*lv2;car.vy=nfy*fv+nfx*lv2;
   const ox0=car.x,oy0=car.y,oa=car.a;car.x+=car.vx*dt;car.y+=car.vy*dt;
-  const b=carBox(car);const hitAny=WALLS.some(w=>sat(b,{x:w.x,y:w.y,w:w.w,h:w.h,a:0}))||parked.some(p=>sat(b,p));
-  if(hitAny){car.x=ox0;car.y=oy0;car.a=oa;const s=Math.hypot(car.vx,car.vy);car.vx*=-.25;car.vy*=-.25;if(s>18)crash()}
-  if(gun){gun.x+=gun.dir*gun.sp*dt;if(gun.x>330||gun.x<30)gun.dir*=-1;gun.hit-=dt;if(gun.hit<=0&&sat(b,{x:gun.x,y:gun.y,w:14,h:14,a:0})){gun.hit=2;car.vx*=-.3;car.vy*=-.3;dents++;sHonk();flash('Gunvor søler kaffe!');hud()}}
+  // kollisjon: skyv bilen ut av det den treffer, og la den gli langs kanten
+  const OB=obstacles();let hit=null,imp=0;
+  for(let it=0;it<5;it++){let any=false;for(const o of OB){const m=mtv(carBox(car),o);if(!m)continue;any=true;car.x+=m.x*(m.d+.05);car.y+=m.y*(m.d+.05);
+      const vn=car.vx*m.x+car.vy*m.y;if(vn<0){imp=Math.max(imp,-vn);car.vx-=vn*m.x*1.15;car.vy-=vn*m.y*1.15}hit=m}if(!any)break}
+  if(hit){car.vx*=.85;car.vy*=.85;if(OB.some(o=>sat(carBox(car),o))){car.x=ox0;car.y=oy0;car.a=oa;car.vx*=-.2;car.vy*=-.2}
+    if(imp>22&&!car.cool){crash();car.cool=.4}}
+  if(car.cool)car.cool=Math.max(0,car.cool-dt);
+  if(gun){gun.x+=gun.dir*gun.sp*dt;if(gun.x>330||gun.x<30)gun.dir*=-1;gun.hit-=dt;if(gun.hit<=0&&sat(carBox(car),{x:gun.x,y:gun.y,w:14,h:14,a:0})){gun.hit=2;car.vx*=-.3;car.vy*=-.3;dents++;sHonk();flash('Gunvor søler kaffe!');hud()}}
   engineSet(fv,true);
   const r=evalPark();if(r){hold+=dt;if(hold>(goal.exit?0:.8))finish()}else hold=0;
   if(car.y>WH+40||car.x<-40||car.x>WW+40){load(lv);go()}
