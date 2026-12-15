@@ -123,27 +123,24 @@ function shelf(o,top){const y0=top?0:o.gy+o.gap,y1=top?o.gy:H-FLOOR,x=o.x,SH=46;
   cx.fillStyle='#d9b04a';cx.fillRect(x-2,py,o.w+4,16);cx.fillStyle='#a8822a';cx.fillRect(x-2,py+14,o.w+4,2);
   cx.fillStyle='#3e220e';const sg=KINDS[o.kind].sign;cx.font='bold '+(sg.length>10?7:8.5)+'px Nunito,sans-serif';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(sg,x+o.w/2,py+8)}
 function coin(c,t){if(c.got)return;const s=Math.abs(Math.cos(t*3+c.ph));cx.save();cx.translate(c.x,c.y);cx.scale(Math.max(.15,s),1);cx.fillStyle='#f2b632';cx.beginPath();cx.arc(0,0,12,0,7);cx.fill();cx.strokeStyle='#c8901a';cx.lineWidth=3;cx.stroke();cx.fillStyle='#c8901a';cx.fillRect(-1.5,-6,3,12);cx.restore()}
+function rrect(x,y,w,h,r){cx.beginPath();cx.moveTo(x+r,y);cx.lineTo(x+w-r,y);cx.quadraticCurveTo(x+w,y,x+w,y+r);cx.lineTo(x+w,y+h-r);cx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);cx.lineTo(x+r,y+h);cx.quadraticCurveTo(x,y+h,x,y+h-r);cx.lineTo(x,y+r);cx.quadraticCurveTo(x,y,x+r,y);cx.closePath()}
 function basket(){cx.save();cx.translate(p.x,p.y);cx.rotate(p.rot);cx.scale(1.15,1.15);
-  // hank over kurven
-  cx.strokeStyle='#7d5222';cx.lineWidth=5;cx.lineCap='round';cx.beginPath();cx.moveTo(-17,-6);cx.bezierCurveTo(-17,-34,17,-34,17,-6);cx.stroke();
-  cx.strokeStyle='#c8955a';cx.lineWidth=2;cx.setLineDash([3,3]);cx.beginPath();cx.moveTo(-17,-6);cx.bezierCurveTo(-17,-34,17,-34,17,-6);cx.stroke();cx.setLineDash([]);
-  // papirlapp på hanken
-  cx.save();cx.translate(10,-26);cx.rotate(.25);cx.strokeStyle='#5a3418';cx.lineWidth=1;cx.beginPath();cx.moveTo(0,0);cx.lineTo(4,6);cx.stroke();
-  cx.fillStyle='#fffdf3';cx.fillRect(-2,6,22,11);cx.strokeStyle='#bbb';cx.strokeRect(-2,6,22,11);cx.fillStyle='#2c3e70';cx.font='bold 5.5px Nunito,sans-serif';cx.textAlign='center';cx.textBaseline='middle';cx.fillText('Misjonen',9,11.7);cx.restore();
-  // kurvkropp, lav og rund som en brødkurv
-  cx.fillStyle='#c48a4e';cx.beginPath();cx.moveTo(-23,-6);cx.lineTo(23,-6);cx.quadraticCurveTo(22,12,14,14);cx.lineTo(-14,14);cx.quadraticCurveTo(-22,12,-23,-6);cx.fill();
-  cx.save();cx.clip();cx.strokeStyle='#8f5f2b';cx.lineWidth=1.6;
-  for(let y=-3;y<16;y+=4){cx.beginPath();cx.moveTo(-25,y);cx.lineTo(25,y);cx.stroke()}
-  for(let y=-3,r=0;y<16;y+=4,r++)for(let x=-24+(r%2)*4;x<25;x+=8){cx.fillStyle='#d9a466';cx.fillRect(x,y+.8,4,2.4)}cx.restore();
-  cx.fillStyle='#8f5f2b';cx.fillRect(-15,13,30,2.5);
-  // rutete serviett og innsamlede penger
-  cx.fillStyle='#fff';cx.beginPath();cx.ellipse(0,-6,21,6,0,0,7);cx.fill();
-  cx.save();cx.clip();cx.fillStyle='#e05a5a';for(let i=-22;i<22;i+=6)for(let j=-12;j<0;j+=6)if(((i+j)/6|0)%2===0)cx.fillRect(i,j,3,3);cx.restore();
-  cx.fillStyle='#fff';cx.beginPath();cx.moveTo(-21,-6);cx.lineTo(-26,2);cx.lineTo(-18,-2);cx.fill();cx.beginPath();cx.moveTo(21,-6);cx.lineTo(26,2);cx.lineTo(18,-2);cx.fill();
-  cx.fillStyle='#7fbf8a';cx.save();cx.translate(5,-9);cx.rotate(-.35);cx.fillRect(-7,-5,14,8);cx.fillStyle='#5a9a66';cx.fillRect(-7,-5,14,2);cx.restore();
-  cx.fillStyle='#e7b54a';cx.save();cx.translate(-6,-10);cx.rotate(.3);cx.fillRect(-6,-4,12,7);cx.restore();
-  cx.fillStyle='#c9c9c9';[[-10,-6],[-1,-5],[11,-6]].forEach(([a,b])=>{cx.beginPath();cx.arc(a,b,3.4,0,7);cx.fill()});cx.fillStyle='#9a9a9a';[[-10,-6],[-1,-5],[11,-6]].forEach(([a,b])=>{cx.beginPath();cx.arc(a,b,1.3,0,7);cx.fill()});
-  cx.strokeStyle='#8f5f2b';cx.lineWidth=2.5;cx.beginPath();cx.ellipse(0,-6,23,6.5,0,0,7);cx.stroke();
+  // hvit kollektboks i plast: firkantet hank til venstre
+  cx.fillStyle='#e9e7e2';rrect(-31,-12,14,24,4);cx.fill();cx.strokeStyle='#a9a59c';cx.lineWidth=1.2;cx.stroke();cx.fillStyle='#c9c6bf';rrect(-27,-7,9,14,2);cx.fill();
+  cx.fillStyle='#f6f5f1';rrect(-30,-12,5,24,3);cx.fill();
+  // kropp med skrå skuldre opp mot lokket
+  cx.fillStyle='#f3f2ee';cx.beginPath();cx.moveTo(-20,15);cx.lineTo(-20,-6);cx.lineTo(-12,-13);cx.lineTo(12,-13);cx.lineTo(20,-6);cx.lineTo(20,15);cx.quadraticCurveTo(20,18,17,18);cx.lineTo(-17,18);cx.quadraticCurveTo(-20,18,-20,15);cx.closePath();cx.fill();
+  cx.strokeStyle='#a9a59c';cx.lineWidth=1.2;cx.stroke();
+  cx.fillStyle='#e2e0da';cx.beginPath();cx.moveTo(20,-6);cx.lineTo(20,15);cx.quadraticCurveTo(20,18,17,18);cx.lineTo(12,18);cx.lineTo(14,-6);cx.closePath();cx.fill();
+  cx.fillStyle='#fff';cx.fillRect(-17,-5,4,18);
+  // rundt lokk med pengespalte
+  cx.fillStyle='#fbfaf7';cx.beginPath();cx.ellipse(0,-13,10,3,0,0,7);cx.fill();cx.strokeStyle='#c9c6bf';cx.stroke();
+  cx.fillStyle='#6d6a64';cx.fillRect(-5,-13.6,10,1.3);
+  // rosa merkelapp med hjerte i hånd
+  cx.fillStyle='#fff';cx.fillRect(-20,1,40,9);cx.fillStyle='#f3c9c4';cx.fillRect(-18,2,36,7);
+  cx.fillStyle='#c8202f';cx.beginPath();cx.arc(-13.5,5.5,3,0,7);cx.fill();
+  cx.fillStyle='#fff';cx.beginPath();cx.arc(-14.3,4.7,.8,0,7);cx.arc(-12.7,4.7,.8,0,7);cx.fill();cx.beginPath();cx.moveTo(-15.1,5);cx.lineTo(-13.5,6.6);cx.lineTo(-11.9,5);cx.fill();cx.fillRect(-15.5,6.8,4,.7);
+  cx.fillStyle='#5a3030';cx.fillRect(-9,3.6,24,1.4);cx.fillStyle='#9a6a66';cx.fillRect(-9,6.2,18,1);
   cx.restore()}
 
 let last=performance.now();
