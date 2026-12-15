@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="../../nlm/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../nlm/apple-touch-icon.png">
+<link rel="canonical" href="https://hfrafjord.github.io/NLMBetting/spill/misjonsreisen/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="nb_NO">
+<meta property="og:site_name" content="NLM spill">
+<meta property="og:title" content="Misjonsreisen">
+<meta property="og:description" content="Misjonsreisen: reis til Etiopia, Kenya, Peru og Bolivia, Elfenbenskysten eller Japan. Velg reisemåte, møt folk og bruk kollekten godt.">
+<meta property="og:url" content="https://hfrafjord.github.io/NLMBetting/spill/misjonsreisen/">
+<meta property="og:image" content="https://hfrafjord.github.io/NLMBetting/nlm/deling.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Misjonsreisen</title>
+<meta name="description" content="Misjonsreisen: reis til Etiopia, Kenya, Peru og Bolivia, Elfenbenskysten eller Japan. Velg reisemåte, møt folk og bruk kollekten godt.">
+<link rel="stylesheet" href="../../nlm/fonts/fredoka-nunito.css">
+<style>
+:root{--ink:#22303a;--mute:#5d6b72;--red:#c8423a;--gold:#f2b632;--sea:#1f5a7a;--green:#2f7a45}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;min-height:100%;background:#f4ead6;font:16px/1.45 Nunito,system-ui,sans-serif;color:var(--ink);-webkit-tap-highlight-color:transparent}
+.disp{font-family:Fredoka,Nunito,sans-serif;font-weight:600}
+main{max-width:560px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) 12px max(20px,env(safe-area-inset-bottom))}
+h1{margin:4px 0 2px;font-size:34px;color:var(--red);line-height:1.1}
+.sub{color:var(--mute);margin:0 0 12px}
+#route{background:var(--sea);border-radius:18px;padding:8px 10px 4px;color:#fff;margin-bottom:10px}
+#route svg{width:100%;height:96px;display:block}
+#route .plane{transition:transform .8s cubic-bezier(.5,0,.3,1)}
+#res{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
+#res div{background:#fff;border-radius:14px;padding:5px 6px;text-align:center;box-shadow:0 3px 0 #0001}
+#res small{display:block;font-size:11px;color:var(--mute)}#res b{font-size:19px}
+#res .low{background:#fbe0dc}
+#res .up{animation:up .9s}#res .dn{animation:dn .9s}
+@keyframes up{30%{background:#bfe8c9}}@keyframes dn{30%{background:#f5bfb7}}
+#bag{display:flex;gap:6px;flex-wrap:wrap;margin:-4px 0 10px;font-size:13px;color:var(--mute)}
+#bag span{background:#fff8;border-radius:99px;padding:1px 9px}
+.card{background:#fffdf7;border-radius:20px;padding:16px 16px 14px;box-shadow:0 5px 0 #0002;margin-bottom:10px}
+.card h2{margin:0 0 6px;font-size:22px;line-height:1.2}
+.card p{margin:4px 0 10px;color:#44525a}
+.where{font-size:12px;font-weight:700;color:#b8860b;text-transform:uppercase;letter-spacing:.5px}
+.opt{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:0;border-radius:14px;background:#f1e7d3;padding:10px 12px;margin:8px 0 0;font:inherit;color:inherit;cursor:pointer;box-shadow:0 3px 0 #d9c9a8}
+.opt:hover{background:#efe0c4}.opt:active{transform:translateY(2px);box-shadow:0 1px 0 #d9c9a8}
+.opt .ic{font-size:26px;flex:none;width:34px;text-align:center}
+.opt b{font-size:17px;display:block}.opt span{font-size:14px;color:#5d6b72;display:block}
+.opt.item{background:#e4eef4;box-shadow:0 3px 0 #bdd0dc}
+.opt.sel{background:#f2b632;box-shadow:0 3px 0 #b8860b}
+.opt.sel span{color:#5a4300}
+.opt[disabled]{opacity:.45;cursor:not-allowed}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
+.chip{font-size:12px;font-weight:700;border-radius:99px;padding:1px 8px;background:#fff}
+.chip.neg{color:#a8322a}.chip.pos{color:var(--green)}.chip.risk{color:#8a5a00;background:#fff3cf}
+.flag{width:52px;height:36px;border-radius:6px;flex:none;box-shadow:0 2px 0 #0002}
+.flags{display:flex;flex-direction:column;gap:3px;flex:none}.flags.two .flag{width:40px;height:24px}
+#log{font-size:14px;color:var(--mute);margin:0;padding-left:18px}
+#log li{margin:2px 0}
+.result{background:var(--green);color:#fff;border-radius:14px;padding:10px 12px;margin:0 0 10px}
+.result.bad{background:#a8322a}
+button.go{font:600 20px Fredoka,sans-serif;border:0;border-radius:16px;background:var(--red);color:#fff;padding:14px 22px;min-height:52px;width:100%;cursor:pointer;box-shadow:0 5px 0 #7a1d17;margin-top:12px}
+button.go[disabled]{opacity:.45;cursor:default}
+.title{display:inline-block;background:var(--gold);border-radius:99px;padding:3px 14px;font-weight:700;margin:6px 0 8px}
+.hint{color:var(--mute);font-size:14px}
+.big{display:flex;justify-content:space-around;margin:10px 0}.big small{display:block;color:var(--mute);font-size:13px}.big b{font-size:28px}
+.paper{background:#fbf7ea;border:1px solid #d9cfb4;border-radius:6px;padding:10px 12px;margin:10px 0;text-align:left;font-family:Georgia,serif;color:#3a3a32}
+.paper small{display:block;font:700 11px Nunito;letter-spacing:1px;color:#8a7a5a;text-transform:uppercase}
+.paper b{display:block;font-size:19px;line-height:1.25;margin:2px 0 4px}
+.money{position:sticky;top:0;background:#fffdf7;padding:6px 0;font-weight:700;z-index:1}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+{
+const app=document.getElementById('app');
+const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let best=store.get('misjonsreisen:best',{});if(typeof best!=='object'||!best)best={};
+let ac;function A(){if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==='suspended')ac.resume();return ac}
+function tone(f,d,type,v,delay){const a=A();if(!a)return;const t=a.currentTime+(delay||0),o=a.createOscillator(),g=a.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(v||.05,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.02)}
+const sGo=()=>[440,554,659].forEach((f,i)=>tone(f,.14,'triangle',.05,i*.07)),sGood=()=>tone(880,.15,'triangle',.05),sBad=()=>tone(180,.25,'sawtooth',.05),sTick=()=>tone(1320,.05,'square',.02),sWin=()=>[523,659,784,1047,1319].forEach((f,i)=>tone(f,.2,'triangle',.05,i*.1));
+
+// ting du kan pakke (velg to)
+const ITEMS={
+ myggnett:{n:'Myggnett',i:'🦟',d:'Myggen får ikke tak i deg.'},
+ parlor:{n:'Parlør',i:'📖',d:'Du kan si mer enn «takk» og «unnskyld».'},
+ gitar:{n:'Gitar',i:'🎸',d:'Sang åpner dører. Men den er tung å bære på gåturer.'},
+ skrin:{n:'Førstehjelpsskrin',i:'🩹',d:'Magen og hodet klarer seg bedre.'},
+ brunost:{n:'Tolv kilo brunost',i:'🧀',d:'Den beste gaven Norge har å by på.'},
+ andakt:{n:'Andaktsbok',i:'✝️',d:'+1 krefter hver gang du reiser videre.'}};
+const LANG=[
+ {n:'Rutefly',i:'✈️',d0:'Raskt og greit, men dyrt.',c:{k:-5200,d:-1,e:-1}},
+ {n:'Billigfly med to bytter',i:'🛫',d0:'Rimelig, men du sover på flyplassgulvet.',c:{k:-2900,d:-2,e:-2}},
+ {n:'Med fraktskip',i:'🚢',d0:'Billig og god tid til bibellesning. Veldig god tid.',c:{k:-1400,d:-6,e:1,m:1}}];
+const LANG2=[
+ {n:'Rutefly over Atlanteren',i:'✈️',d0:'Over havet på en natt.',c:{k:-6000,d:-1,e:-1}},
+ {n:'Billigfly via tre land',i:'🛫',d0:'Billig. Du blir godt kjent med flyplasskafeene.',c:{k:-3400,d:-2,e:-3}},
+ {n:'Med lasteskip',i:'🚢',d0:'Mannskapet trenger noen å spille kort med.',c:{k:-1700,d:-7,e:1,m:2}}];
+const ROUTES={
+ etiopia:{n:'Etiopia',to:'Misjonsstasjonen i sør',days:12,flag:['<rect width="52" height="12" fill="#078930"/><rect y="12" width="52" height="12" fill="#fcdd09"/><rect y="24" width="52" height="12" fill="#da121a"/><circle cx="26" cy="18" r="8" fill="#0f47af"/>'],
+  stops:['Gardermoen','Istanbul','Addis Abeba','Hawassa','Stasjonen'],
+  legs:[LANG,LANG,[
+   {n:'Innenriksfly',i:'✈️',d0:'En time i lufta.',c:{k:-2200,d:-1,e:0}},
+   {n:'Langdistansebuss',i:'🚌',d0:'Hele dagen og litt til, men god prat.',c:{k:-300,d:-2,e:-2,m:2}},
+   {n:'Haike med en kaffebonde',i:'🚚',d0:'Han har lastebil og mye å fortelle.',c:{k:-100,d:-2,e:-3,m:3}}],[
+   {n:'Landcruiser fra misjonen',i:'🚙',d0:'Humpete, men trygt.',c:{k:-800,d:-1,e:-1}},
+   {n:'Med esel og bærere',i:'🫏',d0:'Langsomt og vakkert.',c:{k:-200,d:-3,e:-2,m:2}},
+   {n:'Motorsykkeltaxi',i:'🏍️',d0:'Raskt. Hold godt fast i hjelmen.',c:{k:-350,d:-1,e:-3}}]]},
+ kenya:{n:'Kenya',to:'Menigheten i Pokot',days:12,flag:['<rect width="52" height="12" fill="#000"/><rect y="12" width="52" height="12" fill="#bb0000"/><rect y="11" width="52" height="2" fill="#fff"/><rect y="23" width="52" height="2" fill="#fff"/><rect y="24" width="52" height="12" fill="#006600"/><ellipse cx="26" cy="18" rx="5" ry="10" fill="#bb0000" stroke="#fff" stroke-width="1.5"/>'],
+  stops:['Gardermoen','Amsterdam','Nairobi','Kapenguria','Pokot'],
+  legs:[LANG,LANG,[
+   {n:'Innenriksfly til Kitale',i:'✈️',d0:'Raskt, men så må du ta taxi.',c:{k:-2400,d:-1,e:-1}},
+   {n:'Matatu',i:'🚐',d0:'Minibuss med musikk på full guffe.',c:{k:-250,d:-2,e:-2,m:2}},
+   {n:'Sitte på med en lærer',i:'🚗',d0:'Hun skal samme vei og har mye å fortelle.',c:{k:-150,d:-2,e:-1,m:2}}],[
+   {n:'Firehjulstrekker',i:'🚙',d0:'Veien er mest hull.',c:{k:-900,d:-1,e:-1}},
+   {n:'Til fots med en evangelist',i:'🚶',d0:'To dager, og mange å hilse på.',c:{k:0,d:-2,e:-3,m:3}},
+   {n:'Boda-boda (motorsykkel)',i:'🏍️',d0:'Raskt og støvete.',c:{k:-300,d:-1,e:-2}}]]},
+ peru:{n:'Peru og Bolivia',to:'Menigheten i La Paz',days:15,flag:['<rect width="52" height="36" fill="#fff"/><rect width="17" height="36" fill="#d91023"/><rect x="35" width="17" height="36" fill="#d91023"/>','<rect width="52" height="12" fill="#d52b1e"/><rect y="12" width="52" height="12" fill="#f9e300"/><rect y="24" width="52" height="12" fill="#007934"/>'],
+  stops:['Gardermoen','Madrid','Lima','Cusco','Puno','La Paz'],
+  legs:[LANG,LANG2,[
+   {n:'Innenriksfly',i:'✈️',d0:'Fra havnivå til 3400 meter på en time. Pust rolig.',c:{k:-1900,d:-1,e:-2}},
+   {n:'Nattbuss over Andes',i:'🚌',d0:'Tjue timer med svinger. Liggesete, i hvert fall i teorien.',c:{k:-450,d:-2,e:-2,m:2}},
+   {n:'Haike med en lastebil',i:'🚚',d0:'Sjåføren har tre barn og mange meninger om fotball.',c:{k:-150,d:-3,e:-3,m:3}}],[
+   {n:'Panoramatog',i:'🚆',d0:'Dyrt, men utsikten er fantastisk.',c:{k:-1500,d:-1,e:1}},
+   {n:'Lokalbuss',i:'🚌',d0:'Billig, med høner på setet ved siden av.',c:{k:-120,d:-1,e:-1,m:1}},
+   {n:'Sitte på med en pastor',i:'🚗',d0:'Han skal på stevne i Puno og har ledig sete.',c:{k:-100,d:-2,e:-1,m:3}}],[
+   {n:'Buss rundt sjøen',i:'🚌',d0:'Grensekryssing med stempler og ventetid.',c:{k:-250,d:-1,e:-1}},
+   {n:'Båt over Titicaca',i:'⛵',d0:'Verdens høyeste seilbare sjø. Kaldt, men vakkert.',c:{k:-600,d:-2,e:0,m:2}},
+   {n:'Taxi helt fram',i:'🚕',d0:'Rask, dyr og med kraftige støtdempere.',c:{k:-1100,d:0,e:-1}}]]},
+ elfenben:{n:'Elfenbenskysten',to:'Landsbymenigheten i nord',days:12,flag:['<rect width="52" height="36" fill="#fff"/><rect width="17" height="36" fill="#f77f00"/><rect x="35" width="17" height="36" fill="#009e60"/>'],
+  stops:['Gardermoen','Paris','Abidjan','Bouaké','Landsbyen'],
+  legs:[LANG,LANG,[
+   {n:'Innenriksfly',i:'✈️',d0:'Raskt og kjølig, takket være aircondition.',c:{k:-2300,d:-1,e:0}},
+   {n:'Langdistansebuss',i:'🚌',d0:'Gospel på høyttaleren hele veien.',c:{k:-300,d:-1,e:-2,m:2}},
+   {n:'Toget nordover',i:'🚂',d0:'Langsomt, men med salg av mango ved hvert stopp.',c:{k:-200,d:-2,e:-1,m:2}}],[
+   {n:'Misjonsbilen',i:'🚙',d0:'Pastor Koffi henter deg. Han kjører fort.',c:{k:-500,d:0,e:-1,m:1}},
+   {n:'Gbaka (minibuss)',i:'🚐',d0:'Plass til 14. Dere er 22.',c:{k:-150,d:-1,e:-2,m:2}},
+   {n:'Til fots den siste biten',i:'🚶',d0:'Barna fra landsbyen kommer løpende mot deg.',c:{k:0,d:-1,e:-3,m:3}}]]},
+ japan:{n:'Japan',to:'Menigheten i Kobe',days:12,flag:['<rect width="52" height="36" fill="#fff"/><circle cx="26" cy="18" r="10" fill="#bc002d"/>'],
+  stops:['Gardermoen','Helsinki','Osaka','Kobe','Menigheten'],
+  legs:[LANG,LANG,[
+   {n:'Lyntog',i:'🚄',d0:'Raskt og presist til minuttet.',c:{k:-900,d:0,e:0}},
+   {n:'Lokaltog',i:'🚃',d0:'Billig, men du bytter tre ganger.',c:{k:-250,d:-1,e:-1,m:1}},
+   {n:'Leie sykkel',i:'🚲',d0:'Trim og fin utsikt.',c:{k:-150,d:-1,e:-2,m:1}}],[
+   {n:'Taxi med hvite hansker',i:'🚕',d0:'Svært høflig sjåfør.',c:{k:-600,d:0,e:0}},
+   {n:'Buss',i:'🚌',d0:'Riktig holdeplass er vanskelig å finne.',c:{k:-80,d:-1,e:-1}},
+   {n:'Gå og spørre om veien',i:'🚶',d0:'Alle vil hjelpe, men ingen vet helt.',c:{k:0,d:-1,e:-1,m:2}}]]}};
+// hendelser. w = bare på disse reisene, only = bare hvis du har pakket tingen, need = valget krever tingen, safe = tingen fjerner risikoen
+const EV=[
+ {t:'Bagasjen er borte',p:'Kofferten kom ikke med flyet. Du står igjen med det du har på deg.',o:[{n:'Vent på den',c:{d:-1}},{n:'Reis videre uten',c:{e:-2},s:'Du savner tannbørsten.'}]},
+ {t:'Nysgjerrig medpassasjer',p:'Hun lurer på hvorfor du reiser så langt.',o:[{n:'Fortell om misjonen',c:{m:2,e:-1}},{n:'Sov resten av turen',c:{e:2}}]},
+ {t:'Lang visumkø',p:'Køen går rundt hjørnet og ut på parkeringsplassen.',o:[{n:'Stå i kø',c:{d:-1}},{n:'Betal for ekspress',c:{k:-1500}},{n:'Syng for køen',need:'gitar',c:{m:3},s:'Hele køen synger med. Tiden flyr!'}]},
+ {t:'Marked',p:'Noen byr deg på mat du aldri har smakt.',o:[{n:'Smak!',c:{m:1},r:.4,b:{e:-3},safe:'skrin',s:'Magen protesterer.'},{n:'Spis matpakken hjemmefra',c:{}}]},
+ {t:'Punktering',p:'Bussen står på veikanten med flatt dekk.',o:[{n:'Hjelp til å skifte hjul',c:{m:2,e:-1}},{n:'Vent i skyggen',c:{d:-1,e:1}}]},
+ {t:'Invitasjon til gudstjeneste',p:'En lokal menighet vil gjerne at du blir med på søndag.',o:[{n:'Bli en dag ekstra',c:{d:-1,m:3,e:2}},{n:'Bli, og spill i lovsangen',need:'gitar',c:{d:-1,m:5,e:2}},{n:'Takk høflig nei',c:{}}]},
+ {t:'Telefon hjemmefra',p:'Kassereren ringer: basaren ga mer enn ventet!',o:[{n:'Takk og pris!',c:{k:3000}}]},
+ {t:'Du er utslitt',p:'Beina er tunge, og øynene vil lukke seg.',o:[{n:'Hvil en dag',c:{d:-1,e:3}},{n:'Bit tennene sammen',c:{e:-1}}]},
+ {t:'Overbooket fly',p:'Flyselskapet betaler deg for å ta et senere fly.',o:[{n:'Ta imot pengene',c:{k:2500,d:-1}},{n:'Nei takk, jeg har det travelt',c:{}}]},
+ {t:'Mygg',p:'Myggen har funnet deg.',o:[{n:'Kjøp spray',c:{k:-300}},{n:'Det går sikkert bra',c:{},r:.5,b:{e:-3},safe:'myggnett',s:'Det gikk ikke så bra.'}],w:['etiopia','kenya','elfenben','peru']},
+ {t:'En annen misjonær',p:'Du møter en erfaren misjonær på vei hjem.',o:[{n:'Ta en kopp kaffe sammen',c:{e:1,m:1},s:'Gode råd gir nye krefter.'},{n:'Gi henne litt brunost',need:'brunost',c:{e:2,m:1},s:'Hun har ikke smakt brunost på fire år. Hun gråter litt.'}]},
+ {t:'Bønnemøte på flyplassen',p:'Noen fra en annen misjon spør om du vil be sammen med dem.',o:[{n:'Ja, gjerne',c:{e:2,m:1}},{n:'Rekk flyet først',c:{}}]},
+ {t:'Feil retning',p:'Du har tatt bussen i feil retning.',o:[{n:'Snu og ta en taxi',c:{k:-600}},{n:'Snu og ta neste buss',c:{d:-1}},{n:'Spør en medpassasjer',need:'parlor',c:{m:1},s:'Hun viser deg en snarvei og inviterer deg på middag.'}]},
+ {t:'Tollkontrollen',p:'Tolleren ser lenge på den store, brune osten i kofferten.',o:[{n:'Gi ham en skive',c:{m:1},s:'Han smaker, rynker pannen, og ber om en skive til.'},{n:'Forklar på engelsk',c:{d:-1},s:'Det tar sin tid.'}],only:'brunost'},
+ {t:'Tung koffert',p:'Gitarkassa er tyngre for hver trapp.',o:[{n:'Bær den likevel',c:{e:-2}},{n:'Spill på gata for skyss',c:{m:2,e:-1}}],only:'gitar'},
+ // Etiopia
+ {t:'Kaffeseremoni',p:'Familien i nabohuset brenner kaffebønner og inviterer deg inn. Det tar tre kopper og to timer.',o:[{n:'Bli med',c:{m:2,e:1}},{n:'Takk nei, du har dårlig tid',c:{}}],w:['etiopia']},
+ {t:'Søndagsskolen',p:'Hundre barn vil lære en sang fra Norge.',o:[{n:'Lær dem en sang med bevegelser',c:{m:2,e:-1}},{n:'Ta fram gitaren',need:'gitar',c:{m:4}}],w:['etiopia','kenya','elfenben']},
+ // Kenya
+ {t:'Morgentrening',p:'En ung løper spør om du vil jogge med henne. Klokka er fem.',o:[{n:'Jogg med',c:{e:-2,m:2},s:'Du ble forbikjørt av en bestemor. To ganger.'},{n:'Heie fra benken',c:{m:1}}],w:['kenya']},
+ {t:'Giraff i veien',p:'En giraff står midt i veien og ser ned på bilen.',o:[{n:'Vent til den går',c:{d:-1,e:1},s:'Den tok seg god tid.'},{n:'Ta en omvei',c:{k:-300}}],w:['kenya']},
+ // Peru og Bolivia
+ {t:'Høydesyke',p:'Du er på 3800 meter, og hodet dunker.',o:[{n:'Ta det rolig en dag',c:{d:-1,e:2}},{n:'Gå rett på',c:{},r:.6,b:{e:-4},safe:'skrin',s:'Du må sette deg ned hvert tiende skritt.'}],w:['peru']},
+ {t:'Lama i veien',p:'En lama har lagt seg ned midt på veien og nekter å flytte seg.',o:[{n:'Vent',c:{d:-1}},{n:'Lokk den med brunost',need:'brunost',c:{m:2},s:'Lamaen spiser to skiver. Eieren vil ha oppskriften.'},{n:'Hjelp gjeteren å dytte',c:{e:-2,m:1}}],w:['peru']},
+ {t:'De flytende øyene',p:'Folk på sivøyene i Titicaca vil vise deg hjemmet sitt.',o:[{n:'Ro ut',c:{d:-1,m:3}},{n:'Vink fra land',c:{}}],w:['peru']},
+ {t:'Spansk i praksis',p:'Bussjåføren forklarer noe viktig. Veldig fort. På spansk.',o:[{n:'Nikk og smil',c:{},r:.5,b:{d:-1},s:'Du gikk av på feil sted.'},{n:'Slå opp i parløren',need:'parlor',c:{m:2},s:'Dere snakker om fotball resten av turen.'}],w:['peru']},
+ {t:'Festival i gata',p:'Det er fest med orkester og dans, og hele byen er ute.',o:[{n:'Bli med i toget',c:{m:2,e:-1}},{n:'Finn en stille kafé',c:{e:1}}],w:['peru']},
+ // Elfenbenskysten
+ {t:'Skolefransk',p:'Alle snakker fransk. Du husker bare «Où est la bibliothèque?».',o:[{n:'Spør etter biblioteket',c:{m:1},s:'Det fins faktisk et bibliotek. Bibliotekaren er med i menigheten.'},{n:'Bruk parløren',need:'parlor',c:{m:3}}],w:['elfenben']},
+ {t:'Landskamp',p:'Landslaget spiller, og hele gata samles rundt én tv.',o:[{n:'Se kampen sammen med dem',c:{m:3,d:-1}},{n:'Gå tidlig og legg deg',c:{e:2}}],w:['elfenben']},
+ {t:'Attiéké og grillet fisk',p:'Kona til pastoren har laget middag til deg.',o:[{n:'Spis alt',c:{m:2,e:1},r:.25,b:{e:-3},safe:'skrin',s:'Det var nydelig.'},{n:'Spis forsiktig',c:{m:1}}],w:['elfenben']},
+ {t:'Regntid',p:'Det har regnet hele natta, og veien er blitt til en elv.',o:[{n:'Vent til det tørker',c:{d:-1}},{n:'Kjør likevel',c:{k:-400},r:.4,b:{d:-1,e:-1},s:'Bilen satt fast. Hele landsbyen kom og dyttet.'}],w:['elfenben']},
+ // Japan
+ {t:'Skoene av!',p:'Du er på vei inn i et hjem med skoene på.',o:[{n:'Bøy deg og be om unnskyldning',c:{m:1}},{n:'Skjul den hullete sokken',c:{e:-1},s:'Det var tydelig likevel.'}],w:['japan']},
+ {t:'Karaoke med ungdomslaget',p:'Ungdommene i menigheten tar deg med på karaoke.',o:[{n:'Syng en salme',c:{m:2,e:-1}},{n:'Ta med gitaren',need:'gitar',c:{m:4}}],w:['japan']},
+ {t:'Høflighet',p:'Dere bukker for hverandre. Og igjen. Og igjen.',o:[{n:'Bukk en gang til',c:{m:1}},{n:'Gi et fast norsk håndtrykk',c:{},s:'Han ser forvirret ut, men smiler.'}],w:['japan']}];
+const PROJ=[
+ {n:'Kaffekjele til menigheten',i:'☕',k:300,v:8},
+ {n:'Bibler til søndagsskolen',i:'📚',k:1200,v:30},
+ {n:'Skolebøker',i:'✏️',k:2000,v:48},
+ {n:'Medisiner til klinikken',i:'💊',k:3500,v:85},
+ {n:'Tak på kirka',i:'⛪',k:4500,v:105},
+ {n:'Ny brønn',i:'💧',k:6000,v:150}];
+const START_K=15000;
+let S,route,R,leg,log,used,pack=[],fx={};
+const fmt=n=>n.toLocaleString('nb-NO');
+const has=it=>pack.includes(it);
+function chips(c,o){const L=[];if(c.k)L.push([c.k>0,(c.k>0?'+':'')+fmt(c.k)+' kr']);if(c.d)L.push([c.d>0,(c.d>0?'+':'')+c.d+' '+(Math.abs(c.d)===1?'dag':'dager')]);if(c.d===0)L.push([true,'samme dag']);if(c.e)L.push([c.e>0,(c.e>0?'+':'')+c.e+' krefter']);if(c.m)L.push([true,'+'+c.m+' møter']);
+  let h=L.map(([p,t])=>'<span class="chip '+(p?'pos':'neg')+'">'+t+'</span>').join('');
+  if(o&&o.r)h+=o.safe&&has(o.safe)?'<span class="chip pos">'+ITEMS[o.safe].i+' trygt</span>':'<span class="chip risk">kan gå galt</span>';
+  if(o&&o.need)h+='<span class="chip pos">'+ITEMS[o.need].i+' '+ITEMS[o.need].n+'</span>';
+  return h?'<div class="chips">'+h+'</div>':''}
+function apply(c){const before=Object.assign({},S);for(const k in c)S[k]=(S[k]||0)+c[k];S.e=Math.min(12,S.e);fx={};['k','d','e','m'].forEach(k=>{if(S[k]>before[k])fx[k]='up';else if(S[k]<before[k])fx[k]='dn'})}
+function flagHtml(r){return '<div class="flags'+(r.flag.length>1?' two':'')+'">'+r.flag.map(f=>'<svg class="flag" viewBox="0 0 52 36">'+f+'</svg>').join('')+'</div>'}
+const W=520;
+function pt(i){const n=R.stops.length,t=i/(n-1);return[24+t*(W-48),54-Math.sin(t*Math.PI)*32]}
+function routeSvg(prev){const n=R.stops.length;let s='<svg viewBox="0 0 '+W+' 96">';
+  let d='M'+pt(0).join(' ');for(let i=1;i<n;i++)d+=' L'+pt(i).join(' ');
+  s+='<path d="'+d+'" fill="none" stroke="#ffffff55" stroke-width="3" stroke-dasharray="8 7"/>';
+  R.stops.forEach((st,i)=>{const [x,y]=pt(i),done=i<=leg;s+='<circle cx="'+x+'" cy="'+y+'" r="'+(i===n-1?9:7)+'" fill="'+(done?'#f2b632':'#ffffff')+'" stroke="#1f5a7a" stroke-width="3"/><text x="'+x+'" y="'+(y+25)+'" fill="#fff" font-size="12" font-family="Nunito" font-weight="700" text-anchor="'+(i===0?'start':i===n-1?'end':'middle')+'">'+st+'</text>'});
+  const p0=pt(Math.min(prev!=null?prev:leg,n-1));s+='<g class="plane" id="plane" transform="translate('+p0[0]+' '+(p0[1]-17)+')"><text font-size="20" text-anchor="middle" y="6">'+(R.icon||'🧳')+'</text></g>';return s+'</svg>'}
+function movePlane(){const p=document.getElementById('plane');if(!p)return;const [x,y]=pt(Math.min(leg,R.stops.length-1));setTimeout(()=>p.setAttribute('transform','translate('+x+' '+(y-17)+')'),40)}
+function resBar(){const c=(k,low)=>' class="'+(low?'low ':'')+(fx[k]||'')+'"';return '<div id="res"><div'+c('k',S.k<=1500)+'><small>Kollekt</small><b class="disp">'+fmt(S.k)+'</b></div><div'+c('d',S.d<=2)+'><small>Dager igjen</small><b class="disp">'+S.d+'</b></div><div'+c('e',S.e<=3)+'><small>Krefter</small><b class="disp">'+S.e+'</b></div><div'+c('m',0)+'><small>Møter</small><b class="disp">'+S.m+'</b></div></div>'}
+function head(prev){const h='<div id="route">'+routeSvg(prev)+'</div>'+resBar()+'<div id="bag">'+pack.map(p=>'<span>'+ITEMS[p].i+' '+ITEMS[p].n+'</span>').join('')+'</div>';fx={};return h}
+function menu(){R=null;app.innerHTML='<h1 class="disp">Misjonsreisen</h1><p class="sub">Foreningen har samlet inn '+fmt(START_K)+' kroner, og du er sendt ut. Kom fram før innvielsen, med penger og krefter i behold. Det du har igjen av penger, går til prosjekter når du kommer fram.</p>'+
+  '<div class="card"><h2 class="disp">Hvor skal du?</h2>'+Object.entries(ROUTES).map(([k,r])=>'<button class="opt" data-r="'+k+'">'+flagHtml(r)+'<div><b class="disp">'+r.n+'</b><span>'+r.to+' · '+r.days+' dager, '+(r.stops.length-1)+' etapper'+(best[k]?' · rekord '+best[k]:'')+'</span></div></button>').join('')+'</div>'+
+  '<p class="hint">Poeng: liv du har berørt gjennom prosjektene, folk du har møtt underveis, og dagene og kreftene du har igjen. Går du tom for krefter, penger eller tid, må du snu.</p>';
+  scrollTo(0,0);app.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{A();route=b.dataset.r;R=ROUTES[route];R.icon=null;packing()})}
+function packing(){pack=[];const draw=()=>{app.innerHTML='<h1 class="disp">Pakk kofferten</h1><p class="sub">Reisen går til '+R.n+'. Det er plass til to ting til. Velg med omhu!</p><div class="card">'+
+  Object.entries(ITEMS).map(([k,it])=>'<button class="opt item'+(has(k)?' sel':'')+'" data-p="'+k+'"><span class="ic">'+it.i+'</span><div><b class="disp">'+it.n+'</b><span>'+it.d+'</span></div></button>').join('')+
+  '<button class="go" id="reis"'+(pack.length<2?' disabled':'')+'>'+(pack.length<2?'Velg '+(2-pack.length)+' til':'Reis!')+'</button></div>';
+  app.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const k=b.dataset.p;if(has(k))pack=pack.filter(x=>x!==k);else{if(pack.length>=2)pack.shift();pack.push(k)}sTick();draw()});
+  document.getElementById('reis').onclick=()=>{if(pack.length===2)start()}};draw();scrollTo(0,0)}
+function start(){leg=0;S={k:START_K,d:R.days,e:10,m:0};log=[];used=[];sGo();chooseTransport()}
+function chooseTransport(msg,prev){const opts=R.legs[leg];
+  app.innerHTML=head(prev)+(msg||'')+'<div class="card"><div class="where">Etappe '+(leg+1)+' av '+R.legs.length+'</div><h2 class="disp">'+R.stops[leg]+' → '+R.stops[leg+1]+'</h2><p>Hvordan vil du reise videre?</p>'+opts.map((o,i)=>'<button class="opt" data-i="'+i+'"'+(S.k+(o.c.k||0)<0?' disabled':'')+'><span class="ic">'+o.i+'</span><div><b class="disp">'+o.n+'</b><span>'+o.d0+'</span>'+chips(o.c)+'</div></button>').join('')+'</div>'+logHtml();
+  movePlane();
+  app.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const o=opts[+b.dataset.i];const c=Object.assign({},o.c);if(has('andakt'))c.e=(c.e||0)+1;if(has('gitar')&&(o.i==='🚶'||o.i==='🫏'))c.e=(c.e||0)-1;
+    apply(c);R.icon=o.i;log.unshift(o.i+' '+R.stops[leg]+' → '+R.stops[leg+1]+': '+o.n.toLowerCase());const from=leg;leg++;sGo();
+    if(check(from))return;if(leg>=R.stops.length-1)return arrive(from);event(from)});
+  if(!opts.some(o=>S.k+(o.c.k||0)>=0))lose('Pengene er brukt opp','Du har ikke råd til å reise videre, og må ringe hjem til foreningen.')}
+function pickEvent(){const pool=EV.map((e,i)=>i).filter(i=>{const e=EV[i];return !used.includes(i)&&(!e.w||e.w.includes(route))&&(!e.only||has(e.only))});
+  const w=pool.map(i=>EV[i].w?3:EV[i].only?2:1),tot=w.reduce((a,b)=>a+b,0);let r=Math.random()*tot;for(let j=0;j<pool.length;j++){r-=w[j];if(r<=0)return pool[j]}return pool[0]}
+function event(prev){const i=pickEvent();used.push(i);const e=EV[i];const opts=e.o.filter(o=>!o.need||has(o.need));
+  app.innerHTML=head(prev)+'<div class="card"><div class="where">Underveis til '+R.stops[leg]+'</div><h2 class="disp">'+e.t+'</h2><p>'+e.p+'</p>'+opts.map((o,j)=>'<button class="opt'+(o.need?' item':'')+'" data-j="'+j+'"'+(S.k+(o.c.k||0)<0?' disabled':'')+'><div><b class="disp">'+o.n+'</b>'+chips(o.c,o)+'</div></button>').join('')+'</div>'+logHtml();
+  movePlane();
+  app.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{const o=opts[+b.dataset.j];let txt=o.s||'',bad=false;const c=Object.assign({},o.c);
+    if(o.r){if(o.safe&&has(o.safe))txt=ITEMS[o.safe].n+' reddet deg!';else if(Math.random()<o.r){for(const k in o.b)c[k]=(c[k]||0)+o.b[k];bad=true}else txt='Det gikk fint!'}
+    apply(c);bad?sBad():sGood();log.unshift(e.t+': '+o.n.toLowerCase()+(bad?' (gikk galt)':''));
+    if(check(leg))return;chooseTransport(txt?'<div class="result'+(bad?' bad':'')+'">'+txt+'</div>':'',leg)})}
+function check(prev){if(S.e<=0){lose('Tom for krefter','Du må hjem og hvile. Foreningen sender en hilsen og en termos.',prev);return true}
+  if(S.d<0){lose('For sent','Innvielsen er over når du kommer fram. Det blir kaffe likevel, men uten deg i talerstolen.',prev);return true}return false}
+function logHtml(){return log.length?'<div class="card"><h2 class="disp" style="font-size:17px">Reisedagboka</h2><ul id="log">'+log.slice(0,8).map(l=>'<li>'+l+'</li>').join('')+'</ul></div>':''}
+function arrive(prev){sWin();const chosen=new Set();let first=true;
+  const draw=()=>{const spent=[...chosen].reduce((a,i)=>a+PROJ[i].k,0),left=S.k-spent;
+    app.innerHTML=head(first?prev:null)+'<div class="card"><div class="where">Framme i '+R.stops[R.stops.length-1]+'</div><h2 class="disp" style="color:#2f7a45">Du kom fram!</h2><p>'+R.to+' tar imot deg med sang. Nå kan du bruke resten av kollekten. Hva trenger de mest?</p>'+
+    '<div class="money">Igjen: '+fmt(left)+' kr</div>'+PROJ.map((p,i)=>{const on=chosen.has(i),can=on||p.k<=left;return'<button class="opt'+(on?' sel':'')+'" data-q="'+i+'"'+(can?'':' disabled')+'><span class="ic">'+p.i+'</span><div><b class="disp">'+p.n+'</b><span>'+fmt(p.k)+' kr · '+p.v+' liv berørt</span></div></button>'}).join('')+
+    '<button class="go" id="ferdig">Innvi og hold tale</button></div>';
+    if(first)movePlane();first=false;
+    app.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{const i=+b.dataset.q;if(chosen.has(i))chosen.delete(i);else{if(PROJ[i].k>left)return;chosen.add(i)}sTick();draw()});
+    document.getElementById('ferdig').onclick=()=>end([...chosen])};draw()}
+function list(a){return a.length<2?a.join(''):a.slice(0,-1).join(', ')+' og '+a[a.length-1]}
+function end(chosen){const liv=chosen.reduce((a,i)=>a+PROJ[i].v,0),rest=S.k-chosen.reduce((a,i)=>a+PROJ[i].k,0);
+  const score=liv*3+S.m*40+S.d*30+S.e*20;const nb=!best[route]||score>best[route];if(nb){best[route]=score;store.set('misjonsreisen:best',best)}
+  const TT=[[0,'Reisende'],[700,'Utsending'],[1000,'Misjonær'],[1300,'Misjonsveteran'],[1600,'Apostel på reisefot']];let tt=TT[0][1];TT.forEach(([v,t])=>{if(score>=v)tt=t});
+  const dest=R.stops[R.stops.length-1];
+  const HL=score>=1600?'Utsendingen som snudde opp ned på '+dest:score>=1300?'Sterk rapport fra '+R.n+': «Vi har aldri sett maken»':score>=1000?'God reise til '+R.n+', og glade folk i '+dest:score>=700?'Utsendingen kom fram, sliten men glad':'Utsendingen kom fram, og kaffen var god';
+  sWin();app.innerHTML=head()+'<div class="card" style="text-align:center"><h2 class="disp" style="font-size:28px;color:#2f7a45">'+(nb?'Ny rekord!':'Innvielsen er i gang!')+'</h2><div class="title">'+tt+'</div>'+
+  '<div class="paper"><small>Misjonsbladet · reisebrev</small><b>'+HL+'</b>Utsendingen møtte '+S.m+' mennesker på veien. '+(chosen.length?'Kollekten ble til '+list(chosen.map(i=>PROJ[i].n.toLowerCase()))+'. ':'Kollekten ble ikke brukt, og kassereren lurer på hvorfor. ')+(rest>0?fmt(rest)+' kroner går tilbake til foreningen.':'')+'</div>'+
+  '<div class="big"><div><small>Poeng</small><b class="disp">'+score+'</b></div><div><small>Liv berørt</small><b class="disp">'+liv+'</b></div><div><small>Møter</small><b class="disp">'+S.m+'</b></div></div>'+
+  '<p class="hint">Liv ×3 + møter ×40 + dager ×30 + krefter ×20 · rekord '+best[route]+'</p><button class="go" id="again">Ny reise</button></div>'+logHtml();
+  scrollTo(0,0);document.getElementById('again').onclick=menu;if(window.__nlm)window.__nlm('misjonsreisen',score)}
+function lose(t,p,prev){sBad();app.innerHTML=head(prev)+'<div class="card" style="text-align:center"><h2 class="disp" style="font-size:26px;color:#a8322a">'+t+'</h2><p>'+p+'</p><button class="go" id="again">Prøv igjen</button></div>'+logHtml();movePlane();document.getElementById('again').onclick=menu}
+menu();
+}
+</script>
+<script src="../../nlm/config.js"></script>
+<script src="../../nlm/nlm.js"></script>
+<script src="../../nlm/bar.js"></script>
+<script>
+/* Highscore: sendes til NLM bare for innloggede. */
+window.__nlm=function(game,score){try{if(window.NLM&&NLM.user()&&score>0)NLM.submitScore(game,score).catch(()=>{})}catch(e){}};
+</script>
+</body>
+</html>
