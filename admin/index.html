@@ -80,7 +80,8 @@ details{margin-top:10px}summary{cursor:pointer;color:var(--mut);font-size:14px}
   <div id="msg" class="msg" hidden></div>
   <div id="app" hidden>
     <section>
-      <div class="bar-row"><h2>Besøk</h2><div class="seg" role="group" aria-label="Periode" id="range"><button data-d="7">7 dager</button><button data-d="30">30 dager</button><button data-d="90">90 dager</button><button data-d="365">1 år</button></div></div>
+      <div class="bar-row"><h2>Besøk</h2><div class="seg" role="group" aria-label="Nettside" id="site"><button data-s="nlmspill">NLM spill</button><button data-s="nlmbetting">NLM Betting</button><button data-s="">Begge</button></div><div class="seg" role="group" aria-label="Periode" id="range"><button data-d="7">7 dager</button><button data-d="30">30 dager</button><button data-d="90">90 dager</button><button data-d="365">1 år</button></div></div>
+      <p class="lead" id="sitenote" hidden style="font-size:14px">Besøkene kan ikke skilles mellom NLM spill og NLM Betting før <code>supabase/besok-per-side.sql</code> er kjørt i Supabase SQL Editor. Tallene under gjelder begge sidene.</p>
       <div class="tiles" id="tiles"></div>
       <div class="chart" id="chart"><h3 style="margin:0 0 6px;font:600 15px 'Work Sans',sans-serif">Sidevisninger per dag</h3><svg id="svg" role="img" aria-label="Sidevisninger per dag"></svg><div class="tip" id="tip"></div></div>
       <details><summary>Vis som tabell</summary><div class="tw" style="margin-top:8px;max-height:320px"><table id="daytab"></table></div></details>
@@ -115,10 +116,14 @@ const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nf=n=>(+n||0).toLocaleString('no-NO',{maximumFractionDigits:0});
 const PAGES={...NLM_SPILL.sider,...Object.fromEntries(NLM_SPILL.plakater.map(g=>[g.h,g.n]))};
+Object.assign(PAGES,{'betting/':PAGES['betting/']||'NLM Betting','spill/forstanderen/':PAGES['spill/forstanderen/']||'Forstanderen','spill/sambanditt/':PAGES['spill/sambanditt/']||'Sambanditt IV','spill/tastehelten/':PAGES['spill/tastehelten/']||'Tastehelten'});
 const pname=p=>PAGES[p]||p;
 const day=s=>new Date(s+'T12:00:00');
 const dshort=s=>day(s).toLocaleDateString('no-NO',{day:'numeric',month:'short'});
 const dlong=s=>day(s).toLocaleDateString('no-NO',{weekday:'long',day:'numeric',month:'long'});
+/* Begge nettsidene (NLM spill og NLM Betting) bruker samme database. Besøk merkes med hvilken side de kom fra (supabase/besok-per-side.sql). */
+const HERE=/nlmspill/i.test(location.host)?'nlmspill':'nlmbetting';
+let site=localStorage.getItem('nlm-admin-site');if(site==null)site=HERE;let siteOk=true;
 let days=+(localStorage.getItem('nlm-admin-days')||30),stats=null,rt=null,users=[],sort={k:'created_at',dir:1};
 
 function show(msg){$('msg').hidden=!msg;$('msg').textContent=msg||'';$('app').hidden=!!msg}
@@ -178,6 +183,7 @@ function renderUsage(){
 function renderStats(){
   const s=stats,t=s.totals;
   document.querySelectorAll('#range button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.d===days));
+  document.querySelectorAll('#site button').forEach(b=>b.setAttribute('aria-pressed',siteOk&&b.dataset.s===site));
   $('tiles').innerHTML=[
     ['Sidevisninger',nf(t.views),`siste ${s.days} dager`],
     ['Besøk',nf(t.visitors),'unike besøkende per dag, lagt sammen'],
@@ -207,12 +213,13 @@ async function load(){
   if(!me)return show('Logg inn som jury for å se besøksstatistikk og brukerliste.');
   if(!me.jury)return show('Denne siden er bare for juryen.');
   try{
-    [stats,users,rt]=await Promise.all([NLM.rpc('nlm_admin_stats',{p_days:days}),NLM.rpc('nlm_admin_players'),NLM.rpc('nlm_admin_realtime').catch(()=>null)]);
-    show('');renderStats();renderUsers();
+    [stats,users,rt]=await Promise.all([NLM.rpc('nlm_admin_stats',{p_days:days,p_site:site||null}).then(r=>{siteOk=true;return r},e=>{if(!/p_site|function|schema cache/i.test(e.message))throw e;siteOk=false;return NLM.rpc('nlm_admin_stats',{p_days:days})}),NLM.rpc('nlm_admin_players'),NLM.rpc('nlm_admin_realtime').catch(()=>null)]);
+    show('');$('sitenote').hidden=siteOk;renderStats();renderUsers();
   }catch(e){
     show(/nlm_admin|function|schema cache/i.test(e.message)?'Statistikken er ikke satt opp i databasen ennå. Kjør supabase/besok.sql i Supabase SQL Editor.':e.message);
   }
 }
+$('site').onclick=e=>{const b=e.target.closest('button');if(!b)return;site=b.dataset.s;localStorage.setItem('nlm-admin-site',site);load()};
 $('range').onclick=e=>{const b=e.target.closest('button');if(!b)return;days=+b.dataset.d;localStorage.setItem('nlm-admin-days',days);load()};
 $('q').oninput=renderUsers;
 addEventListener('resize',()=>stats&&!$('app').hidden&&bars(stats.per_day));
