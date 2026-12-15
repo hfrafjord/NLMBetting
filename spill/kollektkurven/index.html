@@ -125,17 +125,19 @@ function shelf(o,top){const y0=top?0:o.gy+o.gap,y1=top?o.gy:H-FLOOR,x=o.x,SH=46;
 function coin(c,t){if(c.got)return;const s=Math.abs(Math.cos(t*3+c.ph));cx.save();cx.translate(c.x,c.y);cx.scale(Math.max(.15,s),1);cx.fillStyle='#f2b632';cx.beginPath();cx.arc(0,0,12,0,7);cx.fill();cx.strokeStyle='#c8901a';cx.lineWidth=3;cx.stroke();cx.fillStyle='#c8901a';cx.fillRect(-1.5,-6,3,12);cx.restore()}
 function rrect(x,y,w,h,r){cx.beginPath();cx.moveTo(x+r,y);cx.lineTo(x+w-r,y);cx.quadraticCurveTo(x+w,y,x+w,y+r);cx.lineTo(x+w,y+h-r);cx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);cx.lineTo(x+r,y+h);cx.quadraticCurveTo(x,y+h,x,y+h-r);cx.lineTo(x,y+r);cx.quadraticCurveTo(x,y,x+r,y);cx.closePath()}
 function basket(){cx.save();cx.translate(p.x,p.y);cx.rotate(p.rot);cx.scale(1.15,1.15);
-  // hvit kollektboks: flat og bred, hank på begge sider
+  // hvit kollektboks: flat og bred med avrundede kanter, hank på begge sider
   cx.strokeStyle='#a9a59c';cx.lineWidth=1.2;
-  [-1,1].forEach(s=>{cx.fillStyle='#e9e7e2';rrect(s<0?-33:21,-8,12,18,4);cx.fill();cx.stroke();cx.fillStyle='#f3e6cc';rrect(s<0?-30:24,-4,6,10,2);cx.fill();cx.stroke()});
-  // toppflate sett litt ovenfra, med stort runt hull
-  cx.fillStyle='#fbfaf7';cx.beginPath();cx.moveTo(-22,-7);cx.lineTo(-18,-13);cx.lineTo(18,-13);cx.lineTo(22,-7);cx.closePath();cx.fill();cx.stroke();
-  cx.fillStyle='#e9e7e2';cx.beginPath();cx.ellipse(0,-10,11,2.6,0,0,7);cx.fill();cx.stroke();
-  cx.fillStyle='#3b3935';cx.beginPath();cx.ellipse(0,-9.8,8.5,1.8,0,0,7);cx.fill();
-  cx.fillStyle='#f2c230';cx.beginPath();cx.ellipse(-3,-9.6,2,.7,0,0,7);cx.fill();cx.fillStyle='#7fbf8a';cx.fillRect(1,-10.4,4,1);
-  // flat kropp
-  cx.fillStyle='#f3f2ee';cx.beginPath();cx.moveTo(-22,-7);cx.lineTo(22,-7);cx.lineTo(22,10);cx.quadraticCurveTo(22,13,19,13);cx.lineTo(-19,13);cx.quadraticCurveTo(-22,13,-22,10);cx.closePath();cx.fill();cx.stroke();
-  cx.fillStyle='#fff';cx.fillRect(-19,-5,4,15);cx.fillStyle='#e2e0da';cx.fillRect(15,-6,6,18);
+  [-1,1].forEach(s=>{const x=s<0?-29:16;cx.fillStyle='#e9e7e2';rrect(x,-7,13,17,6);cx.fill();cx.stroke();cx.fillStyle='#f3e6cc';rrect(x+(s<0?3:4),-3,6,9,3);cx.fill();cx.stroke()});
+  // kropp
+  cx.fillStyle='#f3f2ee';rrect(-19,-10,38,24,8);cx.fill();cx.stroke();
+  // flat topp med stort rundt hull
+  cx.fillStyle='#f3f2ee';cx.beginPath();cx.moveTo(-16,-8);cx.quadraticCurveTo(-13,-12.5,-9,-12.5);cx.lineTo(9,-12.5);cx.quadraticCurveTo(13,-12.5,16,-8);cx.closePath();cx.fill();cx.stroke();
+  cx.fillStyle='#fbfaf7';cx.beginPath();cx.ellipse(0,-12.5,13,2.6,0,0,7);cx.fill();
+  cx.fillStyle='#e9e7e2';cx.beginPath();cx.ellipse(0,-12.5,11,2.5,0,0,7);cx.fill();cx.stroke();
+  cx.fillStyle='#3b3935';cx.beginPath();cx.ellipse(0,-12.3,8.6,1.8,0,0,7);cx.fill();
+  cx.fillStyle='#f2c230';cx.beginPath();cx.ellipse(-3,-12.1,2,.7,0,0,7);cx.fill();cx.fillStyle='#7fbf8a';cx.fillRect(1,-12.9,4,1);
+  // lys og skygge for runde former
+  cx.fillStyle='#ffffffcc';rrect(-15,-4,4,14,2);cx.fill();cx.fillStyle='#0000000f';rrect(9,-5,8,17,5);cx.fill();
   cx.restore()}
 
 let last=performance.now();
