@@ -33,6 +33,7 @@ canvas{position:fixed;inset:0;display:block}
 .tk .nm{font-size:10.5px;color:var(--mute);line-height:1.1;margin:2px 0 3px}
 .tk .pat{height:5px;background:#eadccb;border-radius:3px;overflow:hidden}.tk .pat i{display:block;height:100%}
 .tk.out{animation:out .35s forwards}@keyframes out{to{transform:translateY(-30px) scale(.8);opacity:0}}
+#mus{border:0;background:#2f7a55;color:#fff;border-radius:10px;width:34px;font:600 18px Fredoka,sans-serif;cursor:pointer;align-self:center;height:34px;pointer-events:auto}#mus.off{background:#c9c4b8;color:#fff;text-decoration:line-through}
 #stat{background:#fffaf0;border-radius:14px;padding:6px 12px;display:flex;gap:14px;box-shadow:0 3px 0 #0003}
 #stat div{text-align:center}#stat small{display:block;font-size:11px;color:var(--mute)}#stat b{font-size:20px}
 .bub{position:fixed;transform:translate(-50%,-100%);pointer-events:none;background:#fffaf0;border-radius:10px;padding:3px 6px;font-size:12px;font-weight:700;box-shadow:0 2px 0 #0003;white-space:nowrap}
@@ -67,9 +68,9 @@ canvas{position:fixed;inset:0;display:block}
 </style>
 </head>
 <body>
-<div id="hud"><div id="tickets"></div><div id="stat"><div><small>Dag</small><b class="disp" id="sDay">1</b></div><div><small>Tid</small><b class="disp" id="sTime">3:00</b></div><div><small>Poeng</small><b class="disp" id="sScore">0</b></div></div></div>
+<div id="hud"><div id="tickets"></div><div id="stat"><div><small>Dag</small><b class="disp" id="sDay">1</b></div><div><small>Tid</small><b class="disp" id="sTime">3:00</b></div><div><small>Poeng</small><b class="disp" id="sScore">0</b></div><button id="mus" title="Musikk på (M)" aria-label="Musikk av eller på">♪</button></div></div>
 <div id="bubs"></div>
-<div id="hint">WASD/piler: gå · E/mellomrom: ta og legg · F (hold): skjær · Shift: spurt</div>
+<div id="hint">WASD/piler: gå · E/mellomrom: ta og legg · F (hold): skjær · Shift: spurt · M: musikk</div>
 <div id="toast"></div>
 <div id="touch"><div id="stick"><div id="knob"></div></div><button class="tb" id="bAct">Ta/legg</button><button class="tb" id="bWork">Skjær</button><button class="tb" id="bDash">Spurt</button></div>
 <div class="ov" id="menu"><div class="card">
@@ -134,6 +135,33 @@ const ICON={
 let ac;function A(){if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==='suspended')ac.resume();return ac}
 function beep(f,d,type,v,delay){const a=A();if(!a)return;const t=a.currentTime+(delay||0),o=a.createOscillator(),g=a.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(v||.06,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.02)}
 const sPick=()=>beep(620,.06,'triangle',.06),sPut=()=>beep(420,.06,'triangle',.06),sDone=()=>{beep(880,.1,'sine',.06);beep(1175,.15,'sine',.06,.08)},sServe=()=>[523,659,784,1047].forEach((f,i)=>beep(f,.16,'triangle',.06,i*.06)),sBad=()=>beep(150,.25,'sawtooth',.06),sDing=()=>beep(1568,.35,'sine',.04),sChop=()=>beep(300+Math.random()*80,.03,'square',.03);
+
+// ---------- bakgrunnsmusikk: egen gammeldans-trall i F-dur (trekkspill, bass og orgel) ----------
+const MEL=[72,0,69,72,77,0,72,0, 74,72,70,69,67,0,65,0, 67,0,72,0,70,69,67,0, 69,72,77,72,69,0,0,0,
+ 70,0,74,0,77,74,70,0, 72,0,69,0,65,69,72,0, 74,72,70,67,64,67,70,67, 65,0,69,0,65,0,0,0,
+ 74,0,77,0,81,0,77,74, 70,0,74,0,79,77,74,0, 72,74,76,77,79,0,76,72, 77,0,81,0,77,0,72,0,
+ 74,74,77,74,70,0,74,0, 72,70,69,70,74,0,70,0, 67,0,72,70,69,67,64,0, 65,0,72,0,65,0,0,0];
+const CH=[['F',41],['F',41],['C7',36],['F',41],['Bb',46],['F',41],['C7',36],['F',41],['Dm',38],['Gm',43],['C7',36],['F',41],['Bb',46],['Bb',46],['C7',36],['F',41]];
+const TRI={F:[57,60,65],C7:[55,58,64],Bb:[58,62,65],Dm:[57,62,65],Gm:[55,58,62]};
+const MU={on:(()=>{try{return localStorage.getItem('kjokkentjenesten:musikk')!=='av'}catch(e){return true}})(),bus:null,step:0,nextT:0};
+const hz=m=>440*Math.pow(2,(m-69)/12);
+function mNote(m,t,d,type,v,det){const a=ac,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.value=hz(m);if(det)o.detune.value=det;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.012);g.gain.setValueAtTime(v,t+d*.6);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(MU.lp&&type==='sawtooth'?MU.lp:MU.bus);o.start(t);o.stop(t+d+.03)}
+function musicPlaying(){return MU.on&&ac&&G&&!G.over&&!G.paused}
+function musicTick(){if(!ac)return;
+  if(!MU.bus){MU.bus=ac.createGain();MU.bus.gain.value=0;MU.bus.connect(ac.destination);MU.lp=ac.createBiquadFilter();MU.lp.type='lowpass';MU.lp.frequency.value=1400;MU.lp.connect(MU.bus)}
+  const now=ac.currentTime;
+  if(!musicPlaying()){MU.bus.gain.setTargetAtTime(0,now,.08);MU.nextT=0;return}
+  MU.bus.gain.setTargetAtTime(.55,now,.15);
+  if(MU.nextT<now)MU.nextT=now+.05;
+  const bpm=(G.t<30?150:126)+(DAYS[day].gunvor?6:0),st=60/bpm/2;
+  while(MU.nextT<now+.2){const t=MU.nextT,i=MU.step%MEL.length,bar=Math.floor(i/8)%16,s=i%8,[cn,root]=CH[bar];
+    const m=MEL[i];if(m){let len=1;while(len<3&&MEL[(i+len)%MEL.length]===0&&(i+len)%8!==0)len++;mNote(m,t,st*len*.95,'triangle',.085);mNote(m+12,t,st*len*.9,'sine',.02)}
+    if(s===0||s===4)mNote(s===0?root:root+7,t,st*1.7,'triangle',.13);
+    if(s===2||s===6)TRI[cn].forEach(n=>{mNote(n,t,st*1.4,'sawtooth',.018,-7);mNote(n,t,st*1.4,'sawtooth',.018,7)});
+    MU.step++;MU.nextT+=st}}
+setInterval(musicTick,50);
+function setMusic(on){MU.on=on;try{localStorage.setItem('kjokkentjenesten:musikk',on?'på':'av')}catch(e){}const b=$('mus');if(b){b.classList.toggle('off',!on);b.title=on?'Musikk på (M)':'Musikk av (M)'}if(on)A()}
 
 // ---------- 3D ----------
 const R=new THREE.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(2,devicePixelRatio||1));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;document.body.prepend(R.domElement);
@@ -265,7 +293,7 @@ function work(dt){const c=facing();if(!c)return false;
 
 // ---------- styring ----------
 const K={};let working=false,joy={x:0,z:0};
-addEventListener('keydown',e=>{K[e.code]=true;if(e.repeat)return;if(e.code==='KeyE'||e.code==='Space'){e.preventDefault();act()}if(e.code==='ShiftLeft'||e.code==='ShiftRight')dash();if(e.code==='KeyF'||e.code==='KeyQ'||e.code==='ControlLeft')working=true;if(e.code==='Escape'&&G&&!G.over)G.paused=!G.paused});
+addEventListener('keydown',e=>{K[e.code]=true;if(e.repeat)return;if(e.code==='KeyM'){setMusic(!MU.on);return}if(e.code==='KeyE'||e.code==='Space'){e.preventDefault();act()}if(e.code==='ShiftLeft'||e.code==='ShiftRight')dash();if(e.code==='KeyF'||e.code==='KeyQ'||e.code==='ControlLeft')working=true;if(e.code==='Escape'&&G&&!G.over)G.paused=!G.paused});
 addEventListener('keyup',e=>{K[e.code]=false;if(e.code==='KeyF'||e.code==='KeyQ'||e.code==='ControlLeft')working=false});
 function dash(){if(P.dcd<=0&&G&&!G.over){P.dash=.18;P.dcd=.7;beep(240,.08,'triangle',.04)}}
 {const st=$('stick'),kn=$('knob');let id=null,cx=0,cy=0;
@@ -337,6 +365,7 @@ function endDay(){G.over=true;working=false;const g=DAYS[day].goal,s=G.score>=g[
   $('end').hidden=false;if(window.__nlm)window.__nlm('kjokkentjenesten',stars.reduce((a,b)=>a+b,0))}
 function renderDays(){$('days').innerHTML=DAYS.map((d,i)=>{const open=i===0||stars[i-1]>0;return`<button data-d="${i}" ${open?'':'disabled'} class="${i===selDay?'sel':''}"><b>Dag ${i+1}</b><br><span style="font-size:11px">${d.n}</span><small>${'★'.repeat(stars[i])}${'☆'.repeat(3-stars[i])}</small></button>`}).join('');$('start').textContent='Start dag '+(selDay+1)+': '+DAYS[selDay].n}
 $('days').onclick=e=>{const b=e.target.closest('[data-d]');if(!b||b.disabled)return;selDay=+b.dataset.d;renderDays()};
+$('mus').onclick=e=>{e.stopPropagation();setMusic(!MU.on)};setMusic(MU.on);
 function go(d){A();newDay(d);$('menu').hidden=true;$('end').hidden=true;toast('Dag '+(d+1)+': '+DAYS[d].n+(DAYS[d].gunvor?'. Gunvor inspiserer kjøkkenet i dag!':''))}
 $('start').onclick=()=>go(selDay);$('eNext').onclick=()=>{selDay=day+1;go(day+1)};$('eAgain').onclick=()=>go(day);
 $('eMenu').onclick=()=>{$('end').hidden=true;$('menu').hidden=false;selDay=Math.min(day+(stars[day]?1:0),DAYS.length-1);renderDays()};
