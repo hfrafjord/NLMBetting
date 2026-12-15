@@ -85,7 +85,7 @@ const sBump=()=>{tone(90,.2,'square',.08);tone(60,.25,'sawtooth',.06)},sWin=()=>
 const SW=32,SD=54,UP=-Math.PI/2,DOWN=Math.PI/2;
 const SPOTS=[];
 function row(y,a,tag,skip){for(let i=0;i<10;i++)if(!(skip||[]).includes(i))SPOTS.push({x:20+SW/2+i*SW,y:y+SD/2,a,tag:tag+i})}
-row(92,UP,'A');row(214,DOWN,'B');row(214+SD,UP,'C');row(404,DOWN,'D',[4,5]);
+row(92,UP,'A');row(214,DOWN,'B',[4,5]);row(214+SD,UP,'C',[4,5]);row(404,DOWN,'D',[4,5]);
 const DOOR={x:180,y:84};
 const COLS=['#c8423a','#3a6fb8','#e9e4da','#2f2f35','#6e8b3d','#d99a1f','#8a4fa8','#9aa5ad','#4a8a8a'];
 // faste hindringer (x,y = sentrum, w,h = full bredde/høyde)
@@ -93,7 +93,7 @@ const WALLS=[{x:180,y:40,w:360,h:80,k:'hus'},{x:6,y:300,w:12,h:440,k:'gjerde'},{
 const ROAD={y:524,h:72};
 // nivåene
 const LEVELS=[
- {who:'Vanlig bil',t:'Første bil',p:'Regionkonferansen i Region Nord begynner snart. Kjør inn på den gule plassen. Rolig nå, det er god plass.',spot:'B4',fill:.1},
+ {who:'Vanlig bil',t:'Første bil',p:'Regionkonferansen i Region Nord begynner snart. Kjør inn på den gule plassen. Rolig nå, det er god plass.',spot:'B3',fill:.1},
  {who:'Tante Olga',t:'Tante Olga',p:'Hun vil stå rett ved døra, og har nettopp lakkert bilen.',spot:'A5',fill:.25},
  {who:'Ungdomsgjengen',t:'Ungdomsgjengen',p:'De vil stå bakerst, så ingen ser dem. Det er litt trangere der nede.',spot:'D8',fill:.3},
  {who:'Bonden',t:'Bonden må hjem',p:'Han må i fjøset før kaffen. Rygg ut og kjør ut på veien.',exit:1,start:'C2',fill:.35},
@@ -191,7 +191,7 @@ function draw(tm){cx.setTransform(dpr,0,0,dpr,0,0);cx.fillStyle='#7fae5a';cx.fil
   cx.strokeStyle='#ffd23a';cx.lineWidth=2;cx.setLineDash([14,10]);cx.beginPath();cx.moveTo(0,ROAD.y+ROAD.h/2);cx.lineTo(WW,ROAD.y+ROAD.h/2);cx.stroke();cx.setLineDash([]);
   // oppmerking
   cx.strokeStyle='#ffffffcc';cx.lineWidth=2;SPOTS.forEach(s=>{const vert=Math.abs(Math.sin(s.a))>.5;cx.beginPath();if(vert){cx.moveTo(s.x-SW/2,s.y-SD/2);cx.lineTo(s.x-SW/2,s.y+SD/2);cx.moveTo(s.x+SW/2,s.y-SD/2);cx.lineTo(s.x+SW/2,s.y+SD/2)}cx.stroke()});
-  cx.beginPath();cx.moveTo(20,214+SD);cx.lineTo(340,214+SD);cx.stroke();
+  cx.beginPath();cx.moveTo(20,214+SD);cx.lineTo(148,214+SD);cx.moveTo(212,214+SD);cx.lineTo(340,214+SD);cx.stroke();
   // mål
   const L=LEVELS[lv];if(goal&&!goal.exit){const pulse=.5+.5*Math.sin(tm*5);cx.fillStyle='rgba(242,182,50,'+(.35+pulse*.25)+')';cx.fillRect(goal.x-SW/2+2,goal.y-SD/2+2,SW-4,SD-4);cx.strokeStyle='#f2b632';cx.lineWidth=3;cx.strokeRect(goal.x-SW/2+2,goal.y-SD/2+2,SW-4,SD-4);
     const nose=L.rev?goal.a+Math.PI:goal.a;cx.save();cx.translate(goal.x,goal.y);cx.rotate(nose);cx.fillStyle='#fff';cx.beginPath();cx.moveTo(14,0);cx.lineTo(2,-7);cx.lineTo(2,7);cx.fill();cx.restore()}
