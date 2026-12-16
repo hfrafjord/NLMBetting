@@ -82,7 +82,7 @@ p{margin:0 0 12px}
 .up .n{font:600 22px 'Fredoka'}
 .up .d{font-size:14px;color:#7a5a44}
 .pips{display:flex;gap:5px;margin-top:6px}
-.pips i{width:26px;height:10px;border-radius:4px;background:#e6d6bf}
+.pips{max-width:270px}.pips i{flex:1;max-width:24px;height:10px;border-radius:4px;background:#e6d6bf}
 .pips i.on{background:var(--grn)}
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 18px}
 .stats div{background:#fff;border-radius:14px;padding:10px}
@@ -136,15 +136,15 @@ const bgN=noise1(991),bgN2=noise1(445);
 
 /* ---------- Baner ---------- */
 const LEVELS=[
-{id:'acacio',name:'Acacio',country:'Bolivia',goal:1500,seed:11,trend:0.075,grow:0.0008,oct:[[95,15],[30,7],[9,1.0]],
+{id:'acacio',name:'Acacio',country:'Bolivia',goal:4000,seed:11,trend:0.075,grow:0.0008,oct:[[95,15],[30,7],[9,1.0]],
  desc:'Hovedbanen. Bratte grusveier opp mot fjellandsbyen i Andesfjellene.',tag:'Hovedbane',
  sky:['#2f7fd0','#b4dcf5'],far:'#8394b8',snow:true,mid:'#a07a52',mid2:'#80603f',top:'#d39c5e',edge:'#93a043',soil:['#a0602f','#4f2a17'],
  props:['cactus','tuft','tree','llama','rock','tuft','cactus'],village:'adobe',roof:'#a63d2a'},
-{id:'crucero',name:'Crucero',country:'Peru',goal:1900,seed:27,trend:0.04,grow:0.0007,oct:[[120,12],[36,7.5],[11,1.4]],ice:true,
+{id:'crucero',name:'Crucero',country:'Peru',goal:5000,seed:27,trend:0.04,grow:0.0007,oct:[[120,12],[36,7.5],[11,1.4]],ice:true,
  desc:'Kald høyslette over 4000 meter. Pass deg for isflekkene!',tag:'Is og kulde',
  sky:['#5a8bbb','#e3edf3'],far:'#7f8ea8',snow:true,mid:'#8f8c66',mid2:'#74714f',top:'#b9ab68',edge:'#ddd3a2',soil:['#6f6250','#352f27'],
  props:['tuft','tuft','alpaca','wall','rock','tuft'],village:'tin',roof:'#97a1ab'},
-{id:'pokot',name:'Pokot',country:'Kenya',goal:2300,seed:53,trend:0.015,grow:0.0008,oct:[[80,10],[26,5],[7,1.2]],
+{id:'pokot',name:'Pokot',country:'Kenya',goal:6000,seed:53,trend:0.015,grow:0.0008,oct:[[80,10],[26,5],[7,1.2]],
  desc:'Rød jord, steiner og akasietrær på savannen i Pokot.',tag:'Steinete',
  sky:['#3c94d0','#f7d6a0'],far:'#b48c75',snow:false,mid:'#a3714a',mid2:'#875a39',top:'#c9592d',edge:'#de9150',soil:['#9e3f1f','#4d1b0e'],
  props:['acacia','bush','termite','goat','rock','bush','acacia'],village:'hut',roof:'#c8a25a'}
@@ -155,8 +155,8 @@ let save={coins:0,up:{},best:{},done:{}};
 try{const s=JSON.parse(localStorage.getItem('hcm1'));if(s&&typeof s==='object')save=Object.assign(save,s)}catch(e){}
 save.upv=save.upv||{};if(!save.upv.jeep)save.upv.jeep=Object.assign({},save.up||{});delete save.up;save.own=save.own||{jeep:true};save.veh=save.veh||'jeep';save.best=save.best||{};save.done=save.done||{};
 function persist(){try{localStorage.setItem('hcm1',JSON.stringify(save))}catch(e){}}
-const UPG=[{k:'motor',n:'Motor',d:'Mer kraft og høyere toppfart.'},{k:'fjaer',n:'Fjæring',d:'Tar imot hopp og humper bedre.'},{k:'dekk',n:'Dekk',d:'Bedre veigrep i bratte bakker og på is.'},{k:'tank',n:'Drivstofftank',d:'Kjører lenger på en full tank.'}];
-const COST=[150,400,900,1800,3500];
+const UPG=[{k:'motor',n:'Motor',d:'Mer kraft og høyere toppfart.'},{k:'fjaer',n:'Fjæring',d:'Tar imot hopp og humper bedre.'},{k:'dekk',n:'Dekk',d:'Bedre veigrep i bratte bakker og på is.'},{k:'tank',n:'Drivstofftank',d:'Kjører lenger på en full tank.'},{k:'luft',n:'Luftkontroll',d:'Lettere å vippe kjøretøyet i lufta og lande riktig.'},{k:'stab',n:'Stabilisator',d:'Lavere tyngdepunkt, så kjøretøyet vipper mindre bakover når du gir gass.'},{k:'magnet',n:'Myntmagnet',d:'Plukker opp mynter lenger unna.'}];
+const COST=[150,400,900,1800,3500,6000,9000,13000,18000,25000],MAXL=COST.length;
 const VEH=[
 {id:'jeep',n:'Misjonsjeep',d:'Allsidig og robust. Malvins trofaste følgesvenn på grusveiene.',price:0,
  wx:[-1.05,1.05],wy:-0.15,r:0.45,rest:0.55,M:10,I:8.2,T:30,omax:40,ks:520,cs:28,mu:1.0,drain:1,react:1.7,air:22,
@@ -171,7 +171,7 @@ const VEH=[
  wx:[-1.5,1.5],wy:-0.2,r:0.48,rest:0.55,M:16,I:20,T:46,omax:34,ks:820,cs:46,mu:1.0,drain:1.15,react:1.0,air:26,
  cp:[[-2.15,-0.1],[2.15,-0.1],[2.15,1.25],[-2.15,1.5],[0,-0.15]],head:[0.3,1.42],hr:0.33,st:[4,2,5,3]}
 ];
-VEH.forEach(v=>{save.upv[v.id]=Object.assign({motor:0,fjaer:0,dekk:0,tank:0},save.upv[v.id]||{})});
+VEH.forEach(v=>{save.upv[v.id]=Object.assign({motor:0,fjaer:0,dekk:0,tank:0,luft:0,stab:0,magnet:0},save.upv[v.id]||{})});
 if(!VEH.some(v=>v.id===save.veh&&save.own[v.id]))save.veh='jeep';
 const curV=()=>VEH.find(v=>v.id===save.veh)||VEH[0];
 
@@ -181,20 +181,20 @@ let L=LEVELS[0],pts,NPTS,props,coins,cans,ice,signs,cps=[];
 function hAt(x){const f=(x-X0)/DX;let i=Math.floor(f);if(i<0)return pts[0];if(i>=NPTS-1)return pts[NPTS-1];const t=f-i;return pts[i]+(pts[i+1]-pts[i])*t}
 function buildLevel(lv){
   L=lv;const nz=noise1(lv.seed),r=rng(lv.seed*7+3);
-  const hf=x=>{if(x<0)return x*x*0.05;const xx=Math.min(x,lv.goal-25),g=1+xx*lv.grow;let y=xx*lv.trend;
+  const hf=x=>{if(x<0)return x*x*0.05;const xx=Math.min(x,lv.goal-25),pr=xx/lv.goal,g=1+1.3*pr+2.0*pr*pr*pr;let y=xx*lv.trend;
     lv.oct.forEach(([s,a],k)=>{y+=nz(xx/s+k*97.3)*a*g});const f=clamp((xx-10)/45,0,1);return y*f*f*(3-2*f)};
   NPTS=Math.ceil((lv.goal+260-X0)/DX);pts=new Float32Array(NPTS);
   for(let i=0;i<NPTS;i++)pts[i]=hf(X0+i*DX);
-  for(let i=Math.ceil(-X0/DX);i<NPTS-1;i++){const d=pts[i+1]-pts[i];pts[i+1]=pts[i]+clamp(d,-1.25*DX,0.95*DX)}
+  for(let i=Math.ceil(-X0/DX);i<NPTS-1;i++){const d=pts[i+1]-pts[i];const f=clamp((X0+i*DX)/lv.goal,0,1);pts[i+1]=pts[i]+clamp(d,-(1.25+0.3*f)*DX,(0.85+0.35*f)*DX)}
   props=[];for(let x=14;x<lv.goal-45;x+=5+r()*17)props.push({x,t:lv.props[Math.floor(r()*lv.props.length)],s:0.8+r()*0.5,f:r()<0.5?1:-1});
-  cans=[];let p=140,gap=200;while(p<lv.goal-40){cans.push({x:p,y:hAt(p)+0.9,got:false});p+=gap;gap+=22}
+  cans=[];let p=140,gap=200;while(p<lv.goal-40){cans.push({x:p,y:hAt(p)+0.9,got:false});p+=gap;gap=Math.min(420,gap+22)}
   coins=[];let x=30;
-  while(x<lv.goal-30){const n=5+Math.floor(r()*5),v=x<450?5:x<1100?25:100;
+  while(x<lv.goal-30){const n=5+Math.floor(r()*5),v=x<450?5:x<1100?25:x<2500?100:250;
     if(!cans.some(c=>Math.abs(c.x-x-n*0.7)<n+4))for(let j=0;j<n;j++){const cx=x+j*1.4;coins.push({x:cx,y:hAt(cx)+1.15,v,got:false})}
     x+=50+r()*55}
-  ice=[];if(lv.ice){let q=170;while(q<lv.goal-60){const len=8+r()*18;ice.push([q,q+len]);q+=90+r()*120}}
-  cps=[1,2,3,4].map(k=>({k,x:Math.round(lv.goal*k/5/50)*50,r:Math.round(k*100*(1+0.5*LEVELS.indexOf(lv))),got:false}));
-  signs=[];for(let d=100;d<lv.goal-40;d+=100)if(!cps.some(c=>c.x===d))signs.push(d);
+  ice=[];if(lv.ice){let q=170;while(q<lv.goal-60){const len=8+r()*18;ice.push([q,q+len]);q+=(90+r()*120)*(1-0.5*q/lv.goal)}}
+  cps=Array.from({length:Math.floor((lv.goal-1)/500)},(_,i)=>i+1).map(k=>({k,x:k*500,r:Math.round(k*100*(1+0.5*LEVELS.indexOf(lv))),got:false}));
+  signs=[];for(let d=250;d<lv.goal-40;d+=250)if(!cps.some(c=>c.x===d))signs.push(d);
 }
 function onIce(x){for(const s of ice)if(x>=s[0]&&x<=s[1])return true;return false}
 function contact(x,y,r){
@@ -212,7 +212,8 @@ const G=14,KP=20000,CP=150,KG=9000,CG=90,KC=20000,CC=300;
 let car;
 function makeCar(v,u,x,y){return{v,x,y,vx:0,vy:0,a:0,w:0,M:v.M,I:v.I,ground:true,cp:v.cp,head:v.head,hr:v.hr,air:v.air,react:v.react,rest:v.rest,
     wh:v.wx.map((lx,i)=>({lx,ly:v.wy,x:x+lx,y:y+v.wy-v.rest,vx:0,vy:0,om:0,ang:0,m:1,r:v.r,I:0.5*v.r*v.r,drive:v.drive?v.drive[i]:1,c:false,Fn:0,ct:null})),
-    T:v.T*(1+0.2*u.motor),omax:v.omax+5*u.motor,ks:v.ks*(1+0.12*u.fjaer),cs:v.cs*(1+0.2*u.fjaer),mu:v.mu+0.15*u.dekk,drain:v.drain/(1+0.3*u.tank)}}
+    T:v.T*(1+0.15*u.motor),omax:v.omax+4*u.motor,ks:v.ks*(1+0.08*u.fjaer),cs:v.cs*(1+0.15*u.fjaer),mu:v.mu+0.1*u.dekk,drain:v.drain/(1+0.25*u.tank),
+    air:v.air*(1+0.15*(u.luft||0)),react:v.react*Math.max(0.5,1-0.05*(u.stab||0)),mag:1.75+0.5*(u.magnet||0)}}
 function newCar(){const v=curV();car=makeCar(v,save.upv[v.id],4,hAt(4)+v.r+v.rest-v.wy+0.1)}
 let emptyT=0,emptyAll=0,emptyX=0,cpHits=0,state='menu',ended=false,endReason='',endT=0,overShown=false,fuel=100,runCoins=0,bonus=0,dist=0,outT=0,airT=0,airRot=0,lastA=0,headHit=false,gas=false,brake=false,sel=0,popups=[],tAll=0;
 const cam={x:0,y:0,ppm:40};
@@ -280,7 +281,7 @@ function startLevel(i){sel=i;buildLevel(LEVELS[i]);resetRun();state='play';show(
   const h=$('hint');h.textContent=matchMedia('(pointer:coarse)').matches?'Hold inne Gass for å kjøre. Brems for å rygge og vippe fremover.':'Gass: høyre pil eller D · Brems: venstre pil eller A';h.style.opacity=1;setTimeout(()=>h.style.opacity=0,4200)}
 function pop(t,col){popups.push({t,col,life:1.6})}
 function end(r){if(ended)return;ended=true;endReason=r;gas=brake=false;setPed();
-  if(r==='head'){endT=1.5;sfx('crash')}else if(r==='win'){endT=1.6;bonus=300+150*sel;runCoins+=bonus;pop('Fremme! +'+bonus,'#ffd43b');sfx('win')}else{endT=0.4;sfx('empty')}}
+  if(r==='head'){endT=1.5;sfx('crash')}else if(r==='win'){endT=1.6;bonus=Math.round(L.goal/4);runCoins+=bonus;pop('Fremme! +'+bonus,'#ffd43b');sfx('win')}else{endT=0.4;sfx('empty')}}
 function finishRun(){overShown=true;save.coins+=runCoins;const prev=save.best[L.id]||0;const d=Math.max(0,Math.floor(dist));if(d>prev)save.best[L.id]=d;if(endReason==='win')save.done[L.id]=true;persist();
   try{if(window.NLM&&NLM.user()&&d>0)NLM.submitScore('hill-climb-'+L.id,d).catch(()=>{})}catch(e){}showOver(d,prev)}
 
@@ -290,7 +291,7 @@ function logic(dt){
   if(play&&!ended){
     fuel-=(2.0+2.4*(gas||brake?1:0))*c.drain*dt;
     if(fuel<=0){fuel=0;emptyT+=dt;emptyAll+=dt;if(c.x>emptyX+1){emptyX=c.x;emptyT=0}outT=sp<0.7?outT+dt:0;if(outT>1.5||emptyT>3||emptyAll>15)end('fuel')}else{outT=0;emptyT=0;emptyAll=0;emptyX=c.x}
-    for(const k of coins)if(!k.got&&Math.abs(k.x-c.x)<2.2&&Math.hypot(k.x-c.x,k.y-c.y)<1.75){k.got=true;runCoins+=k.v;sfx('coin')}
+    for(const k of coins)if(!k.got&&Math.abs(k.x-c.x)<c.mag+0.5&&Math.hypot(k.x-c.x,k.y-c.y)<c.mag){k.got=true;runCoins+=k.v;sfx('coin')}
     for(const f of cans)if(!f.got&&Math.abs(f.x-c.x)<1.9&&Math.abs(f.y-c.y)<2.4){f.got=true;fuel=100;pop('Full tank!','#7ee08a');sfx('fuel')}
     for(const q of cps)if(!q.got&&c.x>=q.x+4){q.got=true;cpHits++;runCoins+=q.r;pop('Sjekkpunkt '+q.k+'! +'+q.r,'#ffd43b');sfx('bonus')}
     if(headHit)end('head');
@@ -460,7 +461,7 @@ function drawWorld(){
   for(const f of cans)if(!f.got&&f.x>x0&&f.x<x1){const b=Math.sin(tAll*3+f.x)*0.1;ctx.save();ctx.translate(f.x,f.y+b);ctx.beginPath();ctx.roundRect(-0.36,-0.45,0.72,0.9,0.1);ctx.fillStyle='#2e9e57';ctx.fill();
     line(-0.2,0.45,0.15,0.45,0.1,'#1d6b3a');line(-0.25,-0.3,0.25,0.3,0.06,'#1d6b3a');line(-0.25,0.3,0.25,-0.3,0.06,'#1d6b3a');rect(0.18,0.45,0.14,0.18,'#ffc83d');ctx.restore()}
   for(const k of coins)if(!k.got&&k.x>x0&&k.x<x1){const sx=Math.abs(Math.cos(tAll*2.5+k.x*0.4));ctx.save();ctx.translate(k.x,k.y);ctx.scale(Math.max(0.15,sx),1);
-    circ(0,0,0.38,k.v>=100?'#e07a2a':k.v>=25?'#c9ccd2':'#f2c230');circ(0,0,0.29,k.v>=100?'#f59b4c':k.v>=25?'#e8eaee':'#ffd95a');if(sx>0.5)wtext(String(k.v),0,0,k.v>=100?0.24:0.3,'#7a4d0a');ctx.restore()}
+    circ(0,0,0.38,k.v>=250?'#7d3c98':k.v>=100?'#e07a2a':k.v>=25?'#c9ccd2':'#f2c230');circ(0,0,0.29,k.v>=250?'#b679d6':k.v>=100?'#f59b4c':k.v>=25?'#e8eaee':'#ffd95a');if(sx>0.5)wtext(String(k.v),0,0,k.v>=100?0.24:0.3,'#7a4d0a');ctx.restore()}
   for(const q of cps){const gx=q.x+4;if(gx<x0-4||gx>x1+4)continue;const gy=hAt(gx),col=q.got?'#1f8a5b':'#d6336c';
     line(gx-2.4,gy,gx-2.4,gy+4.4,0.18,'#f4f1e8');line(gx+2.4,gy,gx+2.4,gy+4.4,0.18,'#f4f1e8');ctx.fillStyle=col;ctx.beginPath();ctx.roundRect(gx-2.6,gy+3.3,5.2,1.25,0.15);ctx.fill();
     wtext(q.got?'Sjekkpunkt '+q.k+' klart':'Sjekkpunkt '+q.k,gx,gy+4.08,0.42,'#fff');wtext(q.got?'Takk!':'+'+q.r+' mynter',gx,gy+3.62,0.3,'#ffe48a');
@@ -499,8 +500,8 @@ function showGarage(){state='menu';$('hud').hidden=true;$('pedals').hidden=true;
     '<div class="vst">'+v.st.map((n,i)=>'<span>'+SN[i]+'</span><b>'+[0,1,2,3,4].map(j=>'<i class="'+(j<n?'on':'')+'"></i>').join('')+'</b>').join('')+'</div>'+
     (on?'<button class="btn o" disabled>Valgt</button>':own?'<button class="btn g" data-act="pick" data-v="'+v.id+'">Velg</button>':'<button class="btn" data-act="buyv" data-v="'+v.id+'"'+(save.coins<v.price?' disabled':'')+'><span class="coin" style="display:inline-block;vertical-align:-3px;margin-right:6px"></span>'+v.price+'</button>')+'</div>'}).join('')+'</div>'+
   '<h3 class="disp">Oppgraderinger for '+cv_.n+'</h3>'+
-  UPG.map(u=>{const lv=U[u.k],cost=COST[lv];return '<div class="up"><div><div class="n">'+u.n+'</div><div class="d">'+u.d+'</div><div class="pips">'+[0,1,2,3,4].map(i=>'<i class="'+(i<lv?'on':'')+'"></i>').join('')+'</div></div>'+
-    (lv>=5?'<button class="btn" disabled>Maks</button>':'<button class="btn" data-act="buy" data-v="'+u.k+'"'+(save.coins<cost?' disabled':'')+'><span class="coin" style="display:inline-block;vertical-align:-3px;margin-right:6px"></span>'+cost+'</button>')+'</div>'}).join('')+
+  UPG.map(u=>{const lv=U[u.k],cost=COST[lv];return '<div class="up"><div><div class="n">'+u.n+'</div><div class="d">'+u.d+'</div><div class="pips">'+COST.map((_,i)=>'<i class="'+(i<lv?'on':'')+'"></i>').join('')+'</div></div>'+
+    (lv>=MAXL?'<button class="btn" disabled>Maks</button>':'<button class="btn" data-act="buy" data-v="'+u.k+'"'+(save.coins<cost?' disabled':'')+'><span class="coin" style="display:inline-block;vertical-align:-3px;margin-right:6px"></span>'+cost+'</button>')+'</div>'}).join('')+
   '<div class="row" style="margin-top:8px"><button class="btn o" data-act="menu">Tilbake</button></div></div>')}
 function showOver(d,prev){$('pedals').hidden=true;
   const t={head:'Au! Malvin slo hodet',fuel:'Tom for drivstoff',win:'Fremme i '+L.name+'!'}[endReason];
@@ -512,7 +513,7 @@ function showPause(){if(state!=='play'||ended)return;state='pause';gas=brake=fal
 ov.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;audioInit();if(AC&&AC.state==='suspended')AC.resume();const a=b.dataset.act,v=b.dataset.v;
   if(a==='level')startLevel(+v);else if(a==='garage')showGarage();else if(a==='menu'){if(state==='pause')ended=true;showMenu()}
   else if(a==='retry')startLevel(sel);else if(a==='resume'){state='play';show('')}
-  else if(a==='buy'){const U=save.upv[save.veh],lv=U[v];if(lv<5&&save.coins>=COST[lv]){save.coins-=COST[lv];U[v]=lv+1;persist();sfx('bonus');resetRun();showGarage()}}
+  else if(a==='buy'){const U=save.upv[save.veh],lv=U[v];if(lv<MAXL&&save.coins>=COST[lv]){save.coins-=COST[lv];U[v]=lv+1;persist();sfx('bonus');resetRun();showGarage()}}
   else if(a==='buyv'){const q=VEH.find(x=>x.id===v);if(q&&!save.own[v]&&save.coins>=q.price){save.coins-=q.price;save.own[v]=true;save.veh=v;persist();sfx('win');resetRun();showGarage()}}
   else if(a==='pick'){if(save.own[v]){save.veh=v;persist();resetRun();showGarage()}}});
 
