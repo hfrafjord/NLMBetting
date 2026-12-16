@@ -49,6 +49,10 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 #gold{position:absolute;width:74px;height:74px;border:0;background:none;padding:0;display:none;animation:glow 1.2s ease-in-out infinite alternate;z-index:3}
 #gold svg{width:100%;height:100%}
 @keyframes glow{from{transform:scale(.92) rotate(-8deg);filter:drop-shadow(0 0 4px #fff8)}to{transform:scale(1.08) rotate(8deg);filter:drop-shadow(0 0 16px #fff)}}
+#luke{margin:6px auto 0;border:0;border-radius:999px;background:#2f7a45;color:#fff;font-weight:600;font-size:15px;padding:9px 18px;box-shadow:0 3px 0 #1d4d2b;cursor:pointer;position:relative;z-index:2}
+#pane.jul::after{content:'';position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(#fff 2.6px,transparent 3.2px),radial-gradient(#ffffffc0 1.6px,transparent 2.2px);background-size:70px 70px,41px 41px;animation:snow 14s linear infinite}
+@keyframes snow{to{background-position:20px 700px,-10px 410px}}
+#gold.pk svg g{fill:#c27a3a;stroke:#7a3d12}
 #buff{color:#fff;font-weight:600;text-shadow:0 2px 0 var(--deep);min-height:1.4em;text-align:center}
 #shop{background:#fff8f2;display:flex;flex-direction:column;max-height:100dvh}
 .tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:14px 14px 10px;background:#fff;border-bottom:2px solid var(--line);position:sticky;top:0;z-index:2}
@@ -93,7 +97,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 #toast.on{transform:translateX(-50%) translateY(0);visibility:visible}
 @media(max-width:420px){.tabs button{font-size:13px;padding:2px 3px;line-height:1.15}}
 @media(max-width:780px){#app{grid-template-columns:1fr}#shop{max-height:none}#list{overflow:visible}.tabs{top:0}#wrap{min-height:260px}}
-@media (prefers-reduced-motion:reduce){#waf,.pop,#gold{transition:none;animation:none}}
+@media (prefers-reduced-motion:reduce){#waf,.pop,#gold,#pane.jul::after{transition:none;animation:none}}
 </style>
 </head>
 <body>
@@ -115,7 +119,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
       </button>
       <button id="gold" aria-label="Gullvaffel! Trykk for bonus"><svg viewBox="-110 -110 220 220"><g fill="#ffd94a" stroke="#c99a00" stroke-width="6"><use href="#h"/><use href="#h" transform="rotate(72)"/><use href="#h" transform="rotate(144)"/><use href="#h" transform="rotate(216)"/><use href="#h" transform="rotate(288)"/></g></svg></button>
     </div>
-    <div id="buff" aria-live="polite"></div>
+    <div id="buff" aria-live="polite"></div><button id="luke" hidden></button>
   </section>
   <section id="shop">
     <div class="tabs" role="tablist">
@@ -147,7 +151,10 @@ const B=[
  {id:'fabrikk',n:'Vaffelfabrikk',d:'Industriell vaffelproduksjon. Fortsatt hjerteformet.',c:1.4e13,p:6.5e7,u:'Sjuhjerters vaffeljern'},
  {id:'tv',n:'TV-aksjon',d:'Direktesending med telefonvakt, kor og vaffelpause.',c:2e14,p:4e8,u:'Programleder i bunad'},
  {id:'bil',n:'Vaffelbil-flåte',d:'Elektriske vaffelbiler på hver festival og hvert stevne i landet.',c:3e15,p:2.5e9,u:'Hurtiglader på bedehuset'},
- {id:'verden',n:'Verdensbasar',d:'Basar på alle kontinenter samtidig, med vafler i lokale smaker.',c:5e16,p:1.6e10,u:'Vaffelrøre på 40 språk'}
+ {id:'verden',n:'Verdensbasar',d:'Basar på alle kontinenter samtidig, med vafler i lokale smaker.',c:5e16,p:1.6e10,u:'Vaffelrøre på 40 språk'},
+ {id:'sat',n:'Vaffelsatellitt',d:'Sender oppskriften på vaffelrøre til hele kloden, hvert femte minutt.',c:7.5e17,p:1e11,u:'Solcellepaneler i hjerteform'},
+ {id:'mane',n:'Basar på månen',d:'Lav tyngdekraft gir ekstra luftige vafler.',c:1.1e19,p:6.5e11,u:'Romdrakt med forkle'},
+ {id:'mars',n:'Misjonsstasjon på Mars',d:'Kaffen koker ved lav temperatur, men stemningen er god.',c:1.7e20,p:4e12,u:'Drivhus med jordbær'}
 ];
 const SYN=[
  {id:'s1',n:'Kaffe og vafler',a:'kaffe',b:'jern',pct:.05,c:5e4,need:10,d:'Vaffeljern gir 5 % mer for hver kaffetrakter.'},
@@ -157,7 +164,9 @@ const SYN=[
  {id:'s5',n:'Julevarer på nett',a:'messe',b:'nett',pct:.01,c:1e12,need:10,d:'Nettbutikk gir 1 % mer for hver julemesse.'},
  {id:'s6',n:'Gjenbruk av vaffeljern',a:'gjen',b:'jern',pct:.1,c:2e10,need:5,d:'Vaffeljern gir 10 % mer for hver gjenbruksbutikk.'},
  {id:'s7',n:'Vaffelbiler på TV',a:'bil',b:'tv',pct:.02,c:1e17,need:10,d:'TV-aksjon gir 2 % mer for hver vaffelbil.'},
- {id:'s8',n:'Fabrikkvafler til hele verden',a:'fabrikk',b:'verden',pct:.01,c:2e18,need:10,d:'Verdensbasar gir 1 % mer for hver vaffelfabrikk.'}
+ {id:'s8',n:'Fabrikkvafler til hele verden',a:'fabrikk',b:'verden',pct:.01,c:2e18,need:10,d:'Verdensbasar gir 1 % mer for hver vaffelfabrikk.'},
+ {id:'s9',n:'TV-aksjon via satellitt',a:'sat',b:'tv',pct:.02,c:3e19,need:10,d:'TV-aksjon gir 2 % mer for hver vaffelsatellitt.'},
+ {id:'s10',n:'Månevafler på verdensbasaren',a:'mane',b:'verden',pct:.02,c:5e20,need:10,d:'Verdensbasar gir 2 % mer for hver basar på månen.'}
 ];
 const U=[
  {id:'c1',n:'Dobbelt vaffeljern',d:'Hvert klikk gir dobbelt så mye.',c:100,click:2,req:()=>true},
@@ -179,6 +188,9 @@ const U=[
  {id:'kj3',n:'Kjent i hele verden',d:'Hvert klikk gir i tillegg 4 % til av inntekten per sekund.',c:1e15,req:()=>has('kj2')&&S.tot>=3e14},
  {id:'g7',n:'Hele misjonsfolket samlet',d:'All produksjon +50 %.',c:5e16,glob:1.5,req:()=>S.tot>=1e16},
  {id:'g8',n:'Basar i hver kommune',d:'All produksjon +60 %.',c:5e18,glob:1.6,req:()=>S.tot>=1e18},
+ {id:'c9',n:'Vaffeljern fra verdensrommet',d:'Hvert klikk gir dobbelt så mye.',c:5e18,click:2,req:()=>S.tot>=1e18},
+ {id:'g9',n:'Basar i hvert land',d:'All produksjon +70 %.',c:5e20,glob:1.7,req:()=>S.tot>=1e20},
+ {id:'g10',n:'Basar i hele solsystemet',d:'All produksjon +80 %.',c:5e22,glob:1.8,req:()=>S.tot>=1e22},
  {id:'gf',n:'Gullvaffelfeber',d:'Gullhendelser varer dobbelt så lenge.',c:2e9,req:()=>S.gold>=15},
  {id:'gs',n:'Gullvaffelsans',d:'Gullvaffelen dukker opp dobbelt så ofte.',c:30000,req:()=>S.gold>=1},
  {id:'gl',n:'Lengre kaffekø',d:'Kaffekøen varer i 60 sekunder i stedet for 30.',c:3e6,req:()=>S.gold>=3},
@@ -189,17 +201,22 @@ const U=[
  ...B.map(b=>({id:'b4_'+b.id,n:b.u+', mesternivå',d:b.n+' produserer tre ganger så mye.',c:b.c*1e5,bd:b.id,req:()=>(S.cnt[b.id]||0)>=100})),
  ...SYN.map(s=>({id:s.id,n:s.n,d:s.d,c:s.c,req:()=>(S.cnt[s.a]||0)>=s.need&&(S.cnt[s.b]||0)>=s.need}))
 ];
-const PRJ_EXTRA=[['TV-sendinger på 40 språk',3e15],['En misjonssatellitt',3e16],['Skoler i hundre land',3e17],['Rent vann til en hel region',3e18]];
+const PRJ_EXTRA=[['TV-sendinger på 40 språk',3e15],['En misjonssatellitt',3e16],['Skoler i hundre land',3e17],['Rent vann til en hel region',3e18],['Misjonssykehus på hvert kontinent',3e19],['Bibelen på alle verdens språk',3e20],['Et misjonsskip som seiler jorda rundt',3e21],['Kirke på månen',3e22]];
 const PRJ=[['Skolebøker til en landsbyskole',1000],['Medisiner til en helsestasjon',20000],['Solcellepanel til klinikken',300000],['En ny brønn',3e6],['Bibler på et nytt språk',3e7],['Radioprogram i et helt år',3e8],['Ny misjonsskole',3e9],['Ny sykehusfløy',3e10],['Et misjonsfly',3e11],['Bibeloversettelse til et helt folk',3e12],['Strøm til en hel landsby',3e13],['Universitet for lærere og sykepleiere',3e14],...PRJ_EXTRA];
-const RANK=[[0,'Vaffelsteker'],[1000,'Kakeselger'],[25000,'Loddselger'],[500000,'Basarvert'],[1e7,'Basarsjef'],[3e8,'Stevnegeneral'],[1e10,'Basarkongen'],[1e12,'Basarkeiser'],[1e14,'Legendarisk basarkonge'],[1e16,'Vaffelmonark'],[1e18,'Basarkongenes konge']];
+const RANK=[[0,'Vaffelsteker'],[1000,'Kakeselger'],[25000,'Loddselger'],[500000,'Basarvert'],[1e7,'Basarsjef'],[3e8,'Stevnegeneral'],[1e10,'Basarkongen'],[1e12,'Basarkeiser'],[1e14,'Legendarisk basarkonge'],[1e16,'Vaffelmonark'],[1e18,'Basarkongenes konge'],[1e20,'Interplanetarisk basarkonge'],[1e22,'Basarkongen av solsystemet']];
 const KEY='basarkongen:v1';
 const nf=new Intl.NumberFormat('nb-NO',{maximumFractionDigits:0});
-function fmt(n){if(n>=1e6){for(const[v,s]of[[1e18,'trill.'],[1e15,'billd.'],[1e12,'bill.'],[1e9,'mrd.'],[1e6,'mill.']])if(n>=v)return(n/v).toFixed(2).replace('.',',')+' '+s}if(n<10&&n%1)return n.toFixed(1).replace('.',',');return nf.format(Math.floor(n))}
+function fmt(n){if(n>=1e6){for(const[v,s]of[[1e21,'trilld.'],[1e18,'trill.'],[1e15,'billd.'],[1e12,'bill.'],[1e9,'mrd.'],[1e6,'mill.']])if(n>=v)return(n/v).toFixed(2).replace('.',',')+' '+s}if(n<10&&n%1)return n.toFixed(1).replace('.',',');return nf.format(Math.floor(n))}
 let S;
-function fresh(){return{kr:0,tot:0,all:0,don:0,clicks:0,cnt:{},up:[],prj:0,pp:0,gold:0,ach:[],fv:0,fvs:0,lg:[],seasons:0,t:Date.now()}}
+function fresh(){return{kr:0,tot:0,all:0,don:0,clicks:0,cnt:{},up:[],prj:0,pp:0,gold:0,ach:[],fv:0,fvs:0,lg:[],seasons:0,jul:{luker:[],pk:0},t:Date.now()}}
 try{S=Object.assign(fresh(),JSON.parse(localStorage.getItem(KEY))||{})}catch(e){S=fresh()}
 function save(){S.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 if(S.all<S.tot)S.all=S.tot;
+if(!S.jul||!Array.isArray(S.jul.luker))S.jul={luker:[],pk:0};
+// julebasar i desember (eller med ?jul=1 for testing)
+const JUL=new Date().getMonth()===11||/[?&]jul=1/.test(location.search);
+const dagKey=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+const lukeIdag=()=>JUL&&new Date().getDate()<=24&&!S.jul.luker.includes(dagKey());
 const has=id=>S.up.includes(id),hasL=id=>S.lg.includes(id);
 let frenzy=0,frenzyEnd=0,cf=0,cfEnd=0,bb=null,bbEnd=0;
 const LG=[
@@ -210,19 +227,24 @@ const LG=[
  {id:'l5',n:'Godt rykte',d:'Alle oppgraderinger koster 10 % mindre.',c:25},
  {id:'l6',n:'Rabatt hos grossisten',d:'Alt utstyr koster 10 % mindre.',c:50},
  {id:'l7',n:'Misjonsglød',d:'Hvert fullførte prosjekt gir +15 % i stedet for +10 %.',c:100},
- {id:'l8',n:'Kretsens beste basar',d:'Hvert merke gir +2 % i stedet for +1 %.',c:250}
+ {id:'l8',n:'Kretsens beste basar',d:'Hvert merke gir +2 % i stedet for +1 %.',c:250},
+ {id:'l9',n:'Erfarne frivillige',d:'Hver frivillig gir +12 % i stedet for +10 %.',c:400},
+ {id:'l10',n:'Klikkekoret',d:'Hvert klikk gir i tillegg 5 % av inntekten per sekund.',c:600},
+ {id:'l11',n:'Rask oppstart',d:'Hver ny sesong starter med 50 vaffeljern, 50 kaffetraktere, 25 kakebord og 10 strikkeklubber.',c:800},
+ {id:'l12',n:'Misjonsfolkets gave',d:'Alle misjonsprosjekter koster halvparten.',c:1500}
 ];
 const prjPct=()=>hasL('l7')?.15:.1;
 const uc=u=>u.c*(hasL('l5')?.9:1);
-const FVP=.10;// hver frivillig gir +10 %
-const fvPct=n=>Math.round(n*FVP*100);
+const fvp=()=>hasL('l9')?.12:.10;// hver frivillig gir +10 % (+12 % med Erfarne frivillige)
+const fvPct=n=>Math.round(n*fvp()*100);
+const prc=p=>p['1']*(hasL('l12')?.5:1);
 // råd: vent til inntekten fra frivillige øker med minst 30 %
 const fvGoal=()=>Math.ceil(3+1.3*S.fv-1e-9);
 const pending=()=>Math.max(0,Math.floor(Math.cbrt(S.all/1e10))-S.fv);
 function bMult(id){let m=1;if(has('b_'+id))m*=2;if(has('b2_'+id))m*=2;if(has('b3_'+id))m*=2;if(has('b4_'+id))m*=3;SYN.forEach(s=>{if(s.b===id&&has(s.id))m*=1+s.pct*(S.cnt[s.a]||0)});if(bb===id)m*=15;return m}
-function glob(){let m=(1+prjPct()*S.prj)*(1+(hasL('l8')?.02:.01)*S.ach.length)*(1+FVP*S.fv);U.forEach(u=>{if(u.glob&&has(u.id))m*=u.glob});return m}
+function glob(){let m=(1+prjPct()*S.prj)*(1+(hasL('l8')?.02:.01)*S.ach.length)*(1+fvp()*S.fv);U.forEach(u=>{if(u.glob&&has(u.id))m*=u.glob});return m*(JUL?1.25:1)}
 function kps(){let s=0;B.forEach(b=>s+=(S.cnt[b.id]||0)*b.p*bMult(b.id));return s*glob()*(frenzy?7:1)}
-function clickVal(){let c=1;U.forEach(u=>{if(u.click&&has(u.id))c*=u.click});c*=(1+prjPct()*S.prj)*(1+FVP*S.fv)*(hasL('l4')?3:1);if(has('kj'))c+=kps()*.03;if(has('kj2'))c+=kps()*.03;if(has('kj3'))c+=kps()*.04;return c*(cf?20:1)}
+function clickVal(){let c=1;U.forEach(u=>{if(u.click&&has(u.id))c*=u.click});c*=(1+prjPct()*S.prj)*(1+fvp()*S.fv)*(hasL('l4')?3:1);if(has('kj'))c+=kps()*.03;if(has('kj2'))c+=kps()*.03;if(has('kj3'))c+=kps()*.04;if(hasL('l10'))c+=kps()*.05;return c*(cf?20:1)}
 let buyN=1;
 const bc=b=>b.c*(hasL('l6')?.9:1);
 function qty(b){if(buyN!=='max')return buyN;const p0=bc(b)*1.15**(S.cnt[b.id]||0);return Math.max(1,Math.floor(Math.log(S.kr*.15/p0+1)/Math.log(1.15)))}
@@ -236,13 +258,38 @@ const ACH=[];const A=(n,d,t)=>ACH.push({id:'a'+ACH.length,n,d,t});
 [[100,'Varm i hendene'],[1000,'Vaffelarm'],[10000,'Senebetennelse'],[50000,'Klikkekongen']].forEach(([v,n])=>A(n,'Klikk '+fmt(v)+' ganger på vaffelen.',k=>S.clicks>=v));
 [[1e3,'Første tusenlapp'],[1e6,'Millionær for misjonen'],[1e9,'Milliardbasar'],[1e12,'Billionbasar'],[1e15,'Billiardbasar'],[1e18,'Trillionbasar']].forEach(([v,n])=>A(n,'Selg for '+fmt(v)+' kr til sammen.',k=>S.all>=v));
 [[10,'Det går av seg selv'],[1e4,'Godt i gang'],[1e7,'Full fart'],[1e10,'Ustoppelig'],[1e13,'Vaffelstorm']].forEach(([v,n])=>A(n,'Tjen '+fmt(v)+' kr per sekund.',k=>k>=v));
-B.forEach(b=>{A(b.n+' ×25','Ha 25 av typen '+b.n.toLowerCase()+'.',k=>(S.cnt[b.id]||0)>=25);A(b.n+' ×100','Ha 100 av typen '+b.n.toLowerCase()+'.',k=>(S.cnt[b.id]||0)>=100)});
+B.slice(0,15).forEach(b=>{A(b.n+' ×25','Ha 25 av typen '+b.n.toLowerCase()+'.',k=>(S.cnt[b.id]||0)>=25);A(b.n+' ×100','Ha 100 av typen '+b.n.toLowerCase()+'.',k=>(S.cnt[b.id]||0)>=100)});
 [[1,'Gullkorn'],[10,'Gullgraver'],[50,'Gullvaffelsamler']].forEach(([v,n])=>A(n,'Trykk på '+v+' gullvafler.',k=>S.gold>=v));
 A('Første gave','Fullfør et misjonsprosjekt.',k=>S.prj>=1);A('Halvveis','Fullfør seks prosjekter.',k=>S.prj>=6);A('Alle prosjekter','Fullfør alle prosjektene.',k=>S.prj>=PRJ.length);
 [[1e6,'Raus giver'],[1e12,'Storgiver'],[1e16,'Misjonens beste venn']].forEach(([v,n])=>A(n,'Send '+fmt(v)+' kr til misjonen.',k=>S.don>=v));
 [[1,'Ny sesong'],[5,'Veteran'],[20,'Basarlegende']].forEach(([v,n])=>A(n,'Avslutt '+v+' sesong'+(v>1?'er':'')+'.',k=>S.seasons>=v));
 [[25,'Oppgradert'],[75,'Fullt utstyrt']].forEach(([v,n])=>A(n,'Kjøp '+v+' oppgraderinger.',k=>S.up.length>=v));
 A('Kaffekø og klikkefest','Ha kaffekø og klikkefest samtidig.',k=>frenzy&&cf);
+// nye merker: egne id-er, så de gamle ikke flytter seg
+const AX=(id,n,d,t)=>ACH.push({id:'x_'+id,n,d,t});
+B.slice(15).forEach(b=>{AX(b.id+'25',b.n+' ×25','Ha 25 av typen '+b.n.toLowerCase()+'.',k=>(S.cnt[b.id]||0)>=25);AX(b.id+'100',b.n+' ×100','Ha 100 av typen '+b.n.toLowerCase()+'.',k=>(S.cnt[b.id]||0)>=100)});
+AX('kl100k','Vaffelmaskin','Klikk 100 000 ganger på vaffelen.',k=>S.clicks>=1e5);
+AX('kl250k','Evighetsarm','Klikk 250 000 ganger på vaffelen.',k=>S.clicks>=2.5e5);
+AX('all21','Trilliardbasar','Selg for '+fmt(1e21)+' kr til sammen.',k=>S.all>=1e21);
+AX('kps16','Vaffeltsunami','Tjen '+fmt(1e16)+' kr per sekund.',k=>k>=1e16);
+AX('kps19','Galaktisk basar','Tjen '+fmt(1e19)+' kr per sekund.',k=>k>=1e19);
+AX('gold100','Gullkongen','Trykk på 100 gullvafler.',k=>S.gold>=100);
+AX('gold250','Midas med vaffeljern','Trykk på 250 gullvafler.',k=>S.gold>=250);
+AX('prj12','Et dusin prosjekter','Fullfør tolv prosjekter.',k=>S.prj>=12);
+AX('prj17','Til månen og tilbake','Fullfør sytten prosjekter.',k=>S.prj>=17);
+AX('don20','Misjonens største giver','Send '+fmt(1e20)+' kr til misjonen.',k=>S.don>=1e20);
+AX('sea50','Evig basar','Avslutt 50 sesonger.',k=>S.seasons>=50);
+AX('up100','Oppgraderingsmester','Kjøp 100 oppgraderinger.',k=>S.up.length>=100);
+AX('fv10','Frivilligsentral','Ha 10 frivillige.',k=>S.fv>=10);
+AX('fv100','Hele bygda stiller opp','Ha 100 frivillige.',k=>S.fv>=100);
+AX('fv1000','Et folk av frivillige','Ha 1000 frivillige.',k=>S.fv>=1000);
+AX('lgall','Alle har en oppgave','Gi frivillige alle de faste oppgavene.',k=>LG.every(l=>hasL(l.id)));
+AX('ut1000','Basarimperiet','Ha 1000 utstyr til sammen.',k=>Object.values(S.cnt).reduce((a,b)=>a+(b||0),0)>=1000);
+AX('jul','God jul','Spill Basarkongen i desember.',k=>JUL);
+AX('luke1','Første luke','Åpne en luke i julekalenderen.',k=>S.jul.luker.length>=1);
+AX('luke10','Adventsventer','Åpne 10 luker i julekalenderen.',k=>S.jul.luker.length>=10);
+AX('luke24','Hele julekalenderen','Åpne 24 luker i julekalenderen.',k=>S.jul.luker.length>=24);
+AX('pk10','Pepperkakebaker','Trykk på 10 pepperkakehjerter i desember.',k=>S.jul.pk>=10);
 function checkAch(k){for(const a of ACH)if(!S.ach.includes(a.id)&&a.t(k)){S.ach.push(a.id);toast('Nytt merke: '+a.n+'! All inntekt +'+(hasL('l8')?2:1)+' %.')}}
 let tab='b',sig='';
 function renderShop(){
@@ -251,11 +298,11 @@ function renderShop(){
   if(tab==='u'){const av=U.filter(u=>!has(u.id)&&u.req()).sort((a,b)=>a.c-b.c);
     L.innerHTML=av.length?av.map(u=>'<button class="it" data-u="'+u.id+'"><b>'+u.n+'</b><span class="c">'+fmt(uc(u))+' kr</span><span class="d">'+u.d+'</span></button>').join(''):'<p class="empty">Ingen nye oppgraderinger akkurat nå. Selg mer, så dukker det opp flere.</p>'}
   if(tab==='m'){const p=PRJ[S.prj];
-    L.innerHTML=(p?'<div class="prj"><h3>'+p[0]+'</h3><p>Hvert fullførte prosjekt gjør flere engasjert: +10 % på all inntekt og alle klikk.</p><div class="bar"><i id="pb"></i></div><div class="row"><span id="pt"></span><span>'+fmt(p[1])+' kr</span></div><button class="give" id="give"></button></div>':'<div class="prj"><h3>Alle prosjektene er fullført!</h3><p>Du er en ekte basarkonge.</p></div>')+
-    '<div class="prj pres"><h3>Avslutt sesongen</h3><p>Når basarsesongen er over, blir noen av kundene frivillige. Hver frivillig gir +10 % på all inntekt og alle klikk, for alltid. Du starter fra null igjen, men beholder frivillige, merker og faste oppgaver. Den første frivillige kommer når du har solgt for 10 mrd. kr til sammen.</p><div class="row"><span id="fvnow"></span><span id="fvnew"></span></div><p id="fvbon" class="fvbon"></p><p id="fvadv" class="fvadv"></p><button class="give" id="pres"></button></div>'+
-    (S.fv?'<h3 class="sub">Faste oppgaver for frivillige</h3><p style="margin:0 2px;color:var(--mute);font-size:14px">Ledige frivillige: <b id="fvfree"></b>. De gir fortsatt +10 % hver selv om de har en fast oppgave.</p>'+LG.map(l=>'<button class="it" data-l="'+l.id+'"'+(hasL(l.id)?' disabled':'')+'><b>'+l.n+'</b><span class="c">'+(hasL(l.id)?'Har':l.c+' frivillig'+(l.c>1?'e':''))+'</span><span class="d">'+l.d+'</span></button>').join(''):'')+
+    L.innerHTML=(p?'<div class="prj"><h3>'+p[0]+'</h3><p>Hvert fullførte prosjekt gjør flere engasjert: +10 % på all inntekt og alle klikk.</p><div class="bar"><i id="pb"></i></div><div class="row"><span id="pt"></span><span>'+fmt(prc(p))+' kr</span></div><button class="give" id="give"></button></div>':'<div class="prj"><h3>Alle prosjektene er fullført!</h3><p>Du er en ekte basarkonge.</p></div>')+
+    '<div class="prj pres"><h3>Avslutt sesongen</h3><p>Når basarsesongen er over, blir noen av kundene frivillige. Hver frivillig gir +'+fvPct(1)+' % på all inntekt og alle klikk, for alltid. Du starter fra null igjen, men beholder frivillige, merker og faste oppgaver. Den første frivillige kommer når du har solgt for 10 mrd. kr til sammen.</p><div class="row"><span id="fvnow"></span><span id="fvnew"></span></div><p id="fvbon" class="fvbon"></p><p id="fvadv" class="fvadv"></p><button class="give" id="pres"></button></div>'+
+    (S.fv?'<h3 class="sub">Faste oppgaver for frivillige</h3><p style="margin:0 2px;color:var(--mute);font-size:14px">Ledige frivillige: <b id="fvfree"></b>. De gir fortsatt +'+fvPct(1)+' % hver selv om de har en fast oppgave.</p>'+LG.map(l=>'<button class="it" data-l="'+l.id+'"'+(hasL(l.id)?' disabled':'')+'><b>'+l.n+'</b><span class="c">'+(hasL(l.id)?'Har':l.c+' frivillig'+(l.c>1?'e':''))+'</span><span class="d">'+l.d+'</span></button>').join(''):'')+
     (S.prj?'<h3 class="sub">Fullført</h3><ul class="done">'+PRJ.slice(0,S.prj).map(x=>'<li>'+x[0]+'</li>').join('')+'</ul>':'')}
-  if(tab==='a'){L.innerHTML='<div class="stats"><span>Merker</span><span>'+S.ach.length+' av '+ACH.length+' (+'+S.ach.length*(hasL('l8')?2:1)+' %)</span><span>Solgt denne sesongen</span><span>'+fmt(S.tot)+' kr</span><span>Solgt totalt</span><span>'+fmt(S.all)+' kr</span><span>Sendt til misjonen</span><span>'+fmt(S.don)+' kr</span><span>Klikk på vaffelen</span><span>'+fmt(S.clicks)+'</span><span>Gullvafler</span><span>'+fmt(S.gold)+'</span><span>Sesonger avsluttet</span><span>'+S.seasons+'</span><span>Frivillige</span><span>'+S.fv+' (+'+S.fv*3+' %)</span></div><div class="ach">'+ACH.map(a=>'<div class="'+(S.ach.includes(a.id)?'got':'')+'"><b>'+(S.ach.includes(a.id)?'★ ':'')+a.n+'</b>'+a.d+'</div>').join('')+'</div>'}
+  if(tab==='a'){L.innerHTML='<div class="stats"><span>Merker</span><span>'+S.ach.length+' av '+ACH.length+' (+'+S.ach.length*(hasL('l8')?2:1)+' %)</span><span>Solgt denne sesongen</span><span>'+fmt(S.tot)+' kr</span><span>Solgt totalt</span><span>'+fmt(S.all)+' kr</span><span>Sendt til misjonen</span><span>'+fmt(S.don)+' kr</span><span>Klikk på vaffelen</span><span>'+fmt(S.clicks)+'</span><span>Gullvafler</span><span>'+fmt(S.gold)+'</span><span>Sesonger avsluttet</span><span>'+S.seasons+'</span><span>Frivillige</span><span>'+S.fv+' (+'+fvPct(S.fv)+' %)</span></div><div class="ach">'+ACH.map(a=>'<div class="'+(S.ach.includes(a.id)?'got':'')+'"><b>'+(S.ach.includes(a.id)?'★ ':'')+a.n+'</b>'+a.d+'</div>').join('')+'</div>'}
   tick(true);
 }
 function shopSig(){return tab+'|'+B.map((b,i)=>i>0&&!(S.cnt[B[i-1].id]||S.tot>=b.c*.5)?0:1).join('')+'|'+U.filter(u=>!has(u.id)&&u.req()).map(u=>u.id).join()+'|'+S.prj+'|'+(tab==='a'?S.ach.length:'')+'|'+S.fv+'|'+S.lg.length+'|'+(tab==='m'&&pending()>0?1:0)}
@@ -266,13 +313,13 @@ function nsAsk(n){if($('nsOv'))return;const ut=Object.values(S.cnt).reduce((a,b)
   '<h4>Du får</h4><ul><li>'+n+' ny'+(n>1?'e':'')+' frivillig'+(n>1?'e':'')+' (du har '+S.fv+' nå)</li><li>Inntekt fra frivillige: +'+fvPct(S.fv)+' % → +'+fvPct(S.fv+n)+' %</li><li>'+n+' poeng til faste oppgaver</li></ul>'+
   '<h4>Du mister</h4><ul><li>'+fmt(S.kr)+' kr i kassa</li><li>Alt utstyret ('+fmt(ut)+' stk)</li><li>Alle oppgraderinger ('+S.up.length+')</li><li>Prosjektene i denne sesongen ('+S.prj+')</li></ul>'+
   '<h4>Du beholder</h4><ul><li>Frivillige og faste oppgaver</li><li>Merker</li><li>Solgt totalt og sendt til misjonen</li></ul>'+
-  (hasL('l1')?'<p>Startpakken gir deg 10 vaffeljern og 5 kaffetraktere med en gang.</p>':'')+
+  (hasL('l11')?'<p>Rask oppstart gir deg 50 vaffeljern, 50 kaffetraktere, 25 kakebord og 10 strikkeklubber med en gang.</p>':hasL('l1')?'<p>Startpakken gir deg 10 vaffeljern og 5 kaffetraktere med en gang.</p>':'')+
   (adv?'<div class="tip">'+adv+'</div>':'<div class="tip">Dette er et godt tidspunkt å starte en ny sesong.</div>')+
   '<button class="give" id="nsYes">Ja, start ny sesong</button><button class="give alt" id="nsNo">Avbryt</button></div>';
   o.addEventListener('click',e=>{if(e.target.closest('#nsYes')){const m=pending();o.remove();if(m>=1)newSeason(m)}else if(e.target.closest('#nsNo')||e.target===o)o.remove()});o.addEventListener('keydown',e=>{if(e.key==='Escape')o.remove()});
   document.body.appendChild(o);$('nsNo').focus()}
-function newSeason(n){const k={all:S.all,don:S.don,clicks:S.clicks,gold:S.gold,ach:S.ach,fv:S.fv+n,fvs:S.fvs,lg:S.lg,seasons:S.seasons+1};S=Object.assign(fresh(),k);
-  if(hasL('l1')){S.cnt.jern=10;S.cnt.kaffe=5}frenzy=0;cf=0;bb=null;save();renderShop();toast('Ny sesong! '+n+' nye frivillige hjelper deg. Inntekt fra frivillige: +'+fvPct(S.fv)+' %.')}
+function newSeason(n){const k={all:S.all,don:S.don,clicks:S.clicks,gold:S.gold,ach:S.ach,fv:S.fv+n,fvs:S.fvs,lg:S.lg,seasons:S.seasons+1,jul:S.jul};S=Object.assign(fresh(),k);
+  if(hasL('l1')){S.cnt.jern=10;S.cnt.kaffe=5}if(hasL('l11'))Object.assign(S.cnt,{jern:50,kaffe:50,kake:25,strikk:10});frenzy=0;cf=0;bb=null;save();renderShop();toast('Ny sesong! '+n+' nye frivillige hjelper deg. Inntekt fra frivillige: +'+fvPct(S.fv)+' %.')}
 $('list').onclick=e=>{
   const bb=e.target.closest('[data-b]'),ub=e.target.closest('[data-u]');
   const qb=e.target.closest('[data-q]');if(qb){buyN=qb.dataset.q==='max'?'max':+qb.dataset.q;renderShop();return}
@@ -280,8 +327,8 @@ $('list').onclick=e=>{
   if(ub){const u=U.find(x=>x.id===ub.dataset.u);if(S.kr>=uc(u)){S.kr-=uc(u);S.up.push(u.id);toast(u.n+' kjøpt!');renderShop()}}
   const lb=e.target.closest('[data-l]');if(lb){const l=LG.find(x=>x.id===lb.dataset.l);if(!hasL(l.id)&&S.fv-S.fvs>=l.c){S.fvs+=l.c;S.lg.push(l.id);toast('Fast oppgave: '+l.n+'!');renderShop()}return}
   if(e.target.closest('#pres')){const n=pending();if(n<1)return;nsAsk(n);return}
-  if(e.target.id==='give'){const p=PRJ[S.prj];const g=Math.min(S.kr,p[1]-S.pp);if(g<=0)return;S.kr-=g;S.pp+=g;S.don+=g;
-    if(S.pp>=p[1]){S.prj++;S.pp=0;toast('Takk! «'+p[0]+'» er fullført. Inntekten øker med '+Math.round(prjPct()*100)+' %.')}renderShop()}
+  if(e.target.id==='give'){const p=PRJ[S.prj];const g=Math.min(S.kr,prc(p)-S.pp);if(g<=0)return;S.kr-=g;S.pp+=g;S.don+=g;
+    if(S.pp>=prc(p)){S.prj++;S.pp=0;toast('Takk! «'+p[0]+'» er fullført. Inntekten øker med '+Math.round(prjPct()*100)+' %.')}renderShop()}
 };
 document.querySelectorAll('.tabs button').forEach(t=>t.onclick=()=>{tab=t.dataset.t;document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===t));renderShop()});
 
@@ -300,8 +347,8 @@ function tick(force){
   document.querySelectorAll('[data-l]').forEach(el=>{const l=LG.find(x=>x.id===el.dataset.l);el.disabled=hasL(l.id)||S.fv-S.fvs<l.c});
   checkAch(k);
   const p=PRJ[S.prj],g=$('give');
-  if(p&&g){$('pb').style.width=(S.pp/p[1]*100)+'%';$('pt').textContent='Samlet inn: '+fmt(S.pp)+' kr';const n=Math.min(S.kr,p[1]-S.pp);g.disabled=n<1;g.textContent=n<1?'Selg mer for å kunne gi':'Gi '+fmt(n)+' kr'}
-  {const now=performance.now(),t=[];if(frenzy)t.push('Kaffekø: alt ×7 i '+Math.ceil((frenzyEnd-now)/1000)+' s');if(cf)t.push('Klikkefest: klikk ×20 i '+Math.ceil((cfEnd-now)/1000)+' s');if(bb)t.push('Dugnad: '+B.find(b=>b.id===bb).n.toLowerCase()+' ×15 i '+Math.ceil((bbEnd-now)/1000)+' s');$('buff').textContent=t.join(' · ')}
+  if(p&&g){$('pb').style.width=(S.pp/prc(p)*100)+'%';$('pt').textContent='Samlet inn: '+fmt(S.pp)+' kr';const n=Math.min(S.kr,prc(p)-S.pp);g.disabled=n<1;g.textContent=n<1?'Selg mer for å kunne gi':'Gi '+fmt(n)+' kr'}
+  {const now=performance.now(),t=[];if(JUL)t.push('Julestemning: +25 %');if(frenzy)t.push('Kaffekø: alt ×7 i '+Math.ceil((frenzyEnd-now)/1000)+' s');if(cf)t.push('Klikkefest: klikk ×20 i '+Math.ceil((cfEnd-now)/1000)+' s');if(bb)t.push('Dugnad: '+B.find(b=>b.id===bb).n.toLowerCase()+' ×15 i '+Math.ceil((bbEnd-now)/1000)+' s');$('buff').textContent=t.join(' · ')}
 }
 
 const waf=$('waf'),wrap=$('wrap');
@@ -319,13 +366,24 @@ waf.addEventListener('click',e=>{
 });
 
 const gold=$('gold');let goldT=performance.now()+(30+Math.random()*40)*1000,goldHide=0;
-gold.onclick=()=>{gold.style.display='none';S.gold=(S.gold||0)+1;
+const GN=JUL?'Pepperkakehjerte':'Gullvaffel';if(JUL){gold.classList.add('pk');gold.setAttribute('aria-label','Pepperkakehjerte! Trykk for bonus')}
+gold.onclick=()=>{gold.style.display='none';S.gold=(S.gold||0)+1;if(JUL)S.jul.pk++;
   const r=Math.random(),fm=has('gf')?2:1,now=performance.now(),own=B.filter(b=>S.cnt[b.id]);
-  if(r<.38){const s=(has('gl')?60:30)*fm;frenzy=1;frenzyEnd=now+s*1000;toast('Gullvaffel: Kaffekø! Alt selger sju ganger så mye i '+s+' sekunder.')}
-  else if(r<.58){const s=13*fm;cf=1;cfEnd=now+s*1000;toast('Gullvaffel: Klikkefest! Hvert klikk gir 20 ganger så mye i '+s+' sekunder. Klikk i vei!')}
-  else if(r<.76&&own.length){const b=own[Math.floor(Math.random()*own.length)],s=30*fm;bb=b.id;bbEnd=now+s*1000;toast('Gullvaffel: Dugnad! '+b.n+' produserer 15 ganger så mye i '+s+' sekunder.')}
-  else{const g=Math.max(25,Math.min(S.kr*.15,kps()*900)*(has('gv')?2:1)+13);earn(g);toast('Gullvaffel: En gavmild giver kjøpte hele kakebordet for '+fmt(g)+' kr!')}};
+  if(r<.38){const s=(has('gl')?60:30)*fm;frenzy=1;frenzyEnd=now+s*1000;toast(GN+': Kaffekø! Alt selger sju ganger så mye i '+s+' sekunder.')}
+  else if(r<.58){const s=13*fm;cf=1;cfEnd=now+s*1000;toast(GN+': Klikkefest! Hvert klikk gir 20 ganger så mye i '+s+' sekunder. Klikk i vei!')}
+  else if(r<.76&&own.length){const b=own[Math.floor(Math.random()*own.length)],s=30*fm;bb=b.id;bbEnd=now+s*1000;toast(GN+': Dugnad! '+b.n+' produserer 15 ganger så mye i '+s+' sekunder.')}
+  else{const g=Math.max(25,Math.min(S.kr*.15,kps()*900)*(has('gv')?2:1)+13);earn(g);toast(GN+': En gavmild giver kjøpte hele kakebordet for '+fmt(g)+' kr!')}};
 
+// julekalender: én luke om dagen fra 1. til 24. desember
+const GAVER=['en pose pepperkaker','en kurv med klementiner','tolv strikkede julekuler','en stor kringle','et julehefte','en marsipangris','risengrynsgrøt til hele kretsen','et pepperkakehus','en eske julekonfekt','tre sett med nisseluer','en kasse appelsiner','julestjerner til alle bordene'];
+function lukeVis(){const b=$('luke');b.hidden=!lukeIdag();if(!b.hidden)b.textContent='🎄 Åpne luke '+new Date().getDate()+' i julekalenderen'}
+$('luke').onclick=()=>{if(!lukeIdag())return;const d=new Date().getDate(),gave=GAVER[(d-1)%GAVER.length],r=Math.random(),now=performance.now();S.jul.luker.push(dagKey());
+  if(r<.6){const g=Math.max(500,kps()*900,S.kr*.1);earn(g);toast('Luke '+d+': Noen ga '+gave+' til basaren. Det ble solgt for '+fmt(g)+' kr!')}
+  else if(r<.8){frenzy=1;frenzyEnd=now+60000;toast('Luke '+d+': '+gave[0].toUpperCase()+gave.slice(1)+' lokket fram en lang kaffekø! Alt selger sju ganger så mye i 60 sekunder.')}
+  else{cf=1;cfEnd=now+20000;toast('Luke '+d+': Julesanger på høyttaleren! Hvert klikk gir 20 ganger så mye i 20 sekunder.')}
+  save();lukeVis();tick()};
+lukeVis();setInterval(lukeVis,60000);
+if(JUL){$('pane').classList.add('jul');document.querySelector('.sign h1').textContent='Julebasar · til inntekt for misjonen'}
 let tt;function toast(t){const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on'),3600)}
 
 let last=performance.now(),acc=0,sv=0;
