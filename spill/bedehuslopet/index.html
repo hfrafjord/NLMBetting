@@ -12363,7 +12363,7 @@ function startLevel(n,opts){
   if(!L.endless)finishRing(grid.length-8);
   if(playerObj)scene.remove(playerObj);playerObj=makeChar(ch.id);scene.add(playerObj);
   P=newPlayer();got={v:0,l:0,s:0};signIdx=0;camAng=pAng=ang(Math.floor(P.u/W));runT=0;
-  if((L.theme==='stevne'||L.endless)&&!attract)spawnNPCs();
+  
   $('lvlname').textContent=L.endless?'Det lange møtet':`${L.n}. ${L.name}`;
   updateHud();state=attract?'attract':'play';showHud(!attract);
   if(!attract){mTempo=L.endless?118:[0,120,108,132,144][L.world];mTrans=L.endless?0:[0,0,-2,3,5][L.world];}
