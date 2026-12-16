@@ -32,6 +32,13 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .sign h1{margin:0;font-size:15px;font-weight:600;color:var(--red);letter-spacing:.02em}
 #kr{font-size:clamp(30px,6vw,46px);font-weight:600;line-height:1.1}
 #kps{color:var(--mute);font-size:15px}
+#fvb{display:inline-block;margin-top:6px;background:#fff;color:var(--deep);border-radius:999px;padding:2px 12px;font-size:14px;font-weight:600}
+.fvbon{margin:8px 2px 0;font-weight:600}.fvadv{margin:4px 2px 8px;font-size:14px;color:var(--mute)}.fvadv.ok{color:#2f7a45;font-weight:600}
+#nsOv{position:fixed;inset:0;z-index:50;background:#2a0b1699;display:flex;align-items:safe center;justify-content:center;padding:16px;overflow:auto}
+#nsOv .bx{background:#fff;border-radius:20px;max-width:420px;width:100%;padding:20px;box-shadow:0 12px 40px #0006}
+#nsOv h2{margin:0 0 8px;color:var(--red)}#nsOv h4{margin:12px 0 4px}#nsOv ul{margin:0;padding-left:20px}#nsOv li{margin:2px 0}
+#nsOv .tip{background:#fff4dc;border-radius:12px;padding:8px 12px;margin-top:12px;font-size:14px}
+#nsOv .give{margin-top:12px}#nsOv .give.alt{background:#eee;color:var(--ink)}
 #rank{display:inline-block;margin-top:6px;background:var(--gold);color:var(--ink);border-radius:999px;padding:2px 12px;font-size:14px;font-weight:600}
 #wrap{flex:1;display:grid;place-items:center;width:100%;position:relative;min-height:280px}
 #waf{border:0;background:none;padding:0;width:min(340px,70vw);aspect-ratio:1;border-radius:50%;transition:transform .08s;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
@@ -92,7 +99,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 <body>
 <div id="app">
   <section id="pane">
-    <div class="sign"><h1>Basarkongen · til inntekt for misjonen</h1><div id="kr">0 kr</div><div id="kps">0 kr per sekund</div><span id="rank"></span></div>
+    <div class="sign"><h1>Basarkongen · til inntekt for misjonen</h1><div id="kr">0 kr</div><div id="kps">0 kr per sekund</div><span id="rank"></span> <span id="fvb" hidden></span></div>
     <div id="wrap">
       <button id="waf" aria-label="Stek og selg en vaffel">
         <svg viewBox="-110 -110 220 220" aria-hidden="true">
@@ -207,11 +214,15 @@ const LG=[
 ];
 const prjPct=()=>hasL('l7')?.15:.1;
 const uc=u=>u.c*(hasL('l5')?.9:1);
+const FVP=.10;// hver frivillig gir +10 %
+const fvPct=n=>Math.round(n*FVP*100);
+// råd: vent til inntekten fra frivillige øker med minst 30 %
+const fvGoal=()=>Math.ceil(3+1.3*S.fv-1e-9);
 const pending=()=>Math.max(0,Math.floor(Math.cbrt(S.all/1e10))-S.fv);
 function bMult(id){let m=1;if(has('b_'+id))m*=2;if(has('b2_'+id))m*=2;if(has('b3_'+id))m*=2;if(has('b4_'+id))m*=3;SYN.forEach(s=>{if(s.b===id&&has(s.id))m*=1+s.pct*(S.cnt[s.a]||0)});if(bb===id)m*=15;return m}
-function glob(){let m=(1+prjPct()*S.prj)*(1+(hasL('l8')?.02:.01)*S.ach.length)*(1+.03*S.fv);U.forEach(u=>{if(u.glob&&has(u.id))m*=u.glob});return m}
+function glob(){let m=(1+prjPct()*S.prj)*(1+(hasL('l8')?.02:.01)*S.ach.length)*(1+FVP*S.fv);U.forEach(u=>{if(u.glob&&has(u.id))m*=u.glob});return m}
 function kps(){let s=0;B.forEach(b=>s+=(S.cnt[b.id]||0)*b.p*bMult(b.id));return s*glob()*(frenzy?7:1)}
-function clickVal(){let c=1;U.forEach(u=>{if(u.click&&has(u.id))c*=u.click});c*=(1+prjPct()*S.prj)*(1+.03*S.fv)*(hasL('l4')?3:1);if(has('kj'))c+=kps()*.03;if(has('kj2'))c+=kps()*.03;if(has('kj3'))c+=kps()*.04;return c*(cf?20:1)}
+function clickVal(){let c=1;U.forEach(u=>{if(u.click&&has(u.id))c*=u.click});c*=(1+prjPct()*S.prj)*(1+FVP*S.fv)*(hasL('l4')?3:1);if(has('kj'))c+=kps()*.03;if(has('kj2'))c+=kps()*.03;if(has('kj3'))c+=kps()*.04;return c*(cf?20:1)}
 let buyN=1;
 const bc=b=>b.c*(hasL('l6')?.9:1);
 function qty(b){if(buyN!=='max')return buyN;const p0=bc(b)*1.15**(S.cnt[b.id]||0);return Math.max(1,Math.floor(Math.log(S.kr*.15/p0+1)/Math.log(1.15)))}
@@ -241,23 +252,34 @@ function renderShop(){
     L.innerHTML=av.length?av.map(u=>'<button class="it" data-u="'+u.id+'"><b>'+u.n+'</b><span class="c">'+fmt(uc(u))+' kr</span><span class="d">'+u.d+'</span></button>').join(''):'<p class="empty">Ingen nye oppgraderinger akkurat nå. Selg mer, så dukker det opp flere.</p>'}
   if(tab==='m'){const p=PRJ[S.prj];
     L.innerHTML=(p?'<div class="prj"><h3>'+p[0]+'</h3><p>Hvert fullførte prosjekt gjør flere engasjert: +10 % på all inntekt og alle klikk.</p><div class="bar"><i id="pb"></i></div><div class="row"><span id="pt"></span><span>'+fmt(p[1])+' kr</span></div><button class="give" id="give"></button></div>':'<div class="prj"><h3>Alle prosjektene er fullført!</h3><p>Du er en ekte basarkonge.</p></div>')+
-    '<div class="prj pres"><h3>Avslutt sesongen</h3><p>Når basarsesongen er over, blir noen av kundene frivillige. Hver frivillig gir +3 % på all inntekt og alle klikk, for alltid. Du starter fra null igjen, men beholder frivillige, merker og faste oppgaver. Den første frivillige kommer når du har solgt for 10 mrd. kr til sammen.</p><div class="row"><span id="fvnow"></span><span id="fvnew"></span></div><button class="give" id="pres"></button></div>'+
-    (S.fv?'<h3 class="sub">Faste oppgaver for frivillige</h3><p style="margin:0 2px;color:var(--mute);font-size:14px">Ledige frivillige: <b id="fvfree"></b>. De gir fortsatt +3 % hver selv om de har en fast oppgave.</p>'+LG.map(l=>'<button class="it" data-l="'+l.id+'"'+(hasL(l.id)?' disabled':'')+'><b>'+l.n+'</b><span class="c">'+(hasL(l.id)?'Har':l.c+' frivillig'+(l.c>1?'e':''))+'</span><span class="d">'+l.d+'</span></button>').join(''):'')+
+    '<div class="prj pres"><h3>Avslutt sesongen</h3><p>Når basarsesongen er over, blir noen av kundene frivillige. Hver frivillig gir +10 % på all inntekt og alle klikk, for alltid. Du starter fra null igjen, men beholder frivillige, merker og faste oppgaver. Den første frivillige kommer når du har solgt for 10 mrd. kr til sammen.</p><div class="row"><span id="fvnow"></span><span id="fvnew"></span></div><p id="fvbon" class="fvbon"></p><p id="fvadv" class="fvadv"></p><button class="give" id="pres"></button></div>'+
+    (S.fv?'<h3 class="sub">Faste oppgaver for frivillige</h3><p style="margin:0 2px;color:var(--mute);font-size:14px">Ledige frivillige: <b id="fvfree"></b>. De gir fortsatt +10 % hver selv om de har en fast oppgave.</p>'+LG.map(l=>'<button class="it" data-l="'+l.id+'"'+(hasL(l.id)?' disabled':'')+'><b>'+l.n+'</b><span class="c">'+(hasL(l.id)?'Har':l.c+' frivillig'+(l.c>1?'e':''))+'</span><span class="d">'+l.d+'</span></button>').join(''):'')+
     (S.prj?'<h3 class="sub">Fullført</h3><ul class="done">'+PRJ.slice(0,S.prj).map(x=>'<li>'+x[0]+'</li>').join('')+'</ul>':'')}
   if(tab==='a'){L.innerHTML='<div class="stats"><span>Merker</span><span>'+S.ach.length+' av '+ACH.length+' (+'+S.ach.length*(hasL('l8')?2:1)+' %)</span><span>Solgt denne sesongen</span><span>'+fmt(S.tot)+' kr</span><span>Solgt totalt</span><span>'+fmt(S.all)+' kr</span><span>Sendt til misjonen</span><span>'+fmt(S.don)+' kr</span><span>Klikk på vaffelen</span><span>'+fmt(S.clicks)+'</span><span>Gullvafler</span><span>'+fmt(S.gold)+'</span><span>Sesonger avsluttet</span><span>'+S.seasons+'</span><span>Frivillige</span><span>'+S.fv+' (+'+S.fv*3+' %)</span></div><div class="ach">'+ACH.map(a=>'<div class="'+(S.ach.includes(a.id)?'got':'')+'"><b>'+(S.ach.includes(a.id)?'★ ':'')+a.n+'</b>'+a.d+'</div>').join('')+'</div>'}
   tick(true);
 }
 function shopSig(){return tab+'|'+B.map((b,i)=>i>0&&!(S.cnt[B[i-1].id]||S.tot>=b.c*.5)?0:1).join('')+'|'+U.filter(u=>!has(u.id)&&u.req()).map(u=>u.id).join()+'|'+S.prj+'|'+(tab==='a'?S.ach.length:'')+'|'+S.fv+'|'+S.lg.length+'|'+(tab==='m'&&pending()>0?1:0)}
 let presArmed=0;
+function fvAdvice(n){const g=fvGoal();if(S.fv+n>=g)return null;return 'Tips: Det lønner seg ofte å vente til du kan få '+g+' frivillige til sammen. Da må du ha solgt for '+fmt(1e10*g**3)+' kr totalt, altså '+fmt(1e10*g**3-S.all)+' kr til. Da øker inntekten med minst 30 %.'}
+function nsAsk(n){if($('nsOv'))return;const ut=Object.values(S.cnt).reduce((a,b)=>a+(b||0),0),adv=fvAdvice(n),o=document.createElement('div');o.id='nsOv';
+  o.innerHTML='<div class="bx" role="dialog" aria-modal="true"><h2>Avslutte sesongen?</h2>'+
+  '<h4>Du får</h4><ul><li>'+n+' ny'+(n>1?'e':'')+' frivillig'+(n>1?'e':'')+' (du har '+S.fv+' nå)</li><li>Inntekt fra frivillige: +'+fvPct(S.fv)+' % → +'+fvPct(S.fv+n)+' %</li><li>'+n+' poeng til faste oppgaver</li></ul>'+
+  '<h4>Du mister</h4><ul><li>'+fmt(S.kr)+' kr i kassa</li><li>Alt utstyret ('+fmt(ut)+' stk)</li><li>Alle oppgraderinger ('+S.up.length+')</li><li>Prosjektene i denne sesongen ('+S.prj+')</li></ul>'+
+  '<h4>Du beholder</h4><ul><li>Frivillige og faste oppgaver</li><li>Merker</li><li>Solgt totalt og sendt til misjonen</li></ul>'+
+  (hasL('l1')?'<p>Startpakken gir deg 10 vaffeljern og 5 kaffetraktere med en gang.</p>':'')+
+  (adv?'<div class="tip">'+adv+'</div>':'<div class="tip">Dette er et godt tidspunkt å starte en ny sesong.</div>')+
+  '<button class="give" id="nsYes">Ja, start ny sesong</button><button class="give alt" id="nsNo">Avbryt</button></div>';
+  o.addEventListener('click',e=>{if(e.target.closest('#nsYes')){const m=pending();o.remove();if(m>=1)newSeason(m)}else if(e.target.closest('#nsNo')||e.target===o)o.remove()});o.addEventListener('keydown',e=>{if(e.key==='Escape')o.remove()});
+  document.body.appendChild(o);$('nsNo').focus()}
 function newSeason(n){const k={all:S.all,don:S.don,clicks:S.clicks,gold:S.gold,ach:S.ach,fv:S.fv+n,fvs:S.fvs,lg:S.lg,seasons:S.seasons+1};S=Object.assign(fresh(),k);
-  if(hasL('l1')){S.cnt.jern=10;S.cnt.kaffe=5}frenzy=0;cf=0;bb=null;save();renderShop();toast('Ny sesong! '+n+' nye frivillige hjelper deg. All inntekt +'+S.fv*3+' %.')}
+  if(hasL('l1')){S.cnt.jern=10;S.cnt.kaffe=5}frenzy=0;cf=0;bb=null;save();renderShop();toast('Ny sesong! '+n+' nye frivillige hjelper deg. Inntekt fra frivillige: +'+fvPct(S.fv)+' %.')}
 $('list').onclick=e=>{
   const bb=e.target.closest('[data-b]'),ub=e.target.closest('[data-u]');
   const qb=e.target.closest('[data-q]');if(qb){buyN=qb.dataset.q==='max'?'max':+qb.dataset.q;renderShop();return}
   if(bb){const b=B.find(x=>x.id===bb.dataset.b),n=qty(b),c=price(b,n);if(S.kr>=c){S.kr-=c;S.cnt[b.id]=(S.cnt[b.id]||0)+n;renderShop()}}
   if(ub){const u=U.find(x=>x.id===ub.dataset.u);if(S.kr>=uc(u)){S.kr-=uc(u);S.up.push(u.id);toast(u.n+' kjøpt!');renderShop()}}
   const lb=e.target.closest('[data-l]');if(lb){const l=LG.find(x=>x.id===lb.dataset.l);if(!hasL(l.id)&&S.fv-S.fvs>=l.c){S.fvs+=l.c;S.lg.push(l.id);toast('Fast oppgave: '+l.n+'!');renderShop()}return}
-  if(e.target.closest('#pres')){const n=pending();if(n<1)return;const pb=$('pres');if(!presArmed){presArmed=1;pb.textContent='Sikker? Trykk igjen for å avslutte sesongen';setTimeout(()=>{presArmed=0},4000);return}presArmed=0;newSeason(n);return}
+  if(e.target.closest('#pres')){const n=pending();if(n<1)return;nsAsk(n);return}
   if(e.target.id==='give'){const p=PRJ[S.prj];const g=Math.min(S.kr,p[1]-S.pp);if(g<=0)return;S.kr-=g;S.pp+=g;S.don+=g;
     if(S.pp>=p[1]){S.prj++;S.pp=0;toast('Takk! «'+p[0]+'» er fullført. Inntekten øker med '+Math.round(prjPct()*100)+' %.')}renderShop()}
 };
@@ -267,12 +289,13 @@ function tick(force){
   const k=kps();
   $('kr').textContent=fmt(S.kr)+' kr';
   $('kps').textContent=fmt(k)+' kr per sekund · '+fmt(clickVal())+' kr per klikk';
-  let r=RANK[0][1];RANK.forEach(([v,n])=>{if(S.tot>=v)r=n});$('rank').textContent=r;
+  let r=RANK[0][1];RANK.forEach(([v,n])=>{if(S.tot>=v)r=n});$('rank').textContent=r;$('fvb').hidden=!S.fv;if(S.fv)$('fvb').textContent=S.fv+' frivillig'+(S.fv>1?'e':'')+' · +'+fvPct(S.fv)+' %';
   $('stat').textContent='Solgt totalt: '+fmt(S.tot)+' kr · Sendt til misjonen: '+fmt(S.don)+' kr';
   const sg=shopSig();if(!force&&sg!==sig){sig=sg;renderShop();return}sig=sg;
   document.querySelectorAll('[data-b]').forEach(el=>{const b=B.find(x=>x.id===el.dataset.b),c=price(b);el.disabled=S.kr<c;el.querySelector('[data-p]').textContent=(qty(b)>1?qty(b)+' stk: ':'')+fmt(c)+' kr'});
   document.querySelectorAll('[data-u]').forEach(el=>{el.disabled=S.kr<uc(U.find(x=>x.id===el.dataset.u))});
-  if($('pres')){const n=pending();$('fvnow').textContent='Frivillige nå: '+S.fv;$('fvnew').textContent='Nye hvis du avslutter: '+n;$('pres').disabled=n<1;if(!presArmed)$('pres').textContent=n<1?'Selg for '+fmt(1e10*(S.fv+1)**3-S.all)+' kr til for neste frivillige':'Avslutt sesongen og få '+n+' frivillig'+(n>1?'e':'')}
+  if($('pres')){const n=pending();$('fvnow').textContent='Frivillige nå: '+S.fv;$('fvnew').textContent='Nye hvis du avslutter: '+n;$('pres').disabled=n<1;{const adv=fvAdvice(n),a=$('fvadv');$('fvbon').textContent=n<1?'Inntekt fra frivillige nå: +'+fvPct(S.fv)+' %':'Inntekt fra frivillige: +'+fvPct(S.fv)+' % nå → +'+fvPct(S.fv+n)+' % hvis du avslutter';a.textContent=n<1?'':adv||'Nå lønner det seg å starte en ny sesong.';a.className='fvadv'+(n>=1&&!adv?' ok':'')}
+  $('pres').textContent=n<1?'Selg for '+fmt(1e10*(S.fv+1)**3-S.all)+' kr til for neste frivillige':'Avslutt sesongen og få '+n+' frivillig'+(n>1?'e':'')}
   if($('fvfree'))$('fvfree').textContent=S.fv-S.fvs;
   document.querySelectorAll('[data-l]').forEach(el=>{const l=LG.find(x=>x.id===el.dataset.l);el.disabled=hasL(l.id)||S.fv-S.fvs<l.c});
   checkAch(k);
