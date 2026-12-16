@@ -52,6 +52,8 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 #luke{margin:6px auto 0;border:0;border-radius:999px;background:#2f7a45;color:#fff;font-weight:600;font-size:15px;padding:9px 18px;box-shadow:0 3px 0 #1d4d2b;cursor:pointer;position:relative;z-index:2}
 #pane.jul::after{content:'';position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(#fff 2.6px,transparent 3.2px),radial-gradient(#ffffffc0 1.6px,transparent 2.2px);background-size:70px 70px,41px 41px;animation:snow 14s linear infinite}
 @keyframes snow{to{background-position:20px 700px,-10px 410px}}
+#sno{position:absolute;right:0;top:0;z-index:4;border:0;border-radius:999px;background:#fffffff0;color:var(--ink);font-weight:600;font-size:13px;padding:6px 12px;box-shadow:0 2px 0 #0003;cursor:pointer}
+#pane.jul.nosno::after{display:none}
 #gold.pk svg g{fill:#c27a3a;stroke:#7a3d12}
 #buff{color:#fff;font-weight:600;text-shadow:0 2px 0 var(--deep);min-height:1.4em;text-align:center}
 #shop{background:#fff8f2;display:flex;flex-direction:column;max-height:100dvh}
@@ -117,7 +119,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
           <path d="M-6 -68Q-2 -76 6 -72Q12 -66 6 -62Q0 -58 -6 -62Z" fill="#c4122f"/>
         </svg>
       </button>
-      <button id="gold" aria-label="Gullvaffel! Trykk for bonus"><svg viewBox="-110 -110 220 220"><g fill="#ffd94a" stroke="#c99a00" stroke-width="6"><use href="#h"/><use href="#h" transform="rotate(72)"/><use href="#h" transform="rotate(144)"/><use href="#h" transform="rotate(216)"/><use href="#h" transform="rotate(288)"/></g></svg></button>
+      <button id="gold" aria-label="Gullvaffel! Trykk for bonus"><svg viewBox="-110 -110 220 220"><g fill="#ffd94a" stroke="#c99a00" stroke-width="6"><use href="#h"/><use href="#h" transform="rotate(72)"/><use href="#h" transform="rotate(144)"/><use href="#h" transform="rotate(216)"/><use href="#h" transform="rotate(288)"/></g></svg></button><button id="sno" hidden aria-pressed="true"></button>
     </div>
     <div id="buff" aria-live="polite"></div><button id="luke" hidden></button>
   </section>
@@ -383,7 +385,11 @@ $('luke').onclick=()=>{if(!lukeIdag())return;const d=new Date().getDate(),gave=G
   else{cf=1;cfEnd=now+20000;toast('Luke '+d+': Julesanger på høyttaleren! Hvert klikk gir 20 ganger så mye i 20 sekunder.')}
   save();lukeVis();tick()};
 lukeVis();setInterval(lukeVis,60000);
-if(JUL){$('pane').classList.add('jul');document.querySelector('.sign h1').textContent='Julebasar · til inntekt for misjonen'}
+// snøen kan skrus av; valget lagres for seg selv, utenom spillfremgangen
+const SNK='basarkongen:sno';let sno=true;try{sno=localStorage.getItem(SNK)!=='av'}catch(e){}
+function snoVis(){const b=$('sno');$('pane').classList.toggle('nosno',!sno);b.textContent='❄ Snø '+(sno?'på':'av');b.setAttribute('aria-pressed',sno);b.title=sno?'Skru av snøen':'Skru på snøen'}
+$('sno').onclick=()=>{sno=!sno;try{localStorage.setItem(SNK,sno?'på':'av')}catch(e){}snoVis()};
+if(JUL){$('sno').hidden=false;snoVis();$('pane').classList.add('jul');document.querySelector('.sign h1').textContent='Julebasar · til inntekt for misjonen'}
 let tt;function toast(t){const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on'),3600)}
 
 let last=performance.now(),acc=0,sv=0;
