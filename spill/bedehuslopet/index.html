@@ -12123,13 +12123,13 @@ function parseLevels(txt){
 const LEVELS=parseLevels($('baner').textContent);
 const WORLDS=[
  {n:1,name:'Bedehuset i bygda',from:1,to:12,req:{}},
- {n:2,name:'Generalforsamlingen',from:13,to:25,req:{lvl:12,v:400}},
- {n:3,name:'Misjonsmarkene',from:26,to:40,req:{lvl:25,l:60}},
- {n:4,name:'Årsmøtet',from:41,to:50,req:{lvl:40,s:70}}];
+ {n:2,name:'Generalforsamlingen',from:13,to:25,req:{lvl:12}},
+ {n:3,name:'Misjonsmarkene',from:26,to:40,req:{lvl:25}},
+ {n:4,name:'Årsmøtet',from:41,to:50,req:{lvl:40}}];
 
 const CHARS=[
  {id:'barn',name:'Søndagsskolebarnet',desc:'Lett og rask, men hopper kort.',speed:1.12,jump:0.84,req:{},cols:['#f2c14e','#3a6ac0','#d33']},
- {id:'dame',name:'Basardama',desc:'Kakeboksen tar av for ett feiltrinn per bane.',speed:0.96,jump:1,shield:1,req:{v:250},cols:['#8a4fa0','#fff','#5a8fd0']},
+ {id:'dame',name:'Basardama',desc:'Kakeboksen tar av for ett feiltrinn per bane.',speed:0.96,jump:1,shield:1,req:{v:150},cols:['#8a4fa0','#fff','#5a8fd0']},
  {id:'fork',name:'Forkynneren',desc:'Holder lenge på: hold inne hopp for å sveve et stykke.',speed:1,jump:1,hover:1,req:{lvl:12,l:25},cols:['#22252b','#fff','#7a2a1a']},
  {id:'org',name:'Organisten',desc:'Klebrige sko: tåler å løpe opp ned mye lenger.',speed:1,jump:0.96,dizzy:3,req:{s:40},cols:['#4f7a3a','#5a3a20','#c9a25a']},
  {id:'mis',name:'Misjonæren',desc:'Finner snarveier (kloden) som hopper over neste bane.',speed:1.05,jump:1,shortcut:1,req:{lvl:25,l:90},cols:['#b59a62','#6a4a2a','#2f6fb0']}];
