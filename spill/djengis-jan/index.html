@@ -353,10 +353,11 @@ const herd=MiniGame({id:'herd',title:'Sauer i kveet',howto:['Naboens sauer og ge
   init(){this.p={x:200,y:300};this.an=Array.from({length:12},(_,i)=>({x:rnd(80,700),y:rnd(200,500),vx:0,vy:0,goat:i%4===0,in:false}))},
   step(dt){const p=this.p;let dx=0,dy=0;if(keys.ArrowLeft||keys.a)dx--;if(keys.ArrowRight||keys.d)dx++;if(keys.ArrowUp||keys.w)dy--;if(keys.ArrowDown||keys.s)dy++;
     if(mouse.down&&!dx&&!dy){const ex=mouse.x-p.x,ey=mouse.y-p.y,d=Math.hypot(ex,ey);if(d>8){dx=ex/d;dy=ey/d}}
-    const l=Math.hypot(dx,dy)||1;p.x=clamp(p.x+dx/l*240*dt,20,W-20);p.y=clamp(p.y+dy/l*240*dt,90,H-20);if(dx)p.f=dx<0;
+    const l=Math.hypot(dx,dy)||1;p.x=clamp(p.x+dx/l*240*dt,8,W-8);p.y=clamp(p.y+dy/l*240*dt,80,H-6);if(dx)p.f=dx<0;
     const pen={x:740,y:80,w:200,h:150};
     for(const a of this.an){if(a.in){a.x+=a.vx*dt;a.y+=a.vy*dt;a.vx*=.95;a.vy*=.95;if(Math.random()<.02){a.vx=rnd(-30,30);a.vy=rnd(-30,30)}a.x=clamp(a.x,pen.x+14,pen.x+pen.w-14);a.y=clamp(a.y,pen.y+14,pen.y+pen.h-14);continue}
       const ex=a.x-p.x,ey=a.y-p.y,d=Math.hypot(ex,ey);if(d<140){a.vx+=ex/d*(140-d)*6*dt;a.vy+=ey/d*(140-d)*6*dt}else if(Math.random()<.02){a.vx+=rnd(-40,40);a.vy+=rnd(-40,40)}
+      {const m=70,k=30;if(a.x<m)a.vx+=(m-a.x)*k*dt;if(a.x>W-m)a.vx-=(a.x-W+m)*k*dt;if(a.y<74+m&&!(a.x>700))a.vy+=(74+m-a.y)*k*dt;if(a.y>H-m)a.vy-=(a.y-H+m)*k*dt;}
       for(const b of this.an)if(b!==a){const fx=a.x-b.x,fy=a.y-b.y,fd=Math.hypot(fx,fy);if(fd<24&&fd>0){a.vx+=fx/fd*60*dt*4;a.vy+=fy/fd*60*dt*4}}
       const sp=Math.hypot(a.vx,a.vy),mx=a.goat?190:160;if(sp>mx){a.vx*=mx/sp;a.vy*=mx/sp}a.vx*=.97;a.vy*=.97;
       const nx=a.x+a.vx*dt,ny=a.y+a.vy*dt;
