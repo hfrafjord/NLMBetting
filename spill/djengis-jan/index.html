@@ -9,7 +9,7 @@
 <meta property="og:locale" content="nb_NO">
 <meta property="og:site_name" content="NLM spill">
 <meta property="og:title" content="Djengis Jan">
-<meta property="og:description" content="Djengis Jan: misjonærliv på den mongolske steppen. Ri til Ölgii, jakt med ørn på ørnefestivalen, kjøp indrefilet til 42 kr/kg og stek den, sett opp ger, skyt med bue på Naadam, oversett, ta straffer og spill gitar på gudstjeneste i Khovd.">
+<meta property="og:description" content="Djengis Jan: misjonærliv på den mongolske steppen. Ri og kjør Land Cruiser til Ölgii, jakt med ørn på ørnefestivalen, kjøp indrefilet til 42 kr/kg og stek den, sett opp ger, skyt med bue på Naadam, oversett, ta straffer og spill gitar på gudstjeneste i Khovd.">
 <meta property="og:url" content="https://hfrafjord.github.io/NLMBetting/spill/djengis-jan/">
 <meta property="og:image" content="https://hfrafjord.github.io/NLMBetting/nlm/deling.jpg">
 <meta property="og:image:width" content="1200">
@@ -17,7 +17,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Djengis Jan</title>
-<meta name="description" content="Djengis Jan: misjonærliv på den mongolske steppen. Ri til Ölgii, jakt med ørn på ørnefestivalen, kjøp indrefilet til 42 kr/kg og stek den, sett opp ger, skyt med bue på Naadam, oversett, ta straffer og spill gitar på gudstjeneste i Khovd.">
+<meta name="description" content="Djengis Jan: misjonærliv på den mongolske steppen. Ri og kjør Land Cruiser til Ölgii, jakt med ørn på ørnefestivalen, kjøp indrefilet til 42 kr/kg og stek den, sett opp ger, skyt med bue på Naadam, oversett, ta straffer og spill gitar på gudstjeneste i Khovd.">
 <link rel="stylesheet" href="../../nlm/fonts/fredoka-nunito.css">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#1d4f91,#0c2240);--ink:#fff}
@@ -144,10 +144,11 @@ function drawGer(x,y,s=1,step=99){c.save();c.translate(x,y);c.scale(s,s);
 
 // ---------- bakgrunn ----------
 const clouds=Array.from({length:6},()=>({x:rnd(0,W),y:rnd(30,150),s:rnd(.6,1.3)}));
-function steppe(off=0,ground=420){
+function steppe(off=0,ground=420,alt=false){
   const g=c.createLinearGradient(0,0,0,ground);g.addColorStop(0,'#4f9fe0');g.addColorStop(1,'#cfeaff');c.fillStyle=g;c.fillRect(0,0,W,ground);
   circ(820,90,40,'#fff3b0');circ(820,90,30,'#ffe066');
   for(const k of clouds){const x=((k.x-off*.05)%(W+200)+W+200)%(W+200)-100;ell(x,k.y,40*k.s,14*k.s,'#ffffffdd');ell(x+25*k.s,k.y-8*k.s,26*k.s,14*k.s,'#ffffffdd');}
+  if(alt){const pk=x=>{const X=x+off*.04;return ground-150-Math.abs(Math.sin(X*.011))*60-Math.sin(X*.031)*14};c.fillStyle='#7f93ad';c.beginPath();c.moveTo(0,ground);for(let x=0;x<=W;x+=12)c.lineTo(x,pk(x));c.lineTo(W,ground);c.fill();c.fillStyle='#f4f7fb';c.beginPath();c.moveTo(0,pk(0));for(let x=0;x<=W;x+=12)c.lineTo(x,pk(x));for(let x=W;x>=0;x-=12)c.lineTo(x,Math.min(ground,pk(x)+18+Math.sin(x*.2)*6));c.fill();}
   c.fillStyle='#93a9c4';c.beginPath();c.moveTo(0,ground);for(let x=0;x<=W;x+=20){const X=x+off*.1;c.lineTo(x,ground-70-Math.sin(X*.006)*40-Math.sin(X*.017)*18)}c.lineTo(W,ground);c.fill();
   c.fillStyle='#8fb062';c.beginPath();c.moveTo(0,ground);for(let x=0;x<=W;x+=20){const X=x+off*.3;c.lineTo(x,ground-25-Math.sin(X*.01)*14)}c.lineTo(W,ground);c.fill();
   c.fillStyle='#a9c46c';c.fillRect(0,ground,W,H-ground);
@@ -206,27 +207,56 @@ const ride=MiniGame({id:'ride',title:'Galopp til Ölgii',howto:['Jan og hesten h
   result(){const ok=this.lives>0;const lv=ok?lvBy(this.got,1,8,15):0;return{head:ok?'Vel framme!':'Au, der falt Jan av',lines:[ok?`Brunsjo og Jan kom helskinnet fram til Ölgii med ${this.got} skåler melketeh.`:`Jan børster av seg støvet og ler. Han rakk ${this.got} skåler te.`],lv,kr:this.got*3+(ok?15:0)}}});
 
 // ========== 2. ØRNEJAKT ==========
-const eagle=MiniGame({id:'eagle',title:'Ørnejakt i Ölgii',howto:['Det er ørnefestival i Ölgii! Som de kasakhiske ørnejegerne rir Jan med kongeørna Ørnulf på armen.','Trykk eller mellomrom for å slippe ørna når en rev eller hare er foran deg. Ørna stuper mot det nærmeste byttet, men raske dyr kan smette unna.','Rev gir 3 poeng, hare 1 poeng. Du har 60 sekunder.'],
-  init(){this.off=0;this.an=[];this.next=1;this.e={st:'arm',x:0,y:0,vx:0,vy:0,tt:0};this.score=0;this.fox=0;this.hare=0;this.miss=0;this.pop=[]},
+function drawWolf(x,y,t,s=1){c.save();c.translate(x,y);c.scale(-s,s);const g=Math.sin(t*14);
+  c.strokeStyle='#5c5c64';c.lineWidth=5;c.lineCap='round';for(const[lx,p]of[[-14,g],[-6,-g],[10,-g],[16,g]]){c.beginPath();c.moveTo(lx,4);c.lineTo(lx+p*7,18);c.stroke();}
+  ell(0,0,22,10,'#7d7d86');ell(-26,-2,14,5,'#6a6a72',-.2+g*.1);ell(22,-8,10,8,'#7d7d86');c.fillStyle='#7d7d86';c.beginPath();c.moveTo(18,-14);c.lineTo(20,-24);c.lineTo(25,-14);c.fill();c.beginPath();c.moveTo(28,-9);c.lineTo(37,-6);c.lineTo(28,-3);c.fill();ell(2,4,14,4,'#c9c9cf');circ(25,-10,1.5,'#111');c.restore();}
+const PREY={rev:{p:3,v:150,dodge:1,draw:drawFox,name:'rev'},hare:{p:1,v:200,dodge:0,draw:drawHare,name:'hare'},ulv:{p:6,v:115,dodge:2,draw:drawWolf,name:'ulv'}};
+const eagle=MiniGame({id:'eagle',title:'Ørnejakt i Ölgii',howto:['Det er ørnefestival i Ölgii! Som de kasakhiske ørnejegerne rir Jan med kongeørna Ørnulf på armen.','Trykk på et dyr for å sende Ørnulf etter det, eller trykk mellomrom for å ta det nærmeste. Ørna stiger først og stuper så. Rever kan hoppe unna, og ulven er sleip!','Hare 1 poeng, rev 3, ulv 6. Fangster på rad gir bonus. Du har 60 sekunder.'],
+  init(){this.off=0;this.an=[];this.next=.6;this.e={st:'arm',x:0,y:0,vx:0,vy:0,tt:0,trail:[]};this.score=0;this.n={rev:0,hare:0,ulv:0};this.combo=0;this.best=0;this.pop=[];this.dust=[];this.shake=0},
   armPos(){return{x:236,y:300}},
-  act(){const e=this.e;if(e.st!=='arm')return;const tg=this.an.filter(a=>!a.dead&&a.x>200).sort((a,b)=>a.x-b.x)[0];const p=this.armPos();Object.assign(e,{st:'fly',x:p.x,y:p.y,tg,tt:0,vx:300,vy:-120});sfx.whoosh()},
-  step(dt){this.off+=260*dt;this.next-=dt;if(this.next<0){const fox=Math.random()<.55;this.an.push({x:W+30,y:rnd(440,500),k:fox?'rev':'hare',v:fox?rnd(-140,-60):rnd(-60,40),ph:rnd(0,6),jink:fox?0:rnd(1.5,3)});this.next=rnd(1,2.2)}
-    for(const a of this.an){if(a.dead){a.x-=260*dt;continue}a.ph+=dt;a.x+=(a.v-260+ (a.k==='hare'?Math.sin(a.ph*a.jink)*160:0))*dt*.55;a.y=clamp(a.y+Math.sin(a.ph*2)*40*dt,435,505)}
-    const e=this.e;e.tt+=dt;
-    if(e.st==='fly'){const tg=e.tg;let tx,ty;if(tg&&!tg.dead&&tg.x>-20){tx=tg.x;ty=tg.y-6}else{tx=e.x+200;ty=e.y+60}
-      const sp=560,da=Math.atan2(ty-e.y,tx-e.x),ca=Math.atan2(e.vy,e.vx);let d=((da-ca+Math.PI*3)%(Math.PI*2))-Math.PI;const na=ca+clamp(d,-3.2*dt,3.2*dt);e.vx=Math.cos(na)*sp;e.vy=Math.sin(na)*sp;e.x+=e.vx*dt;e.y+=e.vy*dt;
-      if(tg&&!tg.dead&&Math.hypot(tx-e.x,ty-e.y)<24){tg.dead=true;e.st='catch';e.tt=0;e.prey=tg;if(tg.k==='rev'){this.score+=3;this.fox++}else{this.score+=1;this.hare++}sfx.good();this.pop.push({x:tg.x,y:tg.y-30,t:0,s:tg.k==='rev'?'+3 rev!':'+1 hare'})}
-      else if(e.tt>2.2||e.y>520||e.x<-30||e.x>W+30){e.st='back';e.tt=0;this.miss++;this.pop.push({x:clamp(e.x,60,W-60),y:clamp(e.y,80,460),t:0,s:'Bom!'})}}
-    else if(e.st==='catch'){e.x=e.prey.x;e.y=e.prey.y-10;if(e.tt>.9){e.st='back';e.tt=0}}
-    else if(e.st==='back'){const p=this.armPos(),dx=p.x-e.x,dy=p.y-e.y,d=Math.hypot(dx,dy);if(d<14){e.st='arm'}else{const sp=Math.min(d/dt,620);e.x+=dx/d*sp*dt;e.y+=dy/d*sp*dt}}
-    this.an=this.an.filter(a=>a.x>-60);for(const p of this.pop)p.t+=dt;if(this.t>=60)this.finish()},
-  paint(){steppe(this.off||0);c.fillStyle='#fff8';c.font=`600 16px ${F}`;
-    for(const a of (this.an||[]).slice().sort((p,q)=>p.y-q.y)){if(a.dead&&!(this.e.st==='catch'&&this.e.prey===a))continue;a.k==='rev'?drawFox(a.x,a.y,T,1.1):drawHare(a.x,a.y,T,1.1)}
+  ahead(){return this.an.filter(a=>!a.dead&&a.x>200&&a.x<W-20)},
+  aimFor(p){const al=this.ahead();if(!al.length)return null;if(p){let b=null,bd=90;for(const a of al){const d=Math.hypot(a.x-p.x,a.y-p.y);if(d<bd){bd=d;b=a}}if(b)return b}return al.sort((a,b)=>a.x-b.x)[0]},
+  act(p){const e=this.e;if(e.st!=='arm')return;const tg=this.aimFor(p);if(!tg){this.pop.push({x:W/2,y:200,t:0,s:'Ingen bytte i sikte',c:'#fff'});return}const a=this.armPos();Object.assign(e,{st:'climb',x:a.x,y:a.y,tg,tt:0,vx:220,vy:-320,sp:0,trail:[]});sfx.whoosh()},
+  step(dt){this.off+=200*dt;this.next-=dt;this.shake=Math.max(0,this.shake-dt*20);
+    if(this.next<0){const r=Math.random();const k=r<.12?'ulv':r<.55?'rev':'hare';this.an.push({x:W+40,y:rnd(440,505),k,ph:rnd(0,6),vy:0,dodges:PREY[k].dodge,dcd:0});this.next=rnd(.9,1.8)}
+    const e=this.e;
+    for(const a of this.an){if(a.dead){a.x-=200*dt;continue}const P=PREY[a.k];a.ph+=dt;a.dcd-=dt;
+      let vx=-P.v;if(a.k==='hare'){vx+=Math.sin(a.ph*3.4)*130;a.vy=Math.cos(a.ph*4.5)*120}
+      if(a.dodges>0&&a.dcd<0&&e.tg===a&&e.st==='dive'&&Math.hypot(e.x-a.x,e.y-a.y)<120&&Math.random()<(a.k==='ulv'?.8:.7)){a.dodges--;a.dcd=.6;a.vy=(a.y>470?-1:1)*rnd(220,300);a.jump=.35;this.pop.push({x:a.x,y:a.y-40,t:0,s:'Hopp!',c:'#fff'})}
+      a.jump=(a.jump||0)-dt;if(a.k!=='hare')a.vy*=.9;
+      a.x+=vx*dt;a.y=clamp(a.y+a.vy*dt,432,508)}
+    e.tt+=dt;if(e.st!=='arm'){e.trail.push([e.x,e.y]);if(e.trail.length>14)e.trail.shift()}
+    const steer=(tx,ty,sp,turn)=>{const da=Math.atan2(ty-e.y,tx-e.x),ca=Math.atan2(e.vy,e.vx);const d=((da-ca+Math.PI*3)%(Math.PI*2))-Math.PI;const na=ca+clamp(d,-turn*dt,turn*dt);e.vx=Math.cos(na)*sp;e.vy=Math.sin(na)*sp;e.x+=e.vx*dt;e.y+=e.vy*dt};
+    if(e.st==='climb'){e.vy+=500*dt;e.x+=e.vx*dt;e.y+=e.vy*dt;if(e.tt>.35){e.st='dive';e.tt=0;e.sp=380}}
+    else if(e.st==='dive'){const tg=e.tg;e.sp=Math.min(800,e.sp+900*dt);
+      if(!tg||tg.dead||tg.x<-30){e.st='back';this.miss()}
+      else{const tl=Math.hypot(tg.x-e.x,tg.y-e.y)/e.sp;const P=PREY[tg.k];steer(tg.x-P.v*tl*.6,tg.y-6,e.sp,4.8);
+        if(Math.hypot(tg.x-e.x,tg.y-6-e.y)<23){this.catch(tg)}else if(e.tt>2.1||e.y>525){e.st='back';e.tt=0;this.miss()}}}
+    else if(e.st==='catch'){e.x=e.prey.x;e.y=e.prey.y-12;if(e.tt>.8){e.st='back';e.tt=0}}
+    else if(e.st==='back'){const p=this.armPos(),dx=p.x-e.x,dy=p.y-e.y,d=Math.hypot(dx,dy);if(d<16){e.st='arm';e.trail=[]}else{const sp=Math.min(d/dt,700);e.x+=dx/d*sp*dt;e.y+=dy/d*sp*dt;e.vx=dx}}
+    for(const d of this.dust){d.t+=dt;d.x+=d.vx*dt-200*dt;d.y+=d.vy*dt;d.vy+=200*dt}this.dust=this.dust.filter(d=>d.t<.6);
+    this.an=this.an.filter(a=>a.x>-70);for(const p of this.pop)p.t+=dt;this.pop=this.pop.filter(p=>p.t<1.1);if(this.t>=60)this.finish()},
+  catch(tg){const e=this.e;tg.dead=true;e.st='catch';e.tt=0;e.prey=tg;this.combo++;this.best=Math.max(this.best,this.combo);const mult=this.combo>=5?3:this.combo>=3?2:1;const pts=PREY[tg.k].p*mult;this.score+=pts;this.n[tg.k]++;this.shake=6;
+    for(let i=0;i<14;i++)this.dust.push({x:tg.x,y:tg.y+6,vx:rnd(-90,90),vy:rnd(-160,-40),t:0});
+    sfx.good();this.pop.push({x:tg.x,y:tg.y-40,t:0,s:`+${pts} ${PREY[tg.k].name}${mult>1?' ×'+mult:''}`,c:'#ffd23f'})},
+  miss(){this.combo=0;this.pop.push({x:clamp(this.e.x,80,W-80),y:clamp(this.e.y-30,90,440),t:0,s:'Bom!',c:'#fff'});sfx.bad()},
+  paint(){c.save();if(this.shake)c.translate(rnd(-1,1)*this.shake,rnd(-1,1)*this.shake);
+    steppe(this.off||0,420,true);
+    const e=this.e,play=this.state==='play';
+    const cand=play&&e.st==='arm'?this.aimFor(mouse.x>0?mouse:null):null;
+    for(const a of (this.an||[]).slice().sort((p,q)=>p.y-q.y)){if(a.dead&&!(e.st==='catch'&&e.prey===a))continue;ell(a.x,a.y+14,a.k==='ulv'?24:16,4,'#0002');PREY[a.k].draw(a.x,a.y-(a.jump>0?Math.sin(a.jump/.35*Math.PI)*24:0),T,a.k==='ulv'?1.2:1.1);
+      if(a===cand||(e.tg===a&&e.st==='dive')){c.strokeStyle=a===cand?'#ffd23f':'#e04a2f';c.lineWidth=3;const r=26+Math.sin(T*8)*3;c.beginPath();c.arc(a.x,a.y-4,r,0,7);c.stroke();for(let i=0;i<4;i++){const an=i*Math.PI/2+T;c.beginPath();c.moveTo(a.x+Math.cos(an)*(r-6),a.y-4+Math.sin(an)*(r-6));c.lineTo(a.x+Math.cos(an)*(r+6),a.y-4+Math.sin(an)*(r+6));c.stroke()}}}
+    for(const d of this.dust||[]){c.globalAlpha=1-d.t/.6;circ(d.x,d.y,5,'#d9c49a')}c.globalAlpha=1;
     drawHorse(210,410,T,1.2,'#d9d2c3');drawJan(204,400,1,{ride:true,armUp:true});
-    const e=this.e;if(this.state==='play'&&e){if(e.st==='arm')drawEagleSit(this.armPos().x-2,this.armPos().y-4,1.1);else drawEagle(e.x,e.y,1.4,T*14,e.vx<0&&e.st!=='catch'?-1:1)}else drawEagleSit(234,296,1.1);
-    for(const p of this.pop||[])if(p.t<1)txt(p.s,p.x,p.y-p.t*50,24,'#fff')},
-  hud(){timerBar(this.t,60);hudBox('Poeng: '+this.score);hudBox('Rev '+this.fox+' · Hare '+this.hare,W-200);if(this.e.st==='arm')txt('Ørnulf er klar!',W/2,56,20,'#1d4f91')},
-  result(){return{head:'Jakta er over',lines:[`Ørnulf fanget ${this.fox} rev og ${this.hare} hare${this.hare===1?'':'r'} (${this.score} poeng). ${this.score>=15?'Ørnejegerne i Ölgii nikker anerkjennende, og Jan blir bedt på kasakhisk te.':'Ørnulf vil gjerne ha en ny runde.'}`],lv:lvBy(this.score,4,10,18),kr:this.fox*10+this.hare*4}}});
+    if(play&&e){if(e.st==='arm')drawEagleSit(this.armPos().x-2,this.armPos().y-4,1.1);else{
+        c.strokeStyle='#ffffff55';c.lineWidth=3;c.beginPath();e.trail.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.stroke();
+        if(e.st!=='catch')ell(e.x,clamp(e.y+120,440,515),14,4,'#0002');
+        drawEagle(e.x,e.y,1.5,e.st==='dive'?T*4:T*16,e.vx<0&&e.st!=='catch'?-1:1)}}else drawEagleSit(234,296,1.1);
+    for(const p of this.pop||[])txt(p.s,p.x,p.y-p.t*50,26,p.c,undefined,800);
+    c.restore()},
+  hud(){timerBar(this.t,60);hudBox('Poeng: '+this.score);hudBox((this.combo>1?'På rad: '+this.combo+' · ':'')+'Rev '+this.n.rev+' · Hare '+this.n.hare+' · Ulv '+this.n.ulv,W-330);
+    txt(this.e.st==='arm'?'Ørnulf er klar! Trykk på et dyr.':this.e.st==='back'?'Ørnulf flyr tilbake...':'',W/2,56,20,'#1d4f91')},
+  result(){const n=this.n;return{head:'Jakta er over',lines:[`Ørnulf fanget ${n.rev} rev, ${n.hare} hare${n.hare===1?'':'r'} og ${n.ulv} ulv. Lengste rekke: ${this.best}. Totalt ${this.score} poeng.`,this.score>=55?'Ørnejegerne i Ölgii nikker anerkjennende, og Jan blir bedt på kasakhisk te.':this.score>=20?'En gammel ørnejeger klapper Jan på skulderen: «Snart er du en av oss.»':'Ørnulf vil gjerne ha en ny runde.'],lv:lvBy(this.score,15,32,55),kr:n.rev*6+n.hare*2+n.ulv*12}}});
 
 // ========== 3. MARKEDET ==========
 const shop={kg:1,msg:'',enter(){this.kg=1;this.msg=''},
@@ -485,18 +515,81 @@ const church=MiniGame({id:'church',title:'Gudstjeneste i Khovd',howto:['Søndag 
   hud(){const tot=this.notes.length,done=this.notes.filter(n=>n.j).length;timerBar(done,tot);hudBox('Treff: '+(this.per+this.good)+' av '+tot)},
   result(){const tot=this.notes.length;const a=clamp(Math.round(((this.per+this.good*.7)-this.wrong*.5)/tot*100),0,100);return{head:a>=85?'For en lovsang!':a>=60?'Fin gudstjeneste!':'Hjertet var med!',lines:[`${this.per} perfekte og ${this.good} gode treff av ${tot} toner. Presisjon: ${a} %.`,a>=85?'Menigheten i Khovd synger av full hals, og det blir ekstra god kirkekaffe etterpå.':'Menigheten synger med uansett. Etterpå er det te og boortsog for alle.'],lv:lvBy(a,45,70,88),kr:0}}});
 
+// ========== 11. OFFROAD MED LAND CRUISER ==========
+function mulb(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const WW=3400,WH=3400;
+function segD(px,py,pts){let best=1e9;for(let i=1;i<pts.length;i++){const[ax,ay]=pts[i-1],[bx,by]=pts[i];const dx=bx-ax,dy=by-ay,l=dx*dx+dy*dy;let t=l?((px-ax)*dx+(py-ay)*dy)/l:0;t=clamp(t,0,1);const d=Math.hypot(px-ax-t*dx,py-ay-t*dy);if(d<best)best=d}return best}
+function drawCruiser(x,y,a,s=1){c.save();c.translate(x,y);c.rotate(a);c.scale(s,s);ell(2,4,30,16,'#0003');
+  rr(-28,-14,56,28,6);c.fillStyle='#f4f4f0';c.fill();rr(-6,-12,22,24,4);c.fillStyle='#2b3a48';c.fill();rr(-20,-11,12,22,3);c.fillStyle='#d8d8d0';c.fill();
+  c.fillStyle='#7a5a3a';c.fillRect(-18,-9,9,8);c.fillStyle='#2f6fd0';c.fillRect(-18,1,9,8);
+  c.fillStyle='#ffe066';c.fillRect(25,-12,3,6);c.fillRect(25,6,3,6);c.fillStyle='#222';c.fillRect(-24,-17,10,4);c.fillRect(-24,13,10,4);c.fillRect(12,-17,10,4);c.fillRect(12,13,10,4);c.restore()}
+function drawOvoo(x,y){ell(x,y+10,34,10,'#0002');c.fillStyle='#8d8d8d';c.beginPath();c.moveTo(x-30,y+8);c.lineTo(x,y-34);c.lineTo(x+30,y+8);c.fill();c.fillStyle='#a5a5a5';for(let i=0;i<6;i++)circ(x-18+i*7,y+2-(i%2)*8,6,'#a8a8a8');c.strokeStyle='#6b4423';c.lineWidth=3;c.beginPath();c.moveTo(x,y-30);c.lineTo(x,y-60);c.stroke();c.fillStyle='#2f8fe0';c.beginPath();c.moveTo(x,y-58);c.quadraticCurveTo(x+18,y-50+Math.sin(T*5)*4,x+30,y-56);c.lineTo(x+28,y-50);c.quadraticCurveTo(x+16,y-44+Math.sin(T*5)*4,x,y-50);c.fill()}
+const cruise=MiniGame({id:'cruise',title:'Offroad til Ölgii',howto:['Jan skal kjøre Land Cruiseren fra Khovd til Ölgii. Her er det ingen veier, bare spor, og trafikkreglene er mest forslag.','Piltaster eller WASD: gass, brems og sving. På mobil og med mus: hold inne og pek dit du vil kjøre.','Kjør innom alle de blå ovooene (steinvardene). Plukk opp gjetere som haiker (+4 sekunder) og pass deg for elver, steiner og geiteflokker!'],
+  init(){const r=mulb(7);this.r=r;
+    this.cps=[[500,2900],[1300,2500],[900,1700],[1900,1500],[2500,2300],[2800,1200],[2300,500],[3000,300]];
+    this.tracks=[];for(let i=1;i<this.cps.length;i++){const[a,b]=[this.cps[i-1],this.cps[i]];const pts=[];for(let k=0;k<=10;k++){const t=k/10;pts.push([a[0]+(b[0]-a[0])*t+(k%10?Math.sin(k*1.7+i)*90:0),a[1]+(b[1]-a[1])*t+(k%10?Math.cos(k*1.3+i)*70:0)])}this.tracks.push(pts)}
+    this.rivers=[[],[]];for(let k=0;k<=34;k++){this.rivers[0].push([k*100,2050+Math.sin(k*.5)*160+k*8]);this.rivers[1].push([1700+Math.sin(k*.45)*200+k*20,k*100])}
+    this.rocks=[];while(this.rocks.length<170){const x=r()*WW,y=r()*WH,rad=14+r()*22;if(this.cps.some(([a,b])=>Math.hypot(a-x,b-y)<140))continue;if(Math.hypot(x-200,y-3150)<220)continue;this.rocks.push({x,y,r:rad})}
+    this.herds=[];for(let i=0;i<9;i++){const hx=300+r()*2800,hy=300+r()*2800;this.herds.push({x:hx,y:hy,vx:0,vy:0,g:Array.from({length:7},()=>({dx:(r()-.5)*90,dy:(r()-.5)*70,sc:0}))})}
+    this.hikers=[[1100,2850],[1500,1900],[2600,1750],[2650,700]].map(([x,y])=>({x,y,got:false}));
+    this.gers=[[700,2400],[2100,1150],[2900,2700],[1200,800]];
+    this.car={x:200,y:3150,a:-.4,v:0};this.cp=0;this.left=110;this.dust=[];this.pop=[];this.hits=0;this.picked=0;this.bump=0},
+  step(dt){const k=this.car;let thr=0,st=0;
+    if(keys.ArrowUp||keys.w||keys.W)thr=1;if(keys.ArrowDown||keys.s||keys.S)thr=-1;if(keys.ArrowLeft||keys.a||keys.A)st=-1;if(keys.ArrowRight||keys.d||keys.D)st=1;
+    if(mouse.down&&!thr&&!st){const sx=k.x-this.cx,sy=k.y-this.cy,ta=Math.atan2(mouse.y-sy,mouse.x-sx);let d=((ta-k.a+Math.PI*3)%(Math.PI*2))-Math.PI;st=clamp(d*2.5,-1,1);thr=Math.abs(d)>2.2?-.6:1}
+    const onTrack=this.tracks.some(t=>segD(k.x,k.y,t)<26),inRiver=this.rivers.some(rv=>segD(k.x,k.y,rv)<42);
+    const max=inRiver?110:onTrack?400:310;
+    if(thr>0)k.v+=260*dt;else if(thr<0)k.v-=(k.v>0?520:180)*dt;else k.v-=Math.sign(k.v)*Math.min(Math.abs(k.v),90*dt);
+    k.v=clamp(k.v,-120,max+(k.v>max?-1:0)*0);if(k.v>max)k.v-=400*dt;
+    k.a+=st*dt*2.6*clamp(k.v/180,-1,1);
+    k.x=clamp(k.x+Math.cos(k.a)*k.v*dt,30,WW-30);k.y=clamp(k.y+Math.sin(k.a)*k.v*dt,30,WH-30);
+    this.bump-=dt;
+    for(const r of this.rocks){const d=Math.hypot(k.x-r.x,k.y-r.y);if(d<r.r+18){const nx=(k.x-r.x)/d,ny=(k.y-r.y)/d;k.x=r.x+nx*(r.r+19);k.y=r.y+ny*(r.r+19);if(Math.abs(k.v)>80&&this.bump<0){sfx.bad();this.bump=.4;this.pop.push({x:k.x,y:k.y-30,t:0,s:'Dunk!'})}k.v*=-.25}}
+    for(const [gx,gy] of this.gers){const d=Math.hypot(k.x-gx,k.y-gy);if(d<75){const nx=(k.x-gx)/d,ny=(k.y-gy)/d;k.x=gx+nx*76;k.y=gy+ny*76;k.v*=-.2}}
+    for(const h of this.herds){if(Math.random()<.01){h.vx=rnd(-30,30);h.vy=rnd(-30,30)}h.x=clamp(h.x+h.vx*dt,100,WW-100);h.y=clamp(h.y+h.vy*dt,100,WH-100);
+      for(const g of h.g){const gx=h.x+g.dx,gy=h.y+g.dy,d=Math.hypot(k.x-gx,k.y-gy);if(d<90&&g.sc<=0){g.sc=1;g.vx=(gx-k.x)/d*160;g.vy=(gy-k.y)/d*160}if(g.sc>0){g.sc-=dt*.5;g.dx+=g.vx*dt;g.dy+=g.vy*dt;g.vx*=.96;g.vy*=.96}if(d<22&&Math.abs(k.v)>60&&this.bump<0){this.bump=.8;k.v*=.3;this.left-=3;this.hits++;sfx.bad();this.pop.push({x:k.x,y:k.y-30,t:0,s:'Beklager, geit! −3 s'})}}}
+    for(const hk of this.hikers)if(!hk.got&&Math.hypot(k.x-hk.x,k.y-hk.y)<50&&Math.abs(k.v)<170){hk.got=true;this.picked++;this.left+=4;sfx.coin();this.pop.push({x:hk.x,y:hk.y-40,t:0,s:'Haiker med! +4 s'})}
+    const [px,py]=this.cps[this.cp];if(Math.hypot(k.x-px,k.y-py)<70){this.cp++;sfx.good();this.pop.push({x:px,y:py-70,t:0,s:this.cp>=this.cps.length?'Framme i Ölgii!':'Ovoo '+this.cp+' av '+this.cps.length});if(this.cp>=this.cps.length){this.finish();return}}
+    if(Math.abs(k.v)>150&&!inRiver&&Math.random()<.6)this.dust.push({x:k.x-Math.cos(k.a)*26,y:k.y-Math.sin(k.a)*26,t:0});
+    if(inRiver&&Math.abs(k.v)>40&&Math.random()<.4)this.dust.push({x:k.x+rnd(-14,14),y:k.y+rnd(-14,14),t:0,w:1});
+    for(const d of this.dust)d.t+=dt;this.dust=this.dust.filter(d=>d.t<.8);for(const p of this.pop)p.t+=dt;this.pop=this.pop.filter(p=>p.t<1.4);
+    this.left-=dt;if(this.left<=0){this.left=0;this.finish()}},
+  paint(){c.fillStyle='#a9c46c';c.fillRect(0,0,W,H);if(!this.car){steppe(0,420,true);drawCruiser(480,470,0,2.2);return}
+    const k=this.car;this.cx=clamp(k.x-W/2,0,WW-W);this.cy=clamp(k.y-H/2,0,WH-H);c.save();c.translate(-this.cx,-this.cy);
+    const x0=this.cx,y0=this.cy;
+    c.strokeStyle='#86a54d';c.lineWidth=2;for(let gx=Math.floor(x0/70)*70;gx<x0+W+70;gx+=70)for(let gy=Math.floor(y0/70)*70;gy<y0+H+70;gy+=70){const h=Math.sin(gx*12.9898+gy*78.233)*43758.5;const f=h-Math.floor(h);const x=gx+f*60,y=gy+((f*7)%1)*60;c.beginPath();c.moveTo(x,y);c.lineTo(x-3,y-7);c.moveTo(x,y);c.lineTo(x+3,y-6);c.stroke()}
+    const line=(pts,w,col)=>{c.strokeStyle=col;c.lineWidth=w;c.lineCap='round';c.lineJoin='round';c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.stroke()};
+    for(const t of this.tracks){line(t,30,'#c9b27c');line(t,4,'#a8905c')}
+    for(const rv of this.rivers){line(rv,92,'#c9b27c');line(rv,80,'#5aa0d8');line(rv,30,'#7dbbe8')}
+    for(const d of this.dust){c.globalAlpha=(1-d.t/.8)*.6;circ(d.x,d.y,6+d.t*20,d.w?'#e6f4ff':'#d9c49a')}c.globalAlpha=1;
+    for(const r of this.rocks)if(r.x>x0-60&&r.x<x0+W+60&&r.y>y0-60&&r.y<y0+H+60){ell(r.x+3,r.y+5,r.r,r.r*.8,'#0002');ell(r.x,r.y,r.r,r.r*.85,'#8d8d8d');ell(r.x-r.r*.3,r.y-r.r*.3,r.r*.4,r.r*.3,'#b5b5b5')}
+    for(const [gx,gy] of this.gers){circ(gx,gy+6,72,'#0002');circ(gx,gy,70,'#f6f3ea');c.strokeStyle='#1d4f91';c.lineWidth=5;c.beginPath();c.arc(gx,gy,52,0,7);c.stroke();circ(gx,gy,18,'#e8b23a');c.fillStyle='#e04a2f';c.fillRect(gx-12,gy+62,24,12)}
+    for(const h of this.herds)for(const g of h.g){const x=h.x+g.dx,y=h.y+g.dy;if(x<x0-30||x>x0+W+30||y<y0-30||y>y0+H+30)continue;ell(x,y,10,7,'#f0ece2');circ(x+9,y-2,4,'#ddd')}
+    this.hikers.forEach(hk=>{if(hk.got)return;drawHerder(hk.x,hk.y+20,.9);c.strokeStyle='#2e8b57';c.lineWidth=4;c.beginPath();c.moveTo(hk.x+10,hk.y-6);c.lineTo(hk.x+20,hk.y-22+Math.sin(T*6)*4);c.stroke()});
+    this.cps.forEach(([x,y],i)=>{if(i<this.cp)return;if(i===this.cp){c.strokeStyle='#ffd23f';c.lineWidth=4;c.setLineDash([10,8]);c.beginPath();c.arc(x,y,70,T,T+7);c.stroke();c.setLineDash([])}drawOvoo(x,y);if(i===this.cps.length-1)txt('Ölgii',x,y-80,26,'#1d4f91',undefined,800)});
+    drawCruiser(k.x,k.y,k.a,1.15);
+    for(const p of this.pop)txt(p.s,p.x,p.y-p.t*40,22,'#fff',undefined,800);
+    c.restore();
+    // pil til neste ovoo
+    if(this.state==='play'&&this.cp<this.cps.length){const[px,py]=this.cps[this.cp];const sx=px-this.cx,sy=py-this.cy;if(sx<0||sx>W||sy<0||sy>H){const an=Math.atan2(sy-H/2,sx-W/2);const ex=W/2+Math.cos(an)*Math.min(W/2-40,Math.abs((H/2-50)/Math.sin(an)||1e9)),ey=H/2+Math.sin(an)*Math.min(H/2-50,Math.abs((W/2-40)/Math.cos(an)||1e9));c.save();c.translate(clamp(ex,40,W-40),clamp(ey,70,H-40));c.rotate(an);c.fillStyle='#ffd23f';c.strokeStyle='#1b2a3a';c.lineWidth=3;c.beginPath();c.moveTo(22,0);c.lineTo(-12,-16);c.lineTo(-4,0);c.lineTo(-12,16);c.closePath();c.fill();c.stroke();c.restore()}}
+    // kart
+    if(this.state==='play'){const mx=W-134,my=60,ms=120/WW;rr(mx-4,my-4,128,128,8);c.fillStyle='#fffdf5dd';c.fill();c.strokeStyle='#5aa0d8';c.lineWidth=3;for(const rv of this.rivers){c.beginPath();rv.forEach(([x,y],i)=>i?c.lineTo(mx+x*ms,my+y*ms):c.moveTo(mx+x*ms,my+y*ms));c.stroke()}
+      this.cps.forEach(([x,y],i)=>{if(i>=this.cp)circ(mx+x*ms,my+y*ms,i===this.cp?5:3,i===this.cp?'#ffd23f':'#1d4f91')});circ(mx+k.x*ms,my+k.y*ms,4,'#e04a2f')}},
+  hud(){hudBox('Tid igjen: '+Math.ceil(this.left)+' s');hudBox('Ovoo '+this.cp+' av '+this.cps.length+' · Haikere '+this.picked,250)},
+  result(){const ok=this.cp>=this.cps.length,l=Math.round(this.left);return{head:ok?'Framme i Ölgii!':'Tanken gikk tom for tid',lines:[ok?`Jan rullet inn i Ölgii med ${l} sekunder til gode og ${this.picked} haikere i baksetet.`:`Jan rakk ${this.cp} av ${this.cps.length} ovooer. Han slår opp telt og tar resten i morgen.`,this.hits?`${this.hits===1?'Én geit':this.hits+' geiter'} fikk seg en liten forskrekkelse.`:'Ikke en eneste geit ble forstyrret. Imponerende!'],lv:ok?(l>=30?3:l>=12?2:1):0,kr:(ok?15:0)+this.picked*5}}});
+
 // ========== HUB ==========
-const ACTS=[[ride,'Ri hest','Fra Khovd til Ölgii'],[eagle,'Ørnejakt','Ørnefestival i Ölgii'],[shop,'Markedet','Filet 42 kr/kg'],[fry,'Stek filet','Den perfekte biffen'],[ger,'Sett opp ger','Før det blir kveld'],[archery,'Naadam','Bueskyting'],[herd,'Gjeting','Sauer i kveet'],[bible,'Oversetting','Ord i Bibelen'],[footy,'Fotball','Straffer mot jakgjeter'],[church,'Gudstjeneste','Gitar i Khovd']];
+const ACTS=[[ride,'Ri hest','Fra Khovd til Ölgii'],[eagle,'Ørnejakt','Ørnefestival i Ölgii'],[cruise,'Offroad','Land Cruiser til Ölgii'],[shop,'Markedet','Filet 42 kr/kg'],[fry,'Stek filet','Den perfekte biffen'],[ger,'Sett opp ger','Før det blir kveld'],[archery,'Naadam','Bueskyting'],[herd,'Gjeting','Sauer i kveet'],[bible,'Oversetting','Ord i Bibelen'],[footy,'Fotball','Mot jakgjeteren'],[church,'Gudstjeneste','Gitar i Khovd']];
 const NMED=ACTS.filter(a=>a[0].id).length;
 const hub={draw(){steppe(T*20,250);drawGer(110,250,.8);drawHorse(250,212,0,.8);drawJan(222,250,1,{wave:true});
     rr(330,40,600,70,16);c.fillStyle='#1d4f91ee';c.fill();txt('Hva skal Jan gjøre i dag?',630,76,30,'#fff',undefined,800);
     hudBox('Lommebok: '+S.kr+' kr',330,120);hudBox('Biffer: '+S.biffer,560,120);
     const tot=ACTS.filter(a=>a[0].id&&S.medals[a[0].id]===3).length;hudBox('Gullmedaljer: '+tot+' av '+NMED,710,120);
-    ACTS.forEach(([sc,name,sub],i)=>{const col=i%5,row=Math.floor(i/5),x=18+col*187,y=row?395:275,cw=175,ch=108;
+    ACTS.forEach(([sc,name,sub],i)=>{const col=i<6?i:i-6,row=i<6?0:1,x=(row?90:14)+col*156,y=row?395:275,cw=148,ch=108;
       const hov=mouse.x>x&&mouse.x<x+cw&&mouse.y>y&&mouse.y<y+ch;rr(x,y+5,cw,ch,14);c.fillStyle='#0003';c.fill();rr(x,y-(hov?4:0),cw,ch,14);c.fillStyle=hov?'#fff7d6':'#fffdf5';c.fill();c.lineWidth=3;c.strokeStyle='#1d4f91';c.stroke();
-      const yy=y-(hov?4:0);txt(name,x+12,yy+32,22,'#1d4f91','left',800);txt(sub,x+12,yy+64,15,'#1b2a3a','left',600);
+      const yy=y-(hov?4:0);txt(name,x+10,yy+32,20,'#1d4f91','left',800);txt(sub,x+10,yy+62,13,'#1b2a3a','left',600);
       if(sc.id&&S.medals[sc.id])medal(x+cw-22,yy+70,S.medals[sc.id],14);
-      if(sc===fry)txt(S.biffer?S.biffer+' biffer klare':'Kjøp kjøtt først',x+12,yy+90,14,S.biffer?'#2a7a3a':'#a12b2b','left',600);
+      if(sc===fry)txt(S.biffer?S.biffer+' biffer klare':'Kjøp kjøtt først',x+10,yy+88,13,S.biffer?'#2a7a3a':'#a12b2b','left',600);
       btns.push({x,y,w:cw,h:ch,fn:()=>go(sc===fry&&S.biffer<1?shop:sc)});});
     if(tot>=NMED){rr(330,190,600,50,12);c.fillStyle='#ffd23f';c.fill();txt('Alle gull! Djengis Jan er steppens store khan!',630,216,22,'#1b2a3a',undefined,800)}}};
 
