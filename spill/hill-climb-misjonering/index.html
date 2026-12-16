@@ -214,7 +214,7 @@ function makeCar(v,u,x,y){return{v,x,y,vx:0,vy:0,a:0,w:0,M:v.M,I:v.I,ground:true
     wh:v.wx.map((lx,i)=>({lx,ly:v.wy,x:x+lx,y:y+v.wy-v.rest,vx:0,vy:0,om:0,ang:0,m:1,r:v.r,I:0.5*v.r*v.r,drive:v.drive?v.drive[i]:1,c:false,Fn:0,ct:null})),
     T:v.T*(1+0.2*u.motor),omax:v.omax+5*u.motor,ks:v.ks*(1+0.12*u.fjaer),cs:v.cs*(1+0.2*u.fjaer),mu:v.mu+0.15*u.dekk,drain:v.drain/(1+0.3*u.tank)}}
 function newCar(){const v=curV();car=makeCar(v,save.upv[v.id],4,hAt(4)+v.r+v.rest-v.wy+0.1)}
-let cpHits=0,state='menu',ended=false,endReason='',endT=0,overShown=false,fuel=100,runCoins=0,bonus=0,dist=0,outT=0,airT=0,airRot=0,lastA=0,headHit=false,gas=false,brake=false,sel=0,popups=[],tAll=0;
+let emptyT=0,emptyX=0,cpHits=0,state='menu',ended=false,endReason='',endT=0,overShown=false,fuel=100,runCoins=0,bonus=0,dist=0,outT=0,airT=0,airRot=0,lastA=0,headHit=false,gas=false,brake=false,sel=0,popups=[],tAll=0;
 const cam={x:0,y:0,ppm:40};
 
 function step(dt){
@@ -274,7 +274,7 @@ function sfx(k){if(!AC||muted)return;
 }
 
 /* ---------- Spillflyt ---------- */
-function resetRun(){newCar();ended=false;overShown=false;fuel=100;runCoins=0;bonus=0;dist=0;outT=0;airT=0;airRot=0;lastA=0;headHit=false;popups=[];cpHits=0;
+function resetRun(){newCar();ended=false;overShown=false;fuel=100;runCoins=0;bonus=0;dist=0;outT=0;airT=0;airRot=0;lastA=0;headHit=false;popups=[];cpHits=0;emptyT=0;emptyX=0;
   cam.x=car.x+4;cam.y=car.y+0.5}
 function startLevel(i){sel=i;buildLevel(LEVELS[i]);resetRun();state='play';show('');$('hud').hidden=false;$('pedals').hidden=false;$('goalTxt').textContent=L.name+' · '+L.goal+' m';$('prog').innerHTML='<i id="progBar"></i>'+cps.map(q=>'<s style="left:'+(q.x/L.goal*100)+'%"></s>').join('');lastHud='';
   const h=$('hint');h.textContent=matchMedia('(pointer:coarse)').matches?'Hold inne Gass for å kjøre. Brems for å rygge og vippe fremover.':'Gass: høyre pil eller D · Brems: venstre pil eller A';h.style.opacity=1;setTimeout(()=>h.style.opacity=0,4200)}
@@ -289,7 +289,7 @@ function logic(dt){
   tAll+=dt;
   if(play&&!ended){
     fuel-=(2.0+2.4*(gas||brake?1:0))*c.drain*dt;
-    if(fuel<=0){fuel=0;if(sp<0.7){outT+=dt;if(outT>2.2)end('fuel')}else outT=0}
+    if(fuel<=0){fuel=0;emptyT+=dt;if(c.x>emptyX+1){emptyX=c.x;emptyT=0}outT=sp<0.7?outT+dt:0;if(outT>1.5||emptyT>3)end('fuel')}else{outT=0;emptyT=0;emptyX=c.x}
     for(const k of coins)if(!k.got&&Math.abs(k.x-c.x)<2.2&&Math.hypot(k.x-c.x,k.y-c.y)<1.75){k.got=true;runCoins+=k.v;sfx('coin')}
     for(const f of cans)if(!f.got&&Math.abs(f.x-c.x)<1.9&&Math.abs(f.y-c.y)<2.4){f.got=true;fuel=100;pop('Full tank!','#7ee08a');sfx('fuel')}
     for(const q of cps)if(!q.got&&c.x>=q.x+4){q.got=true;cpHits++;runCoins+=q.r;pop('Sjekkpunkt '+q.k+'! +'+q.r,'#ffd43b');sfx('bonus')}
