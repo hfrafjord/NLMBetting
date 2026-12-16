@@ -159,7 +159,7 @@ const mouse={x:-1,y:-1,down:false};const keys={};
 function pos(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H}}
 cv.addEventListener('pointerdown',e=>{cv.focus();const p=pos(e);mouse.x=p.x;mouse.y=p.y;mouse.down=true;for(let i=btns.length-1;i>=0;i--){const b=btns[i];if(p.x>b.x&&p.x<b.x+b.w&&p.y>b.y&&p.y<b.y+b.h){sfx.tap();b.fn();return}}scene.action&&scene.action(p)});
 cv.addEventListener('pointermove',e=>{const p=pos(e);mouse.x=p.x;mouse.y=p.y});
-window.addEventListener('pointerup',()=>mouse.down=false);
+window.addEventListener('pointerup',()=>mouse.down=false);window.addEventListener('pointercancel',()=>mouse.down=false);window.addEventListener('blur',()=>{mouse.down=false;for(const k in keys)keys[k]=false});
 cv.addEventListener('keydown',e=>{keys[e.key]=true;if([' ','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))e.preventDefault();if(e.repeat)return;if(e.key===' '||e.key==='Enter'){if(scene.keyAction)scene.keyAction();else scene.action&&scene.action(null)}scene.key&&scene.key(e.key)});
 cv.addEventListener('keyup',e=>keys[e.key]=false);
 
@@ -536,10 +536,10 @@ const cruise=MiniGame({id:'cruise',title:'Offroad til Ölgii',howto:['Jan skal k
     this.herds=[];for(let i=0;i<9;i++){const hx=300+r()*2800,hy=300+r()*2800;this.herds.push({x:hx,y:hy,vx:0,vy:0,g:Array.from({length:7},()=>({dx:(r()-.5)*90,dy:(r()-.5)*70,sc:0}))})}
     this.hikers=[[1100,2850],[1500,1900],[2600,1750],[2650,700]].map(([x,y])=>({x,y,got:false}));
     this.gers=[[700,2400],[2100,1150],[2900,2700],[1200,800]];
-    this.car={x:200,y:3150,a:-.4,v:0};this.cp=0;this.left=110;this.dust=[];this.pop=[];this.hits=0;this.picked=0;this.bump=0},
+    this.car={x:200,y:3150,a:-.4,v:0};this.cp=0;this.left=120;this.dust=[];this.pop=[];this.hits=0;this.picked=0;this.bump=0},
   step(dt){const k=this.car;let thr=0,st=0;
     if(keys.ArrowUp||keys.w||keys.W)thr=1;if(keys.ArrowDown||keys.s||keys.S)thr=-1;if(keys.ArrowLeft||keys.a||keys.A)st=-1;if(keys.ArrowRight||keys.d||keys.D)st=1;
-    if(mouse.down&&!thr&&!st){const sx=k.x-this.cx,sy=k.y-this.cy,ta=Math.atan2(mouse.y-sy,mouse.x-sx);let d=((ta-k.a+Math.PI*3)%(Math.PI*2))-Math.PI;st=clamp(d*2.5,-1,1);thr=Math.abs(d)>2.2?-.6:1}
+    if(mouse.down&&!thr&&!st&&Math.hypot(mouse.x-W/2,mouse.y-H/2)>40){const ta=Math.atan2(mouse.y-H/2,mouse.x-W/2);let d=((ta-k.a+Math.PI*3)%(Math.PI*2))-Math.PI;st=clamp(d*2.5,-1,1);thr=Math.abs(d)>2.2?-.6:1}
     const onTrack=this.tracks.some(t=>segD(k.x,k.y,t)<26),inRiver=this.rivers.some(rv=>segD(k.x,k.y,rv)<42);
     const max=inRiver?110:onTrack?400:310;
     if(thr>0)k.v+=260*dt;else if(thr<0)k.v-=(k.v>0?520:180)*dt;else k.v-=Math.sign(k.v)*Math.min(Math.abs(k.v),90*dt);
@@ -558,8 +558,9 @@ const cruise=MiniGame({id:'cruise',title:'Offroad til Ölgii',howto:['Jan skal k
     for(const d of this.dust)d.t+=dt;this.dust=this.dust.filter(d=>d.t<.8);for(const p of this.pop)p.t+=dt;this.pop=this.pop.filter(p=>p.t<1.4);
     this.left-=dt;if(this.left<=0){this.left=0;this.finish()}},
   paint(){c.fillStyle='#a9c46c';c.fillRect(0,0,W,H);if(!this.car){steppe(0,420,true);drawCruiser(480,470,0,2.2);return}
-    const k=this.car;this.cx=clamp(k.x-W/2,0,WW-W);this.cy=clamp(k.y-H/2,0,WH-H);c.save();c.translate(-this.cx,-this.cy);
+    const k=this.car;this.cx=k.x-W/2;this.cy=k.y-H/2;c.save();c.translate(-this.cx,-this.cy);
     const x0=this.cx,y0=this.cy;
+    c.fillStyle='#7f9a4e';c.fillRect(x0-10,y0-10,W+20,H+20);c.fillStyle='#a9c46c';c.fillRect(0,0,WW,WH);c.strokeStyle='#6b4423';c.lineWidth=6;c.setLineDash([18,14]);c.strokeRect(0,0,WW,WH);c.setLineDash([]);
     c.strokeStyle='#86a54d';c.lineWidth=2;for(let gx=Math.floor(x0/70)*70;gx<x0+W+70;gx+=70)for(let gy=Math.floor(y0/70)*70;gy<y0+H+70;gy+=70){const h=Math.sin(gx*12.9898+gy*78.233)*43758.5;const f=h-Math.floor(h);const x=gx+f*60,y=gy+((f*7)%1)*60;c.beginPath();c.moveTo(x,y);c.lineTo(x-3,y-7);c.moveTo(x,y);c.lineTo(x+3,y-6);c.stroke()}
     const line=(pts,w,col)=>{c.strokeStyle=col;c.lineWidth=w;c.lineCap='round';c.lineJoin='round';c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.stroke()};
     for(const t of this.tracks){line(t,30,'#c9b27c');line(t,4,'#a8905c')}
