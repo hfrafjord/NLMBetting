@@ -305,7 +305,11 @@ function tick(force){
 }
 
 const waf=$('waf'),wrap=$('wrap');
+// holde inne Enter/mellomrom skal ikke klikke av seg selv, og maks 20 klikk i sekundet
+waf.addEventListener('keydown',e=>{if(e.repeat&&(e.key==='Enter'||e.key===' '))e.preventDefault()});
+const clickT=[];
 waf.addEventListener('click',e=>{
+  const now=performance.now();while(clickT.length&&now-clickT[0]>1000)clickT.shift();if(clickT.length>=20)return;clickT.push(now);
   const v=clickVal();earn(v);S.clicks++;
   waf.classList.remove('hit');void waf.offsetWidth;waf.classList.add('hit');setTimeout(()=>waf.classList.remove('hit'),90);
   const r=wrap.getBoundingClientRect();let x=e.clientX-r.left,y=e.clientY-r.top;
