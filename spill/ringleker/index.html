@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="../../nlm/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../nlm/apple-touch-icon.png">
+<link rel="canonical" href="https://hfrafjord.github.io/NLMBetting/spill/ringleker/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="nb_NO">
+<meta property="og:site_name" content="NLM spill">
+<meta property="og:title" content="Ringleker på leir">
+<meta property="og:description" content="Ringleker fra leiren i 3D: Hi ha ho, Sheriff og Bøtteleken. Stå i ringen, reager raskt og bli sistemann igjen.">
+<meta property="og:url" content="https://hfrafjord.github.io/NLMBetting/spill/ringleker/">
+<meta property="og:image" content="https://hfrafjord.github.io/NLMBetting/nlm/deling.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Ringleker på leir</title>
+<meta name="description" content="Ringleker fra leiren i 3D: Hi ha ho, Sheriff og Bøtteleken. Stå i ringen, reager raskt og bli sistemann igjen.">
+<link rel="stylesheet" href="../../nlm/fonts/fredoka-nunito.css">
+<style>
+:root{--pine:#12291b;--pine2:#1d3f2a;--sun:#ff8a3d;--sky:#2f6fd6;--ink:#fff}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--pine);color:var(--ink);font:16px/1.45 Fredoka,system-ui,sans-serif}
+#view{position:fixed;inset:0;touch-action:none}
+canvas{display:block}
+button{font:inherit;cursor:pointer;border:0;border-radius:14px;min-height:44px;padding:6px 18px;font-weight:700}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#top{position:fixed;top:0;left:0;right:0;display:flex;align-items:center;gap:12px;padding:10px 14px;pointer-events:none;text-shadow:0 2px 6px #0008}
+#top b{font-size:22px;font-weight:800}
+#top span{background:#0006;border-radius:10px;padding:2px 10px}
+#top button{pointer-events:auto;margin-left:auto;background:#0007;color:#fff}
+#banner{position:fixed;left:0;right:0;top:16%;text-align:center;font-size:clamp(34px,7vw,72px);font-weight:800;line-height:1.05;pointer-events:none;color:#fff;text-shadow:0 4px 0 #0005,0 0 24px #0006;opacity:0;transform:scale(.8);transition:opacity .15s,transform .2s}
+#banner.on{opacity:1;transform:scale(1)}
+#banner small{display:block;font-size:clamp(17px,2.6vw,24px);font-weight:600;margin-top:6px}
+#help{position:fixed;left:14px;bottom:14px;max-width:min(430px,60vw);background:#0009;border-radius:14px;padding:10px 14px;font-size:15px;line-height:1.35}
+#help kbd{background:#fff;color:#111;border-radius:6px;padding:0 6px;font:700 13px system-ui}
+#acts{position:fixed;right:14px;bottom:14px;display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;max-width:50vw}
+#acts button{min-width:92px;min-height:64px;font-size:22px;background:var(--sun);color:#1b1206;box-shadow:0 5px 0 #a64a12}
+#acts button:active{transform:translateY(4px);box-shadow:0 1px 0 #a64a12}
+.hide{display:none!important}
+.overlay{position:fixed;inset:0;display:grid;place-items:center;padding:16px;background:linear-gradient(#0b1c1288,#0b1c12dd);overflow:auto}
+.card{background:var(--pine2);border-radius:22px;padding:22px;max-width:980px;width:100%;box-shadow:0 20px 60px #0008}
+#menu h1{font-size:clamp(34px,6vw,52px);line-height:1.05;margin:0 0 4px}
+#menu p.lead{margin:0 0 16px;font-size:17px;opacity:.9}
+.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.game{background:#0d2016;border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:8px;border:2px solid transparent}
+.game:hover{border-color:var(--sun)}
+.game h2{margin:0;font-size:26px;line-height:1.1}
+.game p{margin:0;font-size:15px;opacity:.9;flex:1}
+.game button{background:var(--sun);color:#1b1206;font-size:19px}
+.game details{font-size:14px;opacity:.9}
+.game summary{cursor:pointer;font-weight:700}
+.set{display:flex;flex-wrap:wrap;gap:16px;margin:16px 0 4px;align-items:center}
+.set label{display:flex;gap:8px;align-items:center;font-weight:700}
+select{font:inherit;font-size:16px;border-radius:10px;padding:6px 10px;min-height:44px;background:#0d2016;color:#fff;border:2px solid #fff3}
+.src{font-size:13px;opacity:.75;margin-top:10px}
+.src a{color:#ffc79e}
+#panel .card{max-width:440px;text-align:center}
+#panel h2{font-size:38px;line-height:1.05;margin:0 0 6px}
+#panel p{margin:0 0 16px;font-size:17px}
+#panel .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+#panel button{background:var(--sun);color:#1b1206}
+#panel button.alt{background:#ffffff22;color:#fff}
+#loading{position:fixed;inset:0;display:grid;place-items:center;font-size:24px;font-weight:700}
+@media(max-width:600px){#help{font-size:13px;max-width:56vw;bottom:10px;left:10px;padding:8px 10px}#acts button{min-width:76px;min-height:58px;font-size:19px}}
+#top{padding-left:200px}.overlay{padding-top:64px}
+@media(hover:none) and (pointer:coarse) and (orientation:landscape){#top{padding-left:62px}}
+@media(prefers-reduced-motion:reduce){#banner{transition:none}}
+</style>
+</head>
+<body>
+<div id="loading">Gjør klar leirplassen …</div>
+<div id="view"></div>
+<div id="top" class="hide"><b id="gname"></b><span id="status"></span><button id="menuBtn" type="button">Meny</button></div>
+<div id="banner"></div>
+<div id="help" class="hide"></div>
+<div id="acts" class="hide"></div>
+<div id="menu" class="overlay hide">
+  <div class="card">
+    <h1>Ringleker på leir</h1>
+    <p class="lead">Still deg i ringen sammen med de andre leirdeltakerne. Du er den i oransje genser – sistemann igjen vinner.</p>
+    <div class="games">
+      <div class="game">
+        <h2>Hi ha ho</h2>
+        <p>Samurai-lek i takt. Bli hugget – rop HA. Står du ved siden av – rop HO. Tempoet øker!</p>
+        <details><summary>Slik leker man</summary>Den som starter, hugger mot noen med hendene samlet og roper «Hi!». Den som blir hugget, strekker armene rett opp og roper «Ha!». De to som står på hver side av den, hugger inn mot magen og roper «Ho!». Så hugger den med armene oppe videre til en ny. Den som nøler eller gjør feil, er ute. Når to er igjen, blir det duell: rygg mot rygg, et skritt for hvert ord – snu deg og rop «Ho!» når noen sier «Samurai».</details>
+        <button type="button" data-g="hihaho">Spill Hi ha ho</button>
+      </div>
+      <div class="game">
+        <h2>Sheriff</h2>
+        <p>Sheriffen snurrer i midten og skyter. Dukk hvis du blir skutt – skyt naboen før naboen skyter deg!</p>
+        <details><summary>Slik leker man</summary>Sheriffen snur seg sakte og peker plutselig på noen: «PANG!». Den som blir skutt, må dukke. De to på hver side snur seg mot hverandre og skyter – den som roper «PANG» sist, er ute. Glemmer du å dukke, eller skyter når du ikke skal, er du ute. De to siste har duell: rygg mot rygg, sheriffen velger et siffer og roper tall. Når tallet inneholder sifferet, snur dere og skyter. Vinneren blir ny sheriff.</details>
+        <button type="button" data-g="sheriff">Spill Sheriff</button>
+      </div>
+      <div class="game">
+        <h2>Bøtteleken</h2>
+        <p>Hold hender i ring rundt to bøtter. Dra og dytt – men ikke velt bøttene selv!</p>
+        <details><summary>Slik leker man</summary>Alle holder hender i en ring. I midten står en bøtte opp ned med en ny bøtte oppå. Alle teller til tre, og så drar og dytter man for å få de andre til å velte bøttene. Den som velter, er ute. Slipper noen taket i naboens hånd, er begge ute. Bøttene settes opp igjen, man teller til tre, og leken fortsetter til én står igjen.</details>
+        <button type="button" data-g="botte">Spill Bøtteleken</button>
+      </div>
+    </div>
+    <div class="set">
+      <label for="nPl">Antall i ringen
+        <select id="nPl"><option>6</option><option>7</option><option>8</option><option selected>9</option><option>10</option><option>11</option><option>12</option></select></label>
+      <label for="diff">Vanskelighet
+        <select id="diff"><option value="lett">Lett</option><option value="normal" selected>Normal</option><option value="vansk">Vanskelig</option></select></label>
+    </div>
+    <div class="src">Regler etter KM-speidernes aktivitetsbank: <a href="https://kmspeider.no/speiderprogram/aktivitetsbanken/aktiviteter/hi-ha-ho">Hi ha ho</a> · <a href="https://kmspeider.no/speiderprogram/aktivitetsbanken/aktiviteter/sheriff">Sheriff</a> · <a href="https://kmspeider.no/speiderprogram/aktivitetsbanken/aktiviteter/botteleken">Bøtteleken</a></div>
+  </div>
+</div>
+<div id="panel" class="overlay hide"><div class="card"><h2 id="pTitle"></h2><p id="pText"></p><div class="row" id="pBtns"></div></div></div>
+
+<script src="../../nlm/vendor/three-0.128.0.min.js"></script>
+<script src="../../nlm/config.js"></script>
+<script src="../../nlm/nlm.js"></script>
+<script src="../../nlm/bar.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+if(!window.THREE){ $('loading').textContent='Klarte ikke å laste 3D-motoren. Prøv å laste siden på nytt.'; throw new Error('no three'); }
+$('loading').remove();
+
+/* ---------- helpers ---------- */
+const rand=(a,b)=>a+Math.random()*(b-a);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const V3=(x,y,z)=>new THREE.Vector3(x,y,z);
+const TAU=Math.PI*2;
+const angWrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
+if(!THREE.CapsuleGeometry){ THREE.CapsuleGeometry=function(r,l,cs,rs){ const n=cs||5,pts=[]; for(let i=0;i<=n;i++){ const a=-Math.PI/2+i/n*Math.PI/2; pts.push(new THREE.Vector2(Math.cos(a)*r,-l/2+Math.sin(a)*r)); } for(let i=0;i<=n;i++){ const a=i/n*Math.PI/2; pts.push(new THREE.Vector2(Math.cos(a)*r,l/2+Math.sin(a)*r)); } return new THREE.LatheGeometry(pts,rs||10); }; }
+
+/* ---------- sound ---------- */
+let AC=null;
+function ac(){ if(!AC){ try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){AC=null} } if(AC&&AC.state==='suspended') AC.resume().catch(()=>{}); return AC; }
+function tone(f,d,type='square',vol=.12,slide=0,delay=0){ const a=AC; if(!a) return; const t=a.currentTime+delay; const o=a.createOscillator(),g=a.createGain(); o.type=type; o.frequency.setValueAtTime(f,t); if(slide) o.frequency.linearRampToValueAtTime(Math.max(40,f+slide),t+d); g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(.001,t+d); o.connect(g).connect(a.destination); o.start(t); o.stop(t+d+.02); }
+function noise(d,vol=.3,lp=2500){ const a=AC; if(!a) return; const b=a.createBuffer(1,Math.floor(a.sampleRate*d),a.sampleRate),x=b.getChannelData(0); for(let i=0;i<x.length;i++) x[i]=(Math.random()*2-1)*Math.pow(1-i/x.length,2.5); const s=a.createBufferSource(); s.buffer=b; const f=a.createBiquadFilter(); f.type='lowpass'; f.frequency.value=lp; const g=a.createGain(); g.gain.value=vol; s.connect(f).connect(g).connect(a.destination); s.start(); }
+const SFX={
+  hi:()=>tone(520,.13,'square',.09,-140), ha:()=>tone(700,.15,'square',.09,160), ho:()=>tone(380,.16,'square',.09,-90),
+  pang:(v=.35)=>noise(.28,v,3200), out:()=>tone(420,.45,'sawtooth',.07,-280),
+  win:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.22,'triangle',.13,0,i*.12)),
+  tick:()=>tone(880,.06,'sine',.07), count:()=>tone(460,.14,'triangle',.14), go:()=>tone(920,.25,'triangle',.14),
+  thud:()=>{noise(.35,.4,900);tone(110,.35,'sine',.3,-50)}, snap:()=>{noise(.12,.3,5000);tone(300,.12,'square',.06,-150)}
+};
+
+/* ---------- renderer & world ---------- */
+const view=$('view');
+const R=new THREE.WebGLRenderer({antialias:true});
+R.setPixelRatio(Math.min(devicePixelRatio,2));
+R.shadowMap.enabled=true; R.shadowMap.type=THREE.PCFSoftShadowMap;
+R.outputEncoding=THREE.sRGBEncoding;
+view.appendChild(R.domElement);
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(55,1,.1,200);
+function resize(){ const w=innerWidth,h=innerHeight; R.setSize(w,h); camera.aspect=w/h; camera.fov=w<h?72:55; camera.updateProjectionMatrix(); }
+addEventListener('resize',resize); resize();
+
+{ // sky gradient
+  const c=document.createElement('canvas'); c.width=2; c.height=256; const g=c.getContext('2d');
+  const gr=g.createLinearGradient(0,0,0,256); gr.addColorStop(0,'#2b4f8f'); gr.addColorStop(.55,'#d98a7a'); gr.addColorStop(1,'#ffc58a');
+  g.fillStyle=gr; g.fillRect(0,0,2,256); const t=new THREE.CanvasTexture(c); t.encoding=THREE.sRGBEncoding; scene.background=t;
+}
+scene.fog=new THREE.Fog(0xe9a383,28,75);
+scene.add(new THREE.HemisphereLight(0xffe2c0,0x3b5a2c,.75));
+const sun=new THREE.DirectionalLight(0xffd2a0,1.15); sun.position.set(-10,14,8); sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048); Object.assign(sun.shadow.camera,{left:-11,right:11,top:11,bottom:-11,near:1,far:50}); sun.shadow.bias=-.0005;
+scene.add(sun);
+const M=(c,o={})=>new THREE.MeshLambertMaterial(Object.assign({color:c},o));
+{ // ground
+  const g=new THREE.Mesh(new THREE.CircleGeometry(80,48),M(0x5d8c3b)); g.rotation.x=-Math.PI/2; g.receiveShadow=true; scene.add(g);
+  const d=new THREE.Mesh(new THREE.CircleGeometry(5.2,40),M(0x9b8559)); d.rotation.x=-Math.PI/2; d.position.y=.01; d.receiveShadow=true; scene.add(d);
+  // trees
+  const trunkM=M(0x6b4a2e), leafM=[M(0x2f5a2c),M(0x24492a),M(0x3a6b33)];
+  for(let i=0;i<70;i++){ const a=rand(0,TAU), r=rand(15,40); const s=rand(.8,1.6); const t=new THREE.Group();
+    const tr=new THREE.Mesh(new THREE.CylinderGeometry(.18*s,.25*s,1.2*s,6),trunkM); tr.position.y=.6*s; t.add(tr);
+    for(let k=0;k<3;k++){ const c=new THREE.Mesh(new THREE.ConeGeometry((1.6-k*.4)*s,(1.9-k*.3)*s,7),pick(leafM)); c.position.y=(1.6+k*1.05)*s; t.add(c); }
+    t.position.set(Math.sin(a)*r,0,Math.cos(a)*r); scene.add(t); }
+  // lavvo tents
+  [[-9,-11,0xe7d7b5],[-12,-6,0xd6c49f],[11,-10,0xe7d7b5]].forEach(([x,z,c])=>{ const l=new THREE.Mesh(new THREE.ConeGeometry(2,3.6,9),M(c)); l.position.set(x,1.8,z); l.castShadow=true; scene.add(l);
+    const p=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,1,5),M(0x5a3d22)); p.position.set(x,3.9,z); scene.add(p); });
+  // flagpole with flag
+  const pole=new THREE.Mesh(new THREE.CylinderGeometry(.06,.08,8,8),M(0xffffff)); pole.position.set(9,4,6); scene.add(pole);
+  const fc=document.createElement('canvas'); fc.width=88; fc.height=64; const fg=fc.getContext('2d');
+  fg.fillStyle='#ba0c2f'; fg.fillRect(0,0,88,64); fg.fillStyle='#fff'; fg.fillRect(24,0,16,64); fg.fillRect(0,24,88,16); fg.fillStyle='#00205b'; fg.fillRect(28,0,8,64); fg.fillRect(0,28,88,8);
+  const ft=new THREE.CanvasTexture(fc); ft.encoding=THREE.sRGBEncoding;
+  const flag=new THREE.Mesh(new THREE.PlaneGeometry(1.65,1.2),new THREE.MeshLambertMaterial({map:ft,side:THREE.DoubleSide})); flag.position.set(9.85,7.3,6); scene.add(flag);
+  // campfire with logs
+  const fire=new THREE.Group(); fire.position.set(-8,0,7); scene.add(fire);
+  for(let i=0;i<7;i++){ const a=i/7*TAU; const s=new THREE.Mesh(new THREE.DodecahedronGeometry(.28),M(0x8a8a86)); s.position.set(Math.sin(a)*.8,.15,Math.cos(a)*.8); fire.add(s); }
+  const flame=new THREE.Mesh(new THREE.ConeGeometry(.4,1,8),new THREE.MeshBasicMaterial({color:0xffa53a})); flame.position.y=.55; fire.add(flame);
+  const fl=new THREE.PointLight(0xff9a40,1.6,9); fl.position.y=1.2; fire.add(fl);
+  window.__flame=[flame,fl];
+  for(let i=0;i<5;i++){ const a=i/5*TAU+.3; const b=new THREE.Mesh(new THREE.CylinderGeometry(.25,.25,2.2,8),M(0x7a5535)); b.rotation.z=Math.PI/2; b.rotation.y=-a; b.position.set(-8+Math.sin(a)*2.6,.25,7+Math.cos(a)*2.6); b.castShadow=true; scene.add(b); }
+}
+
+/* ---------- characters ---------- */
+const NAMES=['Kari','Jonas','Ingrid','Sondre','Mari','Elias','Nora','Henrik','Sofie','Magnus','Thea','Emil','Ida','Aksel','Maja','Tobias'];
+const SHIRTS=[0x2f6fd6,0x37a35a,0xe0b93b,0xc23b6a,0x7c4fd1,0x18a3a3,0xd9483b,0x4b5563,0x8fbf3a,0xf06fa8,0x3a87e0,0x9c6b3c];
+const SKINS=[0xf2c9a0,0xe3b083,0xc98b5e,0x8d5a3b,0xf5d3b3,0xa86f48];
+const HAIRS=[0x2b1a10,0x6b3e1f,0xd9b35c,0x1a1a1a,0xa0522d,0xe8d08a];
+const PANTS=[0x2b3a55,0x3d3d3d,0x4a5d3a,0x5b4636];
+const DOWN=V3(0,-1,0);
+const pickables=[];
+let chars=[], me=null;
+
+function textSprite(w,h,sx,sy){ const c=document.createElement('canvas'); c.width=w; c.height=h; const t=new THREE.CanvasTexture(c); t.encoding=THREE.sRGBEncoding;
+  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthTest:false})); s.scale.set(sx,sy,1); s.renderOrder=10; return {s,c,t}; }
+function rr(g,x,y,w,h,r){ g.beginPath(); g.moveTo(x+r,y); g.arcTo(x+w,y,x+w,y+h,r); g.arcTo(x+w,y+h,x,y+h,r); g.arcTo(x,y+h,x,y,r); g.arcTo(x,y,x+w,y,r); g.closePath(); }
+function drawLabel(c){ const g=c.label.c.getContext('2d'); g.clearRect(0,0,256,64); g.font='700 34px Fredoka,system-ui'; g.textAlign='center'; g.textBaseline='middle';
+  const w=Math.min(250,g.measureText(c.name).width+30); g.fillStyle=c.isMe?'#ff8a3d':(c.in?'#000a':'#0005'); rr(g,128-w/2,8,w,48,22); g.fill();
+  g.fillStyle=c.isMe?'#1b1206':(c.in?'#fff':'#fffa'); g.fillText(c.name,128,34); c.label.t.needsUpdate=true; }
+function makeChar(i,name,isMe){
+  const root=new THREE.Group(), upper=new THREE.Group(); root.add(upper);
+  const shirt=M(isMe?0xff7a1a:SHIRTS[i%SHIRTS.length]), skin=M(SKINS[(i*5)%SKINS.length]), hair=M(HAIRS[(i*7+3)%HAIRS.length]), pants=M(PANTS[i%PANTS.length]);
+  const cap=(r,l,m)=>{const x=new THREE.Mesh(new THREE.CapsuleGeometry(r,l,5,10),m); x.castShadow=true; return x;};
+  const torso=cap(.24,.42,shirt); torso.position.y=1.24; upper.add(torso);
+  const head=new THREE.Mesh(new THREE.SphereGeometry(.22,18,14),skin); head.position.y=1.9; head.castShadow=true; upper.add(head);
+  const hr=new THREE.Mesh(new THREE.SphereGeometry(.235,18,12,0,TAU,0,Math.PI*.52),hair); hr.position.set(0,1.92,-.02); hr.rotation.x=-.25; upper.add(hr);
+  const eyeM=M(0x111111); [-1,1].forEach(s=>{const e=new THREE.Mesh(new THREE.SphereGeometry(.03,8,6),eyeM); e.position.set(s*.075,1.93,.2); upper.add(e);});
+  const arms=[1,-1].map(s=>{ const p=new THREE.Group(); p.position.set(s*.33,1.55,0); const a=cap(.075,.42,shirt); a.position.y=-.3; p.add(a);
+    const h=new THREE.Mesh(new THREE.SphereGeometry(.085,10,8),skin); h.position.y=-.6; p.add(h); upper.add(p); p.userData.side=s; return p; });
+  const legs=[1,-1].map(s=>{ const p=new THREE.Group(); p.position.set(s*.12,.86,0); const l=cap(.1,.62,pants); l.position.y=-.42; p.add(l);
+    const sh=new THREE.Mesh(new THREE.BoxGeometry(.2,.12,.3),M(0x222222)); sh.position.set(0,-.8,.05); p.add(sh); root.add(p); return p; });
+  const label=textSprite(256,64,1.1,.275); label.s.position.y=2.42; root.add(label.s);
+  const bub=textSprite(256,128,1.25,.625); bub.s.position.y=2.95; bub.s.material.opacity=0; root.add(bub.s);
+  scene.add(root);
+  const c={i,name,isMe,root,upper,arms,legs,label,bub,shirt,
+    pos:new THREE.Vector2(),home:new THREE.Vector2(),vel:new THREE.Vector2(),yaw:0,yawT:0,crouch:0,crouchT:0,sit:0,sitT:0,
+    pose:{type:'idle'},in:true,phys:false,speed:0,bubT:0,moveRate:3,turnRate:8,walk:Math.random()*9};
+  root.traverse(o=>{ if(o.isMesh){ o.userData.char=c; pickables.push(o);} });
+  drawLabel(c); return c;
+}
+function say(c,txt,bg='#fff',dur=.9,fg='#111'){ const g=c.bub.c.getContext('2d'); g.clearRect(0,0,256,128); g.font='800 54px Fredoka,system-ui'; g.textAlign='center'; g.textBaseline='middle';
+  const w=Math.min(250,g.measureText(txt).width+40); g.fillStyle=bg; rr(g,128-w/2,10,w,86,30); g.fill(); g.beginPath(); g.moveTo(112,94); g.lineTo(128,122); g.lineTo(144,94); g.fill();
+  g.fillStyle=fg; g.fillText(txt,128,56); c.bub.t.needsUpdate=true; c.bubT=dur; c.bubPop=0; }
+function chest(c,h=1.4){ return V3(c.pos.x,h,c.pos.y); }
+function clearChars(){ chars.forEach(c=>scene.remove(c.root)); pickables.length=0; chars=[]; me=null; }
+function setupChars(n){ clearChars(); const names=shuffle(NAMES.slice());
+  for(let i=0;i<n;i++){ const c=makeChar(i,i===0?'Du':names[i-1],i===0); chars.push(c); } me=chars[0]; return chars; }
+function resetChars(){ chars.forEach(c=>{ c.in=true; c.sitT=0; c.crouchT=0; c.pose={type:'idle'}; c.phys=false; c.failed=false; drawLabel(c); }); }
+const meMark=new THREE.Mesh(new THREE.TorusGeometry(.5,.05,6,28),new THREE.MeshBasicMaterial({color:0xff8a3d})); meMark.rotation.x=-Math.PI/2; meMark.position.y=.04; scene.add(meMark);
+const aimMark=new THREE.Mesh(new THREE.TorusGeometry(.55,.06,6,28),new THREE.MeshBasicMaterial({color:0xffe14d})); aimMark.rotation.x=-Math.PI/2; aimMark.position.y=.05; aimMark.visible=false; scene.add(aimMark);
+
+function layoutRing(list,R,base){
+  if(base===undefined){ base=list.length? Math.atan2(list[0].pos.x,list[0].pos.y):0; }
+  const n=list.length; list.forEach((c,k)=>{ const a=base+k/n*TAU; c.home.set(Math.sin(a)*R,Math.cos(a)*R); c.yawT=Math.atan2(-c.home.x,-c.home.y); });
+}
+function snap(list){ list.forEach(c=>{ c.pos.copy(c.home); c.yaw=c.yawT; }); }
+const ringRad=n=>Math.max(2.3,n*1.2/TAU);
+
+/* arm math: local <-> world around yaw */
+function toLocal(d,yaw){ const c=Math.cos(yaw),s=Math.sin(yaw); return V3(d.x*c-d.z*s,d.y,d.x*s+d.z*c); }
+function shoulderW(c,side){ const lx=side*.33,y=1.55+c.upper.position.y,co=Math.cos(c.yaw),si=Math.sin(c.yaw); return V3(c.pos.x+lx*co,y,c.pos.y-lx*si); }
+function dirTo(c,side,pt){ return toLocal(pt.clone().sub(shoulderW(c,side)),c.yaw).normalize(); }
+const IDLE=[V3(.16,-1,.05).normalize(),V3(-.16,-1,.05).normalize()];
+function armTargets(c,time){
+  const p=c.pose;
+  switch(p.type){
+    case 'up': return [V3(.06,1,.12).normalize(),V3(-.06,1,.12).normalize()];
+    case 'aim': { const pt=p.pt(); const ch=V3(c.pos.x,1.45+c.upper.position.y,c.pos.y); const conv=ch.clone().add(pt.clone().sub(ch).normalize().multiplyScalar(.8)); return [dirTo(c,1,conv),dirTo(c,-1,conv)]; }
+    case 'gun': return [IDLE[0],dirTo(c,-1,p.pt())];
+    case 'hands': { const res=[IDLE[0],IDLE[1]]; (p.nb||[]).forEach(o=>{ if(!o) return; const lx=toLocal(V3(o.pos.x-c.pos.x,0,o.pos.y-c.pos.y),c.yaw).x; const side=lx>=0?1:-1; const d=dirTo(c,side,V3(o.pos.x,1.15,o.pos.y)); d.y=Math.min(d.y,-.25); res[side===1?0:1]=d.normalize(); }); return res; }
+    case 'cheer': { const w=Math.sin(time*9)*.3; return [V3(.35+w,1,0).normalize(),V3(-.35-w,1,0).normalize()]; }
+    case 'sit': return [V3(.25,-1,.45).normalize(),V3(-.25,-1,.45).normalize()];
+    default: return IDLE;
+  }
+}
+const _q=new THREE.Quaternion();
+let clockT=0;
+function updateChars(dt){
+  for(const c of chars){
+    if(!c.phys){ const ox=c.pos.x,oz=c.pos.y; c.pos.lerp(c.home,1-Math.exp(-dt*c.moveRate)); c.speed=Math.hypot(c.pos.x-ox,c.pos.y-oz)/dt; }
+    else c.speed=c.vel.length();
+    c.yaw+=angWrap(c.yawT-c.yaw)*(1-Math.exp(-dt*c.turnRate));
+    c.root.position.set(c.pos.x,0,c.pos.y); c.root.rotation.y=c.yaw;
+    c.crouch+=(c.crouchT-c.crouch)*(1-Math.exp(-dt*16)); c.sit+=(c.sitT-c.sit)*(1-Math.exp(-dt*5));
+    const s=1-.5*c.crouch, pivY=.86*s*(1-c.sit)+.25*c.sit;
+    c.walk+=dt*Math.min(c.speed,3)*5;
+    const sw=c.sit>.5?0:Math.sin(c.walk)*Math.min(.6,c.speed*.35);
+    c.legs.forEach((l,k)=>{ l.position.y=pivY; l.scale.y=s*(1-c.sit)+c.sit; l.rotation.x=-1.45*c.sit+(k?sw:-sw); });
+    c.upper.position.y=pivY-.86;
+    const t=armTargets(c,clockT);
+    c.arms.forEach((a,k)=>{ _q.setFromUnitVectors(DOWN,t[k]); a.quaternion.slerp(_q,1-Math.exp(-dt*20)); });
+    if(c.bubT>0){ c.bubT-=dt; c.bubPop=Math.min(1,(c.bubPop||0)+dt*8); const k=1+.25*Math.sin(c.bubPop*Math.PI); c.bub.s.scale.set(1.25*k,.625*k,1); c.bub.s.material.opacity=Math.min(1,c.bubT*5); }
+    else c.bub.s.material.opacity=0;
+  }
+  if(me){ me.label.s.visible=camMode!=='me'; meMark.visible=me.in; meMark.position.x=me.pos.x; meMark.position.z=me.pos.y; }
+}
+
+/* ---------- HUD ---------- */
+let bannerTO=0;
+function banner(txt,dur=1.2,sub=''){ const b=$('banner'); b.textContent=txt; if(sub){ const s=document.createElement('small'); s.textContent=sub; b.appendChild(s);} b.classList.add('on'); clearTimeout(bannerTO); bannerTO=setTimeout(()=>b.classList.remove('on'),dur*1000); }
+function status(t){ $('status').textContent=t; }
+function help(html){ $('help').innerHTML=html; }
+function acts(list){ const a=$('acts'); a.innerHTML=''; list.forEach(([label,act])=>{ const b=document.createElement('button'); b.type='button'; b.textContent=label;
+  b.addEventListener('pointerdown',e=>{ e.preventDefault(); ac(); if(game) game.key(act,true); }); b.addEventListener('pointerup',e=>{ e.preventDefault(); if(game&&game.keyUp) game.keyUp(act); }); a.appendChild(b); }); }
+function panel(title,text,btns){ $('pTitle').textContent=title; $('pText').textContent=text; const r=$('pBtns'); r.innerHTML='';
+  btns.forEach(([l,fn,alt])=>{ const b=document.createElement('button'); b.type='button'; b.textContent=l; if(alt) b.className='alt'; b.onclick=()=>{ $('panel').classList.add('hide'); fn(); }; r.appendChild(b); });
+  $('panel').classList.remove('hide'); r.firstChild&&r.firstChild.focus(); }
+function hidePanel(){ $('panel').classList.add('hide'); }
+
+/* ---------- difficulty ---------- */
+const DIFF={lett:{err:1.35,react:1.25,win:1.3},normal:{err:1,react:1,win:1},vansk:{err:.7,react:.82,win:.82}};
+let cfg={n:9,diff:'normal'};
+
+/* ---------- camera ---------- */
+let camMode='orbit', camYaw=0, orbitA=0;
+const camPos=V3(0,8,12), camLook=V3(0,1,0);
+function updateCamera(dt,instant){
+  let pos,look; const g=game;
+  if(camMode==='me'&&me&&me.in){ const p=me.pos; const len=Math.hypot(p.x,p.y)||1, ox=p.x/len, oz=p.y/len; const kind=g&&g.kind, port=innerWidth<innerHeight;
+    const hi=kind==='sheriff'||kind==='hihaho'; const back=hi?(port?5.4:4.2):(port?4.6:3.4), hgt=hi?5.4:kind==='botte'?4:3.1;
+    pos=V3(p.x+ox*back,hgt,p.y+oz*back); look=hi?V3(-ox*.6,.4,-oz*.6):V3(-ox*1.3,.9,-oz*1.3); }
+  else if(camMode==='sheriff'&&me){ const fx=Math.sin(me.yaw),fz=Math.cos(me.yaw); pos=V3(-fx*2.6,2.9,-fz*2.6); look=V3(fx*4,.9,fz*4); }
+  else if(camMode==='duel'){ pos=V3(5.2,3,2.2); look=V3(0,1.1,0); }
+  else { orbitA+=dt*.12; const r=(g&&g.ringR?g.ringR:3)*1.6+6; pos=V3(Math.sin(orbitA)*r,6.5,Math.cos(orbitA)*r); look=V3(0,.6,0); }
+  const k=instant?1:1-Math.exp(-dt*4); camPos.lerp(pos,k); camLook.lerp(look,k); camera.position.copy(camPos); camera.lookAt(camLook);
+}
+
+/* ---------- game base ---------- */
+let game=null;
+class Base{
+  constructor(){ this.t=0; this.tm=[]; this.phase='init'; this.sk=DIFF[cfg.diff]; this.dead=false; this.outOrder=[]; this.msg=''; }
+  report(won){
+    if(this.reported) return ''; this.reported=true;
+    const others=this.kind==='sheriff'?chars.length-2:chars.length-1;
+    const beat=won?others:this.outOrder.indexOf(me); const pts=(Math.max(0,beat)*10+(won?50:0))*({lett:1,normal:2,vansk:3}[cfg.diff]);
+    if(!window.NLM||!pts) return '';
+    try{ if(NLM.user()){ NLM.submitScore('ringleker-'+this.kind,pts).catch(()=>{}); return ' '+pts+' poeng er lagt inn på highscore.'; } }catch(e){}
+    return ' Du fikk '+pts+' poeng. Logg inn på forsiden for å komme på highscore.';
+  }
+  after(s,f){ this.tm.push({at:this.t+s,f}); }
+  tick(dt){ this.t+=dt; if(this.tm.some(x=>x.at<=this.t)){ const due=this.tm.filter(x=>x.at<=this.t).sort((a,b)=>a.at-b.at); this.tm=this.tm.filter(x=>x.at>this.t); due.forEach(x=>{ if(!this.dead) x.f(); }); } if(!this.dead&&this.update) this.update(dt); }
+  botReact(){ return rand(.26,.62)*this.sk.react; }
+  get outs(){ return chars.filter(c=>!c.in); }
+  outR(){ return (this.ringR||3)+2.3; }
+  status(){ status(`Igjen: ${this.ring.length} av ${chars.length}`); }
+  eliminate(c,why){
+    if(!c.in) return; this.outOrder.push(c); c.in=false; c.phys=false; const i=this.ring.indexOf(c); if(i>=0) this.ring.splice(i,1);
+    c.crouchT=0; c.pose={type:'idle'}; drawLabel(c);
+    let a=Math.atan2(c.pos.x,c.pos.y); const r=this.outR(); const taken=()=>chars.some(o=>o!==c&&!o.in&&Math.hypot(o.home.x-Math.sin(a)*r,o.home.y-Math.cos(a)*r)<.9);
+    for(let k=0;k<20&&taken();k++) a+=.22;
+    c.home.set(Math.sin(a)*r,Math.cos(a)*r); c.yawT=Math.atan2(-c.home.x,-c.home.y); c.moveRate=2.2;
+    this.after(1.1,()=>{ c.sitT=1; c.pose={type:'sit'}; });
+    if(c===me){ SFX.out(); camMode='orbit'; this.msg=this.report(false); this.meOut(why); }
+    this.status();
+  }
+  meOut(why){
+    if(this.ring.length<=1) return;
+    this.after(.9,()=>panel('Du er ute!',why+this.msg,[['Se resten',()=>{}],['Spill igjen',()=>startGame(this.kind)],['Meny',showMenu,1]]));
+  }
+  winner(w,text){
+    this.phase='end'; w.pose={type:'cheer'}; if(w===me) this.msg=this.report(true); say(w,'Jippi!','#ffd36b',3);
+    if(w===me) SFX.win(); else SFX.out();
+    this.after(1.6,()=>panel(w===me?'Du vant!':`${w.name} vant!`,(text||(w===me?'Sistemann i ringen – godt jobba!':'Prøv igjen – neste gang er det din tur.'))+(w===me?this.msg:''),
+      this.endBtns?this.endBtns(w):[['Spill igjen',()=>startGame(this.kind)],['Meny',showMenu,1]]));
+  }
+  destroy(){ this.dead=true; aimMark.visible=false; }
+}
+
+/* ---------- duel (shared) ---------- */
+class Duel{
+  constructor(g,a,b,caller,o){
+    Object.assign(this,{g,a,b,caller,o}); this.i=0; this.live=false; this.done=false; g.phase='duel'; g.duel=this; camMode='duel';
+    a.home.set(0,-.34); b.home.set(0,.34); a.yawT=Math.PI; b.yawT=0; a.pose={type:'idle'}; b.pose={type:'idle'}; a.moveRate=b.moveRate=3;
+    if(caller&&caller.in){ caller.home.set(-2.6,0); caller.yawT=Math.PI/2; }
+    this.seq=o.seq();
+    const mine=a===me||b===me;
+    banner('Duell!',3.2,o.intro+(mine?' Trykk mellomrom/knappen når det gjelder.':''));
+    g.after(3.6,()=>this.next());
+  }
+  next(){
+    if(this.done) return; const it=this.seq[this.i++]; const who=this.caller||this.a;
+    say(who,it.text,'#fff',1); banner(it.text,.9);
+    if(it.cue){ this.live=true; this.cueT=this.g.t; SFX.go();
+      [this.a,this.b].forEach(d=>{ if(d!==me) this.g.after(this.g.botReact(),()=>this.fire(d)); });
+    } else { SFX.tick(); this.a.home.y-=.5; this.b.home.y+=.5; this.g.after(rand(1.05,1.6),()=>this.next()); }
+  }
+  key(){ if(this.done||(me!==this.a&&me!==this.b)) return;
+    if(!this.live){ this.done=true; const o=me===this.a?this.b:this.a; say(me,'Oi!','#ffb4a8'); banner('For tidlig!',1.5); SFX.out(); this.g.after(1.3,()=>this.g.duelEnd(o,me)); }
+    else this.fire(me); }
+  fire(d){
+    if(this.done) return; this.done=true; const o=d===this.a?this.b:this.a;
+    d.yawT=Math.atan2(o.pos.x-d.pos.x,o.pos.y-d.pos.y); d.pose={type:this.o.pose,pt:()=>chest(o,this.o.pose==='gun'?1.6:1.2)}; say(d,this.o.shout,'#ffd36b',1.2); this.o.sfx();
+    if(d===me) banner(`${((this.g.t-this.cueT)*1000|0)} ms`,1.2,'Din reaksjonstid');
+    this.g.after(.25,()=>{ o.yawT=Math.atan2(d.pos.x-o.pos.x,d.pos.y-o.pos.y); });
+    this.g.after(1.4,()=>this.g.duelEnd(d,o));
+  }
+}
+
+/* ---------- HI HA HO ---------- */
+const WORDS=['Sushi','Salami','Safari','Sandal','Samba','Sardin','Salat','Sakte','Saft','Samuel','Sandkasse','Salme','Sauna'];
+class HiHaHo extends Base{
+  constructor(){
+    super(); this.kind='hihaho'; $('gname').textContent='Hi ha ho';
+    setupChars(cfg.n); this.ring=chars.slice(); this.ringR=ringRad(this.ring.length); layoutRing(this.ring,this.ringR,Math.PI); snap(chars);
+    this.tempo=1.05; this.streak=0; this.cyc=0; this.errs=[]; camMode='me';
+    help('<b>Blir du hugget</b> (HI): trykk <kbd>W</kbd>/<kbd>↑</kbd> = <b>HA</b><br><b>Hugges naboen din</b> (HA): <kbd>mellomrom</kbd> = <b>HO</b><br><b>Din tur å hugge</b>: klikk/trykk på noen = <b>HI</b>');
+    acts([['HA','ha'],['HO','ho']]); this.status();
+    this.after(1,()=>this.countIn(pick(this.ring)));
+  }
+  errP(){ return .055*this.sk.err*(1+Math.max(0,1.05-this.tempo)*1.8); }
+  win(){ return this.tempo*1.6*this.sk.win; }
+  status(){ status(`Igjen: ${this.ring.length} av ${chars.length} · Rekke: ${this.streak}`); }
+  countIn(s){ banner('Klar … ferdig …',1.1); SFX.count(); this.after(1.2,()=>this.beginTurn(s)); }
+  nb(t){ const n=this.ring.length,i=this.ring.indexOf(t); const L=this.ring[(i-1+n)%n],Rr=this.ring[(i+1)%n]; return L===Rr?[L]:[L,Rr]; }
+  beginTurn(a){
+    const id=++this.cyc; this.errs=[];
+    if(a===me){ this.phase='myHi'; banner('Din tur!',1,'Klikk på noen og si HI'); this.after(this.tempo*2.3*this.sk.win,()=>{ if(this.cyc===id&&this.phase==='myHi'){ this.fail(me,'Du nølte for lenge med å hugge videre.'); this.resolve(); } }); }
+    else { this.phase='botHi'; this.after(this.tempo*rand(.8,1),()=>{ if(this.cyc!==id) return; if(Math.random()<this.errP()*.4){ say(a,'Øh…','#ffb4a8'); this.fail(a,`${a.name} nølte.`); this.resolve(); return; }
+      this.doHi(a,pick(this.ring.filter(c=>c!==a))); }); }
+  }
+  doHi(a,t){
+    const id=this.cyc; this.phase='ha'; if(this.cur&&this.cur.t) this.cur.t.label.s.scale.set(1.1,.275,1); this.cur={a,t}; aimMark.position.set(t.pos.x,.05,t.pos.y); aimMark.visible=true; t.label.s.scale.set(1.5,.375,1); a.pose={type:'aim',pt:()=>chest(t,1.6)}; say(a,'HI!','#fff',.8); SFX.hi();
+    this.after(.7,()=>{ if(a.pose.type==='aim') a.pose={type:'idle'}; });
+    if(t===me){ this.after(this.win(),()=>{ if(this.cyc===id&&this.phase==='ha'){ this.fail(me,'Du var for treg med HA.'); this.resolve(); } }); }
+    else if(Math.random()<this.errP()){ this.after(this.tempo*1.6,()=>{ if(this.cyc===id&&this.phase==='ha'){ say(t,'Hæ?','#ffb4a8'); this.fail(t,`${t.name} glemte å si HA.`); this.resolve(); } }); }
+    else this.after(this.tempo*rand(.7,.95),()=>{ if(this.cyc===id&&this.phase==='ha') this.doHa(t); });
+    if(Math.random()<this.errP()*.3){ const w=pick(this.ring.filter(c=>c!==t&&c!==a&&c!==me)); if(w) this.after(this.tempo*rand(.5,.8),()=>{ if(this.cyc!==id) return; w.pose={type:'up'}; say(w,'HA!','#fff'); this.fail(w,`${w.name} sa HA uten å bli hugget.`); }); }
+  }
+  doHa(t){
+    const id=this.cyc; this.phase='ho'; this.hoT=t; t.pose={type:'up'}; say(t,'HA!','#fff',.8); SFX.ha();
+    const nb=this.nb(t); this.pending=new Set(nb);
+    nb.forEach(c=>{
+      if(c===me){ this.after(this.win(),()=>{ if(this.cyc===id&&this.pending.has(me)){ this.pending.delete(me); this.fail(me,'Du var for treg med HO.'); this.check(); } }); }
+      else if(Math.random()<this.errP()){ this.after(this.tempo*1.6,()=>{ if(this.cyc===id&&this.pending.has(c)){ this.pending.delete(c); say(c,'Oi!','#ffb4a8'); this.fail(c,`${c.name} glemte å si HO.`); this.check(); } }); }
+      else this.after(this.tempo*rand(.7,.95),()=>{ if(this.cyc===id&&this.pending.has(c)) this.doHo(c); });
+    });
+    if(Math.random()<this.errP()*.3){ const w=pick(this.ring.filter(c=>c!==t&&!nb.includes(c)&&c!==me)); if(w) this.after(this.tempo*rand(.6,.9),()=>{ if(this.cyc!==id) return; w.pose={type:'aim',pt:()=>chest(t,1.1)}; say(w,'HO!','#fff'); this.fail(w,`${w.name} ropte HO uten å stå ved siden av.`); this.after(.6,()=>w.pose={type:'idle'}); }); }
+  }
+  doHo(c){ const t=this.hoT; c.pose={type:'aim',pt:()=>chest(t,1.1)}; say(c,'HO!','#fff',.8); SFX.ho(); this.pending.delete(c); this.after(.55,()=>{ if(c.pose.type==='aim') c.pose={type:'idle'}; }); this.check(); }
+  check(){
+    if(this.phase!=='ho'||this.pending.size) return; const t=this.hoT; this.phase='after';
+    this.after(this.tempo*.45,()=>{ if(t.pose.type==='up') t.pose={type:'idle'}; });
+    if(this.errs.length){ this.after(.4,()=>this.resolve()); return; }
+    this.streak++; this.tempo=Math.max(.5,this.tempo*.965); this.status(); this.beginTurn(t);
+  }
+  fail(c,why){ if(c.failed) return; c.failed=true; this.errs.push({c,why}); if(c===me) say(me,'Oi!','#ffb4a8'); }
+  resolve(){
+    if(this.phase==='pause') return; this.cyc++; this.phase='pause'; aimMark.visible=false; if(this.cur&&this.cur.t) this.cur.t.label.s.scale.set(1.1,.275,1);
+    const errs=this.errs; this.errs=[]; banner(errs.length===1?`${errs[0].c===me?'Du':errs[0].c.name} er ute!`:'Ute!',1.6,errs.map(e=>e.why).join(' '));
+    errs.forEach(e=>this.eliminate(e.c,e.why));
+    const next=this.cur&&this.cur.t&&this.cur.t.in?this.cur.t:pick(this.ring);
+    this.after(1.8,()=>{ chars.forEach(c=>{ if(c.in) c.pose={type:'idle'}; }); layoutRing(this.ring,this.ringR=ringRad(this.ring.length));
+      if(this.ring.length<2) this.winner(this.ring[0]||errs[errs.length-1].c);
+      else if(this.ring.length===2) this.after(1.2,()=>this.startDuel());
+      else { this.tempo=Math.max(this.tempo,.85); this.after(1.2,()=>this.countIn(next)); } });
+  }
+  startDuel(){
+    const [a,b]=this.ring; const caller=pick(this.outs);
+    new Duel(this,a,b,caller,{intro:'Rygg mot rygg – ett skritt for hvert ord. Snu deg og rop HO når noen sier «Samurai»!',pose:'aim',shout:'HO!',sfx:SFX.ho,
+      seq:()=>{ const s=shuffle(WORDS.slice()).slice(0,Math.floor(rand(3,7))).map(t=>({text:t})); s.push({text:'Samurai!',cue:true}); return s; }});
+  }
+  duelEnd(w,l){ this.eliminate(l,l===me?'Du tapte duellen.':''); this.winner(w); }
+  key(k){
+    if(!me.in||this.phase==='pause'||this.phase==='end'||this.phase==='init') return;
+    if(this.phase==='duel'){ if(k==='ho') this.duel.key(); return; }
+    if(k==='ha'){ if(this.phase==='ha'&&this.cur.t===me) this.doHa(me); else { me.pose={type:'up'}; say(me,'HA!'); this.fail(me,'Du sa HA da det ikke var din tur.'); this.resolve(); } }
+    if(k==='ho'){ if(this.phase==='ho'&&this.pending.has(me)) this.doHo(me); else { me.pose={type:'aim',pt:()=>V3(0,1,0)}; say(me,'HO!'); this.fail(me,'Du ropte HO da det ikke var din tur.'); this.resolve(); } }
+  }
+  click(c){ if(this.phase==='myHi'&&me.in&&c!==me&&c.in) this.doHi(me,c); }
+}
+
+/* ---------- SHERIFF ---------- */
+class Sheriff extends Base{
+  constructor(sheriffName){
+    super(); this.kind='sheriff'; $('gname').textContent='Sheriff';
+    if(sheriffName&&chars.length===cfg.n&&chars.some(c=>c.name===sheriffName)) resetChars(); else setupChars(cfg.n);
+    this.sh=chars.find(c=>c.name===sheriffName)||pick(chars.filter(c=>c!==me));
+    this.ring=chars.filter(c=>c!==this.sh); this.ringR=ringRad(this.ring.length);
+    layoutRing(this.ring,this.ringR,Math.PI); this.sh.home.set(0,0); snap(chars);
+    this.sh.yaw=this.sh.yawT=rand(0,TAU); this.cyc=0; this.spin=1;
+    this.meSh=this.sh===me; camMode=this.meSh?'sheriff':'me';
+    if(this.meSh){ help('<b>Du er sheriff!</b> Snu deg med <kbd>A</kbd>/<kbd>D</kbd> eller <kbd>←</kbd>/<kbd>→</kbd> (eller dra). Skyt den du peker mot med <kbd>mellomrom</kbd>, eller klikk på noen.'); acts([['◀','left'],['PANG','fire'],['▶','right']]); }
+    else { help('<b>Sheriffen skyter deg</b>: dukk med <kbd>S</kbd>/<kbd>↓</kbd><br><b>Sheriffen skyter naboen din</b>: skyt den andre naboen med <kbd>mellomrom</kbd><br>Dukk eller skyt aldri ellers!'); acts([['DUKK','duck'],['PANG','fire']]); }
+    this.status(); this.turnLeft=0; this.held={};
+    banner(this.meSh?'Du er sheriff':`${this.sh.name} er sheriff`,1.8); this.after(2,()=>this.startTurn());
+  }
+  errP(){ return .05*this.sk.err; }
+  startTurn(){ this.phase='turn'; this.cyc++; this.spin=Math.random()<.5?1:-1; this.turnLeft=rand(1.4,4.2); [this.sh,...this.ring].forEach(c=>{ c.crouchT=0; c.pose={type:'idle'}; }); }
+  update(dt){
+    if(this.phase==='turn'||this.phase==='react'){
+      if(this.meSh){ const d=(this.held.right?1:0)-(this.held.left?1:0); if(this.phase==='turn') this.sh.yawT+= -d*dt*2.2; this.sh.yaw=this.sh.yawT; const t=this.facing(); aimMark.visible=this.phase==='turn'&&!!t; if(t){ aimMark.position.set(t.pos.x,.05,t.pos.y); } }
+      else if(this.phase==='turn'){ this.sh.yawT+=this.spin*dt*(.8+Math.sin(this.t*1.3)*.35); this.turnLeft-=dt; if(this.turnLeft<=0) this.shoot(this.facing()); }
+    }
+  }
+  facing(){ let best=null,bd=9; this.ring.forEach(c=>{ const d=Math.abs(angWrap(Math.atan2(c.pos.x,c.pos.y)-this.sh.yaw)); if(d<bd){bd=d;best=c;} }); return best; }
+  shoot(t){
+    if(!t||this.phase!=='turn') return; const id=++this.cyc; this.phase='react'; aimMark.visible=false;
+    const sh=this.sh; sh.yawT=Math.atan2(t.pos.x,t.pos.y); sh.pose={type:'gun',pt:()=>chest(t,1.6)}; say(sh,'PANG!','#ffd36b',1); SFX.pang(); banner('PANG!',.9,t===me?'på deg – dukk!':`på ${t.name}`);
+    aimMark.position.set(t.pos.x,.05,t.pos.y); aimMark.visible=true; t.label.s.scale.set(1.5,.375,1);
+    this.pangT=this.t; this.tgt=t; this.ducked=false; this.shots=new Map(); this.bad=[];
+    const nb=this.nbs(t); this.nb=nb; const win=.72*this.sk.win;
+    if(t===me){ this.after(win,()=>{ if(this.cyc===id&&!this.ducked) this.bad.push([me,'Du glemte å dukke.']); }); }
+    else if(Math.random()<this.errP()*1.4){ /* forgets */ this.after(win,()=>{ if(this.cyc===id){ say(t,'Hæ?','#ffb4a8'); this.bad.push([t,`${t.name} glemte å dukke.`]); } }); }
+    else this.after(rand(.15,.42)*this.sk.react,()=>{ if(this.cyc===id){ t.crouchT=1; this.ducked=true; } });
+    nb.forEach(c=>{ if(c!==me){ if(Math.random()<this.errP()) return; this.after(this.botReact()+.08,()=>this.fireN(c,id)); } });
+    if(Math.random()<this.errP()*.35){ const w=pick(this.ring.filter(c=>c!==t&&!nb.includes(c)&&c!==me)); if(w) this.after(rand(.3,.7),()=>{ if(this.cyc!==id) return; w.pose={type:'gun',pt:()=>chest(sh,1.6)}; say(w,'PANG!'); SFX.pang(.2); this.bad.push([w,`${w.name} skjøt da det ikke var lov.`]); }); }
+    this.after(1.5*this.sk.win,()=>{ if(this.cyc===id) this.judge(); });
+  }
+  nbs(t){ const n=this.ring.length,i=this.ring.indexOf(t); const L=this.ring[(i-1+n)%n],Rr=this.ring[(i+1)%n]; return L===Rr?[L]:[L,Rr]; }
+  fireN(c,id){ if(this.cyc!==id||this.shots.has(c)) return; this.shots.set(c,this.t-this.pangT); const o=this.nb.find(x=>x!==c);
+    if(o){ c.yawT=Math.atan2(o.pos.x-c.pos.x,o.pos.y-c.pos.y); c.pose={type:'gun',pt:()=>chest(o,1.6)}; } say(c,'PANG!','#fff',.8); SFX.pang(.22); }
+  judge(){
+    aimMark.visible=false; if(this.tgt) this.tgt.label.s.scale.set(1.1,.275,1);
+    this.cyc++; this.phase='judge'; const out=new Map(); this.bad.forEach(([c,w])=>out.set(c,w));
+    if(this.nb.length===2){ const [a,b]=this.nb, ta=this.shots.has(a)?this.shots.get(a):Infinity, tb=this.shots.has(b)?this.shots.get(b):Infinity;
+      if(ta===Infinity&&tb===Infinity){ out.set(a,'Ingen av naboene skjøt.'); out.set(b,'Ingen av naboene skjøt.'); }
+      else if(Math.abs(ta-tb)<.04){ banner('Uavgjort!',1.4,'Like raske – ingen er ute'); }
+      else { const l=ta>tb?a:b, w=l===a?b:a; out.set(l,l===me?(this.shots.has(me)?`${w.name} var raskere enn deg.`:'Du skjøt ikke.'):`${w.name} var raskere enn ${l.name}.`); } }
+    if(out.size){ const list=[...out]; banner(list.length===1?`${list[0][0]===me?'Du':list[0][0].name} er ute!`:'Ute!',1.8,list.map(x=>x[1]).join(' ')); list.forEach(([c,w])=>this.eliminate(c,w)); }
+    this.after(1.6,()=>{ layoutRing(this.ring,this.ringR=ringRad(Math.max(this.ring.length,4)));
+      if(this.ring.length<=2) this.after(1.2,()=>this.startDuel()); else this.after(1,()=>this.startTurn()); });
+    this.after(.8,()=>chars.forEach(c=>{ if(c.in||c===this.sh){ c.crouchT=0; c.pose={type:'idle'}; } }));
+  }
+  startDuel(){
+    if(this.ring.length<2){ this.winner(this.ring[0]||this.sh); return; }
+    const [a,b]=this.ring; const d=Math.floor(rand(0,10)); this.digit=d;
+    new Duel(this,a,b,this.sh,{intro:`Sheriffen velger sifferet ${d}. Ett skritt for hvert tall – snu og skyt når tallet inneholder ${d}!`,pose:'gun',shout:'PANG!',sfx:()=>SFX.pang(),
+      seq:()=>{ const s=[]; const k=Math.floor(rand(3,7)); while(s.length<k){ const n=Math.floor(rand(0,100)); if(!String(n).includes(d)) s.push({text:String(n)}); }
+        let c; do{ c=Math.floor(rand(0,100)); }while(!String(c).includes(d)); s.push({text:String(c),cue:true}); return s; }});
+  }
+  duelEnd(w,l){ this.eliminate(l,l===me?'Du tapte duellen.':''); this.sh.home.set(-2.6,0); this.winner(w,w===me?'Du vant duellen og blir ny sheriff!':`${w.name} vant duellen og blir ny sheriff.`); }
+  endBtns(w){ return [['Ny runde',()=>startGame('sheriff',w.name)],['Meny',showMenu,1]]; }
+  status(){ status(`Igjen: ${this.ring.length} av ${chars.length-1}`); }
+  key(k,down){
+    if(this.phase==='duel'){ if(k==='fire'&&me.in) this.duel.key(); return; }
+    if(this.meSh){ if(k==='left'||k==='right'){ this.held[k]=true; if(down===true&&!this.kb) setTimeout(()=>{this.held[k]=false},220); return; }
+      if(k==='fire'&&this.phase==='turn') this.shoot(this.facing()); return; }
+    if(!me.in||this.phase==='judge'||this.phase==='end'||this.phase==='init') return;
+    if(k==='duck'){ if(this.phase==='react'&&this.tgt===me&&!this.ducked){ me.crouchT=1; this.ducked=true; if(this.t-this.pangT>.72*this.sk.win) this.bad.push([me,'Du dukket for sent.']); }
+      else if(!(this.phase==='react'&&this.tgt===me)){ me.crouchT=1; this.foul('Du dukket uten at sheriffen skjøt deg.'); } }
+    if(k==='fire'){ if(this.phase==='react'&&this.nb.includes(me)&&!this.shots.has(me)) this.fireN(me,this.cyc);
+      else if(!(this.phase==='react'&&this.shots.has(me))){ me.pose={type:'gun',pt:()=>chest(this.sh,1.6)}; say(me,'PANG!'); this.foul('Du skjøt da det ikke var lov.'); } }
+  }
+  keyUp(k){ if(k==='left'||k==='right') this.held[k]=false; }
+  foul(why){ if(this.phase==='react'){ this.bad.push([me,why]); return; } this.cyc++; this.phase='judge'; banner('Du er ute!',1.8,why); this.eliminate(me,why);
+    this.after(1.6,()=>{ layoutRing(this.ring,this.ringR=ringRad(Math.max(this.ring.length,4))); if(this.ring.length<=2) this.after(1.2,()=>this.startDuel()); else this.after(1,()=>this.startTurn()); }); }
+  click(c){ if(this.meSh&&this.phase==='turn'&&c.in&&c!==me){ this.sh.yawT=this.sh.yaw=Math.atan2(c.pos.x,c.pos.y); this.shoot(c); } }
+  drag(dx){ if(this.meSh&&this.phase==='turn'){ this.sh.yawT-=dx*.008; this.sh.yaw=this.sh.yawT; } }
+}
+
+/* ---------- BØTTELEKEN ---------- */
+function makeBucket(col){ const g=new THREE.Group(); const m=new THREE.MeshLambertMaterial({color:col,side:THREE.DoubleSide});
+  const b=new THREE.Mesh(new THREE.CylinderGeometry(.3,.23,.46,22,1,true),m); b.castShadow=true; g.add(b);
+  const bt=new THREE.Mesh(new THREE.CircleGeometry(.23,22),m); bt.rotation.x=Math.PI/2; bt.position.y=-.23; g.add(bt);
+  const rim=new THREE.Mesh(new THREE.TorusGeometry(.3,.02,6,24),M(0xd8dde2)); rim.rotation.x=Math.PI/2; rim.position.y=.23; g.add(rim);
+  const h=new THREE.Mesh(new THREE.TorusGeometry(.29,.012,5,20,Math.PI),M(0xaab2ba)); h.position.y=.23; g.add(h);
+  return g; }
+class Botte extends Base{
+  constructor(){
+    super(); this.kind='botte'; $('gname').textContent='Bøtteleken';
+    setupChars(cfg.n); this.ring=chars.slice(); camMode='me';
+    this.bk=[makeBucket(0xd9483b),makeBucket(0x2f6fd6)]; this.bk.forEach(b=>scene.add(b));
+    help('Gå/dra og dytt med <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> eller piltastene (på mobil: dra på skjermen).<br><kbd>mellomrom</kbd> = kraftig rykk. Ikke velt bøttene – og ikke strekk så hardt at hendene slipper!');
+    acts([['RYKK','yank']]); this.held={}; this.joy=null; this.yankCd=0;
+    chars.forEach(c=>c.brain={t:rand(1,3),dir:null,dur:0,str:rand(.85,1.15),care:rand(.6,1.1)});
+    this.prep(true);
+  }
+  prep(first){
+    this.phase='prep'; this.BK=.6; this.cyc=(this.cyc||0)+1; const n=this.ring.length;
+    this.L0=n===2?1.7:1.45; this.R0=n===2?.85:this.L0/(2*Math.sin(Math.PI/n)); this.ringR=Math.max(this.R0,2);
+    // order ring by angle for continuity
+    this.ring.sort((a,b)=>Math.atan2(a.pos.x,a.pos.y)-Math.atan2(b.pos.x,b.pos.y));
+    layoutRing(this.ring,this.R0); if(first){ layoutRing(this.ring,this.R0,Math.PI); snap(chars); }
+    this.ring.forEach(c=>{ c.phys=false; c.vel.set(0,0); c.moveRate=3; c.stretch=0; });
+    this.setHands(); this.resetBuckets(); this.status();
+    const id=this.cyc; const go=(k)=>{ if(this.cyc!==id) return; if(k<3){ banner(String(k+1),.5); SFX.count(); this.after(.6,()=>go(k+1)); } else { banner('Dra!',.6); SFX.go(); this.startPlay(); } };
+    this.after(first?1.6:2,()=>{ banner(n===2?'Bare én hånd hver nå!':'Alle teller …',1.2); this.after(1.2,()=>go(0)); });
+  }
+  setHands(){ const n=this.ring.length; this.ring.forEach((c,i)=>{ const nb=n===2?[this.ring[1-i]]:[this.ring[(i-1+n)%n],this.ring[(i+1)%n]]; c.pose={type:'hands',nb}; }); }
+  resetBuckets(){ const [a,b]=this.bk; a.position.set(0,.23,0); a.rotation.set(Math.PI,0,0); b.position.set(0,.69,0); b.rotation.set(0,0,0); this.fall=null; }
+  startPlay(){ this.phase='play'; this.playT=0; this.ring.forEach(c=>{ c.phys=true; c.vel.set(0,0); c.brain.t=rand(.6,2.2); }); }
+  update(dt){
+    if(this.fall) this.animFall(dt);
+    if(this.phase!=='play') { this.ring.forEach(c=>c.yawT=Math.atan2(-c.pos.x,-c.pos.y)); return; }
+    this.yankCd-=dt; this.playT+=dt; const steps=4, h=dt/steps, n=this.ring.length, F=7.5;
+    const links=n===2?[[0,1]]:this.ring.map((c,i)=>[i,(i+1)%n]);
+    // control forces (constant over substeps)
+    const ctrl=this.ring.map(c=>this.control(c,dt,F));
+    for(let s=0;s<steps;s++){
+      const f=this.ring.map((c,i)=>ctrl[i].clone());
+      links.forEach(([i,j])=>{ const a=this.ring[i],b=this.ring[j]; const dx=b.pos.x-a.pos.x,dz=b.pos.y-a.pos.y,d=Math.hypot(dx,dz)||1e-3; const ex=d-this.L0;
+        if(ex>0){ const k=34*ex; f[i].x+=dx/d*k; f[i].y+=dz/d*k; f[j].x-=dx/d*k; f[j].y-=dz/d*k; } });
+      for(let i=0;i<n;i++) for(let j=i+1;j<n;j++){ const a=this.ring[i],b=this.ring[j]; const dx=b.pos.x-a.pos.x,dz=b.pos.y-a.pos.y,d=Math.hypot(dx,dz)||1e-3;
+        if(d<.62){ const k=60*(.62-d); f[i].x-=dx/d*k; f[i].y-=dz/d*k; f[j].x+=dx/d*k; f[j].y+=dz/d*k; } }
+      this.ring.forEach((c,i)=>{ c.vel.x+=f[i].x*h; c.vel.y+=f[i].y*h; const damp=Math.exp(-3.2*h); c.vel.multiplyScalar(damp); c.pos.x+=c.vel.x*h; c.pos.y+=c.vel.y*h; });
+    }
+    this.ring.forEach(c=>{ c.yawT=Math.atan2(-c.pos.x,-c.pos.y); });
+    // bucket?
+    const hit=this.ring.find(c=>Math.hypot(c.pos.x,c.pos.y)<this.BK);
+    if(hit){ this.topple(hit); return; }
+    // grip?
+    for(const [i,j] of links){ const a=this.ring[i],b=this.ring[j]; const d=Math.hypot(b.pos.x-a.pos.x,b.pos.y-a.pos.y); const key=a.name+'|'+b.name;
+      this.str=this.str||{}; this.str[key]=d>this.L0+.78?(this.str[key]||0)+dt:0;
+      if(d>this.L0+1.25||this.str[key]>.22){ this.snapHands(a,b); return; } }
+  }
+  control(c,dt,F){
+    const v=new THREE.Vector2(); const r=Math.hypot(c.pos.x,c.pos.y)||1e-3, ox=c.pos.x/r, oz=c.pos.y/r;
+    if(c===me){
+      let ix=(this.held.right?1:0)-(this.held.left?1:0), iz=(this.held.up?1:0)-(this.held.down?1:0);
+      if(this.joy){ ix=this.joy.x; iz=-this.joy.y; }
+      const fx=-ox,fz=-oz, rx=-fz, rz=fx; // forward = toward center (camera looks inward); right
+      v.set(fx*iz+rx*ix, fz*iz+rz*ix); if(v.length()>1) v.normalize(); v.multiplyScalar(F*1.05);
+      return v;
+    }
+    const b=c.brain; b.t-=dt;
+    const tr=this.R0*1.12; v.set((ox*tr-c.pos.x)*7,(oz*tr-c.pos.y)*7); if(v.length()>F*b.str) v.setLength(F*b.str);
+    const dz=this.BK+.3; if(r<dz) v.add(new THREE.Vector2(ox,oz).multiplyScalar(F*1.4*(dz-r)/.3*b.care));
+    if(b.dur>0){ b.dur-=dt; v.add(b.dir); }
+    else if(b.t<=0){ b.t=rand(.7,2.2)*this.sk.err**.4*(this.ring.length>4?1:.8); b.dur=rand(.3,.6); const kind=Math.random(); const m=F*rand(1.9,2.7)*b.str*(1+this.playT*.04);
+      b.dir=kind<.4?new THREE.Vector2(ox,oz).multiplyScalar(m):kind<.78?new THREE.Vector2(-oz,ox).multiplyScalar(m*(Math.random()<.5?1:-1)):new THREE.Vector2(-ox,-oz).multiplyScalar(m*.5); }
+    return v;
+  }
+  key(k,down){ if(k==='yank'){ if(this.phase==='play'&&me.in&&this.yankCd<=0){ this.yankCd=1.2; const c=this.control(me,0,1); let d=c.length()>.1?c.normalize():new THREE.Vector2(me.pos.x,me.pos.y).normalize(); me.vel.add(d.multiplyScalar(3.8)); say(me,'Hopp!','#fff',.5); } return; }
+    if(down===true) { this.held[k]=true; setTimeout(()=>{ if(!this.kb) this.held[k]=false; },250); } else this.held[k]=true; }
+  keyUp(k){ this.held[k]=false; }
+  topple(c){
+    this.phase='event'; this.cyc++; SFX.thud(); say(c,'Æsj!','#ffb4a8',1.2);
+    const r=Math.hypot(c.pos.x,c.pos.y)||1; const dir=new THREE.Vector2(-c.pos.x/r,-c.pos.y/r);
+    this.fall={t:0,dir,items:this.bk.map((b,i)=>({b,vx:dir.x*(i?2.4:1.1),vz:dir.y*(i?2.4:1.1),vy:i?1.6:.6,q0:b.quaternion.clone(),q1:new THREE.Quaternion().setFromAxisAngle(V3(dir.y,0,-dir.x),Math.PI/2*(i?1.1:-.9)).multiply(b.quaternion)}))};
+    banner(`${c===me?'Du':c.name} veltet bøttene!`,1.8); this.ring.forEach(x=>{x.phys=false; x.home.copy(x.pos);});
+    this.after(.6,()=>{ this.eliminate(c,'Du veltet bøttene.'); this.after(1.6,()=>this.next()); });
+  }
+  snapHands(a,b){
+    this.phase='event'; this.cyc++; SFX.snap(); say(a,'Oi!','#ffb4a8'); say(b,'Oi!','#ffb4a8');
+    banner('Slapp taket!',1.8,`${a===me?'Du':a.name} og ${b===me?'du':b.name} er ute`); this.ring.forEach(x=>{x.phys=false; x.home.copy(x.pos);}); a.pose=b.pose={type:'idle'};
+    this.after(.6,()=>{ this.eliminate(a,'Du slapp taket i hånda til naboen.'); this.eliminate(b,'Du slapp taket i hånda til naboen.'); this.after(1.6,()=>this.next()); });
+  }
+  next(){ this.str={}; if(this.ring.length<=1){ this.resetBuckets(); if(this.ring[0]) this.winner(this.ring[0]); else { this.phase='end'; panel('Ingen vant!','De to siste slapp taket samtidig.',[['Spill igjen',()=>startGame('botte')],['Meny',showMenu,1]]); } return; } this.prep(false); }
+  animFall(dt){ const f=this.fall; f.t+=dt; const k=Math.min(1,f.t/.45);
+    f.items.forEach(it=>{ const b=it.b; it.vy-=9.8*dt; b.position.x+=it.vx*dt; b.position.z+=it.vz*dt; b.position.y+=it.vy*dt; if(b.position.y<.3){ b.position.y=.3; it.vy=Math.abs(it.vy)*.25; it.vx*=.85; it.vz*=.85; }
+      b.quaternion.copy(it.q0).slerp(it.q1,k); }); }
+  destroy(){ super.destroy(); this.bk.forEach(b=>scene.remove(b)); }
+}
+
+/* ---------- start / menu ---------- */
+function startGame(kind,arg){
+  ac(); hidePanel(); $('menu').classList.add('hide');
+  if(game) game.destroy();
+  game=kind==='hihaho'?new HiHaHo():kind==='sheriff'?new Sheriff(arg):new Botte();
+  ['top','help','acts'].forEach(i=>$(i).classList.remove('hide'));
+  updateCamera(0,true);
+}
+function showMenu(){
+  hidePanel(); if(game) game.destroy(); game=null; camMode='orbit';
+  ['top','help','acts'].forEach(i=>$(i).classList.add('hide'));
+  setupChars(cfg.n); const r=ringRad(cfg.n); layoutRing(chars,r,0); snap(chars);
+  chars.forEach((c,i)=>{ if(i%3===1) c.pose={type:'up'}; });
+  $('menu').classList.remove('hide');
+}
+document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>startGame(b.dataset.g));
+$('nPl').onchange=e=>{ cfg.n=+e.target.value; showMenu(); };
+$('diff').onchange=e=>{ cfg.diff=e.target.value; };
+$('menuBtn').onclick=showMenu;
+
+/* ---------- input ---------- */
+const KEYS={
+  hihaho:{KeyW:'ha',ArrowUp:'ha',KeyK:'ha',Space:'ho',KeyJ:'ho'},
+  sheriff:{KeyS:'duck',ArrowDown:'duck',Space:'fire',KeyA:'left',ArrowLeft:'left',KeyD:'right',ArrowRight:'right'},
+  botte:{KeyW:'up',ArrowUp:'up',KeyS:'down',ArrowDown:'down',KeyA:'left',ArrowLeft:'left',KeyD:'right',ArrowRight:'right',Space:'yank'}
+};
+addEventListener('keydown',e=>{
+  if(!game||!$('panel').classList.contains('hide')) return; const k=KEYS[game.kind][e.code]; if(!k) return;
+  e.preventDefault(); if(e.repeat) return; ac(); game.kb=true; game.key(k,'kb');
+});
+addEventListener('keyup',e=>{ if(!game) return; const k=KEYS[game.kind][e.code]; if(k&&game.keyUp) game.keyUp(k); });
+const ray=new THREE.Raycaster(), ndc=new THREE.Vector2();
+let pdown=null;
+R.domElement.addEventListener('pointerdown',e=>{ ac(); pdown={x:e.clientX,y:e.clientY,lx:e.clientX,moved:false};
+  if(game&&game.kind==='botte'&&e.pointerType!=='mouse'){ game.joy={x:0,y:0}; } });
+R.domElement.addEventListener('pointermove',e=>{ if(!pdown||!game) return; const dx=e.clientX-pdown.x, dy=e.clientY-pdown.y; if(Math.hypot(dx,dy)>8) pdown.moved=true;
+  if(game.joy){ const m=Math.max(1,Math.hypot(dx,dy)/60); game.joy.x=dx/60/m; game.joy.y=dy/60/m; }
+  if(game.drag){ game.drag(e.clientX-pdown.lx); } pdown.lx=e.clientX; });
+addEventListener('pointerup',e=>{ if(!pdown) return; const moved=pdown.moved; pdown=null; if(game&&game.joy) game.joy=null;
+  if(moved||!game||!game.click||e.target!==R.domElement) return;
+  ndc.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1); ray.setFromCamera(ndc,camera);
+  const hit=ray.intersectObjects(pickables,false)[0]; if(hit&&hit.object.userData.char) game.click(hit.object.userData.char); });
+
+/* ---------- loop ---------- */
+let last=performance.now();
+function frame(now){
+  const dt=Math.min(.05,(now-last)/1000); last=now; clockT+=dt;
+  if(game) game.tick(dt);
+  updateChars(dt); updateCamera(dt);
+  const [fm,fl]=window.__flame; fm.scale.set(1+Math.sin(clockT*13)*.1,1+Math.sin(clockT*9)*.2,1); fl.intensity=1.4+Math.sin(clockT*17)*.3;
+  R.render(scene,camera); requestAnimationFrame(frame);
+}
+showMenu(); updateCamera(0,true); requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
