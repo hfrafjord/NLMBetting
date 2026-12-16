@@ -1048,16 +1048,13 @@ save()}
 function showTitle(){$('title').classList.add('on');$('bCont').disabled=!load()}
 $('bNew').onclick=()=>{audio();try{localStorage.removeItem(SAVEKEY)}catch(e){}startGame(null)};
 $('bCont').onclick=()=>{audio();const s=load();if(s)startGame(s)};
-/* NLM: poeng ved seier. Raskere og med færre fall gir mer; hver ny pilegrimsferd+ gir bonus. */
-function winScore(m){let p=10000+5000*(G.ng||0)+5*(G.kills||0)-50*(G.deaths||0)-10*(m||0);if(G.easy)p/=2;return Math.max(100,Math.round(p))}
-function submitWin(p){try{if(window.NLM&&NLM.user())NLM.submitScore('korsfarerens-ed',p)}catch(e){}}
 function epilogue(){const n=G.npc,L=[];
   L.push(n.tomas>=2?'Væpneren Tomas bar Godrics segl gjennom byporten og hengte det over alteret i Gravkirken. Han ble ridder samme vår.':'Ingen vet hva som ble av væpneren Tomas. Han venter kanskje fortsatt ved fyrtårnet.');
   L.push(n.odo>=4?'Pilegrimen Odo begravde sønnens skjerf ved havet og ble boende ved fyrtårnet. Han forteller historien til alle som kommer.':'Pilegrimen Odo leter fortsatt etter sønnen sin langs pilegrimsveien.');
   L.push(n.maren>=3?'Søster Maren tente fyrtårnet en siste gang og gikk inn i byen for å velsigne de levende.':'Søster Maren holder fyrtårnet tent, natt etter natt.');
   return L.map(t=>`<p>${t}</p>`).join('')}
-function winGame(){G.won=true;G.run=false;muStop();S.victory();save();const m=Math.round((Date.now()-G.start)/60000);const pts=winScore(m);submitWin(pts);
-  $('wtxt').innerHTML=`<p>Du bar eden fra stranden ved Jaffa, gjennom ørkenen og asken, over Oljeberget og inn gjennom Løveporten. Ved Graven brant asken bort. Brødrene dine hviler nå i fred, og pilegrimsveien til Jerusalem er åpen igjen.</p>${epilogue()}<p>Nivå ${lvl()+1} · ${G.kills} fiender beseiret · ${G.deaths} ganger falt${G.ng?` · Pilegrimsferd ${G.ng+1}`:''}</p><p><b>${pts.toLocaleString('nb-NO')} poeng</b>${G.easy?' (halvert i pilegrimsmodus)':''}${window.NLM&&NLM.user()?' · lagret på highscore-listen':''}</p>`;
+function winGame(){G.won=true;G.run=false;muStop();S.victory();save();const m=Math.round((Date.now()-G.start)/60000);
+  $('wtxt').innerHTML=`<p>Du bar eden fra stranden ved Jaffa, gjennom ørkenen og asken, over Oljeberget og inn gjennom Løveporten. Ved Graven brant asken bort. Brødrene dine hviler nå i fred, og pilegrimsveien til Jerusalem er åpen igjen.</p>${epilogue()}<p>Nivå ${lvl()+1} · ${G.kills} fiender beseiret · ${G.deaths} ganger falt${G.ng?` · Pilegrimsferd ${G.ng+1}`:''}</p>`;
   $('win').classList.add('on')}
 $('bNG').onclick=()=>{const s={st:P.st,souls:P.souls,maxFl:P.maxFl,wpn:P.wpn,shd:P.shd,inv:P.inv,boons:G.boons,lit:[true,false,false,false,false,!!G.lit[5]],last:0,bossDead:{},taken:G.taken,up:P.up,shards:P.shards,npc:G.npc,exp:expPack(),acc:P.acc,accInv:P.accInv,opened:G.opened,drop:null,ng:G.ng+1,kills:G.kills,deaths:G.deaths};try{localStorage.setItem(SAVEKEY,JSON.stringify(s))}catch(e){}startGame(s);banner('Pilegrimsferd '+(s.ng+1),'Asken har vokst seg sterkere. Minibossene har reist seg igjen.','#ff9a5a',4);if(!P.accInv.includes('krone'))setTimeout(()=>giveAcc('krone'),4500)};
 $('bWinQuit').onclick=()=>{$('win').classList.remove('on');showTitle()};
