@@ -9,7 +9,7 @@
 <meta property="og:locale" content="nb_NO">
 <meta property="og:site_name" content="NLM spill">
 <meta property="og:title" content="Djengis Jan">
-<meta property="og:description" content="Djengis Jan: misjonærliv på den mongolske steppen. Ri hest, jakt med ørn fra hesteryggen, kjøp indrefilet til 42 kr/kg og stek den, sett opp ger, skyt med bue på Naadam, oversett, ta straffer og spill gitar på gudstjeneste i Khovd.">
+<meta property="og:description" content="Djengis Jan: misjonærliv på den mongolske steppen. Ri til Ölgii, jakt med ørn på ørnefestivalen, kjøp indrefilet til 42 kr/kg og stek den, sett opp ger, skyt med bue på Naadam, oversett, ta straffer og spill gitar på gudstjeneste i Khovd.">
 <meta property="og:url" content="https://hfrafjord.github.io/NLMBetting/spill/djengis-jan/">
 <meta property="og:image" content="https://hfrafjord.github.io/NLMBetting/nlm/deling.jpg">
 <meta property="og:image:width" content="1200">
@@ -17,7 +17,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Djengis Jan</title>
-<meta name="description" content="Djengis Jan: misjonærliv på den mongolske steppen. Ri hest, jakt med ørn fra hesteryggen, kjøp indrefilet til 42 kr/kg og stek den, sett opp ger, skyt med bue på Naadam, oversett, ta straffer og spill gitar på gudstjeneste i Khovd.">
+<meta name="description" content="Djengis Jan: misjonærliv på den mongolske steppen. Ri til Ölgii, jakt med ørn på ørnefestivalen, kjøp indrefilet til 42 kr/kg og stek den, sett opp ger, skyt med bue på Naadam, oversett, ta straffer og spill gitar på gudstjeneste i Khovd.">
 <link rel="stylesheet" href="../../nlm/fonts/fredoka-nunito.css">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#1d4f91,#0c2240);--ink:#fff}
@@ -187,7 +187,7 @@ function timerBar(t,max){const f=clamp(1-t/max,0,1);rr(W/2-150,16,300,18,9);c.fi
 function hudBox(s,x=20,y=14){c.font=`700 20px ${F}`;const w=c.measureText(s).width+24;rr(x,y,w,34,10);c.fillStyle='#1d4f91dd';c.fill();txt(s,x+12,y+18,20,'#fff','left')}
 
 // ========== 1. RI HEST ==========
-const ride=MiniGame({id:'ride',title:'Galopp over steppen',howto:['Jan og hesten hans, Brunsjo, rir over steppen.','Trykk eller mellomrom for å hoppe over steiner og murmeldyrhull. Hopp mens du er i lufta for et ekstra hopp.','Plukk med deg skåler med salt melketeh underveis. Du har 3 liv og 40 sekunder.'],
+const ride=MiniGame({id:'ride',title:'Galopp til Ölgii',howto:['Jan og hesten hans, Brunsjo, rir fra Khovd over fjellene til Ölgii, der de kasakhiske ørnejegerne bor.','Trykk eller mellomrom for å hoppe over steiner og murmeldyrhull. Hopp mens du er i lufta for et ekstra hopp.','Plukk med deg skåler med salt melketeh underveis. Du har 3 liv og 40 sekunder.'],
   init(){this.y=0;this.vy=0;this.jumps=0;this.off=0;this.obs=[];this.bowls=[];this.lives=3;this.inv=0;this.next=1;this.got=0;this.spd=320;this.pop=[]},
   act(){if(this.jumps<2){this.vy=this.jumps?-560:-640;this.jumps++;sfx.jump()}},
   step(dt){this.spd=320+this.t*6;this.off+=this.spd*dt;this.vy+=1700*dt;this.y+=this.vy*dt;if(this.y>0){this.y=0;this.vy=0;this.jumps=0}
@@ -203,10 +203,10 @@ const ride=MiniGame({id:'ride',title:'Galopp over steppen',howto:['Jan og hesten
     const y=410+(this.y||0);if(!(this.inv>0&&Math.floor(T*12)%2)){drawHorse(210,y,T,1.2);drawJan(204,y-10,1,{ride:true,reins:true})}
     if(this.state!=='play'&&this.state!=='done'){}},
   hud(){timerBar(this.t,40);hudBox('Liv: '+'♥'.repeat(Math.max(0,this.lives)));hudBox('Te: '+this.got,W-140)},
-  result(){const ok=this.lives>0;const lv=ok?lvBy(this.got,1,8,15):0;return{head:ok?'Vel framme!':'Au, der falt Jan av',lines:[ok?`Brunsjo og Jan kom helskinnet over steppen med ${this.got} skåler melketeh.`:`Jan børster av seg støvet og ler. Han rakk ${this.got} skåler te.`],lv,kr:this.got*3+(ok?15:0)}}});
+  result(){const ok=this.lives>0;const lv=ok?lvBy(this.got,1,8,15):0;return{head:ok?'Vel framme!':'Au, der falt Jan av',lines:[ok?`Brunsjo og Jan kom helskinnet fram til Ölgii med ${this.got} skåler melketeh.`:`Jan børster av seg støvet og ler. Han rakk ${this.got} skåler te.`],lv,kr:this.got*3+(ok?15:0)}}});
 
 // ========== 2. ØRNEJAKT ==========
-const eagle=MiniGame({id:'eagle',title:'Ørnejakt fra hesteryggen',howto:['Som ørnejegerne i Bajan-Ölgij rir Jan med kongeørna Ørnulf på armen.','Trykk eller mellomrom for å slippe ørna når en rev eller hare er foran deg. Ørna stuper mot det nærmeste byttet, men raske dyr kan smette unna.','Rev gir 3 poeng, hare 1 poeng. Du har 60 sekunder.'],
+const eagle=MiniGame({id:'eagle',title:'Ørnejakt i Ölgii',howto:['Det er ørnefestival i Ölgii! Som de kasakhiske ørnejegerne rir Jan med kongeørna Ørnulf på armen.','Trykk eller mellomrom for å slippe ørna når en rev eller hare er foran deg. Ørna stuper mot det nærmeste byttet, men raske dyr kan smette unna.','Rev gir 3 poeng, hare 1 poeng. Du har 60 sekunder.'],
   init(){this.off=0;this.an=[];this.next=1;this.e={st:'arm',x:0,y:0,vx:0,vy:0,tt:0};this.score=0;this.fox=0;this.hare=0;this.miss=0;this.pop=[]},
   armPos(){return{x:236,y:300}},
   act(){const e=this.e;if(e.st!=='arm')return;const tg=this.an.filter(a=>!a.dead&&a.x>200).sort((a,b)=>a.x-b.x)[0];const p=this.armPos();Object.assign(e,{st:'fly',x:p.x,y:p.y,tg,tt:0,vx:300,vy:-120});sfx.whoosh()},
@@ -226,7 +226,7 @@ const eagle=MiniGame({id:'eagle',title:'Ørnejakt fra hesteryggen',howto:['Som �
     const e=this.e;if(this.state==='play'&&e){if(e.st==='arm')drawEagleSit(this.armPos().x-2,this.armPos().y-4,1.1);else drawEagle(e.x,e.y,1.4,T*14,e.vx<0&&e.st!=='catch'?-1:1)}else drawEagleSit(234,296,1.1);
     for(const p of this.pop||[])if(p.t<1)txt(p.s,p.x,p.y-p.t*50,24,'#fff')},
   hud(){timerBar(this.t,60);hudBox('Poeng: '+this.score);hudBox('Rev '+this.fox+' · Hare '+this.hare,W-200);if(this.e.st==='arm')txt('Ørnulf er klar!',W/2,56,20,'#1d4f91')},
-  result(){return{head:'Jakta er over',lines:[`Ørnulf fanget ${this.fox} rev og ${this.hare} hare${this.hare===1?'':'r'} (${this.score} poeng). ${this.score>=15?'Ørnejegerne i Ölgij nikker anerkjennende.':'Ørnulf vil gjerne ha en ny runde.'}`],lv:lvBy(this.score,4,10,18),kr:this.fox*10+this.hare*4}}});
+  result(){return{head:'Jakta er over',lines:[`Ørnulf fanget ${this.fox} rev og ${this.hare} hare${this.hare===1?'':'r'} (${this.score} poeng). ${this.score>=15?'Ørnejegerne i Ölgii nikker anerkjennende, og Jan blir bedt på kasakhisk te.':'Ørnulf vil gjerne ha en ny runde.'}`],lv:lvBy(this.score,4,10,18),kr:this.fox*10+this.hare*4}}});
 
 // ========== 3. MARKEDET ==========
 const shop={kg:1,msg:'',enter(){this.kg=1;this.msg=''},
@@ -485,7 +485,7 @@ const church=MiniGame({id:'church',title:'Gudstjeneste i Khovd',howto:['Søndag 
   result(){const tot=this.notes.length;const a=clamp(Math.round(((this.per+this.good*.7)-this.wrong*.5)/tot*100),0,100);return{head:a>=85?'For en lovsang!':a>=60?'Fin gudstjeneste!':'Hjertet var med!',lines:[`${this.per} perfekte og ${this.good} gode treff av ${tot} toner. Presisjon: ${a} %.`,a>=85?'Menigheten i Khovd synger av full hals, og det blir ekstra god kirkekaffe etterpå.':'Menigheten synger med uansett. Etterpå er det te og boortsog for alle.'],lv:lvBy(a,45,70,88),kr:0}}});
 
 // ========== HUB ==========
-const ACTS=[[ride,'Ri hest','Galopp på steppen'],[eagle,'Ørnejakt','Ørn fra hesteryggen'],[shop,'Markedet','Filet 42 kr/kg'],[fry,'Stek filet','Den perfekte biffen'],[ger,'Sett opp ger','Før det blir kveld'],[archery,'Naadam','Bueskyting'],[herd,'Gjeting','Sauer i kveet'],[bible,'Oversetting','Ord i Bibelen'],[footy,'Fotball','Straffer mot jakgjeter'],[church,'Gudstjeneste','Gitar i Khovd']];
+const ACTS=[[ride,'Ri hest','Fra Khovd til Ölgii'],[eagle,'Ørnejakt','Ørnefestival i Ölgii'],[shop,'Markedet','Filet 42 kr/kg'],[fry,'Stek filet','Den perfekte biffen'],[ger,'Sett opp ger','Før det blir kveld'],[archery,'Naadam','Bueskyting'],[herd,'Gjeting','Sauer i kveet'],[bible,'Oversetting','Ord i Bibelen'],[footy,'Fotball','Straffer mot jakgjeter'],[church,'Gudstjeneste','Gitar i Khovd']];
 const NMED=ACTS.filter(a=>a[0].id).length;
 const hub={draw(){steppe(T*20,250);drawGer(110,250,.8);drawHorse(250,212,0,.8);drawJan(222,250,1,{wave:true});
     rr(330,40,600,70,16);c.fillStyle='#1d4f91ee';c.fill();txt('Hva skal Jan gjøre i dag?',630,76,30,'#fff',undefined,800);
