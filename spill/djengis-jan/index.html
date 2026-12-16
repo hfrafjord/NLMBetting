@@ -358,25 +358,28 @@ const ger=MiniGame({id:'ger',title:'Sett opp geren',howto:['Jan har fått en ger
   result(){const tt=this.t+this.err*5;return{head:'Geren står!',lines:[`Ferdig på ${tt.toFixed(1)} sekunder med ${this.err} feil.`,tt<30?'Naboene inviterer straks på buuz og melketeh.':'Røyken stiger fra pipa. Nå blir det koselig.'],lv:tt<30?3:tt<50?2:1,kr:tt<30?25:tt<50?15:8}}});
 
 // ========== 6. BUESKYTING (NAADAM) ==========
-const archery=MiniGame({id:'archery',title:'Bueskyting på Naadam',howto:['Under Naadam-festen skyter bueskytterne på små lærsylindre (surs) 75 meter unna.','Siktet svinger opp og ned. Trykk eller mellomrom for å skyte. Følg med på vinden!','Du har 8 piler. Treffer du, synger dommerne «Uukhai!».'],
-  init(){this.n=8;this.hits=0;this.arrows=[];this.wind=rnd(-50,50);this.pop=[];this.ang=.6},
+const TX=850,TY=360,TR=60;
+const archery=MiniGame({id:'archery',title:'Bueskyting på Naadam',howto:['Det er Naadam-fest, og Jan skal skyte på blink.','Siktet svinger opp og ned. Trykk eller mellomrom for å skyte. Følg med på vinden!','Du har 8 piler. Midten gir 10 poeng, ytterste ring 2. Gode treff får dommerne til å synge «Uukhai!».'],
+  init(){this.n=8;this.pts=0;this.hits=0;this.arrows=[];this.wind=rnd(-50,50);this.pop=[];this.ang=.6},
   act(){if(this.n<=0||this.arrows.some(a=>!a.done))return;this.n--;const v=560;this.arrows.push({x:150,y:380,vx:Math.cos(this.ang)*v,vy:-Math.sin(this.ang)*v,done:false});sfx.whoosh()},
-  step(dt){this.ang=.62+Math.sin(this.t*1.7)*.3;
-    for(const a of this.arrows){if(a.done)continue;a.vx+=this.wind*dt;a.vy+=400*dt;a.x+=a.vx*dt;a.y+=a.vy*dt;if(a.y>=440){a.y=440;a.done=true;if(a.x>812&&a.x<878){this.hits++;sfx.good();this.pop.push({t:0,s:'Uukhai!'});}else{this.pop.push({t:0,s:a.x<812?'For kort':'For langt'});sfx.bad()}this.wind=rnd(-50,50);if(this.n<=0)setTimeout(()=>this.finish(),900)}}
+  land(a,msg,good){a.done=true;this.pop.push({t:0,s:msg});good?sfx.good():sfx.bad();this.wind=rnd(-50,50);if(this.n<=0)setTimeout(()=>this.finish(),1000)},
+  step(dt){this.ang=.6+Math.sin(this.t*1.4)*.3;
+    for(const a of this.arrows){if(a.done)continue;const px=a.x;a.vx+=this.wind*dt;a.vy+=400*dt;a.x+=a.vx*dt;a.y+=a.vy*dt;
+      if(px<TX-12&&a.x>=TX-12&&!a.past){const dy=Math.abs(a.y-TY);if(dy<=TR){a.x=TX-12;a.stuck=true;const ring=Math.min(5,Math.floor(dy/(TR/5))+1),p=12-ring*2;this.pts+=p;this.hits++;this.land(a,(p>=8?'Uukhai! +':'+')+p,p>=6)}else a.past=true}
+      if(!a.done&&a.y>=440){a.y=440;this.land(a,a.x<TX?'For kort':'Bom!',false)}}
     for(const p of this.pop)p.t+=dt},
   paint(){steppe(0,440);
-    // publikum og dommere
-    for(let i=0;i<14;i++){const x=300+i*36,cl=['#c83737','#2f6fd0','#f28c28','#43a047'][i%4];rr(x-9,390,18,40,6);c.fillStyle=cl;c.fill();circ(x,384,8,'#e0b48a')}
-    // surs
-    for(let i=0;i<8;i++){rr(812+i*8,424,8,16,2);c.fillStyle=i%2?'#d8c3a0':'#b8322a';c.fill()}
-    for(let j=0;j<2;j++){const x=780+j*130,up=(this.pop||[]).some(p=>p.s==='Uukhai!'&&p.t<1.2);c.save();c.translate(x,440);rr(-8,-36,16,36,4);c.fillStyle='#2f6fd0';c.fill();circ(0,-44,8,'#e0b48a');ell(0,-52,10,4,'#6b4423');c.strokeStyle='#2f6fd0';c.lineWidth=5;c.beginPath();c.moveTo(-6,-30);c.lineTo(-14,up?-56:-14);c.moveTo(6,-30);c.lineTo(14,up?-56:-14);c.stroke();c.restore()}
-    // skytter
+    for(let i=0;i<12;i++){const x=300+i*36,cl=['#c83737','#2f6fd0','#f28c28','#43a047'][i%4];rr(x-9,390,18,40,6);c.fillStyle=cl;c.fill();circ(x,384,8,'#e0b48a')}
+    // blink
+    c.strokeStyle='#6b4423';c.lineWidth=6;c.beginPath();c.moveTo(TX-30,440);c.lineTo(TX-6,TY+30);c.moveTo(TX+30,440);c.lineTo(TX+6,TY+30);c.stroke();
+    ['#f6f3ea','#1b2a3a','#2f8fe0','#e04a2f','#ffd23f'].forEach((col,i)=>circ(TX,TY,TR-i*TR/5,col));circ(TX,TY,TR,'#0000');c.strokeStyle='#1b2a3a';c.lineWidth=2;c.beginPath();c.arc(TX,TY,TR,0,7);c.stroke();
+    for(let j=0;j<2;j++){const x=740+j*190,up=(this.pop||[]).some(p=>p.s.startsWith('Uukhai')&&p.t<1.2);c.save();c.translate(x,440);rr(-8,-36,16,36,4);c.fillStyle='#2f6fd0';c.fill();circ(0,-44,8,'#e0b48a');ell(0,-52,10,4,'#6b4423');c.strokeStyle='#2f6fd0';c.lineWidth=5;c.beginPath();c.moveTo(-6,-30);c.lineTo(-14,up?-56:-14);c.moveTo(6,-30);c.lineTo(14,up?-56:-14);c.stroke();c.restore()}
     drawJan(130,440,1.3,{});c.strokeStyle='#6b4423';c.lineWidth=4;const a=this.ang||.6;c.beginPath();c.arc(150,380,34,-a-1.2,-a+1.2);c.stroke();
     if(this.state==='play'){c.setLineDash([6,8]);c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();c.moveTo(150,380);c.lineTo(150+Math.cos(a)*120,380-Math.sin(a)*120);c.stroke();c.setLineDash([]);}
-    for(const r of this.arrows||[]){const an=Math.atan2(r.vy,r.vx);c.save();c.translate(r.x,r.y);c.rotate(r.done?.6:an);c.strokeStyle='#3b2412';c.lineWidth=3;c.beginPath();c.moveTo(-26,0);c.lineTo(0,0);c.stroke();c.fillStyle='#888';c.beginPath();c.moveTo(0,-4);c.lineTo(8,0);c.lineTo(0,4);c.fill();c.fillStyle='#c83737';c.fillRect(-28,-3,6,6);c.restore()}
-    for(const p of this.pop||[])if(p.t<1.2)txt(p.s,845,330-p.t*40,30,p.s==='Uukhai!'?'#ffd23f':'#fff',undefined,800)},
-  hud(){hudBox('Piler: '+this.n);hudBox('Treff: '+this.hits,W-130);const w=this.wind;rr(W/2-110,14,220,40,10);c.fillStyle='#1d4f91dd';c.fill();txt('Vind',W/2-70,34,18,'#fff');c.strokeStyle='#ffd23f';c.lineWidth=5;c.beginPath();c.moveTo(W/2+20,34);c.lineTo(W/2+20+w*1.4,34);c.stroke();c.fillStyle='#ffd23f';c.beginPath();const d=Math.sign(w)||1;c.moveTo(W/2+20+w*1.4+d*8,34);c.lineTo(W/2+20+w*1.4,26);c.lineTo(W/2+20+w*1.4,42);c.fill()},
-  result(){return{head:'Naadam er over',lines:[`${this.hits} av 8 piler traff surs-veggen.`,this.hits>=6?'Publikum roper «Uukhai!» og Jan får et blått hadag-skjerf.':'Tradisjonen er viktigere enn poengene, sier dommerne vennlig.'],lv:lvBy(this.hits,2,4,6),kr:this.hits*6}}});
+    for(const r of this.arrows||[]){const an=r.stuck?0:Math.atan2(r.vy,r.vx);c.save();c.translate(r.x,r.y);c.rotate(r.done&&!r.stuck?.6:an);c.strokeStyle='#3b2412';c.lineWidth=3;c.beginPath();c.moveTo(-26,0);c.lineTo(r.stuck?8:0,0);c.stroke();if(!r.stuck){c.fillStyle='#888';c.beginPath();c.moveTo(0,-4);c.lineTo(8,0);c.lineTo(0,4);c.fill()}c.fillStyle='#c83737';c.fillRect(-28,-3,6,6);c.restore()}
+    for(const p of this.pop||[])if(p.t<1.2)txt(p.s,TX,TY-90-p.t*40,30,p.s.startsWith('Uukhai')?'#ffd23f':'#fff',undefined,800)},
+  hud(){hudBox('Piler: '+this.n);hudBox('Poeng: '+this.pts,W-140);const w=this.wind;rr(W/2-110,14,220,40,10);c.fillStyle='#1d4f91dd';c.fill();txt('Vind',W/2-70,34,18,'#fff');c.strokeStyle='#ffd23f';c.lineWidth=5;c.beginPath();c.moveTo(W/2+20,34);c.lineTo(W/2+20+w*1.4,34);c.stroke();c.fillStyle='#ffd23f';c.beginPath();const d=Math.sign(w)||1;c.moveTo(W/2+20+w*1.4+d*8,34);c.lineTo(W/2+20+w*1.4,26);c.lineTo(W/2+20+w*1.4,42);c.fill()},
+  result(){return{head:'Naadam er over',lines:[`${this.hits} av 8 piler traff blinken, til sammen ${this.pts} poeng.`,this.pts>=48?'Publikum roper «Uukhai!» og Jan får et blått hadag-skjerf.':'Tradisjonen er viktigere enn poengene, sier dommerne vennlig.'],lv:lvBy(this.pts,12,30,48),kr:Math.round(this.pts/2)}}});
 
 // ========== 7. GJETING ==========
 const herd=MiniGame({id:'herd',title:'Sauer i kveet',howto:['Naboens sauer og geiter har spredt seg over steppen.','Styr Jan med piltastene, eller hold inne og pek med musa eller fingeren. Dyrene flykter fra hesten, så driv dem inn i kveet oppe til høyre.','Du har 60 sekunder.'],
