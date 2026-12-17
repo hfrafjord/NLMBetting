@@ -33,6 +33,7 @@ h2{font:700 clamp(24px,4vw,34px)/1.1 Cinzel,serif;margin:0 0 12px;color:var(--go
 .sub{font-style:italic;color:#bfb39b;margin:0 0 22px;font-size:19px}
 .lore{text-align:left;max-width:620px;margin:0 auto 22px;color:#d6ccb8;border-left:2px solid #6b5426;padding-left:16px}
 button{font:600 17px Cinzel,serif;color:var(--ink);background:linear-gradient(#2a211b,#17120f);border:1px solid #6b5426;padding:11px 22px;margin:5px;min-height:44px;cursor:pointer;letter-spacing:.03em}
+body.pad button:focus{border-color:var(--gold);color:#fff;outline:none;box-shadow:0 0 0 3px rgba(255,215,120,.75),0 0 18px rgba(255,200,90,.45);transform:scale(1.04)}
 button:hover,button:focus-visible{border-color:var(--gold);color:#fff;outline:none;box-shadow:0 0 0 2px rgba(216,178,90,.35)}
 button:disabled{opacity:.4;cursor:default}
 .bcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px}.bcards button{display:block;text-align:left;padding:18px;margin:0;font:inherit;line-height:1.4;min-height:150px;background:linear-gradient(#251c16,#120e0b)}.bcards b{display:block;font:700 19px Cinzel,serif;margin:4px 0 8px}.bcards .saint{font:600 13px Cinzel,serif;letter-spacing:.04em}
@@ -56,6 +57,7 @@ button:disabled{opacity:.4;cursor:default}
 </head>
 <body>
 <canvas id="c"></canvas>
+<div id="padhint" style="display:none;position:fixed;bottom:12px;left:50%;transform:translateX(-50%);z-index:999;background:rgba(10,8,8,.85);border:1px solid #6b5426;padding:6px 16px;font:15px 'EB Garamond',serif;color:#e9e1cf">D-pad eller venstre spak: flytt · ✕: velg · ○: tilbake</div>
 
 <div id="dlg"><div class="who" id="dwho"></div><div id="dtxt"></div><div class="nx">E / klikk for å fortsette</div></div>
 
@@ -75,7 +77,7 @@ button:disabled{opacity:.4;cursor:default}
 <div><b>Shift</b> løp (kort trykk: rull)</div><div><b>Tab</b> lås mål / slipp</div><div><b>Musehjul / Z C</b> bytt mål</div><div><b>Midtklikk</b> lås målet nærmest musen</div>
 <div><b>R</b> velsignet vann</div><div><b>Q</b> bønn (lysbølge)</div><div><b>V</b> våpenevne (når lilla måler er full)</div>
 <div><b>E</b> hvil, les, snakk</div><div><b>Esc</b> pause og utstyr</div><div><b>N</b> kart</div><div><b>M</b> musikk av/på</div>
-<div style="grid-column:1/-1;margin-top:6px"><b>Spillkontroll:</b> venstre spak gå · høyre spak sikt · RB/R1 hugg · RT/R2 tungt · LB/L1 skjold · LT/L2 våpenevne · A/✕ rull (hold: løp) · B/○ samhandle · X/□ drikk · Y/△ bønn · R3 lås · D-pad bytt mål · Select kart · Start pause</div>
+<div style="grid-column:1/-1;margin-top:6px"><b>Spillkontroll:</b> venstre spak gå · høyre spak sikt · RB/R1 hugg · RT/R2 tungt · LB/L1 skjold · LT/L2 våpenevne · ○/B rull (hold: løp) · ✕/A samhandle og velg i menyer · X/□ drikk · Y/△ bønn · R3 lås · D-pad bytt mål · Select kart · Start pause</div>
 </div>
 <p class="muted">Hev skjoldet i siste øyeblikk for å parere, og hugg den vaklende fienden for et dødsstøt. Kombiner: lette hugg i rekke, tungt hugg midt i en kombo for en avslutter, hugg rett etter en rulling for et dash-stikk, og hugg mens du løper for et sprang-hugg. Finn nye våpen, og helgenskrin som gir velsignelser.</p>
 <p id="touchmsg">På mobil: snu telefonen sidelengs. Venstre spak går, knappene til høyre hugger, blokkerer og ruller, og ❚❚ oppe til høyre pauser. Tastatur og mus eller spillkontroll gir best kontroll.</p>
@@ -615,7 +617,7 @@ addEventListener('keyup',e=>{K[e.code]=false;if(G&&G.run&&!G.paused&&!G.menu&&!G
 let shiftT=-9999;addEventListener('keydown',e=>{if((e.code==='ShiftLeft'||e.code==='ShiftRight')&&!e.repeat)shiftT=performance.now()});
 addEventListener('blur',()=>{for(const k in K)K[k]=false;mouse.l=mouse.r=false});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
-cv.addEventListener('mousemove',e=>{mouse.x=e.clientX;mouse.y=e.clientY;mouse.t=performance.now()});
+cv.addEventListener('mousemove',e=>{document.body.classList.remove('pad');mouse.x=e.clientX;mouse.y=e.clientY;mouse.t=performance.now()});
 cv.addEventListener('mousedown',e=>{audio();if(!G||!G.run||G.paused||G.menu)return;if(G.dlg){nextDlg();return}
   if(e.button===0){mouse.l=true;queue(e.shiftKey?'heavy':'light')}if(e.button===2){mouse.r=true;blockDown()}if(e.button===1){e.preventDefault();clickLock()}});
 cv.addEventListener('wheel',e=>{if(!G||!G.run||G.paused||G.menu)return;e.preventDefault();cycleLock(e.deltaY>0?1:-1)},{passive:false});
@@ -633,8 +635,8 @@ function pollPad(dt){const pads=navigator.getGamepads?navigator.getGamepads():[]
   if(!gp){GP.block=GP.sprint=false;GP.lx=GP.ly=GP.rx=GP.ry=0;return}
   const bt=gp.buttons.map(b=>b.pressed||b.value>.5),pr=i=>bt[i]&&!GP.prev[i],rl=i=>!bt[i]&&GP.prev[i];
   [GP.lx,GP.ly]=dz(gp.axes[0]||0,gp.axes[1]||0);[GP.rx,GP.ry]=dz(gp.axes[2]||0,gp.axes[3]||0,.3);
-  if(bt.some(Boolean)||GP.lx||GP.ly||GP.rx||GP.ry)GP.act=performance.now();
-  const ov=ovOpen(),inGame=G&&G.run&&!G.paused&&!G.menu;
+  if(bt.some(Boolean)||GP.lx||GP.ly||GP.rx||GP.ry){GP.act=performance.now();document.body.classList.add('pad')}
+  const ov=ovOpen();$('padhint').style.display=ov&&ov.id!=='title'?'block':'none';const inGame=G&&G.run&&!G.paused&&!G.menu;
   if(ov&&!(G&&G.run&&!G.paused&&!G.menu&&ov.id==='title')){GP.block=GP.sprint=false;
     if(pr(12)||pr(14))navFocus(-1);if(pr(13)||pr(15))navFocus(1);
     const sy=gp.axes[1]||0,sx=gp.axes[0]||0;GP.navT=(GP.navT||0)-dt;if(Math.max(Math.abs(sy),Math.abs(sx))>.6&&GP.navT<=0){navFocus((Math.abs(sy)>Math.abs(sx)?sy:sx)>0?1:-1);GP.navT=.22}else if(Math.max(Math.abs(sy),Math.abs(sx))<.3)GP.navT=0;
@@ -648,13 +650,13 @@ function pollPad(dt){const pads=navigator.getGamepads?navigator.getGamepads():[]
   if(!inGame){GP.prev=bt;return}
   GP.block=bt[4];if(pr(4))blockDown();if(pr(6))queue('special');
   if(pr(5))queue('light');if(pr(7))queue('heavy');
-  if(pr(2))queue('drink');if(pr(3))queue('pray');if(pr(1))interact();
-  if(pr(0))GP.aT=0;if(bt[0])GP.aT+=dt;GP.sprint=bt[0]&&GP.aT>.22;if(rl(0)&&GP.aT<=.22)queue('roll');
+  if(pr(2))queue('drink');if(pr(3))queue('pray');if(pr(0))interact();
+  if(pr(1))GP.aT=0;if(bt[1])GP.aT+=dt;GP.sprint=bt[1]&&GP.aT>.22;if(rl(1)&&GP.aT<=.22)queue('roll');
   if(pr(11)||pr(10)){if(P.lock)P.lock=null;else{P.lock=padLock();lockFx()}}
   if(pr(15))cycleLock(1);if(pr(14))cycleLock(-1);
   if(P.lock){const m=Math.abs(GP.rx);if(m>.75&&!GP.rFlick){cycleLock(GP.rx>0?1:-1);GP.rFlick=1}else if(m<.3)GP.rFlick=0}
   GP.prev=bt}
-addEventListener('gamepadconnected',()=>{GP.act=performance.now();if(G&&G.run)banner('Spillkontroll tilkoblet','RB hugg · RT tungt · LB skjold · A rull','#d8c7a0',3)});
+addEventListener('gamepadconnected',()=>{GP.act=performance.now();if(G&&G.run)banner('Spillkontroll tilkoblet','R1 hugg · R2 tungt · L1 skjold · ○ rull · ✕ samhandle','#d8c7a0',3)});
 
 /* ---------------- HELPERS ---------------- */
 function wallHit(x,y,r,ghost){const x0=Math.floor((x-r)/T),x1=Math.floor((x+r)/T),y0=Math.floor((y-r)/T),y1=Math.floor((y+r)/T);
@@ -1424,7 +1426,7 @@ function hud(z){const D=DPR;ctx.setTransform(D,0,0,D,0,0);const vw=innerWidth,vh
     ctx.font='600 16px Cinzel,serif';ctx.fillStyle='#e9e1cf';ctx.textAlign='left';ctx.fillText(b.T.name,x,y-8);bar(x,y,w,10,b.hp,b.max,'#8e1c14',bossGhost)}
   // prompt
   let pr='';if(P.state==='move'&&!G.dlg){const a=nearest(ALTARS,60);const nc=nearest(npcList(),60),dr=GATES.find(g=>g.kind==='door'&&!G.opened[g.id]&&Math.hypot(g.x+g.w/2-P.x,g.y+g.h/2-P.y)<72);if(a&&!G.boss)pr=G.lit[ALTARS.indexOf(a)]?'E  Hvil ved alteret':'E  Tenn alteret';else if(nc)pr='E  Snakk med '+nc.n;else if(dr)pr='E  Åpne døren';else if(nearest(LORE,56))pr=nearest(LORE,56).npc?'E  Snakk':'E  Les';else if(G.bossDead.konge&&Math.hypot(P.x-GOAL.x,P.y-GOAL.y)<120)pr='E  Knel ved Graven'}
-  if(pr&&GP.act>mouse.t)pr=pr.replace(/^E  /,'B  ');
+  if(pr&&GP.act>mouse.t)pr=pr.replace(/^E  /,'✕  ');
   if(pr){ctx.font='600 16px Cinzel,serif';const w=ctx.measureText(pr).width+40;ctx.fillStyle='rgba(10,8,8,.82)';ctx.fillRect((vw-w)/2,vh*.7,w,36);ctx.strokeStyle='#6b5426';ctx.strokeRect((vw-w)/2,vh*.7,w,36);ctx.fillStyle='#e9e1cf';ctx.textAlign='center';ctx.fillText(pr,vw/2,vh*.7+24)}
   if(false){const al=Math.min(1,G.hintT/2);ctx.globalAlpha=al;const items=GP.act>mouse.t?[['A','rull (hold: løp)'],['RB','hugg'],['RT','tungt hugg'],['LB','skjold og parering'],['X','helbred'],['Y','bønn']]:[['Mellomrom','rull / dash'],['Venstreklikk','hugg'],['F','tungt hugg'],['Høyreklikk','skjold og parering'],['R','helbred'],['Q','bønn']];
     ctx.font='600 14px Cinzel,serif';let tw=0;const ws=items.map(([k,v])=>{const w=ctx.measureText(k).width+ctx.measureText(' '+v).width*.92+26;tw+=w;return w});let x=(vw-tw)/2;const y=vh-92;
