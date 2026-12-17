@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="../../nlm/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../nlm/apple-touch-icon.png">
+<link rel="canonical" href="https://hfrafjord.github.io/NLMBetting/spill/vepsene-kommer/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="nb_NO">
+<meta property="og:site_name" content="NLM spill">
+<meta property="og:title" content="Vepsene kommer">
+<meta property="og:description" content="Vepsene kommer: forsvar bløtkakene mot vepsene på stevneplassen, leirstedet og generalforsamlingen. Seks baner, åtte forsvarere og uendelig modus.">
+<meta property="og:url" content="https://hfrafjord.github.io/NLMBetting/spill/vepsene-kommer/">
+<meta property="og:image" content="https://hfrafjord.github.io/NLMBetting/nlm/deling.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Vepsene kommer</title>
+<meta name="description" content="Vepsene kommer: forsvar bløtkakene mot vepsene på stevneplassen, leirstedet og generalforsamlingen. Seks baner, åtte forsvarere og uendelig modus.">
+<link rel="stylesheet" href="../../nlm/fonts/fredoka-nunito.css">
+<style>
+:root{--ink:#2b2a1c;--red:#c8423a;--gold:#f2b632;--mute:#7a6f55}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:#5f8f43;font:15px/1.35 Nunito,system-ui,sans-serif;color:var(--ink);-webkit-user-select:none;user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.disp{font-family:Fredoka,Nunito,sans-serif;font-weight:600}
+#app{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;padding:max(8px,env(safe-area-inset-top)) 8px max(8px,env(safe-area-inset-bottom))}
+#hud{display:flex;gap:5px;width:100%;max-width:520px;flex:none;position:relative;z-index:2}
+#hud>div{background:#fffbea;border-radius:12px;padding:3px 6px;text-align:center;box-shadow:0 3px 0 #0002;flex:1}
+#hud small{display:block;font-size:11px;color:var(--mute)}#hud b{font-size:18px}
+#hud button{border:0;border-radius:12px;background:#fffbea;box-shadow:0 3px 0 #0002;font:600 16px Fredoka,sans-serif;min-width:42px;cursor:pointer;color:var(--ink);padding:0 6px}
+#hud button[aria-pressed=true]{background:var(--gold)}
+#hud button:disabled{opacity:.5}
+#bell{position:relative}#bell small{position:absolute;bottom:1px;left:0;right:0;font:700 10px Nunito;color:var(--mute)}
+#stage{flex:1 1 0;width:100%;display:flex;align-items:center;justify-content:center;min-height:0;padding:6px 0;overflow:hidden;position:relative;z-index:1}
+canvas{display:block;border-radius:14px;box-shadow:0 6px 0 #0003;touch-action:none}
+#bar{flex:none;display:grid;grid-template-columns:repeat(4,1fr);gap:5px;width:100%;max-width:520px}
+.tw{border:0;border-radius:12px;background:#fffbea;padding:3px 2px;box-shadow:0 3px 0 #0002;cursor:pointer;font:inherit;color:inherit;display:flex;align-items:center;justify-content:center;gap:4px;line-height:1.05}
+.tw span{font-size:20px}.tw b{font-size:11px;display:block}.tw small{font-size:11px;color:var(--mute)}
+.tw[aria-pressed=true]{background:var(--gold);box-shadow:0 3px 0 #a87a10}
+.tw:disabled{opacity:.45}
+#info{flex:none;width:100%;max-width:520px;background:#fffbea;border-radius:12px;padding:4px 10px;margin-bottom:6px;display:flex;align-items:center;gap:8px;box-shadow:0 3px 0 #0002;height:50px;overflow:hidden}
+#info.off{visibility:hidden}
+#info p{line-height:1.25}
+#info p{margin:0;flex:1;font-size:12px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+#info button{flex:none;border:0;border-radius:10px;padding:6px 8px;font:600 13px Fredoka,sans-serif;line-height:1.1;cursor:pointer;background:#2f7a45;color:#fff}
+#info button.sell{background:#a8553a}#info button:disabled{opacity:.45}
+#go{flex:none;min-height:50px;border:0;border-radius:14px;background:var(--red);color:#fff;font:600 17px Fredoka,sans-serif;padding:8px;width:100%;max-width:520px;margin-top:6px;box-shadow:0 4px 0 #7a1d17;cursor:pointer;line-height:1.15}
+#go small{display:block;font:700 12px Nunito;opacity:.9}
+#go:disabled{opacity:.5}
+#msg{position:fixed;left:0;right:0;top:38%;text-align:center;font-size:30px;color:#fff;text-shadow:0 3px 0 #0007;pointer-events:none;opacity:0;transition:opacity .2s;padding:0 20px}
+#msg.on{opacity:1}
+.ov{position:fixed;inset:0;display:flex;align-items:safe center;justify-content:center;padding:16px;background:#1d2a1499;overflow:auto;z-index:5}
+.card{background:#fffbea;border-radius:22px;padding:20px;max-width:440px;width:100%;text-align:center;box-shadow:0 10px 0 #0004,0 20px 40px #0005}
+.card h1{margin:0;font-size:32px;color:var(--red);line-height:1.1}.card h2{margin:0 0 6px;font-size:24px}
+.card p{margin:8px 0;color:#5a5240}
+.btn{display:block;width:100%;border:0;border-radius:14px;background:var(--red);color:#fff;font:600 18px Fredoka,sans-serif;padding:10px;margin-top:8px;cursor:pointer;box-shadow:0 4px 0 #7a1d17}
+.btn.alt{background:#5d6b52;box-shadow:0 4px 0 #3a4532}
+.btn:disabled{opacity:.45;cursor:default}
+.btn small{display:block;font:700 12px Nunito;opacity:.9}
+.mrow{display:flex;gap:6px}.mrow .btn{flex:1}.mrow .inf{flex:0 0 66px;background:#3d5a8a;box-shadow:0 4px 0 #22375a}
+.stars{font-size:30px;color:var(--gold);letter-spacing:3px}
+details.legend{text-align:left;font-size:13px;background:#f4ecd2;border-radius:12px;padding:6px 10px;margin:8px 0}
+details.legend summary{cursor:pointer;font-weight:700}
+.legend div{margin:3px 0}
+</style>
+<style>#app{padding-top:calc(max(8px,env(safe-area-inset-top)) + 48px)!important}</style>
+</head>
+<body>
+<div id="app">
+  <div id="hud"><div><small>Bløtkaker</small><b class="disp" id="hK">15</b></div><div><small>Kroner</small><b class="disp" id="hM">0</b></div><div><small>Bølge</small><b class="disp" id="hW">0/12</b></div><button id="bell" aria-label="Ring i kirkeklokka">🔔<small id="bellT"></small></button><button id="spd" aria-pressed="false" aria-label="Dobbel fart">×2</button><button id="pz" aria-label="Pause">II</button></div>
+  <div id="stage"><canvas id="c"></canvas></div>
+  <div id="info" class="off"><p id="iT"></p><button id="iUp"></button><button id="iSell" class="sell"></button></div>
+  <div id="bar"></div>
+  <button id="go">Send første bølge</button>
+</div>
+<div id="msg" class="disp"></div>
+<div class="ov" id="menu"><div class="card"><h1 class="disp">Vepsene kommer</h1><p>Det er stevnesommer, og bløtkakene står på bordet. Men vepsene har luktet syltetøy! Sett ut forsvarere langs stien og pass på kakene til stevnet er over.</p>
+  <details class="legend"><summary>Forsvarerne og vepsene</summary>
+  <div>👵 <b>Tante med fluesmekker</b>: slår hardt, men kort.</div><div>🧑 <b>Ungdom med vifte</b>: når langt og vifter fort.</div><div>🧃 <b>Saftfelle</b>: vepsene setter seg fast og går sakte.</div><div>🔥 <b>Grillen</b>: røyken treffer mange på en gang.</div>
+  <div>🧓 <b>Vaktmester med spray</b>: giften virker over tid og går gjennom panser.</div><div>🎯 <b>Speider med sprettert</b>: lang rekkevidde, sikter på den sterkeste.</div><div>🎺 <b>Hornmusikken</b>: forsvarerne i nærheten blir sterkere.</div><div>🎟️ <b>Loddsalg</b>: gir penger hver gang en bølge starter.</div>
+  <div>🔔 <b>Kirkeklokka</b>: alle vepsene stopper opp en liten stund.</div>
+  <div style="margin-top:6px"><b>Pansret veps</b> tåler svake slag. <b>Vepsebolet</b> sprekker til fire nye veps. <b>Klegg</b> er rask og seig.</div></details>
+  <div id="maps"></div><p class="hint" style="font-size:13px">Trykk på en forsvarer nederst og så på gresset. Trykk på en forsvarer på banen for å oppgradere eller selge den. Vinn en bane for å låse opp uendelig modus (∞).</p></div></div>
+<div class="ov" id="pause" hidden><div class="card"><h2 class="disp">Pause</h2><button class="btn" id="pGo">Fortsett</button><button class="btn alt" id="pRe">Start banen på nytt</button><button class="btn alt" id="pMenu">Til hovedmenyen</button></div></div>
+<div class="ov" id="end" hidden><div class="card"><h2 class="disp" id="eT"></h2><div class="stars" id="eS"></div><p id="eP"></p><button class="btn" id="eCont" hidden style="background:#3d5a8a;box-shadow:0 4px 0 #22375a">Fortsett (uendelig)<small>Behold forsvarerne. Bølgene fortsetter å komme.</small></button><button class="btn" id="eNext" hidden></button><button class="btn alt" id="eRe">Prøv igjen</button><button class="btn alt" id="eMenu">Til hovedmenyen</button></div></div>
+<script>
+{
+const $=id=>document.getElementById(id),cv=$('c'),cx=cv.getContext('2d');
+const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let best=store.get('vepsene:best',{}),inf=store.get('vepsene:uendelig',{});
+const C=40,COLS=9,ROWS=13,WW=COLS*C,WH=ROWS*C;
+// banene: hver sti går gjennom cellene (kolonne, rad); alle stier ender ved kakebordet
+const MAPS=[
+ {id:'stevne',n:'Stevneplassen',d:'Sommerstevnet. Vepsene kommer fra skogen og går rett på kakebordet.',money:130,hp:1,waves:12,paths:[[[1,-1],[1,3],[6,3],[6,6],[2,6],[2,9],[6,9],[6,11.6]]]},
+ {id:'leir',n:'Leirstedet',d:'Ved badestranda. Kortere vei til kakene, og vepsene er sultnere.',money:140,hp:1.15,waves:12,paths:[[[7,-1],[7,2],[1,2],[1,5],[5,5],[5,8],[1,8],[1,11.6]]],water:[[7,6],[8,6],[7,7],[8,7],[6,7],[7,8],[8,8]],wtxt:'Badestranda'},
+ {id:'tomta',n:'Bedehustomta',d:'17. mai-fest! Vepsene kommer fra to kanter på en gang.',money:220,hp:1.05,waves:15,paths:[[[1,-1],[1,4],[4,4],[4,11.6]],[[7,-1],[7,7],[4,7],[4,11.6]]],obst:[{c:1,r:7,w:2,h:2,e:'⛪',t:'Bedehuset'},{c:7,r:9,w:1,h:1,e:'🇳🇴'}]},
+ {id:'bakken',n:'Kirkebakken',d:'Basar etter gudstjenesten. Lang vei, men pansrede veps har dukket opp.',money:170,hp:1.4,waves:15,paths:[[[4,-1],[4,1],[1,1],[1,4],[7,4],[7,7],[1,7],[1,10],[4,10],[4,11.6]]],obst:[{c:3,r:5,w:2,h:1,e:'🎪',t:'Basarteltet'}]},
+ {id:'fjell',n:'Fjellstua',d:'Ungdomsweekend på fjellet. To stier og mange vepsebol i lyngen.',money:270,hp:1.12,waves:18,paths:[[[-1,2],[2,2],[2,7],[5,7],[5,11.6]],[[9,4],[7,4],[7,9],[5,9],[5,11.6]]],obst:[{c:4,r:3,w:2,h:2,e:'🏔️'},{c:0,r:9,w:2,h:2,e:'🛖',t:'Fjellstua'}]},
+ {id:'gf',n:'Generalforsamlingen',d:'Finalen. Tusen delegater, tjue bølger og Vepsekongen selv.',money:300,hp:1.1,waves:20,king:1,paths:[[[1,-1],[1,5],[3,5],[3,9],[4,9],[4,11.6]],[[7,-1],[7,3],[5,3],[5,6],[7,6],[7,9],[4,9],[4,11.6]]],obst:[{c:0,r:9,w:2,h:2,e:'🎤',t:'Talerstolen'}]}
+];
+const TW={
+ tante:{n:'Tante med fluesmekker',s:'Tante',e:'👵',c:50,r:58,d:5,cd:.85,i:'Slår hardt på kort hold.',m4:'Gullsmekker',m4i:'slår to veps på en gang'},
+ vifte:{n:'Ungdom med vifte',s:'Vifte',e:'🧑',c:70,r:92,d:1.6,cd:.32,i:'Når langt og vifter fort, men svak mot panser.',m4:'Elektrisk vifte',m4i:'blåser vepsene litt tilbake'},
+ saft:{n:'Saftfelle',s:'Saft',e:'🧃',c:45,r:62,d:.6,cd:.2,slow:.45,i:'Vepsene går sakte i saften.',m4:'Ripssaft',m4i:'enda tregere og mer skade'},
+ grill:{n:'Grillen',s:'Grill',e:'🔥',c:120,r:74,d:6,cd:1.6,splash:38,i:'Røyken treffer mange på en gang.',m4:'Storgrill',m4i:'røyken svir litt etterpå'},
+ spray:{n:'Vaktmester med spray',s:'Spray',e:'🧓',c:90,r:70,d:2.8,cd:.7,psn:3,i:'Gift over tid som går gjennom panser.',m4:'Giftsky',m4i:'giften sprer seg til naboene'},
+ sprett:{n:'Speider med sprettert',s:'Sprettert',e:'🎯',c:110,r:150,d:15,cd:1.8,strong:1,i:'Lang rekkevidde. Sikter på den sterkeste.',m4:'Skarpskytter',m4i:'av og til et ekstra hardt skudd'},
+ korps:{n:'Hornmusikken',s:'Korps',e:'🎺',c:100,r:70,d:0,buff:[.25,.35,.5,.6],i:'Gjør forsvarerne rundt sterkere.',m4:'Full musikk',m4i:'de slår også raskere'},
+ lodd:{n:'Loddsalg',s:'Lodd',e:'🎟️',c:80,r:0,d:0,pay:[14,24,38,58],i:'Gir penger hver gang en bølge starter.',m4:'Storloddtrekning',m4i:'enda mer penger'}
+};
+const EN={
+ veps:{n:'Veps',hp:10,sp:44,rw:5,sz:7,dmg:1},
+ hams:{n:'Geitehams',hp:7,sp:72,rw:6,sz:6,dmg:1},
+ klegg:{n:'Klegg',hp:24,sp:58,rw:8,sz:8,dmg:1},
+ kjempe:{n:'Kjempeveps',hp:38,sp:30,rw:12,sz:10,dmg:2},
+ pansret:{n:'Pansret veps',hp:26,sp:34,rw:14,sz:9,dmg:2,ar:2},
+ bol:{n:'Vepsebol',hp:60,sp:24,rw:15,sz:12,dmg:3,split:4},
+ dronning:{n:'Vepsedronninga',hp:520,sp:20,rw:120,sz:17,dmg:3,boss:1},
+ kongen:{n:'Vepsekongen',hp:1300,sp:16,rw:300,sz:21,dmg:6,ar:2,boss:1,brood:2.6}
+};
+const PL={veps:'veps',hams:'geitehams',klegg:'klegg',kjempe:'kjempeveps',pansret:'pansrede',bol:'vepsebol',dronning:'DRONNINGA',kongen:'VEPSEKONGEN'};
+function waveList(w){const t=MAPS.indexOf(map),L=w+t*.5,list=[];const n=Math.min(46,5+w*2+Math.floor(t*.5));
+  for(let i=0;i<n;i++){let k='veps';if(L>=3&&i%3===2)k='hams';if(L>=4&&i%7===3)k='klegg';if(L>=5&&i%5===4)k='kjempe';if(L>=8&&i%4===1)k='hams';if(t>=3&&L>=8&&i%6===5)k='pansret';if(t>=4&&L>=9&&i%9===6)k='bol';if(L>=11&&i%3===0)k='kjempe';if(t>=3&&L>=16&&i%4===3)k='pansret';if(t>=2&&L>=14&&i%11===8)k='bol';list.push(k)}
+  const W=endless?Infinity:map.waves,mid=Math.floor(list.length/2);
+  if(endless){if(w%10===0)list.splice(mid,0,'dronning');if(w%25===0)list.push('kongen')}
+  else if(w===W)list.splice(mid,0,map.king?'kongen':'dronning');
+  else if(map.waves>=18&&w===10)list.splice(mid,0,'dronning');
+  if(map.king&&w===W)list.splice(2,0,'dronning');
+  return list}
+function preview(list){const c={};list.forEach(k=>c[k]=(c[k]||0)+1);return Object.entries(c).sort((a,b)=>(EN[b[0]].boss?1:0)-(EN[a[0]].boss?1:0)||b[1]-a[1]).map(([k,n])=>EN[k].boss?PL[k]:n+' '+PL[k]).join(', ')}
+let map,endless=false,P,LEN,blocked,towers,ens,fx,money,kaker,wave,spawnQ,spawnT,spawnI,st='menu',sel=null,buildT=null,speed=1,sc=1,dpr=1,clock=0,bellCd=0,nextList=null;
+const WAVES=()=>endless?Infinity:map.waves;
+function mapPx(){P=map.paths.map(p=>p.map(([c,r])=>[c*C+C/2,r*C+C/2]));LEN=P.map(Q=>{let s=0;for(let i=1;i<Q.length;i++)s+=Math.hypot(Q[i][0]-Q[i-1][0],Q[i][1]-Q[i-1][1]);return s});
+  blocked=new Set();for(const path of map.paths)for(let i=1;i<path.length;i++){const[a,b]=[path[i-1],path[i]];const steps=Math.ceil(Math.max(Math.abs(b[0]-a[0]),Math.abs(b[1]-a[1]))*2);for(let s=0;s<=steps;s++){const c=Math.round(a[0]+(b[0]-a[0])*s/steps),r=Math.round(a[1]+(b[1]-a[1])*s/steps);blocked.add(c+','+r)}}
+  (map.water||[]).forEach(([c,r])=>blocked.add(c+','+r));(map.obst||[]).forEach(o=>{for(let c=o.c;c<o.c+o.w;c++)for(let r=o.r;r<o.r+o.h;r++)blocked.add(c+','+r)});
+  const end=map.paths[0][map.paths[0].length-1];for(let dc=-2;dc<=2;dc++){blocked.add((Math.round(end[0])+dc)+','+11);blocked.add((Math.round(end[0])+dc)+','+12)}}
+function posAt(d,pi){const Q=P[pi||0];let rest=d;for(let i=1;i<Q.length;i++){const L=Math.hypot(Q[i][0]-Q[i-1][0],Q[i][1]-Q[i-1][1]);if(rest<=L){const t=rest/L;return[Q[i-1][0]+(Q[i][0]-Q[i-1][0])*t,Q[i-1][1]+(Q[i][1]-Q[i-1][1])*t]}rest-=L}return Q[Q.length-1]}
+function resize(){dpr=Math.min(2,devicePixelRatio||1);const s=$('stage').getBoundingClientRect();sc=Math.max(.3,Math.min(s.width/WW,(s.height-12)/WH));cv.style.width=WW*sc+'px';cv.style.height=WH*sc+'px';cv.width=WW*sc*dpr;cv.height=WH*sc*dpr}
+addEventListener('resize',resize);if(window.ResizeObserver)new ResizeObserver(()=>resize()).observe($('stage'));
+// lyd
+let ac;function A(){if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==='suspended')ac.resume();return ac}
+function tone(f,d,type,v,delay){const a=A();if(!a)return;const t=a.currentTime+(delay||0),o=a.createOscillator(),g=a.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(v||.05,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.02)}
+let lastSwat=0;const sSwat=()=>{if(clock-lastSwat<.08)return;lastSwat=clock;tone(180,.07,'square',.03)},sBuild=()=>{tone(523,.08,'triangle',.05);tone(784,.1,'triangle',.05,.07)},sCake=()=>{tone(220,.25,'sawtooth',.05);tone(150,.3,'sawtooth',.05,.1)},sWin=()=>[523,659,784,1047].forEach((f,i)=>tone(f,.2,'triangle',.06,i*.1)),sBell=()=>[0,.5,1].forEach(d=>{tone(392,1.2,'sine',.08,d);tone(784,.8,'sine',.03,d)}),sPop=()=>tone(900+Math.random()*200,.04,'triangle',.02);
+// bygg-knapper
+$('bar').innerHTML=Object.entries(TW).map(([k,t])=>'<button class="tw" data-t="'+k+'" aria-pressed="false"><span>'+t.e+'</span><div><b>'+t.s+'</b><small>'+t.c+' kr</small></div></button>').join('');
+$('bar').querySelectorAll('.tw').forEach(b=>b.onclick=()=>{A();const k=b.dataset.t;buildT=buildT===k?null:k;sel=null;ui()});
+function start(i,inf){map=MAPS[i];endless=!!inf;mapPx();towers=[];ens=[];fx=[];money=map.money+(endless?40:0);kaker=15;wave=0;spawnQ=[];spawnT=0;spawnI=0;sel=null;buildT=null;clock=0;bellCd=0;st='build';nextList=waveList(1);
+  $('menu').hidden=true;$('end').hidden=true;$('pause').hidden=true;resize();ui();say(map.n+(endless?' ∞':''))}
+function say(t){const m=$('msg');m.textContent=t;m.classList.add('on');clearTimeout(say.t);say.t=setTimeout(()=>m.classList.remove('on'),1600)}
+const upCost=t=>Math.round(TW[t.k].c*.8*t.lv*(t.lv===3?1.25:1));
+function ui(){$('hK').textContent=kaker;$('hM').textContent=Math.floor(money);$('hW').textContent=wave+'/'+(endless?'∞':map.waves);
+  $('bar').querySelectorAll('.tw').forEach(b=>{const t=TW[b.dataset.t];b.disabled=money<t.c;b.setAttribute('aria-pressed',buildT===b.dataset.t)});
+  const g=$('go'),canEarly=st==='wave'&&!spawnQ.length&&wave<WAVES();g.disabled=!(st==='build'||canEarly);
+  const nl=nextList?'<small>'+preview(nextList)+'</small>':'';
+  g.innerHTML=st==='wave'?(canEarly?'Send neste bølge nå (+'+earlyBonus()+' kr)'+nl:'Bølge '+wave+' pågår …'):(wave===0?'Send første bølge':'Send bølge '+(wave+1)+(wave+1===WAVES()?' (siste!)':''))+nl;
+  const b=$('bell');b.disabled=bellCd>0||st!=='wave';$('bellT').textContent=bellCd>0?Math.ceil(bellCd)+'s':'';
+  const inf=$('info');if(sel){const t=TW[sel.k],up=upCost(sel);inf.classList.remove('off');const name=sel.lv>=4?t.m4:t.s;
+    $('iT').innerHTML='<b>'+t.e+' '+name+'</b> · nivå '+sel.lv+(sel.lv<4?'':' (mester)')+'<br><span style="color:var(--mute)">'+(sel.lv===3?'Neste: '+t.m4+', '+t.m4i+'.':t.i)+'</span>';
+    const u=$('iUp');u.hidden=sel.lv>=4;u.innerHTML=(sel.lv===3?'Mester':'Oppgrader')+'<br>'+up+' kr';u.disabled=money<up;$('iSell').innerHTML='Selg<br>'+Math.floor(sel.inv*.6)+' kr'}
+  else if(buildT){inf.classList.remove('off');const t=TW[buildT];$('iT').innerHTML='Trykk på gresset for å sette ut <b>'+t.e+' '+t.n+'</b>.<br><span style="color:var(--mute)">'+t.i+'</span>';$('iUp').hidden=true;$('iSell').textContent='Avbryt'}else inf.classList.add('off')}
+const earlyBonus=()=>8+wave*2;
+$('iUp').onclick=()=>{if(!sel||sel.lv>=4)return;const c=upCost(sel);if(money<c)return;money-=c;sel.inv+=c;sel.lv++;sBuild();if(sel.lv===4)say(TW[sel.k].m4+'!');ui()};
+$('iSell').onclick=()=>{if(buildT&&!sel){buildT=null;ui();return}if(!sel)return;money+=Math.floor(sel.inv*.6);towers=towers.filter(t=>t!==sel);sel=null;ui()};
+function sendWave(){if(st==='build'){}else if(!(st==='wave'&&!spawnQ.length&&wave<WAVES()))return;else{money+=earlyBonus();}
+  wave++;spawnQ=nextList||waveList(wave);spawnI=0;spawnT=0;st='wave';nextList=wave<WAVES()?waveList(wave+1):null;
+  let pay=0;towers.forEach(t=>{if(t.k==='lodd')pay+=TW.lodd.pay[t.lv-1]});if(pay){money+=pay;fx.push({k:'pop',x:WW/2,y:WH/2,t:0,txt:'Loddsalg +'+pay+' kr'})}
+  ui();if(spawnQ.includes('kongen'))say('Vepsekongen kommer!');else if(spawnQ.includes('dronning'))say('Vepsedronninga kommer!');else say('Bølge '+wave)}
+$('go').onclick=()=>{A();sendWave()};
+$('bell').onclick=()=>{if(bellCd>0||st!=='wave')return;bellCd=40;sBell();for(const e of ens)e.stun=EN[e.k].boss?1.2:2.8;say('Ding dong!');ui()};
+cv.addEventListener('pointerdown',e=>{if(st!=='build'&&st!=='wave')return;const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/sc,y=(e.clientY-r.top)/sc,c=Math.floor(x/C),rr=Math.floor(y/C);
+  const t=towers.find(t=>t.c===c&&t.r===rr);if(t){sel=sel===t?null:t;buildT=null;ui();return}
+  if(buildT){if(!place(buildT,c,rr))say('Ikke der!');else if(money<TW[buildT].c)buildT=null;ui();return}
+  sel=null;ui()});
+function place(k,c,r){const T=TW[k];if(blocked.has(c+','+r)||c<0||c>=COLS||r<0||r>=ROWS-1||towers.some(t=>t.c===c&&t.r===r)||money<T.c)return false;money-=T.c;towers.push({k,c,r,x:c*C+C/2,y:r*C+C/2,lv:1,cd:0,inv:T.c,ang:0,swing:0});sBuild();return true}
+// spill-løkka
+function stat(t,buff){const T=TW[t.k],m=[1,1.6,2.4,3.4][t.lv-1],b=1+(buff||0);return{r:T.r*(1+(t.lv-1)*.1),d:T.d*m*b,cd:T.cd*(t.fast?.82:1),slow:T.slow?Math.min(t.lv>=4?.75:.7,T.slow+(t.lv-1)*.1):0,splash:T.splash,psn:T.psn?T.psn*m*b:0}}
+function hit(e,d){const ar=EN[e.k].ar||0;e.hp-=ar?Math.max(d*.25,d-ar):d}
+function poison(e,dps,dur){if(!e.psnT||e.psn<=dps){e.psn=dps}e.psnT=Math.max(e.psnT||0,dur)}
+function spawn(k,pi,d){const E=EN[k],w=Math.max(1,wave),sc=(1+w*.16)*(w>20?Math.pow(1.045,w-20):1)*map.hp,hp=E.hp*sc;const e={k,p:pi,d:d||0,hp,max:hp,slow:0,stun:0,psn:0,psnT:0,wob:Math.random()*6,bt:E.brood||0};ens.push(e);return e}
+function step(dt){clock+=dt;bellCd=Math.max(0,bellCd-dt);
+  if(st==='wave'){spawnT-=dt;if(spawnQ.length&&spawnT<=0){const k=spawnQ.shift();spawn(k,spawnI++%map.paths.length);spawnT=EN[k].boss?2.5:Math.max(.42,1.1-wave*.04);if(!spawnQ.length)ui()}
+    if(!spawnQ.length&&!ens.length){st='build';const bonus=20+wave*5;money+=bonus;if(wave>=WAVES()){finish(true);return}say('Bølge '+wave+' klar! +'+bonus+' kr');ui()}}
+  for(const e of ens){const E=EN[e.k];e.slow=Math.max(0,e.slow-dt*2);if(e.psnT>0){e.psnT-=dt;e.hp-=e.psn*dt}
+    if(e.stun>0)e.stun-=dt;else e.d+=E.sp*(1-Math.min(.75,e.slow))*dt;e.wob+=dt*14;
+    if(E.brood&&e.stun<=0){e.bt-=dt;if(e.bt<=0){e.bt=E.brood;spawn('veps',e.p,Math.max(0,e.d-14))}}
+    if(e.d>=LEN[e.p]){e.dead=1;e.leak=1;kaker=Math.max(0,kaker-E.dmg);sCake();say(E.boss?E.n+' tok '+E.dmg+' kaker!':E.n+' tok '+(E.dmg>1?E.dmg+' kaker!':'en kake!'));ui();if(kaker<=0){finish(false);return}}}
+  // hornmusikken
+  const korps=towers.filter(t=>t.k==='korps');
+  for(const t of towers){if(t.k==='korps'||t.k==='lodd')continue;let b=0;t.fast=0;for(const k of korps){const R=TW.korps.r*(1+(k.lv-1)*.1);if(Math.hypot(k.x-t.x,k.y-t.y)<=R+1){b=Math.max(b,TW.korps.buff[k.lv-1]);if(k.lv>=4)t.fast=1}}t.buff=b}
+  for(const t of towers){if(t.k==='korps'||t.k==='lodd'){t.swing=Math.max(0,t.swing-dt*2);if(t.k==='korps'&&ens.length&&Math.random()<dt*1.2)t.swing=1;continue}
+    const S=stat(t,t.buff);t.cd-=dt;t.swing=Math.max(0,t.swing-dt*4);
+    if(t.k==='saft'){for(const e of ens){const[x,y]=posAt(e.d,e.p);if(Math.hypot(x-t.x,y-t.y)<S.r){e.slow=Math.max(e.slow,S.slow);e.hp-=S.d*dt}}continue}
+    if(t.cd>0)continue;const inR=[];for(const e of ens){if(e.dead)continue;const[x,y]=posAt(e.d,e.p);if(Math.hypot(x-t.x,y-t.y)<S.r)inR.push(e)}
+    if(!inR.length)continue;
+    if(TW[t.k].strong)inR.sort((a,b)=>b.hp-a.hp);else inR.sort((a,b)=>b.d-a.d);
+    const tgt=inR[0];t.cd=S.cd;const[tx,ty]=posAt(tgt.d,tgt.p);t.ang=Math.atan2(ty-t.y,tx-t.x);t.swing=1;
+    if(t.k==='grill'){fx.push({k:'smoke',x:tx,y:ty,t:0,r:S.splash});for(const e of ens){const[x,y]=posAt(e.d,e.p);if(Math.hypot(x-tx,y-ty)<S.splash){hit(e,S.d);if(t.lv>=4)poison(e,2.5*(1+t.buff),2)}}}
+    else if(t.k==='spray'){poison(tgt,S.psn,3);fx.push({k:'spray',x:tx,y:ty,fx:t.x,fy:t.y,t:0});if(t.lv>=4)for(const e of ens){if(e===tgt)continue;const[x,y]=posAt(e.d,e.p);if(Math.hypot(x-tx,y-ty)<36)poison(e,S.psn*.7,3)}}
+    else if(t.k==='sprett'){let d=S.d,crit=t.lv>=4&&Math.random()<.25;if(crit)d*=3;hit(tgt,d);fx.push({k:'shot',x:tx,y:ty,fx:t.x,fy:t.y,t:0,crit})}
+    else{const n=t.k==='tante'&&t.lv>=4?2:1;for(const e of inR.slice(0,n)){hit(e,S.d);const[x,y]=posAt(e.d,e.p);fx.push({k:t.k==='tante'?'swat':'gust',x,y,fx:t.x,fy:t.y,t:0});if(t.k==='vifte'&&t.lv>=4&&!EN[e.k].boss)e.d=Math.max(0,e.d-5)}if(t.k==='tante')sSwat()}}
+  for(const e of ens)if(!e.dead&&e.hp<=0){e.dead=1;const E=EN[e.k];money+=E.rw;const[x,y]=posAt(e.d,e.p);fx.push({k:'pop',x,y,t:0,txt:'+'+E.rw});sPop();
+    if(E.split){for(let i=0;i<E.split;i++){const c=spawn('veps',e.p,Math.max(0,e.d-6+i*4));c.hp*=.7;c.max=c.hp}fx.push({k:'smoke',x,y,t:0,r:22})}
+    if(E.boss)say(E.n+' er slått!')}
+  if(ens.some(e=>e.dead)){ens=ens.filter(e=>!e.dead);ui()}
+  fx.forEach(f=>f.t+=dt);fx=fx.filter(f=>f.t<(f.k==='pop'&&f.txt.length>6?1.4:.6))}
+function finish(win){st='end';$('eNext').hidden=true;$('eCont').hidden=!(win&&!endless);const k=map.id;
+  if(endless){const w=Math.max(0,wave-1);const rec=w>(inf[k]||0);if(rec){inf[k]=w;store.set('vepsene:uendelig',inf)}
+    $('eT').textContent='Du holdt ut i '+w+' bølger';$('eS').textContent='';$('eP').textContent=(rec?'Ny rekord på '+map.n.toLowerCase()+'! ':'Rekorden er '+(inf[k]||0)+' bølger. ')+'Vepsene ga seg aldri, men kaffen ble drukket i fred lenge.';$('end').hidden=false;if(window.__nlm)window.__nlm('vepsene-kommer',score());return}
+  const s=win?(kaker>=13?3:kaker>=7?2:1):0;if(win&&s>(best[k]||0)){best[k]=s;store.set('vepsene:best',best)}
+  if(win){sWin();if(window.__nlm)window.__nlm('vepsene-kommer',score())}
+  const i=MAPS.indexOf(map);if(win&&i<MAPS.length-1){$('eNext').hidden=false;$('eNext').textContent='Neste bane: '+MAPS[i+1].n;$('eNext').onclick=()=>start(i+1)}
+  $('eT').textContent=win?(map.king?'Vepsekongen er slått!':'Kakene er reddet!'):'Vepsene tok alle kakene';$('eS').textContent=win?'★'.repeat(s)+'☆'.repeat(3-s):'';
+  $('eP').textContent=win?(kaker+' av 15 bløtkaker er igjen. '+(map.king?'Generalforsamlingen kan endelig ta kaffepause. ':'')+(s===3?'Komiteen er strålende fornøyd.':s===2?'Det ble kake på nesten alle.':'Det ble litt smått med kake, men kaffen holdt.')+(i===MAPS.length-1?'':' Uendelig modus er låst opp for denne banen.')):'Det ble bare kaffe og kjeks i år. Prøv flere forsvarere tidlig, og bruk kirkeklokka når det blir trangt.';$('end').hidden=false}
+const score=()=>Object.values(best).reduce((a,b)=>a+b,0)*10+Object.values(inf).reduce((a,b)=>a+b,0);
+// tegning
+function draw(){cx.setTransform(dpr*sc,0,0,dpr*sc,0,0);cx.fillStyle=map.id==='fjell'?'#9cbf78':'#8cc26b';cx.fillRect(0,0,WW,WH);
+  for(let c=0;c<COLS;c++)for(let r=0;r<ROWS;r++)if((c+r)%2){cx.fillStyle=map.id==='fjell'?'#95b872':'#86bb65';cx.fillRect(c*C,r*C,C,C)}
+  cx.fillStyle='#a5d27f';for(let i=0;i<60;i++){const x=(i*97)%WW,y=(i*61+i*i*7)%WH;cx.fillRect(x,y,2,2)}
+  (map.water||[]).forEach(([c,r])=>{cx.fillStyle='#5aa9d6';cx.fillRect(c*C,r*C,C,C);cx.fillStyle='#ffffff55';cx.fillRect(c*C+6,r*C+12+Math.sin(clock*2+c)*2,16,2)});
+  cx.textAlign='center';cx.textBaseline='middle';
+  if(map.wtxt){cx.fillStyle='#fff';cx.font='600 11px Fredoka';cx.fillText(map.wtxt,7.5*C,6*C-6)}
+  // sti
+  cx.lineCap='round';cx.lineJoin='round';for(const[w,col]of[[34,'#c9a86a'],[28,'#e8cf98']]){cx.strokeStyle=col;cx.lineWidth=w;for(const Q of P){cx.beginPath();Q.forEach(([x,y],i)=>i?cx.lineTo(x,y):cx.moveTo(x,y));cx.stroke()}}
+  // hindringer
+  for(const o of map.obst||[]){const x=(o.c+o.w/2)*C,y=(o.r+o.h/2)*C;cx.font=(o.w>1?60:30)+'px serif';cx.fillText(o.e,x,y+2);if(o.t){cx.fillStyle='#2b2a1c';cx.font='600 11px Fredoka';cx.fillText(o.t,x,(o.r+o.h)*C+6)}}
+  // skogen og kakebordet
+  cx.font='22px serif';for(const Q of P){const s0=Q[0];if(s0[1]<0)['🌲','🌲','🌳'].forEach((t,i)=>cx.fillText(t,s0[0]+(i-1)*30,14));else cx.fillText('🌲',s0[0]<0?14:WW-14,s0[1]-30)}
+  const e0=P[0][P[0].length-1];cx.fillStyle='#fff';cx.fillRect(e0[0]-56,e0[1]-6,112,26);cx.fillStyle='#c8423a';for(let i=0;i<7;i++)cx.fillRect(e0[0]-56+i*16,e0[1]-6,8,26);cx.strokeStyle='#0003';cx.lineWidth=1;cx.strokeRect(e0[0]-56,e0[1]-6,112,26);
+  cx.font='15px serif';for(let i=0;i<Math.min(kaker,15);i++)cx.fillText('🎂',e0[0]-48+(i%8)*13.5,e0[1]+(i<8?2:14));
+  cx.fillStyle='#2b2a1c';cx.font='600 11px Fredoka';cx.fillText('Kakebordet',e0[0],e0[1]-16);
+  if(buildT){cx.fillStyle='#ffffff33';for(let c=0;c<COLS;c++)for(let r=0;r<ROWS-1;r++)if(!blocked.has(c+','+r)&&!towers.some(t=>t.c===c&&t.r===r))cx.fillRect(c*C+3,r*C+3,C-6,C-6)}
+  // forsvarere
+  for(const t of towers){const S=stat(t,t.buff);
+    if(t.k==='korps'){cx.fillStyle='#f2b63218';cx.beginPath();cx.arc(t.x,t.y,S.r,0,7);cx.fill();cx.strokeStyle='#f2b63260';cx.setLineDash([4,4]);cx.lineWidth=1.5;cx.stroke();cx.setLineDash([])}
+    if(t===sel&&S.r||t.k==='saft'){cx.fillStyle=t.k==='saft'?'#f5a52a22':'#ffffff30';cx.beginPath();cx.arc(t.x,t.y,S.r,0,7);cx.fill();if(t===sel){cx.strokeStyle='#fff';cx.lineWidth=2;cx.stroke()}}
+    cx.fillStyle='#0002';cx.beginPath();cx.ellipse(t.x,t.y+13,14,5,0,0,7);cx.fill();cx.fillStyle=t.k==='grill'?'#5b5b5b':t.lv>=4?'#ffe08a':'#fffbea';cx.beginPath();cx.arc(t.x,t.y,15,0,7);cx.fill();cx.strokeStyle=t.buff?'#f2b632':'#0003';cx.lineWidth=t.buff?2.5:1.5;cx.stroke();if(t===sel){cx.strokeStyle='#fff';cx.lineWidth=2;cx.stroke()}
+    cx.save();cx.translate(t.x,t.y);if(t.swing)cx.rotate(Math.sin(t.swing*6)*.25);cx.font='20px serif';cx.fillText(TW[t.k].e,0,1);cx.restore();
+    if(t.k==='tante'&&t.swing){cx.save();cx.translate(t.x,t.y);cx.rotate(t.ang-1+t.swing*1.2);cx.fillStyle=t.lv>=4?'#d4a017':'#3a6fb8';cx.fillRect(10,-2,18,4);cx.fillRect(26,-6,8,12);cx.restore()}
+    if(t.k==='korps'&&t.swing){cx.font='11px serif';cx.fillText('♪',t.x+14,t.y-14-t.swing*4)}
+    for(let i=0;i<t.lv;i++){cx.fillStyle=t.lv>=4?'#c8423a':'#f2b632';cx.beginPath();cx.arc(t.x-(t.lv-1)*4+i*8,t.y+17,2.8,0,7);cx.fill()}}
+  // veps
+  for(const e of ens){const[x,y]=posAt(e.d,e.p),E=EN[e.k],s=E.sz*1.35,yy=y+(e.stun>0?0:Math.sin(e.wob)*2);
+    if(e.k==='bol'){cx.fillStyle='#b8ad97';cx.beginPath();cx.arc(x,yy,s,0,7);cx.fill();cx.strokeStyle='#8c826d';cx.lineWidth=1.5;for(let i=-1;i<=1;i++){cx.beginPath();cx.ellipse(x,yy+i*s*.45,s*.9*Math.sqrt(1-i*i*.2),s*.18,0,0,7);cx.stroke()}cx.fillStyle='#3d3528';cx.beginPath();cx.arc(x,yy+s*.55,s*.2,0,7);cx.fill()}
+    else{cx.save();cx.translate(x,yy);const ah=posAt(e.d+3,e.p);cx.rotate(Math.atan2(ah[1]-y,ah[0]-x));
+      cx.fillStyle='#ffffffb0';const fl=e.stun>0?0:Math.sin(e.wob*3)*.4;cx.beginPath();cx.ellipse(-s*.1,-s*.8,s*.55,s*.3,-.5+fl,0,7);cx.fill();cx.beginPath();cx.ellipse(-s*.1,s*.8,s*.55,s*.3,.5-fl,0,7);cx.fill();
+      cx.fillStyle=e.k==='hams'?'#e8a91c':e.k==='klegg'?'#6b5d4a':e.k==='pansret'?'#b9c2cc':e.k==='kongen'?'#e0702a':'#f6cc1f';cx.beginPath();cx.ellipse(0,0,s,s*.62,0,0,7);cx.fill();
+      cx.fillStyle=e.k==='klegg'?'#3b3328':'#222';if(e.k!=='klegg')for(let i=-1;i<=1;i++)cx.fillRect(-s*.15+i*s*.42,-s*.6,s*.18,s*1.2);
+      cx.beginPath();cx.arc(s*.95,0,s*.38,0,7);cx.fill();if(e.k==='klegg'){cx.fillStyle='#5fd18a';cx.beginPath();cx.arc(s*1.05,-s*.2,s*.17,0,7);cx.arc(s*1.05,s*.2,s*.17,0,7);cx.fill()}
+      if(e.k==='pansret'){cx.strokeStyle='#5d6873';cx.lineWidth=1.5;cx.beginPath();cx.ellipse(0,0,s,s*.62,0,0,7);cx.stroke()}
+      if(e.slow>0){cx.fillStyle='#f5a52a88';cx.beginPath();cx.arc(0,0,s*1.1,0,7);cx.fill()}
+      if(e.psnT>0){cx.fillStyle='#6cd16c66';cx.beginPath();cx.arc(0,0,s*1.05,0,7);cx.fill()}
+      cx.restore()}
+    if(E.boss){cx.font=(e.k==='kongen'?20:16)+'px serif';cx.fillText('👑',x,yy-s-7)}
+    if(e.stun>0){cx.font='11px serif';cx.fillText('💫',x+Math.cos(clock*6)*s*.6,yy-s-2)}
+    if(e.hp<e.max){const w=E.boss?36:24;cx.fillStyle='#0006';cx.fillRect(x-w/2,yy-s-4,w,4);cx.fillStyle='#e24a3a';cx.fillRect(x-w/2,yy-s-4,w*Math.max(0,e.hp/e.max),4)}}
+  // effekter
+  for(const f of fx){const a=Math.max(0,1-f.t/.6);if(f.k==='smoke'){cx.fillStyle='rgba(120,120,120,'+(.45*a)+')';cx.beginPath();cx.arc(f.x,f.y,f.r*(.5+f.t),0,7);cx.fill()}
+    else if(f.k==='gust'||f.k==='spray'){cx.strokeStyle=f.k==='spray'?'rgba(110,210,110,'+a+')':'rgba(255,255,255,'+a+')';cx.lineWidth=f.k==='spray'?4:2;cx.beginPath();cx.moveTo(f.fx+(f.x-f.fx)*f.t*1.6,f.fy+(f.y-f.fy)*f.t*1.6);cx.lineTo(f.fx+(f.x-f.fx)*Math.min(1,f.t*1.6+.3),f.fy+(f.y-f.fy)*Math.min(1,f.t*1.6+.3));cx.stroke()}
+    else if(f.k==='shot'){const p=Math.min(1,f.t*5);cx.fillStyle=f.crit?'#e2552f':'#5b4636';cx.beginPath();cx.arc(f.fx+(f.x-f.fx)*p,f.fy+(f.y-f.fy)*p,f.crit?4:3,0,7);cx.fill();if(f.crit&&p>=1){cx.fillStyle='rgba(226,85,47,'+a+')';cx.font='600 12px Fredoka';cx.fillText('Pang!',f.x,f.y-12)}}
+    else if(f.k==='swat'){cx.strokeStyle='rgba(255,255,255,'+a+')';cx.lineWidth=3;cx.beginPath();cx.arc(f.x,f.y,6+f.t*20,0,7);cx.stroke()}
+    else if(f.k==='pop'){const big=f.txt.length>6,aa=Math.max(0,1-f.t/(big?1.4:.6));cx.fillStyle=big?'rgba(47,122,69,'+aa+')':'rgba(255,240,150,'+aa+')';cx.font='600 '+(big?18:12)+'px Fredoka';cx.fillText(f.txt,f.x,f.y-f.t*30)}}
+}
+let last=performance.now(),uiT=0;
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(st==='wave'||st==='build'){for(let i=0;i<speed;i++){step(dt);if(st!=='wave'&&st!=='build')break}uiT+=dt;if(uiT>.5&&bellCd>0){uiT=0;ui()}}if(map)draw();requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+// meny og pause
+function menu(){st='menu';$('menu').hidden=false;$('end').hidden=true;$('pause').hidden=true;
+  $('maps').innerHTML=MAPS.map((m,i)=>{const open=i===0||best[MAPS[i-1].id];const s=best[m.id]||0;return'<div class="mrow"><button class="btn'+(i?' alt':'')+'" data-m="'+i+'"'+(open?'':' disabled')+'>'+(i+1)+'. '+m.n+' '+(s?'★'.repeat(s)+'☆'.repeat(3-s):'')+'<small>'+(open?m.d+' '+m.waves+' bølger.':'Redd kakene på '+MAPS[i-1].n.toLowerCase()+' først.')+'</small></button>'+(s?'<button class="btn inf" data-e="'+i+'" aria-label="Uendelig modus">∞<small>'+(inf[m.id]?inf[m.id]:'ny')+'</small></button>':'')+'</div>'}).join('');
+  $('maps').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{A();start(+b.dataset.m)});$('maps').querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{A();start(+b.dataset.e,1)})}
+let prevSt;function pause(){if(st!=='wave'&&st!=='build')return;prevSt=st;st='pause';$('pause').hidden=false}
+function resume(){if(st!=='pause')return;st=prevSt;$('pause').hidden=true;last=performance.now()}
+$('pz').onclick=()=>st==='pause'?resume():pause();$('pGo').onclick=resume;$('pRe').onclick=()=>start(MAPS.indexOf(map),endless);$('pMenu').onclick=menu;$('eRe').onclick=()=>start(MAPS.indexOf(map),endless);$('eMenu').onclick=menu;
+$('eCont').onclick=()=>{if(st!=='end'||endless)return;endless=true;st='build';nextList=waveList(wave+1);$('end').hidden=true;ui();say('Bølgene fortsetter!')};
+$('spd').onclick=()=>{speed=speed===1?2:1;$('spd').setAttribute('aria-pressed',speed===2)};
+addEventListener('keydown',e=>{if(e.code==='Escape'||e.code==='KeyP'){if(st==='pause')resume();else pause()}if(e.code==='Space'&&(st==='build'||st==='wave')){e.preventDefault();$('go').click()}if(e.code==='KeyB')$('bell').click();
+  const n=['Digit1','Digit2','Digit3','Digit4','Digit5','Digit6','Digit7','Digit8'].indexOf(e.code);if(n>=0&&(st==='build'||st==='wave')){const k=Object.keys(TW)[n];if(money>=TW[k].c){buildT=buildT===k?null:k;sel=null;ui()}}});
+addEventListener('blur',pause);
+map=MAPS[0];mapPx();towers=[];ens=[];fx=[];kaker=15;wave=0;resize();menu();
+}
+</script>
+<script src="../../nlm/config.js"></script>
+<script src="../../nlm/nlm.js"></script>
+<script src="../../nlm/bar.js"></script>
+<script>
+/* Highscore: sendes til NLM bare for innloggede. */
+window.__nlm=function(game,score){try{if(window.NLM&&NLM.user()&&score>0)NLM.submitScore(game,score).catch(()=>{})}catch(e){}};
+</script>
+</body>
+</html>

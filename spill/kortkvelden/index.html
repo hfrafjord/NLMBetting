@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="../../nlm/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../nlm/apple-touch-icon.png">
+<link rel="canonical" href="https://hfrafjord.github.io/NLMBetting/spill/kortkvelden/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="nb_NO">
+<meta property="og:site_name" content="NLM spill">
+<meta property="og:title" content="Kortkvelden">
+<meta property="og:description" content="Kortkvelden: spill Idioten og Presidenten mot Tante Olga, Kåre og Gunvor på bedehuset.">
+<meta property="og:url" content="https://hfrafjord.github.io/NLMBetting/spill/kortkvelden/">
+<meta property="og:image" content="https://hfrafjord.github.io/NLMBetting/nlm/deling.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Kortkvelden</title>
+<meta name="description" content="Kortkvelden: spill Idioten og Presidenten mot Tante Olga, Kåre og Gunvor på bedehuset.">
+<link rel="stylesheet" href="../../nlm/fonts/fredoka-nunito.css">
+<style>
+:root{--ink:#1f2a24;--red:#c8423a;--gold:#f2b632;--felt:#2d6a4f;--felt2:#245a42;--mute:#cfe3d6}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;background:var(--felt);font:15px/1.35 Nunito,system-ui,sans-serif;color:#fff;-webkit-tap-highlight-color:transparent;overflow:hidden}
+body{-webkit-user-select:none;user-select:none;background:radial-gradient(ellipse at 50% 40%,#357a5b,var(--felt2) 70%)}
+.disp{font-family:Fredoka,Nunito,sans-serif;font-weight:600}
+#app{position:fixed;inset:0;display:flex;flex-direction:column;gap:8px;max-width:640px;margin:0 auto;padding:max(8px,env(safe-area-inset-top)) 8px max(10px,env(safe-area-inset-bottom))}
+#bar{display:flex;align-items:center;gap:8px}
+#bar h1{flex:1;margin:0;font-size:20px}#info:empty{display:none}
+#bar button,.pill{border:0;border-radius:12px;background:#ffffff22;color:#fff;font:600 14px Fredoka,sans-serif;padding:6px 12px;cursor:pointer}
+#opps{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.opp{background:#00000026;border-radius:14px;padding:6px;text-align:center;position:relative;transition:box-shadow .2s}
+.opp.turn{box-shadow:0 0 0 3px var(--gold)}
+.opp .who{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.opp .av{font-size:26px;line-height:1.1}
+.opp .cnt{font-size:12px;color:var(--mute)}
+.opp .tag{position:absolute;top:-8px;right:-4px;background:var(--gold);color:var(--ink);border-radius:8px;font:700 11px Nunito;padding:1px 6px}
+.opp .say{min-height:16px;font-size:12px;color:#ffe9a8}
+.mini{display:flex;justify-content:center;gap:2px;margin-top:3px;min-height:30px}
+#mid{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:18px;position:relative}
+.stack{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;color:var(--mute)}
+#pileC{position:relative;width:74px;height:100px}
+#pileC .c{position:absolute;left:0;top:0}
+#log{position:absolute;bottom:2px;left:0;right:0;text-align:center;font-size:13px;color:#fff;text-shadow:0 1px 0 #0006;min-height:18px}
+#mine{background:#00000026;border-radius:16px;padding:8px 6px;transition:box-shadow .2s}
+#mine.turn{box-shadow:0 0 0 3px var(--gold)}
+#tbl{display:flex;justify-content:center;gap:8px;margin-bottom:6px}
+#tbl .slot{position:relative;width:52px;height:72px}
+#tbl .slot .c{position:absolute;left:0;top:0}
+#tbl .slot .c.up{top:8px;left:4px}
+#hand{display:flex;justify-content:center;flex-wrap:nowrap;padding:12px 6px 2px;min-height:86px;overflow-x:auto}
+#hand .c{margin-left:var(--ov,-6px);flex:0 0 auto}#hand .c:first-child{margin-left:0}
+.c{width:52px;height:72px;border-radius:8px;background:#fffdf7;color:#1f2a24;box-shadow:0 2px 0 #0003,0 0 0 1px #0002;display:flex;flex-direction:column;justify-content:space-between;padding:3px 5px;font:600 17px Fredoka,sans-serif;line-height:1;cursor:pointer;transition:transform .12s,box-shadow .12s;position:relative}
+.c .s2{align-self:flex-end;font-size:22px}
+.c.r{color:#c8423a}
+.c.back{background:repeating-linear-gradient(45deg,#7a2f2a 0 6px,#913a33 6px 12px);box-shadow:0 2px 0 #0004,inset 0 0 0 3px #fff8}
+.c.sel{transform:translateY(-12px);box-shadow:0 0 0 3px var(--gold),0 6px 10px #0004}
+.c.ok{box-shadow:0 2px 0 #0003,0 0 0 2px #8be0a8}
+.c.dim{filter:brightness(.72)}
+.c.sm{width:26px;height:36px;font-size:11px;padding:2px 3px;border-radius:5px;cursor:default}.c.sm .s2{font-size:12px}
+.c.big{width:74px;height:100px;font-size:24px;padding:5px 7px}.c.big .s2{font-size:32px}
+.c.empty{background:none;box-shadow:inset 0 0 0 2px #ffffff40;cursor:default}
+#btns{display:flex;gap:6px}
+.btn{flex:1;border:0;border-radius:14px;background:var(--gold);color:var(--ink);font:600 17px Fredoka,sans-serif;padding:11px 6px;cursor:pointer;box-shadow:0 4px 0 #a87a10}
+.btn.alt{background:#e9efe9;box-shadow:0 4px 0 #9aa79c}
+.btn.red{background:var(--red);color:#fff;box-shadow:0 4px 0 #7a1d17}
+.btn:disabled{opacity:.4;cursor:default}
+.ov{position:fixed;inset:0;display:flex;align-items:safe center;justify-content:center;padding:16px;background:#0008;overflow:auto;z-index:5}
+.card{background:#fffaf0;color:var(--ink);border-radius:22px;padding:20px;max-width:440px;width:100%;text-align:center;box-shadow:0 10px 0 #0004,0 20px 40px #0005}
+.card h1{margin:0;font-size:34px;color:var(--felt)}.card h2{margin:0 0 6px;font-size:23px}
+.card p{margin:8px 0;color:#4d5650}
+.card .btn{display:block;width:100%;margin-top:10px}
+.card .btn small{display:block;font:700 12px Nunito;opacity:.8}
+.rules{text-align:left;font-size:14px;background:#eef3ee;border-radius:12px;padding:8px 12px;margin:8px 0}
+.rules ul{margin:4px 0;padding-left:18px}
+.tab{display:grid;grid-template-columns:1fr auto auto;gap:3px 10px;text-align:left;background:#eef3ee;border-radius:12px;padding:8px 12px;margin:8px 0;font-size:14px}
+.tab b{text-align:right}
+</style>
+<style>#app{padding-top:calc(max(8px,env(safe-area-inset-top)) + 48px)!important}</style>
+</head>
+<body>
+<div id="app">
+  <div id="bar"><h1 class="disp" id="gName">Kortkvelden</h1><span class="pill" id="info"></span><button id="bRules">Regler</button><button id="bMenu">Meny</button></div>
+  <div id="opps"></div>
+  <div id="mid">
+    <div class="stack" id="deckS"><div class="c big back" style="cursor:default"></div><span id="deckN"></span></div>
+    <div class="stack"><div id="pileC"></div><span id="pileN"></span></div>
+    <div id="log"></div>
+  </div>
+  <div id="mine"><div id="tbl"></div><div id="hand"></div></div>
+  <div id="btns"><button class="btn" id="bPlay">Legg ned</button><button class="btn alt" id="bTake">Ta opp</button></div>
+</div>
+<div class="ov" id="menu"><div class="card"><h1 class="disp">Kortkvelden</h1><p>Det er fredagskveld på bedehuset, og kaffen står klar. Tante Olga, Kåre og Gunvor vil spille kort, og de har spilt dette i femti år.</p>
+  <button class="btn" id="mI">Idioten<small id="mIs"></small></button><button class="btn" id="mP">Presidenten<small id="mPs"></small></button></div></div>
+<div class="ov" id="rules" hidden><div class="card"><h2 class="disp" id="rT"></h2><div class="rules" id="rB"></div><button class="btn" id="rOk">Skjønner!</button></div></div>
+<div class="ov" id="end" hidden><div class="card"><h2 class="disp" id="eT"></h2><p id="eP"></p><div class="tab" id="eTab"></div><button class="btn" id="eGo"></button><button class="btn alt" id="eMenu">Til hovedmenyen</button></div></div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const SU=['♠','♥','♦','♣'];
+const RN={11:'J',12:'Q',13:'K',14:'A'};
+const rn=r=>RN[r]||String(r);
+const PL=[{n:'Du',av:'🙂'},{n:'Tante Olga',av:'👵'},{n:'Kåre',av:'👴'},{n:'Gunvor',av:'👩‍🦳'}];
+const SAY={pick:['Uff da!','Nei, nå ble det mye.','Hmf.','Det var da som bare …'],burn:['Ha! Brent!','Der røk den bunken.','Ti på bordet!'],out:['Ferdig! Takk for meg.','Da tar jeg en kaffe til.','Hehe!'],pass:['Pass.','Jeg står over.','Nei takk.'],play:['Værsågod.','Den tar du ikke!','Sånn.','Hmm …']};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function newDeck(){const d=[];for(const s of SU)for(let r=2;r<=14;r++)d.push({r,s,id:r+s});return shuffle(d)}
+function cardEl(c,cls){const red=c&&(c.s==='♥'||c.s==='♦');if(!c)return'<div class="c '+(cls||'')+' empty"></div>';return'<div class="c '+(red?'r ':'')+(cls||'')+'" data-id="'+c.id+'"><span>'+rn(c.r)+c.s+'</span><span class="s2">'+c.s+'</span></div>'}
+const backEl=cls=>'<div class="c back '+(cls||'')+'"></div>';
+let ac;function tone(f,d,v,delay){try{if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();const t=ac.currentTime+(delay||0),o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(v||.04,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
+const sCard=()=>tone(300+Math.random()*80,.06,.05),sBurn=()=>[200,160,120].forEach((f,i)=>tone(f,.15,.05,i*.07)),sWin=()=>[523,659,784,1047].forEach((f,i)=>tone(f,.2,.06,i*.1));
+let game=null,sel=new Set(),said=['','','',''],busy=0;
+const AI_DELAY=750;
+function log(t){$('log').textContent=t}
+function speak(p,t){said[p]=t;setTimeout(()=>{if(said[p]===t){said[p]='';if(game)render()}},1800)}
+function later(fn){busy++;setTimeout(()=>{busy--;fn()},AI_DELAY)}
+
+/* ============ IDIOTEN ============ */
+let I;
+function iStart(){game='idioten';const d=newDeck();I={deck:d,pile:[],burned:0,p:PL.map(()=>({down:d.splice(0,3),up:d.splice(0,3),hand:d.splice(0,3),out:0})),turn:0,places:[],phase:'swap'};
+  for(let i=1;i<4;i++)aiSwap(I.p[i]);sel.clear();$('gName').textContent='Idioten';log('Bytt kort: trykk et kort på hånda og et du vil bytte med på bordet. Gode kort (2, 10, ess) bør ligge oppå.');render()}
+const iVal=r=>r===2?15:r===10?16:r;
+function aiSwap(P){const all=P.hand.concat(P.up).sort((a,b)=>iVal(b.r)-iVal(a.r));P.up=all.slice(0,3);P.hand=all.slice(3)}
+const iSrc=P=>P.hand.length?'hand':P.up.length?'up':P.down.length?'down':null;
+const iTop=()=>{const t=I.pile[I.pile.length-1];return!t||t.r===2?0:t.r};
+const iOk=r=>r===2||r===10||r>=iTop();
+function iNextActive(i){for(let k=1;k<=4;k++){const j=(i+k)%4;if(!I.p[j].out)return j}return i}
+function iPlay(pi,cards,src){const P=I.p[pi];if(src)P[src]=P[src].filter(c=>!cards.includes(c));I.pile.push(...cards);sCard();
+  while(P.hand.length<3&&I.deck.length)P.hand.push(I.deck.pop());
+  const top4=I.pile.slice(-4);let again=false;
+  if(cards[0].r===10||(top4.length===4&&top4.every(c=>c.r===top4[0].r))){I.burned+=I.pile.length;I.pile=[];again=true;sBurn();log(PL[pi].n+(pi?' brant':' brant')+' bunken!');if(pi)speak(pi,pick(SAY.burn))}
+  else log(PL[pi].n+' la '+cards.map(c=>rn(c.r)+c.s).join(' ')+'.');
+  if(!iSrc(P)){P.out=1;I.places.push(pi);if(pi)speak(pi,pick(SAY.out));else log('Du er ferdig! Nå får vi se hvem som blir idioten.')}
+  if(I.p.filter(p=>!p.out).length<=1){const last=I.p.findIndex(p=>!p.out);if(last>=0)I.places.push(last);return iOver()}
+  I.turn=again&&!P.out?pi:iNextActive(pi);iFlow()}
+function iPick(pi,extra){const P=I.p[pi];P.hand.push(...I.pile,...(extra||[]));log(PL[pi].n+(pi?' tok opp bunken ('+(I.pile.length+(extra?extra.length:0))+' kort).':' tok opp bunken.'));I.pile=[];if(pi)speak(pi,pick(SAY.pick));tone(150,.2,.05);I.turn=iNextActive(pi);iFlow()}
+function iBlind(pi,idx){const P=I.p[pi];const c=P.down.splice(idx,1)[0];if(iOk(c.r)){log(PL[pi].n+' snudde '+rn(c.r)+c.s+', og den gikk!');iPlay(pi,[c],null)}else{log(PL[pi].n+' snudde '+rn(c.r)+c.s+' … den gikk ikke.');iPick(pi,[c])}}
+function iAI(pi){const P=I.p[pi],src=iSrc(P);
+  if(src==='down')return iBlind(pi,Math.floor(Math.random()*P.down.length));
+  const cards=P[src],ranks=[...new Set(cards.map(c=>c.r))].filter(iOk);
+  if(!ranks.length)return iPick(pi);
+  const normal=ranks.filter(r=>r!==2&&r!==10).sort((a,b)=>a-b);
+  // spar 2 og 10 til det trengs, men bruk 10 hvis bunken er stor
+  let r=normal.length?normal[0]:ranks.includes(10)&&I.pile.length>=4?10:ranks.includes(2)?2:ranks[0];
+  if(normal.length&&normal[0]>=12&&ranks.includes(10)&&I.pile.length>=6)r=10;
+  let play=cards.filter(c=>c.r===r);if(I.deck.length&&r>=11&&play.length>1)play=play.slice(0,1);
+  iPlay(pi,play,src)}
+function iFlow(){render();if(game!=='idioten'||I.phase!=='play')return;if(I.turn!==0)later(()=>{if(game==='idioten'&&I.phase==='play'&&I.turn!==0)iAI(I.turn)});else{const P=I.p[0],src=iSrc(P);if(src==='down')log('Du må spille blindt: trykk et av kortene som ligger med baksiden opp.');else if(!P[src].some(c=>iOk(c.r)))log('Du har ingenting som passer. Ta opp bunken.')}}
+function iOver(){I.phase='over';render();const idiot=I.places[3];const me=I.places.indexOf(0);sWin();
+  const st=store.get('kortkvelden:idioten',{spilt:0,vunnet:0,idiot:0});st.spilt++;if(me===0)st.vunnet++;if(idiot===0)st.idiot++;store.set('kortkvelden:idioten',st);if(window.__nlm)window.__nlm('kortkvelden',st.vunnet);
+  $('eT').textContent=idiot===0?'Du ble idioten!':me===0?'Du vant!':'Du kom på '+(me+1)+'. plass';
+  $('eP').textContent=idiot===0?'Tante Olga ler så hun må tørke tårer. Neste gang!':PL[idiot].n+' ble idioten'+(idiot===1?', og det har ikke skjedd siden 1987.':'.');
+  $('eTab').innerHTML=I.places.map((p,i)=>'<span>'+(i+1)+'. '+PL[p].n+'</span><b></b><b>'+(i===3?'Idiot':'')+'</b>').join('')+'<span>Dine seire</span><b></b><b>'+st.vunnet+' av '+st.spilt+'</b>';
+  $('eGo').textContent='Ny runde';$('eGo').onclick=()=>{$('end').hidden=true;iStart()};setTimeout(()=>$('end').hidden=false,700)}
+
+/* ============ PRESIDENTEN ============ */
+let Z;
+const TIT=['President','Visepresident','Visebums','Bums'],TPTS=[3,2,1,0],ROUNDS=5;
+const pv=r=>r===2?15:r;
+function pNew(){Z={round:0,pts:[0,0,0,0],titles:null};pRound()}
+function pRound(){game='presidenten';const d=newDeck();Z.hands=[0,1,2,3].map(i=>d.slice(i*13,i*13+13));Z.round++;Z.trick=null;Z.passed=new Set();Z.out=[];Z.phase='play';sel.clear();
+  $('gName').textContent='Presidenten';let msg='Runde '+Z.round+' av '+ROUNDS+'. ';
+  if(Z.titles){const t=Z.titles,give=(from,to,n,best)=>{const h=Z.hands[from].sort((a,b)=>pv(a.r)-pv(b.r));const cs=best?h.slice(-n):h.slice(0,n);Z.hands[from]=h.filter(c=>!cs.includes(c));Z.hands[to].push(...cs);return cs};
+    const pres=t.indexOf(0),vp=t.indexOf(1),vb=t.indexOf(2),bums=t.indexOf(3);
+    const a=give(bums,pres,2,true),b=give(pres,bums,2,false),c=give(vb,vp,1,true),dd=give(vp,vb,1,false);
+    const mine=[[bums,'ga '+a.map(x=>rn(x.r)+x.s).join(' ')+' til '+PL[pres].n],[pres,'fikk '+a.map(x=>rn(x.r)+x.s).join(' ')+' og ga bort '+b.map(x=>rn(x.r)+x.s).join(' ')],[vb,'ga '+c.map(x=>rn(x.r)+x.s).join(' ')+' til '+PL[vp].n],[vp,'fikk '+c.map(x=>rn(x.r)+x.s).join(' ')+' og ga bort '+dd.map(x=>rn(x.r)+x.s).join(' ')]].find(x=>x[0]===0);
+    msg+='Kortbytte: du '+mine[1]+'. ';Z.turn=bums}
+  else Z.turn=Z.hands.findIndex(h=>h.some(c=>c.r===3&&c.s==='♣'));
+  Z.hands.forEach(h=>h.sort((a,b)=>pv(a.r)-pv(b.r)));
+  log(msg+(Z.turn===0?'Du begynner.':PL[Z.turn].n+' begynner.'));pFlow()}
+function pAlive(i){return!Z.out.includes(i)}
+function pPlay(pi,cards){const h=Z.hands[pi];Z.hands[pi]=h.filter(c=>!cards.includes(c));Z.trick={c:cards.length,v:pv(cards[0].r),by:pi,cards};sCard();
+  log(PL[pi].n+' la '+cards.map(c=>rn(c.r)+c.s).join(' ')+'.');if(pi&&Math.random()<.3)speak(pi,pick(SAY.play));
+  if(!Z.hands[pi].length){Z.out.push(pi);if(pi)speak(pi,pick(SAY.out));}
+  if(Z.out.length>=3){const last=[0,1,2,3].find(pAlive);Z.out.push(last);return pEnd()}
+  pAdvance(pi)}
+function pPass(pi){Z.passed.add(pi);if(pi)speak(pi,pick(SAY.pass));else log('Du passet.');pAdvance(pi)}
+function pAdvance(from){const T=Z.trick;const others=[0,1,2,3].filter(j=>pAlive(j)&&!Z.passed.has(j)&&j!==T.by);
+  if(!others.length){let lead=T.by;if(!pAlive(lead)){for(let k=1;k<=4;k++){const j=(T.by+k)%4;if(pAlive(j)){lead=j;break}}}
+    Z.trick=null;Z.passed.clear();Z.turn=lead;setTimeout(()=>{if(game==='presidenten'&&!Z.trick)log((lead===0?'Du':PL[lead].n)+' vant stikket og begynner på nytt.')},10);return pFlow(true)}
+  for(let k=1;k<=4;k++){const j=(from+k)%4;if(others.includes(j)){Z.turn=j;break}}pFlow()}
+function pGroups(h){const g={};h.forEach(c=>(g[c.r]=g[c.r]||[]).push(c));return Object.values(g).sort((a,b)=>pv(a[0].r)-pv(b[0].r))}
+function pLegal(cards){if(!cards.length||!cards.every(c=>c.r===cards[0].r))return false;const T=Z.trick;if(!T)return true;return cards.length===T.c&&pv(cards[0].r)>=T.v}
+function pCanPlay(pi){const T=Z.trick;if(!T)return true;return pGroups(Z.hands[pi]).some(g=>g.length>=T.c&&pv(g[0].r)>=T.v)}
+function pAI(pi){const h=Z.hands[pi],T=Z.trick,gs=pGroups(h);
+  if(!T){let g=gs.find(g=>g[0].r!==2)||gs[0];return pPlay(pi,g)}
+  const opts=gs.filter(g=>g.length>=T.c&&pv(g[0].r)>=T.v);
+  // bruk helst kort som passer akkurat, og spar toere til slutten
+  let best=opts.find(g=>g.length===T.c&&g[0].r!==2)||opts.find(g=>g[0].r!==2&&(g.length-T.c)<=1&&pv(g[0].r)>=11)||(h.length<=5||Math.random()<.25?opts[0]:null);
+  if(!best)return pPass(pi);pPlay(pi,best.slice(0,T.c))}
+function pFlow(newTrick){render();if(game!=='presidenten'||Z.phase!=='play')return;
+  const go=()=>{if(game!=='presidenten'||Z.phase!=='play')return;if(Z.turn!==0)pAI(Z.turn);else if(!pCanPlay(0)){log('Du har ingenting som kan legges på '+tdesc()+'. Du passer.');later(()=>{if(game==='presidenten'&&Z.turn===0&&Z.phase==='play')pPass(0)})}else render()};
+  if(Z.turn!==0)later(go);else if(newTrick)later(go);else go()}
+function tdesc(){const T=Z.trick;return(T.c===1?'':T.c===2?'to ':T.c===3?'tre ':'fire ')+T.cards.map(c=>rn(c.r)).join('')+(T.c>1?'':'')}
+function pEnd(){Z.phase='over';render();Z.titles=[0,1,2,3].map(i=>Z.out.indexOf(i));Z.titles.forEach((t,i)=>Z.pts[i]+=TPTS[t]);const me=Z.titles[0];sWin();
+  const last=Z.round>=ROUNDS;$('eT').textContent=last?'Kvelden er over!':'Du ble '+TIT[me].toLowerCase()+'!';
+  if(last){const order=[0,1,2,3].sort((a,b)=>Z.pts[b]-Z.pts[a]);const st=store.get('kortkvelden:presidenten',{beste:0,kvelder:0,vunnet:0});st.kvelder++;if(order[0]===0)st.vunnet++;st.beste=Math.max(st.beste,Z.pts[0]);store.set('kortkvelden:presidenten',st);if(window.__nlm)window.__nlm('kortkvelden-president',Z.pts[0]);
+    $('eP').textContent=order[0]===0?'Du vant kvelden! Gunvor mener bestemt at kortene var stokket feil.':PL[order[0]].n+' vant kvelden. Du fikk '+Z.pts[0]+' poeng.';
+    $('eTab').innerHTML=order.map(i=>'<span>'+PL[i].n+'</span><b></b><b>'+Z.pts[i]+' p</b>').join('');$('eGo').textContent='Ny kveld';$('eGo').onclick=()=>{$('end').hidden=true;pNew()}}
+  else{$('eP').textContent=me===0?'Du begynner neste runde med de to beste kortene fra bumsen.':me===3?'Neste runde må du gi bort dine to beste kort til presidenten. Au.':'Neste runde bytter du ett kort.';
+    $('eTab').innerHTML=Z.out.map((p,i)=>'<span>'+PL[p].n+'</span><b>'+TIT[i]+'</b><b>'+Z.pts[p]+' p</b>').join('');$('eGo').textContent='Neste runde ('+(Z.round+1)+' av '+ROUNDS+')';$('eGo').onclick=()=>{$('end').hidden=true;pRound()}}
+  setTimeout(()=>$('end').hidden=false,700)}
+
+/* ============ TEGNING ============ */
+function render(){if(!game)return;const isI=game==='idioten';
+  const turn=isI?I.turn:Z.turn,over=isI?I.phase!=='play':Z.phase!=='play';
+  $('opps').innerHTML=[1,2,3].map(i=>{let cnt,mini='',tag='',out;
+    if(isI){const P=I.p[i];out=P.out;cnt=P.hand.length+' på hånda';mini=[0,1,2].map(k=>P.up[k]?cardEl(P.up[k],'sm'):P.down[k]?backEl('sm'):'').join('');if(out)tag=(I.places.indexOf(i)+1)+'.'}
+    else{out=!pAlive(i);cnt=Z.hands[i].length+' kort';if(Z.titles&&!out)tag=TIT[Z.titles[i]];if(out)tag=TIT[Z.out.indexOf(i)];if(Z.passed.has(i)&&!out)cnt+=' · pass'}
+    return'<div class="opp'+(turn===i&&!over?' turn':'')+'"'+(out?' style="opacity:.55"':'')+'>'+(tag?'<span class="tag">'+tag+'</span>':'')+'<div class="av">'+PL[i].av+'</div><div class="who">'+PL[i].n+'</div><div class="cnt">'+cnt+'</div>'+(isI?'<div class="mini">'+mini+'</div>':'')+'<div class="say">'+(said[i]||'')+'</div></div>'}).join('');
+  // midten
+  $('deckS').style.visibility=isI&&I.deck.length?'visible':'hidden';$('deckN').textContent=isI?I.deck.length+' i bunken':'';
+  const pile=isI?I.pile:(Z.trick?Z.trick.cards:[]);
+  $('pileC').innerHTML=pile.length?pile.slice(isI?-3:-4).map((c,i,a)=>cardEl(c,'big').replace('class="c','style="transform:translate('+(isI?i*3:i*14)+'px,'+(isI?i*2:0)+'px) rotate('+((i-a.length+1)*(isI?6:3))+'deg)" class="c')).join(''):cardEl(null,'big');
+  $('pileN').textContent=isI?(I.pile.length?I.pile.length+' kort'+(iTop()===0&&I.pile.length?' · 2: alt går':' · '+rn(iTop())+' eller høyere'):'Tom bunke')+(I.burned?' · brent: '+I.burned:''):Z.trick?'Slå med '+(Z.trick.c===1?'ett kort':Z.trick.c+' like')+' som er like høye eller høyere':'Fritt fram: legg 1–4 like';
+  // mine
+  $('mine').classList.toggle('turn',turn===0&&!over);
+  let hand,src=null;
+  if(isI){const P=I.p[0];src=I.phase==='swap'?'swap':iSrc(P);
+    $('tbl').innerHTML=[0,1,2].map(k=>'<div class="slot">'+(P.down[k]?backEl('dn'+(src==='down'&&turn===0?' ok':'')).replace('class="c','data-down="'+k+'" class="c'):'')+(P.up[k]?cardEl(P.up[k],'up'+(sel.has(P.up[k].id)?' sel':'')+(src==='up'&&turn===0&&iOk(P.up[k].r)?' ok':'')+(src!=='up'&&src!=='swap'?' dim':'')):'')+'</div>').join('');$('tbl').hidden=false;
+    hand=P.hand.slice().sort((a,b)=>iVal(a.r)-iVal(b.r));}
+  else{$('tbl').hidden=true;hand=Z.hands[0]}
+  const n=hand.length,w=Math.min(620,$('hand').clientWidth||360)-16;$('hand').style.setProperty('--ov',n>1?Math.min(-6,Math.floor((w-52*n)/(n-1)))+'px':'0px');
+  $('hand').innerHTML=hand.map(c=>{let ok=false;if(turn===0&&!over){ok=isI?(src==='hand'&&iOk(c.r)):pCanPlay(0)&&(Z.trick?(hand.filter(x=>x.r===c.r).length>=Z.trick.c&&pv(c.r)>=Z.trick.v):true)}return cardEl(c,(sel.has(c.id)?'sel ':'')+(ok?'ok':''))}).join('')||'<span style="color:var(--mute);padding:20px">'+(isI&&src?'Ingen kort på hånda':'')+'</span>';
+  // knapper
+  const selCards=allMine().filter(c=>sel.has(c.id));
+  if(isI){if(I.phase==='swap'){$('bPlay').textContent='Start spillet';$('bPlay').disabled=false;$('bTake').hidden=true}
+    else{$('bTake').hidden=false;$('bPlay').textContent=selCards.length>1?'Legg ned '+selCards.length:'Legg ned';$('bPlay').disabled=!(turn===0&&!over&&selCards.length&&iOk(selCards[0].r));$('bTake').textContent='Ta opp bunken';$('bTake').disabled=!(turn===0&&!over&&I.pile.length&&src!=='down')}}
+  else{$('bTake').hidden=false;$('bPlay').textContent=selCards.length>1?'Legg ned '+selCards.length:'Legg ned';$('bPlay').disabled=!(turn===0&&!over&&pLegal(selCards));$('bTake').textContent='Pass';$('bTake').disabled=!(turn===0&&!over&&Z.trick)}
+  $('info').textContent=isI?'':'Runde '+Z.round+'/'+ROUNDS+' · '+Z.pts[0]+' p'}
+function allMine(){if(game==='idioten'){const P=I.p[0];return P.hand.concat(P.up)}return Z.hands[0]}
+$('mine').onclick=e=>{const el=e.target.closest('.c');if(!el||busy&&game==='idioten'&&I.turn!==0)return;
+  if(game==='idioten'){const P=I.p[0];
+    if(I.phase==='swap'){const id=el.dataset.id;if(!id)return;const inHand=P.hand.find(c=>c.id===id),inUp=P.up.find(c=>c.id===id);const other=[...sel].map(s=>P.hand.find(c=>c.id===s)||P.up.find(c=>c.id===s))[0];
+      if(other&&((inHand&&P.up.includes(other))||(inUp&&P.hand.includes(other)))){const h=inHand||other,u=inUp||other;P.hand[P.hand.indexOf(h)]=u;P.up[P.up.indexOf(u)]=h;sel.clear();tone(500,.06)}else{sel.clear();sel.add(id)}return render()}
+    if(I.turn!==0||I.phase!=='play')return;const src=iSrc(P);
+    if(el.dataset.down!=null){if(src==='down'){sel.clear();iBlind(0,+el.dataset.down)}return}
+    const id=el.dataset.id;if(!id)return;const c=P[src]&&P[src].find(x=>x.id===id);if(!c)return;
+    if(sel.has(id))sel.delete(id);else{if([...sel].some(s=>!P[src].find(x=>x.id===s&&x.r===c.r)))sel.clear();sel.add(id)}tone(700,.03);render()}
+  else{if(Z.turn!==0||Z.phase!=='play')return;const id=el.dataset.id;const c=Z.hands[0].find(x=>x.id===id);if(!c)return;
+    if(sel.has(id))sel.delete(id);else{if([...sel].some(s=>Z.hands[0].find(x=>x.id===s).r!==c.r))sel.clear();
+      // ved følg: velg automatisk riktig antall
+      sel.add(id);if(Z.trick&&sel.size<Z.trick.c){Z.hands[0].filter(x=>x.r===c.r&&!sel.has(x.id)).slice(0,Z.trick.c-sel.size).forEach(x=>sel.add(x.id))}if(Z.trick&&sel.size>Z.trick.c){sel.clear();sel.add(id)}}
+    tone(700,.03);render()}};
+$('bPlay').onclick=()=>{if(game==='idioten'){if(I.phase==='swap'){I.phase='play';sel.clear();log('Spillet er i gang. Du begynner!');return iFlow()}
+    const P=I.p[0],src=iSrc(P),cs=P[src].filter(c=>sel.has(c.id));if(!cs.length||!iOk(cs[0].r)||I.turn!==0)return;sel.clear();iPlay(0,cs,src)}
+  else{const cs=Z.hands[0].filter(c=>sel.has(c.id));if(!pLegal(cs)||Z.turn!==0)return;sel.clear();pPlay(0,cs)}};
+$('bTake').onclick=()=>{if(game==='idioten'){if(I.turn!==0||!I.pile.length)return;sel.clear();iPick(0)}else{if(Z.turn!==0||!Z.trick)return;sel.clear();pPass(0)}};
+const RULES={idioten:['Idioten','<ul><li>Alle har 3 kort med baksiden opp, 3 oppå dem og 3 på hånda. Før start kan du bytte kort mellom hånda og bordet.</li><li>Legg et kort som er <b>likt eller høyere</b> enn det øverste. Du kan legge flere like samtidig.</li><li><b>2</b> kan legges på alt, og da kan neste legge hva som helst.</li><li><b>10</b> kan legges på alt og brenner bunken. Fire like på rad brenner også. Den som brenner, legger igjen.</li><li>Kan du ikke legge noe, må du ta opp hele bunken.</li><li>Trekk opp til 3 kort så lenge det er kort igjen. Når hånda er tom, spiller du kortene på bordet, til slutt de skjulte i blinde.</li><li>Den siste som sitter igjen med kort, er idioten.</li></ul>'],
+ presidenten:['Presidenten','<ul><li>Alle kortene deles ut. <b>3</b> er lavest og <b>2</b> er høyest.</li><li>Den som starter, legger 1, 2, 3 eller 4 like. De neste må legge <b>like mange</b> kort som er <b>like høye eller høyere</b>, eller passe. Ligger det en 7, kan du altså legge en 7 til.</li><li>Når alle andre har passet, vinner den siste stikket og begynner på nytt.</li><li>Først ut blir president, så visepresident, visebums og bums.</li><li>Neste runde gir bumsen sine to beste kort til presidenten og får to dårlige tilbake. Visebumsen og visepresidenten bytter ett.</li><li>Fem runder per kveld: president gir 3 poeng, visepresident 2, visebums 1.</li></ul>']};
+function showRules(g){$('rT').textContent=RULES[g][0];$('rB').innerHTML=RULES[g][1];$('rules').hidden=false}
+$('rOk').onclick=()=>$('rules').hidden=true;$('bRules').onclick=()=>game&&showRules(game);
+function menu(){game=null;$('menu').hidden=false;$('end').hidden=true;const a=store.get('kortkvelden:idioten',null),b=store.get('kortkvelden:presidenten',null);
+  $('mIs').textContent=a?'Vunnet '+a.vunnet+' av '+a.spilt+(a.idiot?' · idiot '+a.idiot+' ganger':''):'Bli kvitt kortene før de andre';$('mPs').textContent=b?'Beste kveld: '+b.beste+' poeng':'Fem runder om å bli president'}
+$('mI').onclick=()=>{$('menu').hidden=true;iStart();if(!store.get('kortkvelden:sett-i',0)){store.set('kortkvelden:sett-i',1);showRules('idioten')}};
+$('mP').onclick=()=>{$('menu').hidden=true;pNew();if(!store.get('kortkvelden:sett-p',0)){store.set('kortkvelden:sett-p',1);showRules('presidenten')}};
+$('bMenu').onclick=menu;$('eMenu').onclick=menu;
+addEventListener('resize',()=>render());
+menu();
+}
+</script>
+<script src="../../nlm/config.js"></script>
+<script src="../../nlm/nlm.js"></script>
+<script src="../../nlm/bar.js"></script>
+<script>
+/* Highscore: sendes til NLM bare for innloggede. */
+window.__nlm=function(game,score){try{if(window.NLM&&NLM.user()&&score>0)NLM.submitScore(game,score).catch(()=>{})}catch(e){}};
+</script>
+</body>
+</html>
