@@ -12051,7 +12051,7 @@ vv#####.#.#.....##.#.#.#
   <p class="sub">Et løp gjennom bedehusets lengste gang</p>
   <div class="btns" id="titleBtns"></div>
   <p class="small" style="margin-top:14px">Piltastene og mellomrom · <kbd>M</kbd> lyd av/på · <kbd>Esc</kbd> pause</p>
-  <p class="small" style="margin:4px 0 0;opacity:.7">Versjon 17.12 · 2</p>
+  <p class="small" style="margin:4px 0 0;opacity:.7">Versjon 17.12 · 3</p>
 </div></div>
 
 <div class="ov" id="levels"><div class="card"><h2>Velg bane</h2><div id="worlds"></div><div class="btns"><button class="ghost" data-go="title">Tilbake</button></div></div></div>
@@ -12454,7 +12454,7 @@ function startLevel(n,opts){
   for(let r=0;r<grid.length;r+=40)buildChunk(r,Math.min(grid.length,r+40));
   if(!L.endless)finishRing(grid.length-8);
   if(playerObj)scene.remove(playerObj);playerObj=makeChar(ch.id);scene.add(playerObj);
-  P=newPlayer();got={v:0,l:0,s:0};signIdx=0;camAng=pAng=ang(Math.floor(P.u/W));runT=0;
+  P=newPlayer();got={v:0,l:0,s:0};signIdx=0;clearToasts();camAng=pAng=ang(Math.floor(P.u/W));runT=0;
   
   $('lvlname').textContent=L.endless?'Det lange møtet':`${L.n}. ${L.name}`;
   updateHud();state=attract?'attract':'play';showHud(!attract);
@@ -12467,7 +12467,11 @@ function tileAt(r,c){if(r<0)return '#';if(r>=grid.length)return L.endless?'#':'.
 function solid(ch){return ch!=='.'&&ch!=='V'&&ch!=='L'&&ch!=='S'}
 function supported(z,u){const c=Math.floor(wrapU(u));for(const dz of [-0.1,0.04])if(solid(tileAt(Math.floor(z+dz),c)))return true;return false}
 
-function toast(t,ms){const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),ms||2200)}
+const tq=[];let tBusy=false;
+function toast(t,ms){if(tq.length<3&&!tq.some(x=>x[0]===t))tq.push([t,ms||2200]);if(!tBusy)nextToast()}
+function nextToast(){const el=$('toast');const it=tq.shift();if(!it){tBusy=false;return}tBusy=true;el.textContent=it[0];el.classList.add('on');
+  clearTimeout(toast.t);toast.t=setTimeout(()=>{el.classList.remove('on');toast.t=setTimeout(nextToast,350)},tq.length?Math.min(it[1],1800):it[1])}
+function clearToasts(){tq.length=0;clearTimeout(toast.t);tBusy=false;$('toast').classList.remove('on')}
 function flash(col){const f=$('flash');f.style.background=col||'#fff';f.style.transition='none';f.style.opacity=0.5;requestAnimationFrame(()=>{f.style.transition='opacity .5s';f.style.opacity=0})}
 function showHud(on){$('hud').style.display=on?'block':'none'}
 function updateHud(){$('cv').innerHTML=ICON.v+got.v;$('cl').innerHTML=ICON.l+got.l;$('cs').innerHTML=ICON.s+got.s;
@@ -12562,10 +12566,10 @@ function win(skip){if(state!=='play')return;state='won';SFX.amen();
   showMsg(`<h2>${n===50?'Amen og takk!':'Bane '+n+' klar'}</h2><p>${n===50?'Du kom deg gjennom hele generalforsamlingen. Nå er det virkelig kaffe!':pick(WIN)}</p>`+collected()+extra+news+
     btns(next<=50&&levelOpen(next)?[['Neste bane (mellomrom)','next:'+next,1],['Prøv igjen','retry'],['Til menyen','menu']]:[['Til menyen (mellomrom)','menu',1],['Prøv igjen','retry']]))}
 function btns(list){return '<div class="btns">'+list.map(([t,a,p])=>`<button class="${p?'pri':'ghost'}" data-act="${a}">${t}</button>`).join('')+'</div>'}
-function showMsg(html){showOv('msg');$('msgCard').innerHTML=html;const b=$('msgCard').querySelector('button.pri')||$('msgCard').querySelector('button');if(b)setTimeout(()=>b.focus(),50)}
+function showMsg(html){clearToasts();showOv('msg');$('msgCard').innerHTML=html;const b=$('msgCard').querySelector('button.pri')||$('msgCard').querySelector('button');if(b)setTimeout(()=>b.focus(),50)}
 
 let autoNext=0,factTimer=0;
-function showBanner(h){$('toast').classList.remove('on');const b=$('banner');b.innerHTML=h;b.classList.add('on')}
+function showBanner(h){clearToasts();const b=$('banner');b.innerHTML=h;b.classList.add('on')}
 function hideBanner(){$('banner').classList.remove('on')}
 function play(n,auto){audio();startMusic();hideBanner();clearTimeout(autoNext);const lv=n==='endless'?null:LEVELS[n-1];
   if(lv&&lv.fact){showMsg(`<h2>${lv.name}</h2><p class="small">Faktakort · Misjonsmarkene</p><p class="fact">${lv.fact}</p>`+btns([['Start (mellomrom)','start:'+n,1],['Tilbake','levels']]));
