@@ -71,6 +71,25 @@ details.legend summary{cursor:pointer;font-weight:700}
 .merker{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:6px}.merker div{background:#fffbea;border-radius:8px;padding:4px 6px;font-size:12px;line-height:1.2}.merker div.no{opacity:.45}.merker b{display:block;font-size:12px}
 #resume{background:#2f7a45;box-shadow:0 4px 0 #1d4d2b}
 .sect{font:700 12px Nunito;color:var(--mute);text-align:left;margin:10px 0 0}
+/* brede skjermer: knappene i en sidekolonne, så brettet får hele høyden */
+@media (min-width:640px) and (min-aspect-ratio:1/1){
+#app{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,320px);grid-template-rows:auto auto auto 1fr auto;grid-template-areas:"stage hud" "stage info" "stage bar" "stage ." "stage go";column-gap:16px;align-items:start;max-width:1280px;margin:0 auto}
+#stage{grid-area:stage;height:100%;padding:0}
+#hud{grid-area:hud;max-width:none}
+#info{grid-area:info;max-width:none;height:auto;min-height:118px;margin:10px 0 8px;flex-wrap:wrap;align-content:flex-start;padding:8px 10px}
+#info p{flex:1 1 100%;font-size:13px;-webkit-line-clamp:4}
+#info button{flex:1}
+#bar{grid-area:bar;max-width:none;grid-template-columns:repeat(3,1fr);gap:6px}
+.tw{flex-direction:column;padding:5px 2px;gap:1px}.tw span{font-size:24px}.tw b{font-size:12px}.tw small{font-size:11px}
+#gorow{grid-area:go;max-width:none;margin:0}
+#go{min-height:64px;font-size:18px}
+}
+@media (min-width:640px) and (min-aspect-ratio:1/1) and (max-height:640px){
+#app{grid-template-rows:auto auto auto minmax(0,1fr) auto}
+#info{min-height:0;margin:6px 0;padding:4px 8px}#info p{font-size:12px;-webkit-line-clamp:3}#info button{padding:4px 6px;font-size:12px}
+#bar{gap:4px}.tw{flex-direction:row;padding:3px 2px;gap:3px}.tw span{font-size:18px}.tw b{font-size:11px}.tw small{font-size:10px}
+#go{min-height:46px;font-size:15px}
+}
 </style>
 <style>#app{padding-top:calc(max(8px,env(safe-area-inset-top)) + 48px)!important}</style>
 </head>
