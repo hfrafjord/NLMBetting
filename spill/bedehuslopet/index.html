@@ -1507,7 +1507,7 @@ bbbbbbbb########bbbb
 ####################
 
 @bane 9 | Kollekten går rundt | verden 1 | tema bedehus | sider 5 | fart 7
-!58 Røde Sangbøker i hylla
+!58 Blå sangbøker i hylla
 !89 Ekstra vers? Ja takk!
 ##l###########v#####
 ####################
@@ -3253,7 +3253,7 @@ l#######################
 
 @bane 18 | Teltplugger overalt | verden 2 | tema stevne | sider 5 | fart 7.88
 !43 Nytt fra misjonsmarkene i hovedsalen i kveld
-!133 Røde Sangbøker i hylla
+!133 Blå sangbøker i hylla
 #################v##
 #####v##############
 ##v#################
@@ -11961,7 +11961,7 @@ vv#####.#.#.....##.#.#.#
   <p class="sub">Et løp gjennom bedehusets lengste gang</p>
   <div class="btns" id="titleBtns"></div>
   <p class="small" style="margin-top:14px">Piltastene og mellomrom · <kbd>M</kbd> lyd av/på · <kbd>Esc</kbd> pause</p>
-  <p class="small" style="margin:4px 0 0;opacity:.7">Versjon 17.12 · 5</p>
+  <p class="small" style="margin:4px 0 0;opacity:.7">Versjon 17.12 · 6</p>
 </div></div>
 
 <div class="ov" id="levels"><div class="card"><h2>Velg bane</h2><div id="worlds"></div><div class="btns"><button class="ghost" data-go="title">Tilbake</button></div></div></div>
@@ -12108,7 +12108,7 @@ const TAU=Math.PI*2;
 const ICON={
  v:'<svg viewBox="0 0 24 24"><path d="M12 21 3.5 12.5A5 5 0 0 1 12 6a5 5 0 0 1 8.5 6.5Z" fill="#e8b04a" stroke="#8a5a1b" stroke-width="1.5"/><path d="M8 9l8 8M11 7l7 7M6 12l6 6M16 8l-8 8M13 7l-6 6M18 11l-6 6" stroke="#b07a2a" stroke-width="1"/></svg>',
  l:'<svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2" fill="#f08a4b" stroke="#8a3a1b" stroke-width="1.5"/><path d="M15 6v12" stroke="#8a3a1b" stroke-dasharray="2 2"/><text x="8.5" y="15" font-size="7" font-family="sans-serif" font-weight="700" fill="#fff" text-anchor="middle">nr</text></svg>',
- s:'<svg viewBox="0 0 24 24"><path d="M5 3h10l4 4v14H5Z" fill="#fff" stroke="#6a5440" stroke-width="1.5"/><path d="M8 9h8M8 12h8M8 15h6" stroke="#6a5440"/><text x="12" y="7.5" font-size="4" font-family="sans-serif" fill="#b3262e" text-anchor="middle">245</text></svg>'};
+ s:'<svg viewBox="0 0 24 24"><rect x="3" y="2" width="18" height="21" rx="2" fill="#1f4fa0"/><path d="M5 3h10l4 4v14H5Z" fill="#fff" stroke="#1f4fa0" stroke-width="1.5"/><path d="M8 9h8M8 12h8M8 15h6" stroke="#6a5440"/><text x="12" y="7.5" font-size="4" font-family="sans-serif" fill="#1f4fa0" text-anchor="middle">245</text></svg>'};
 
 // ---------------- Baner ----------------
 function parseLevels(txt){
@@ -12249,7 +12249,7 @@ waffleTex.wrapS=waffleTex.wrapT=THREE.RepeatWrapping;waffleTex.repeat.set(1.6,1.
 const ITEM={
  v:{geo:new THREE.ExtrudeGeometry(heart,{depth:0.1,bevelEnabled:true,bevelSize:0.03,bevelThickness:0.03,bevelSegments:1}),mat:new THREE.MeshLambertMaterial({map:waffleTex,emissive:0x3a2000}),scale:0.42},
  l:{geo:new THREE.BoxGeometry(0.5,0.3,0.03),mat:new THREE.MeshLambertMaterial({map:cvs(64,40,(g,w,h)=>{g.fillStyle='#f08a4b';g.fillRect(0,0,w,h);g.fillStyle='#fff';g.font='bold 16px sans-serif';g.textAlign='center';g.fillText('LODD',26,26);g.setLineDash([3,3]);g.strokeStyle='#8a3a1b';g.beginPath();g.moveTo(52,0);g.lineTo(52,h);g.stroke()}),emissive:0x401000}),scale:1},
- s:{geo:new THREE.PlaneGeometry(0.4,0.54),mat:new THREE.MeshLambertMaterial({side:THREE.DoubleSide,emissive:0x333333,map:cvs(48,64,(g,w,h)=>{g.fillStyle='#fffdf4';g.fillRect(0,0,w,h);g.fillStyle='#b3262e';g.font='bold 11px serif';g.textAlign='center';g.fillText('245',24,13);g.fillStyle='#555';for(let y=20;y<60;y+=6)g.fillRect(6,y,36-(y%12),2)})}),scale:1}};
+ s:{geo:new THREE.PlaneGeometry(0.4,0.54),mat:new THREE.MeshLambertMaterial({side:THREE.DoubleSide,emissive:0x333333,map:cvs(48,64,(g,w,h)=>{g.fillStyle='#1f4fa0';g.fillRect(0,0,w,h);g.fillStyle='#fffdf4';g.fillRect(4,4,w-8,h-8);g.fillStyle='#1f4fa0';g.font='bold 11px serif';g.textAlign='center';g.fillText('245',24,13);g.fillStyle='#555';for(let y=20;y<60;y+=6)g.fillRect(6,y,36-(y%12),2)})}),scale:1}};
 const cupGroup=()=>{const g=new THREE.Group();const c=new THREE.Mesh(new THREE.CylinderGeometry(0.17,0.12,0.26,14),new THREE.MeshLambertMaterial({color:0xffffff,emissive:0x222222}));
   const top=new THREE.Mesh(new THREE.CircleGeometry(0.15,14),new THREE.MeshLambertMaterial({color:0x4a2a10}));top.rotation.x=-Math.PI/2;top.position.y=0.12;
   const hd=new THREE.Mesh(new THREE.TorusGeometry(0.08,0.025,6,12),c.material);hd.position.x=0.18;const sau=new THREE.Mesh(new THREE.CylinderGeometry(0.24,0.2,0.03,16),c.material);sau.position.y=-0.13;
