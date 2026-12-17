@@ -113,9 +113,15 @@ button:disabled{opacity:.4;cursor:default}
 
 <div class="ov" id="smith"><div class="box" style="width:min(720px,100%)"><div class="panel">
 <h2>Smeden Bertil</h2><p class="muted" style="margin-top:-6px">«Gi meg relikviestål og nåde, så skal stålet ditt huske hvem det tjener.»</p>
-<div class="row"><span>Relikviestål</span><span class="v" id="sShards" style="width:auto">0</span></div><div class="row"><span>Nåde</span><span class="v" id="sSouls" style="width:auto">0</span></div>
+<div class="row"><span>Relikviestål</span><span class="v" id="sShards" style="width:auto">0</span></div><div class="row"><span>Hellig stål <span class="muted">(trengs fra +6)</span></span><span class="v" id="sHoly" style="width:auto">0</span></div><div class="row"><span>Nåde</span><span class="v" id="sSouls" style="width:auto">0</span></div>
 <div class="eq" id="sEquip" style="margin-top:10px"></div>
 <p style="text-align:center;margin:18px 0 0"><button id="bSmithLeave">Gå</button></p></div></div></div>
+
+<div class="ov" id="virtue"><div class="box" style="width:min(760px,100%)"><div class="panel">
+<h2>Brødrenes minnestein</h2><p class="muted" style="margin-top:-6px">Navnene til alle som falt på veien er hugget inn her. Lysglimtene du finner, gir deg deres dyder for alltid, også i en ny pilegrimsferd.</p>
+<div class="row"><span>Lysglimt</span><span class="v" id="vGlimt" style="width:auto">0</span></div>
+<div class="eq" id="vList" style="margin-top:10px"></div>
+<p style="text-align:center;margin:18px 0 0"><button id="bVirtLeave">Gå</button></p></div></div></div>
 
 <div class="ov" id="boon"><div class="box" style="width:min(940px,100%)">
 <h2 id="bhead">En helgen hører bønnen din</h2><p class="sub" id="bsub">Velg én velsignelse. Den varer resten av pilegrimsferden.</p>
@@ -132,7 +138,7 @@ button:disabled{opacity:.4;cursor:default}
 'use strict';
 const $=id=>document.getElementById(id);
 const cv=$('c'),ctx=cv.getContext('2d');
-const T=40,W=382,H=64,CH=16;
+const T=40,W=382,H=112,CH=16;
 const TAU=Math.PI*2;
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const lerp=(a,b,t)=>a+(b-a)*t;
@@ -200,6 +206,23 @@ function build(){
   // Via Dolorosa og Gravkirken
   rect(350,28,356,37,ROAD);rect(356,10,382,55,BRICK);rect(357,11,381,54,MARBLE);rect(356,30,357,35,MARBLE);
   for(let x=361;x<=377;x+=4){set(x,17,PIL);set(x,48,PIL)}
+  // ===== nye sideområder (y>48) =====
+  function region(rs,t,pil){for(let i=0;i<rs.length;i++){const[x,y,w,h]=rs[i];rect(x,y,x+w,y+h,t);if(pil&&w>=12&&h>=8){set(x+2,y+2,PIL);set(x+w-3,y+2,PIL);set(x+2,y+h-3,PIL);set(x+w-3,y+h-3,PIL)}
+    if(i){const[a,b,c,d]=rs[i-1];const ax=a+(c>>1),ay=b+(d>>1),bx=x+(w>>1),by=y+(h>>1);rect(Math.min(ax,bx)-1,ay-1,Math.max(ax,bx)+2,ay+2,t);rect(bx-1,Math.min(ay,by)-1,bx+2,Math.max(ay,by)+2,t)}}}
+  // Saltgrottene (under klosterhagen)
+  rect(45,61,48,68,SAND);region([[40,66,14,8],[28,78,13,10],[46,82,14,8],[32,94,16,9],[56,92,15,11]],SAND,0);blob(39,98,3,2,WATER);blob(36,82,2.2,1.6,WATER);
+  // Den brente landsbyen (under Askedalen)
+  rect(141,38,144,52,ASH);rect(128,50,158,82,ASH);[[131,53,5,4],[139,53,6,4],[149,53,5,4],[131,63,5,5],[147,63,6,5],[133,73,6,4],[146,73,5,4]].forEach(([x,y,w,h])=>rect(x,y,x+w,y+h,BRICK));[[137,60],[152,60],[140,70],[129,78],[155,78]].forEach(([x,y])=>set(x,y,STUMP));
+  // De dypeste gravene (under katakombene)
+  rect(162,37,165,66,CRYPT);region([[158,64,12,8],[174,68,12,10],[160,80,14,10],[180,84,12,10],[166,96,16,9],[188,96,12,10]],CRYPT,1);
+  // Beleiringsleiren (sør for porten)
+  rect(205,35,208,54,DES);region([[200,52,16,10],[214,62,14,10],[198,72,14,12],[212,84,16,10],[204,96,18,10]],DES,1);
+  // Kedrondalen (under Oljeberget)
+  rect(254,50,257,62,GRASS);region([[244,60,16,10],[232,72,14,12],[250,78,16,10],[238,92,16,10],[258,92,12,12]],GRASS,0);for(let y=60;y<106;y++)for(let x=230;x<272;x++)if(get(x,y)===GRASS&&hash(x*5,y*11)>.955)set(x,y,OLIVE);
+  // Byens kjellere (under Jerusalem)
+  rect(312,57,315,68,CRYPT);region([[304,66,16,8],[322,70,14,10],[298,80,14,12],[316,86,16,10],[334,94,12,10]],CRYPT,1);blob(343,97,2,1.4,WATER);blob(301,85,1.6,1.2,WATER);
+  // Martyrenes krypt (under Via Dolorosa)
+  rect(352,37,355,66,CRYPT);region([[346,64,14,10],[362,70,14,10],[348,82,16,10],[366,88,12,12],[352,98,18,9]],CRYPT,1);
   // snarveier
   rect(49,20,65,22,DES);rect(64,20,65,22,FORT);
   rect(163,8,169,10,CRYPT);rect(163,10,165,27,CRYPT);
@@ -231,7 +254,7 @@ function drawProp(p){const x=p.x,y=p.y*PK,r=p.r;ctx.save();ctx.translate(x,y);if
   case'ember':ell(0,0,10,3.5,'#2a1a14');ell(0,-1,6,2,`rgba(255,${100+Math.sin(G.t*3+x)*40|0},30,.8)`);break;
   }ctx.restore()}
 genProps();
-const floorUnder=(tx,ty)=>tx>=292?MARBLE:tx>=228?GRASS:tx<32&&ty>46?GRASS:tx<64?(ty>44?GRASS:DES):tx<128?FORT:tx<158?ASH:tx<190?CRYPT:ARENA;
+const floorUnder=(tx,ty)=>ty>63?(tx<75?SAND:tx<158?ASH:tx<200?CRYPT:tx<232?DES:tx<292?GRASS:CRYPT):ty>47&&tx>=127&&tx<158?ASH:ty>50&&tx>=196&&tx<232?DES:tx>=292?MARBLE:tx>=228?GRASS:tx<32&&ty>46?GRASS:tx<64?(ty>44?GRASS:DES):tx<128?FORT:tx<158?ASH:tx<190?CRYPT:ARENA;
 function free(tx,ty){for(let r=0;r<6;r++)for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){if(!SOLID[get(tx+dx,ty+dy)])return[(tx+dx+.5)*T,(ty+dy+.5)*T]}return[(tx+.5)*T,(ty+.5)*T]}
 
 /* chunk cache */
@@ -288,10 +311,17 @@ function getChunk(cx,cy){const k=cx+','+cy;let c=chunks.get(k);if(c)return c;
   chunks.set(k,c);if(chunks.size>24)chunks.delete(chunks.keys().next().value);return c}
 
 /* ---------------- DATA ---------------- */
-const ALTARS=[{n:'Strandens alter',tx:9,ty:32},{n:'Alteret ved borgporten',tx:58,ty:31},{n:'Askedalens kapell',tx:131,ty:32},{n:'Gravkapellet',tx:161,ty:32},{n:'Portens siste alter',tx:205,ty:32},{n:'Fyrtårnets alter',tx:18,ty:52},{n:'Oljebergets alter',tx:234,ty:32},{n:'Ved Løveporten',tx:296,ty:32},{n:'Via Dolorosa',tx:352,ty:32}].map(a=>{const[x,y]=free(a.tx,a.ty);return{...a,x,y}});
+const ALTARS=[{n:'Strandens alter',tx:9,ty:32},{n:'Alteret ved borgporten',tx:58,ty:31},{n:'Askedalens kapell',tx:131,ty:32},{n:'Gravkapellet',tx:161,ty:32},{n:'Portens siste alter',tx:205,ty:32},{n:'Fyrtårnets alter',tx:18,ty:52},{n:'Oljebergets alter',tx:234,ty:32},{n:'Ved Løveporten',tx:296,ty:32},{n:'Via Dolorosa',tx:352,ty:32},{n:'Saltgrottens alter',tx:44,ty:69},{n:'Kjelleralteret',tx:308,ty:69},{n:'Leiralteret',tx:203,ty:55}].map(a=>{const[x,y]=free(a.tx,a.ty);return{...a,x,y}});
 const TORCH=[[292,29],[292,36],[330,29],[330,36],[356,29],[356,36],[15,47],[22,47],[64,29],[64,35],[70,14],[78,14],[90,14],[98,14],[70,50],[80,50],[92,50],[84,27],[84,37],[107,20],[125,20],[107,44],[125,44],[115,20],[115,44],[209,15],[226,15],[209,49],[226,49],[218,15],[218,49],[161,26],[165,26],[175,22],[183,22],[192,21],[197,21],[201,21],[171,5],[187,5],[34,45],[58,45],[46,45]].map(([x,y])=>({x:(x+.5)*T,y:(y+.5)*T}));
-const BRAZ=[[237,29],[270,23],[286,42],[304,33],[322,30],[340,24],[340,42],[354,29],[360,22],[360,43],[378,22],[378,43],[15,53],[22,53],[134,31],[150,34],[128,29],[58,28],[172,31],[204,29],[40,52],[52,52]].map(([x,y])=>{const[a,b]=free(x,y);return{x:a,y:b}});
+const BRAZ=[[44,72],[60,96],[146,66],[178,100],[194,98],[206,60],[214,98],[246,66],[262,98],[308,70],[340,98],[352,68],[362,102],[237,29],[270,23],[286,42],[304,33],[322,30],[340,24],[340,42],[354,29],[360,22],[360,43],[378,22],[378,43],[15,53],[22,53],[134,31],[150,34],[128,29],[58,28],[172,31],[204,29],[40,52],[52,52]].map(([x,y])=>{const[a,b]=free(x,y);return{x:a,y:b}});
 const LORE=[
+ {tx:42,ty:72,who:'Fiskerens risting i grotteveggen',txt:['«Borgfogden gjemte nøkkelen sin i grottene da asken kom. Han sa at havet ville vokte den bedre enn mennesker.»','Under: «Havet tok ham også.»']},
+ {tx:160,ty:66,who:'Gravgraverens dagbok',txt:['«Vi stengte Beinporten og kastet nøkkelen ned i de dypeste gravene. Ingen skal gå inn i hvelvet. Ingen skal komme ut.»']},
+ {tx:204,ty:58,who:'En korsfarers siste brev',txt:['«Leiren falt på en natt. Askeherren lot oss leve lenge nok til å se ham ta nøkkelen til porten fra fogden vår.»','«Fogden går fortsatt rundt i leiren. Han har nøkkelen i beltet. Han vet ikke at han er død.»']},
+ {tx:246,ty:62,who:'Innskrift i Kedrondalen',txt:['«Getsemanes port ble låst av brødrene da serafen begynte å gråte. Nøkkelen ble lagt i bekken, under den siste olivenen.»']},
+ {tx:310,ty:68,who:'Kjellermesterens tavle',txt:['«Tårnporten åpnes bare med Gerolts egen nøkkel. Han gjemte en kopi her nede, i tilfelle byen falt. Den falt.»']},
+ {tx:350,ty:68,who:'Martyrenes navnetavle',txt:['Hundrevis av navn er hugget inn i steinen.','Nederst, ferskt: «Gravkirkens nøkkel hviler hos den siste martyren. Gå varsomt. De sover ikke.»']},
+ {tx:136,ty:52,who:'Et svidd skilt',txt:['«Velkommen til Sankt Elias landsby. Brønnvann og brød for pilegrimer.»','Landsbyen brant for lenge siden.']},
  {tx:241,ty:31,who:'En pilegrims gravstein',txt:['«Han gikk hele veien fra havet for å se Jerusalem. Han så byen fra denne åsen, og gråt.»','Noen har risset under, med skjelvende hånd: «Så kom asken over muren. Vi sto her og så på.»']},
  {tx:298,ty:34,who:'Et brev ved Løveporten',txt:['«Til den som kommer etter oss: kongen er ikke død. Han drakk av asken i relikviekammeret for å holde Jerusalem til evig tid.»','«Askeherren var bare herolden hans. Gerolt holder Davids tårn for ham. Selv sitter han i Gravkirken, og venter.»','«Om du er en av ordenen: gå Via Dolorosa. Knel ved Graven. Bare der kan asken brennes bort.»']},
  {tx:352,ty:35,who:'Innskrift på Via Dolorosa',txt:['Steinene her er slitt blanke av tusen års pilegrimsføtter.','Ved den siste stasjonen er det skrevet: «Den som bærer lyset hit, bærer det for alle.»']},
@@ -307,7 +337,7 @@ const LORE=[
 LORE.forEach(l=>{const[x,y]=free(l.tx,l.ty);l.x=x;l.y=y});
 const PICKS=[{id:'st6',tx:43,ty:13,k:'staal',v:2},{id:'w_spyd',tx:52,ty:60,k:'wpn',w:'spyd'},{id:'s_buck',tx:90,ty:17,k:'shd',w:'buck'},{id:'s_taarn',tx:184,ty:9,k:'shd',w:'taarn'},{id:'cl_tro',tx:46,ty:60,k:'tro'},{id:'oss',tx:170,ty:8,k:'flask'},{id:'crypt',tx:184,ty:40,k:'nade',v:1500},
  {id:'b1',tx:30,ty:35,k:'boon'},{id:'b2',tx:46,ty:51,k:'boon'},{id:'b3',tx:99,ty:46,k:'boon'},{id:'b4',tx:144,ty:22,k:'boon'},{id:'b5',tx:178,ty:8,k:'boon'},{id:'oasis',tx:45,ty:9,k:'flask'},{id:'side',tx:99,ty:20,k:'flask'},{id:'beach',tx:6,ty:22,k:'nade',v:250},{id:'ruin',tx:55,ty:40,k:'nade',v:400},{id:'ash',tx:146,ty:43,k:'nade',v:900},{id:'fort',tx:68,ty:47,k:'tro'},
- {id:'a_ut',tx:9,ty:39,k:'acc',w:'ut'},{id:'a_grad',tx:52,ty:8,k:'acc',w:'grad'},{id:'a_parade',tx:57,ty:61,k:'acc',w:'parade'},{id:'a_kraft',tx:70,ty:46,k:'acc',w:'kraft'},{id:'a_flaske',tx:170,ty:32,k:'acc',w:'flaske'},{id:'st7',tx:250,ty:18,k:'staal',v:3},{id:'fl_ol',tx:258,ty:46,k:'flask'},{id:'b6',tx:262,ty:22,k:'boon'},{id:'st8',tx:310,ty:12,k:'staal',v:3},{id:'tro_j',tx:318,ty:52,k:'tro'},{id:'b7',tx:302,ty:50,k:'boon'},{id:'nade_j',tx:326,ty:10,k:'nade',v:4000},{id:'segl',tx:93,ty:47,k:'segl'},{id:'st1',tx:56,ty:42,k:'staal',v:2},{id:'st2',tx:101,ty:45,k:'staal',v:2},{id:'st3',tx:148,ty:42,k:'staal',v:2},{id:'st4',tx:182,ty:40,k:'staal',v:3},{id:'st5',tx:24,ty:34,k:'staal',v:1}];
+ {id:'a_ut',tx:9,ty:39,k:'acc',w:'ut'},{id:'a_grad',tx:52,ty:8,k:'acc',w:'grad'},{id:'a_parade',tx:57,ty:61,k:'acc',w:'parade'},{id:'a_kraft',tx:70,ty:46,k:'acc',w:'kraft'},{id:'a_flaske',tx:170,ty:32,k:'acc',w:'flaske'},{id:'st7',tx:250,ty:18,k:'staal',v:3},{id:'fl_ol',tx:258,ty:46,k:'flask'},{id:'b6',tx:262,ty:22,k:'boon'},{id:'st8',tx:310,ty:12,k:'staal',v:3},{id:'tro_j',tx:318,ty:52,k:'tro'},{id:'b7',tx:302,ty:50,k:'boon'},{id:'nade_j',tx:326,ty:10,k:'nade',v:4000},{id:'w_dolk',tx:52,ty:86,k:'wpn',w:'dolk'},{id:'w_aske',tx:143,ty:67,k:'wpn',w:'askebrann'},{id:'w_oks',tx:186,ty:89,k:'wpn',w:'oks'},{id:'w_flegel',tx:258,ty:83,k:'wpn',w:'flegel'},{id:'w_lanse',tx:304,ty:86,k:'wpn',w:'lanse'},{id:'k_borg',tx:64,ty:98,k:'key',key:'k_borg'},{id:'k_ben',tx:195,ty:101,k:'key',key:'k_ben'},{id:'k_port',tx:214,ty:101,k:'key',key:'k_port'},{id:'k_get',tx:264,ty:98,k:'key',key:'k_get'},{id:'k_tarn',tx:340,ty:99,k:'key',key:'k_tarn'},{id:'k_kirke',tx:362,ty:102,k:'key',key:'k_kirke'},{id:'n_s1',tx:30,ty:82,k:'staal',v:2},{id:'n_s2',tx:136,ty:78,k:'staal',v:3},{id:'n_g1',tx:150,ty:58,k:'glimt',v:2},{id:'n_h1',tx:166,ty:100,k:'holy',v:1},{id:'n_s3',tx:178,ty:72,k:'staal',v:3},{id:'n_g2',tx:200,ty:78,k:'glimt',v:3},{id:'n_n1',tx:224,ty:66,k:'nade',v:2500},{id:'n_g3',tx:236,ty:76,k:'glimt',v:3},{id:'n_h2',tx:248,ty:96,k:'holy',v:2},{id:'n_s4',tx:330,ty:72,k:'staal',v:4},{id:'n_g4',tx:320,ty:90,k:'glimt',v:3},{id:'n_h3',tx:370,ty:92,k:'holy',v:2},{id:'n_g5',tx:350,ty:86,k:'glimt',v:4},{id:'n_b1',tx:42,ty:98,k:'boon'},{id:'n_b2',tx:208,ty:76,k:'boon'},{id:'n_b3',tx:352,ty:68,k:'boon'},{id:'n_f1',tx:132,ty:56,k:'flask'},{id:'n_t1',tx:302,ty:84,k:'tro'},{id:'dr1',tx:20,ty:24,k:'drope'},{id:'dr2',tx:100,ty:47,k:'drope'},{id:'dr3',tx:140,ty:42,k:'drope'},{id:'dr4',tx:262,ty:40,k:'drope'},{id:'dr5',tx:324,ty:52,k:'drope'},{id:'ho1',tx:258,ty:18,k:'holy',v:1},{id:'ho2',tx:322,ty:8,k:'holy',v:2},{id:'ho3',tx:378,ty:14,k:'holy',v:2},{id:'gl1',tx:56,ty:58,k:'glimt',v:2},{id:'gl2',tx:186,ty:8,k:'glimt',v:3},{id:'gl3',tx:146,ty:24,k:'glimt',v:2},{id:'gl4',tx:296,ty:54,k:'glimt',v:3},{id:'b8',tx:96,ty:46,k:'boon'},{id:'b9',tx:200,ty:42,k:'boon'},{id:'b10',tx:378,ty:50,k:'boon'},{id:'segl',tx:93,ty:47,k:'segl'},{id:'st1',tx:56,ty:42,k:'staal',v:2},{id:'st2',tx:101,ty:45,k:'staal',v:2},{id:'st3',tx:148,ty:42,k:'staal',v:2},{id:'st4',tx:182,ty:40,k:'staal',v:3},{id:'st5',tx:24,ty:34,k:'staal',v:1}];
 PICKS.forEach(p=>{const[x,y]=free(p.tx,p.ty);p.x=x;p.y=y});
 
 const A=o=>Object.assign({wind:.6,act:.15,rec:.6,dmg:20,shape:'arc',reach:50,arc:1.6,lunge:0,parry:true,rng:60,min:0,w:1},o);
@@ -423,8 +453,15 @@ const SPAWNS=[['skel',21,29],['skel',27,36],['skel',33,31],['archer',40,28],['sa
  ['pil',304,31],['pil',306,34],['tvakt',310,26],['tvakt',314,39],['bell',318,32],['knight',320,30,'elite'],['pil',322,34],['hexer',305,20],['pil',303,12],['tvakt',312,12],['flag',320,19],['pil',305,46],['hexer',318,47],['seraf',325,52],['tvakt',310,54],['tvakt',318,12,'mini','Armbrøstmester Rainer',1300],
  ['tarn',340,32],
  ['pil',354,33],
- ['konge',366,32]];
-const GATES=[{x:227*T,y:30*T,w:T,h:5*T,kind:'bars',boss:'lord'},{x:268*T,y:30*T,w:T,h:5*T,kind:'fog',boss:'vokter'},{x:287*T,y:30*T,w:T,h:5*T,kind:'bars',boss:'vokter'},{x:330*T,y:30*T,w:T,h:5*T,kind:'fog',boss:'tarn'},{x:348*T,y:30*T,w:T,h:5*T,kind:'bars',boss:'tarn'},{x:356*T,y:30*T,w:T,h:5*T,kind:'fog',boss:'konge'},{id:'d_borg',x:64*T,y:20*T,w:T,h:2*T,kind:'door',side:()=>P.x>64.6*T,n:'Sidedøren i borgen'},{id:'d_oss',x:163*T,y:26*T,w:2*T,h:T,kind:'door',side:()=>P.y<26*T,n:'Porten fra beinkammeret'},{x:106*T,y:30*T,w:T,h:5*T,kind:'fog',boss:'hadrian'},{x:126*T,y:30*T,w:T,h:5*T,kind:'bars',boss:'hadrian'},{x:189*T,y:31*T,w:T,h:3*T,kind:'fog',boss:'colossus'},{x:203*T,y:30*T,w:T,h:5*T,kind:'bars',boss:'colossus'},{x:208*T,y:30*T,w:T,h:5*T,kind:'fog',boss:'lord'}];
+ ['konge',366,32],
+ ['sand',34,82],['sand',50,86],['scarab',30,84],['scarab',31,85],['scarab',32,83],['ghoul',38,96],['ghoul',44,98],['skel',54,84],['skel',58,96],['skel',66,95],['bearer',62,100],['hexer',63,96,'mini','Saltheksa',650],
+ ['ashghoul',134,58],['ashghoul',146,60],['brute',143,68,'elite'],['flag',134,76],['flag',152,76],['vulture',140,62],['ashghoul',150,70],
+ ['skel',176,72],['skel',182,73],['bearer',165,84],['flag',170,86],['bell',184,88],['knight',172,99,'elite'],['hexer',176,100],['scarab',190,100],['scarab',191,99],['scarab',192,101],['skel',194,98],['knight',196,100],
+ ['skel',210,60],['archer',214,58],['knight',220,66],['archer',224,68],['skel',204,76],['skel',208,80],['brute',218,88],['archer',226,88],['flag',206,100],['knight',212,100,'mini','Leirens fogd',1500],['bell',218,98],
+ ['pil',246,64],['pil',252,66],['seraf',238,78],['pil',236,74],['vulture',256,80],['tvakt',262,82],['pil',244,96],['seraf',264,96,'elite'],['pil',260,100],['tvakt',248,94],
+ ['pil',326,74],['hexer',330,72],['bearer',302,84],['pil',306,88],['tvakt',320,90],['knight',326,90,'elite'],['scarab',338,96],['scarab',339,97],['scarab',340,95],['bell',342,100],['pil',336,98],
+ ['seraf',368,74],['pil',364,72],['tvakt',354,86],['hexer',360,88],['knight',370,92,'elite'],['flag',372,94],['seraf',356,102],['pil',364,100],['bearer',368,102]];
+const GATES=[{id:'l_borg',key:'k_borg',x:64*T,y:30*T,w:T,h:5*T,kind:'lock',n:'Borgporten'},{id:'l_ben',key:'k_ben',x:172*T,y:31*T,w:T,h:3*T,kind:'lock',n:'Beinporten'},{id:'l_port',key:'k_port',x:208*T,y:30*T,w:T,h:5*T,kind:'lock',n:'Askeherrens port'},{id:'l_get',key:'k_get',x:268*T,y:30*T,w:T,h:5*T,kind:'lock',n:'Getsemanes port'},{id:'l_tarn',key:'k_tarn',x:330*T,y:30*T,w:T,h:5*T,kind:'lock',n:'Tårnporten'},{id:'l_kirke',key:'k_kirke',x:356*T,y:30*T,w:T,h:5*T,kind:'lock',n:'Gravkirkens port'},{x:227*T,y:30*T,w:T,h:5*T,kind:'bars',boss:'lord'},{x:268*T,y:30*T,w:T,h:5*T,kind:'fog',boss:'vokter'},{x:287*T,y:30*T,w:T,h:5*T,kind:'bars',boss:'vokter'},{x:330*T,y:30*T,w:T,h:5*T,kind:'fog',boss:'tarn'},{x:348*T,y:30*T,w:T,h:5*T,kind:'bars',boss:'tarn'},{x:356*T,y:30*T,w:T,h:5*T,kind:'fog',boss:'konge'},{id:'d_borg',x:64*T,y:20*T,w:T,h:2*T,kind:'door',side:()=>P.x>64.6*T,n:'Sidedøren i borgen'},{id:'d_oss',x:163*T,y:26*T,w:2*T,h:T,kind:'door',side:()=>P.y<26*T,n:'Porten fra beinkammeret'},{x:106*T,y:30*T,w:T,h:5*T,kind:'fog',boss:'hadrian'},{x:126*T,y:30*T,w:T,h:5*T,kind:'bars',boss:'hadrian'},{x:189*T,y:31*T,w:T,h:3*T,kind:'fog',boss:'colossus'},{x:203*T,y:30*T,w:T,h:5*T,kind:'bars',boss:'colossus'},{x:208*T,y:30*T,w:T,h:5*T,kind:'fog',boss:'lord'}];
 const TRIG={hadrian:107.6*T,colossus:190.7*T,lord:209.7*T,vokter:269.6*T,tarn:331.6*T,konge:357.6*T},TRIGMAX={hadrian:126*T,colossus:203*T,lord:227*T,vokter:287*T,tarn:348*T,konge:999*T};
 const ZONES=[[26,'Saltstranden',.32,'#120a10'],[64,'Tornenes vei',.28,'#1a0c08'],[106,'Sandvaktens borg',.5,'#06070d'],[127,'Brødrenes sal',.55,'#07060a'],[158,'Askedalen',.55,'#140605'],[189,'De glemte katakombene',.62,'#04070a'],[204,'Beinhvelvet',.6,'#06070a'],[208,'Portens forgård',.55,'#140605'],[228,'Foran Jerusalems murer',.5,'#170504'],[268,'Oljeberget',.3,'#0c0a16'],[288,'Getsemane',.45,'#08080f'],[296,'Løveporten',.32,'#140c06'],[330,'Jerusalems gater',.34,'#140c06'],[349,'Davids tårn',.5,'#0a0806'],[356,'Via Dolorosa',.42,'#120a06'],[999,'Gravkirken',.56,'#120604']];
 
@@ -438,6 +475,20 @@ const WEAPONS={
    chain:[{k:'s',r:74,a:2.2,m:1},{k:'slam',rad:64,off:52,m:1.35}],heavy:{k:'slam',rad:92,off:56,m:1}},
  spyd:{n:'Pilegrimsspyd',d:'Lang rekkevidde. Du kan stikke over skjoldet mens du blokkerer.',sc:{str:'D',dex:'B'},base:17,hb:33,spd:1.1,cost:.9,poise:14,len:58,kind:'spear',guardAtk:1,
    chain:[{k:'th',r:104,w:26,m:1},{k:'th',r:104,w:26,m:1},{k:'th',r:112,w:30,m:1.15},{k:'th',r:124,w:34,m:1.4}],heavy:{k:'th',r:136,w:38,m:1}},
+ dolk:{n:'Pilegrimsdolk',d:'Kort og lynrask. Fem stikk i rekke, og stikket etter en rulling gjør dobbel skade.',sc:{dex:'B',str:'E'},base:11,hb:22,spd:1.6,cost:.6,poise:7,len:24,kind:'sabel',
+   chain:[{k:'th',r:58,w:22,m:1},{k:'th',r:58,w:22,m:1},{k:'th',r:58,w:22,m:1},{k:'th',r:60,w:22,m:1},{k:'th',r:66,w:26,m:1.4}],heavy:{k:'th',r:72,w:26,m:1}},
+ askebrann:{n:'Askebrann',d:'Et sverd smidd i Askedalen. Hvert hugg setter fienden i brann.',sc:{str:'C',fai:'C'},base:17,hb:36,spd:1,cost:1,poise:16,len:40,kind:'sword',burn:1,
+   chain:[{k:'s',r:68,a:2.1,m:1},{k:'s',r:68,a:2.1,m:1},{k:'th',r:88,w:30,m:1.5}],heavy:{k:'s',r:80,a:2.6,m:1}},
+ oks:{n:'Nordmannsøksen',d:'Brede, tunge sveip som treffer mange fiender samtidig.',sc:{str:'B',dex:'D'},base:24,hb:48,spd:.85,cost:1.2,poise:30,len:40,kind:'hammer',
+   chain:[{k:'s',r:80,a:2.8,m:1},{k:'s',r:80,a:2.8,m:1.1},{k:'spin',r:86,m:1.3}],heavy:{k:'spin',r:94,m:1}},
+ stav:{n:'Eremittens stav',d:'En vandringsstav velsignet av eremitter. Det tunge slaget sender ut en lysbølge.',sc:{fai:'A',str:'E'},base:13,hb:28,spd:1.1,cost:.85,poise:14,len:54,kind:'spear',
+   chain:[{k:'s',r:80,a:2.2,m:1},{k:'s',r:80,a:2.2,m:1},{k:'th',r:100,w:30,m:1.3}],heavy:{k:'th',r:110,w:34,m:1,wave:1}},
+ flegel:{n:'Morgenstjernen',d:'Kjetting og piggkule. Går rett gjennom skjold og knuser garden.',sc:{str:'A'},base:28,hb:56,spd:.8,cost:1.3,poise:40,len:44,kind:'hammer',pierce:1,
+   chain:[{k:'s',r:78,a:2.4,m:1},{k:'slam',rad:70,off:54,m:1.3}],heavy:{k:'slam',rad:96,off:58,m:1}},
+ lanse:{n:'Ridderlansen',d:'Enorm rekkevidde. Angrep mens du løper gjør dobbel skade.',sc:{str:'B',dex:'B'},base:22,hb:44,spd:.95,cost:1.1,poise:22,len:66,kind:'spear',guardAtk:1,
+   chain:[{k:'th',r:124,w:26,m:1},{k:'th',r:124,w:26,m:1.1},{k:'th',r:136,w:32,m:1.3}],heavy:{k:'th',r:150,w:38,m:1}},
+ tvilling:{n:'Serafens tvillingklinger',d:'To klinger som danser. Seks hugg i rekke, det siste en virvel.',sc:{dex:'S'},base:15,hb:30,spd:1.45,cost:.75,poise:10,len:34,kind:'sabel',
+   chain:[{k:'s',r:64,a:2,m:1},{k:'s',r:64,a:2,m:1},{k:'s',r:64,a:2,m:1},{k:'s',r:66,a:2.1,m:1},{k:'s',r:66,a:2.1,m:1.1},{k:'spin',r:80,m:1.4}],heavy:{k:'spin',r:82,m:1}},
  stor:{n:'Gravriddernes slagsverd',d:'Et tungt tohåndssverd fra Gravkirkens voktere. Brede hugg, og et knusende avslutningsslag.',sc:{str:'A',fai:'B'},base:31,hb:64,spd:.8,cost:1.3,poise:34,len:50,kind:'sword',
    chain:[{k:'s',r:84,a:2.4,m:1},{k:'s',r:84,a:2.4,m:1.1},{k:'slam',rad:76,off:58,m:1.4}],heavy:{k:'s',r:92,a:2.9,m:1}},
  lys:{n:'Lysbringeren',d:'Et helgensverd som skalerer med tro. Det tunge hugget sender ut en lysbølge.',sc:{str:'D',fai:'S'},base:16,hb:34,spd:1,cost:1,poise:16,len:42,kind:'holy',
@@ -448,7 +499,7 @@ const SHIELDS={
  buck:{n:'Parérbuckler',d:'Lite og lett. Stort pareringsvindu, men slipper gjennom skade når du blokkerer.',stab:1.5,parry:.33,leak:.3,spd:95},
  taarn:{n:'Vaktens tårnskjold',d:'Tungt. Tåler nesten alt, men er vanskelig å parere med.',stab:.55,parry:.1,leak:0,spd:48},
 };
-const SAINTS={aurel:['Sankt Aurel','#ffcf6a'],iona:['Sankt Iona','#8fc8ff'],gereon:['Sankt Gereon','#d8d8e8'],bastian:['Sankt Bastian','#ff8a6a']};
+const SAINTS={aurel:['Sankt Aurel','#ffcf6a'],iona:['Sankt Iona','#8fc8ff'],gereon:['Sankt Gereon','#d8d8e8'],bastian:['Sankt Bastian','#ff8a6a'],klara:['Sankta Klara','#e8b0ff'],jakob:['Sankt Jakob','#9ad27a']};
 const BOONS=[
  ['ild','aurel','Hellig ild','Hugg setter fienden i brann i tre sekunder.'],
  ['spor','aurel','Lysets spor','Rullingen etterlater et spor av lys som brenner fiender.'],
@@ -461,7 +512,21 @@ const BOONS=[
  ['dom','gereon','Dødsstøtets dom','Dødsstøt gjør 50 % mer skade og fyller utholdenheten.'],
  ['martyr','bastian','Martyrens vrede','25 % mer skade når du har under halv helse.'],
  ['host','bastian','Nådens høst','25 % mer nåde, og hvert drap helbreder litt.'],
- ['uboy','bastian','Ubøyelig','Tunge hugg kan ikke avbrytes og gjør 20 % mer skade.']];
+ ['uboy','bastian','Ubøyelig','Tunge hugg kan ikke avbrytes og gjør 20 % mer skade.'],
+ ['sol','aurel','Solstråle','Lette hugg har 15 % sjanse til å utløse et lysstøt rundt deg.'],
+ ['flamme','aurel','Flammesverd','Fiender som brenner, tar 50 % mer skade av hugg.'],
+ ['kilde','iona','Kildens gave','Du har én ekstra flaske etter hver hvile.'],
+ ['bolge','iona','Bølgende nåde','Rullingen sender ut en lysbølge forover.'],
+ ['mur','gereon','Levende mur','Hvert blokkert slag gir deg 4 helse tilbake.'],
+ ['motstand','gereon','Motstand','Du tar 15 % mindre skade.'],
+ ['blod','bastian','Blodtørst','Dødsstøt helbreder 20 % av helsen din.'],
+ ['raseri','bastian','Raseri','Hvert drap gir 8 % mer skade i seks sekunder, opptil fem ganger.'],
+ ['stille','klara','Stillhetens kappe','Etter en perfekt unnvikelse gjør neste hugg 60 % mer skade.'],
+ ['lys2','klara','Lysende rustning','Fiender som treffer deg, tar hellig skade tilbake.'],
+ ['tro2','klara','Stille bønn','Troen fylles sakte opp av seg selv.'],
+ ['vei','jakob','Pilegrimens vei','Løping koster ingen utholdenhet.'],
+ ['skall','jakob','Muslingskallet','Fiender slipper 40 % oftere relikviestål.'],
+ ['stav2','jakob','Vandrerens pust','Utholdenheten fylles 30 % raskere.']];
 let PP=[],SPK=[];
 function mkMove(kind,spec){const W=WP(),sp=W.spd;const hv=kind==='heavy'||kind==='fin';
   const b=hv?{dur:.72,a0:.36,a1:.48,lunge:240,cost:32}:{dur:.36,a0:.08,a1:.17,lunge:170,cost:15};
@@ -471,14 +536,15 @@ function mkMove(kind,spec){const W=WP(),sp=W.spd;const hv=kind==='heavy'||kind==
 /* ---------------- STATE ---------------- */
 const SAVEKEY='korsfarerens-ed-v1';
 let G,P,E=[],PR=[],PT=[],TX=[],MK=[],RINGS=[],SL=[],WS=[];
-function freshG(){return{t:0,boss:null,bossDead:{},lit:[true,false,false,false,false,false,false,false,false],last:0,drop:null,taken:{},boons:[],npc:{odo:0,tomas:0,maren:0,smed:0},opened:{},miniDead:{},menu:false,paused:false,run:false,zone:'',banner:null,shake:0,stop:0,deathT:0,flash:0,ng:0,won:false,kick:0,dlg:null,kills:0,deaths:0,start:Date.now(),mus:null}}
-function freshP(){return{x:ALTARS[0].x+30,y:ALTARS[0].y+10,r:13,face:0,hp:0,stam:0,fp:0,st:{vig:0,end:0,str:0,dex:0,fai:0},souls:0,wpn:'sverd',shd:'kors',inv:{w:['sverd'],s:['kors']},mv:null,flasks:3,maxFl:3,state:'move',t:0,dur:0,vx:0,vy:0,iframe:0,stamT:0,block:false,blockT:-9,buf:null,hit:new Set(),combo:0,lock:null,dir:0,drank:false,did:false,hurtT:0,ghost:0,ghosts:[],sq:0,gT:0,up:{},shards:0,acc:{r:[null,null],rel:null},accInv:[]}}
-const maxHp=()=>Math.round((140+P.st.vig*16)*(hasA('liv')?1.2:1)*(hasA('krone')?1.1:1)), maxSt=()=>Math.round((95+P.st.end*9)*(hasA('ut')?1.2:1)), maxFp=()=>50+P.st.fai*10;
+function freshG(){return{t:0,boss:null,bossDead:{},lit:[true,false,false,false,false,false,false,false,false,false,false,false],last:0,drop:null,taken:{},boons:[],npc:{odo:0,tomas:0,maren:0,smed:0},opened:{},miniDead:{},menu:false,paused:false,run:false,zone:'',banner:null,shake:0,stop:0,deathT:0,flash:0,ng:0,won:false,kick:0,dlg:null,kills:0,deaths:0,start:Date.now(),mus:null}}
+function freshP(){return{x:ALTARS[0].x+30,y:ALTARS[0].y+10,r:13,face:0,hp:0,stam:0,fp:0,st:{vig:0,end:0,str:0,dex:0,fai:0},souls:0,wpn:'sverd',shd:'kors',inv:{w:['sverd'],s:['kors']},mv:null,flasks:3,maxFl:3,state:'move',t:0,dur:0,vx:0,vy:0,iframe:0,stamT:0,block:false,blockT:-9,buf:null,hit:new Set(),combo:0,lock:null,dir:0,drank:false,did:false,hurtT:0,ghost:0,ghosts:[],sq:0,gT:0,up:{},shards:0,sup:{},holy:0,glimt:0,flUp:0,vir:{},acc:{r:[null,null],rel:null},accInv:[]}}
+const maxHp=()=>Math.round((140+P.st.vig*16)*(1+.06*vt('liv'))*(hasA('liv')?1.2:1)*(hasA('krone')?1.1:1)), maxSt=()=>Math.round((95+P.st.end*9)*(hasA('ut')?1.2:1)), maxFp=()=>50+P.st.fai*10;
 const GRADE={S:.15,A:.12,B:.095,C:.075,D:.05,E:.025};
 const scaleM=w=>{let m=1;for(const k in w.sc)m+=(P.st[k]||0)*GRADE[w.sc[k]];return m};
-const WP=()=>WEAPONS[P.wpn],SH=()=>SHIELDS[P.shd];
+const WP=()=>WEAPONS[P.wpn],SH=()=>{const b=SHIELDS[P.shd],l=(P.sup&&P.sup[P.shd])||0;return{...b,stab:b.stab*(1-.08*l),parry:b.parry*(1+.07*l)*(1+.1*vt('parer')),leak:b.leak*Math.max(0,1-.18*l)}};
 const upM=k=>(1+.09*((P.up&&P.up[k])||0))*(hasA('kraft')?1.12:1)*(hasA('krone')?1.1:1), wName=k=>WEAPONS[k].n+(P.up&&P.up[k]?' +'+P.up[k]:'');
-const UPMAX=5, upCost=k=>{const l=(P.up[k]||0)+1;return{st:l,na:250*l}};
+const UPMAX=10, upCost=k=>{const l=(P.up[k]||0)+1;return l<=5?{st:l,na:250*l,ho:0}:{st:5,na:400*l,ho:l-5}};
+const SUPMAX=5,supCost=k=>{const l=((P.sup||{})[k]||0)+1;return{st:l,na:200*l}};
 const lightD=()=>WP().base*scaleM(WP())*upM(P.wpn), heavyD=()=>WP().hb*scaleM(WP())*upM(P.wpn), prayD=()=>(26+P.st.fai*7.5)*(hasB('ekko')?1.15:1)*(hasA('tro')?1.3:1);
 const hasB=k=>G&&G.boons&&G.boons.includes(k);
 const ACC={
@@ -491,17 +557,19 @@ const ACC={
  evne:{n:'Helgenens fingerbein',t:'rel',d:'Relikvie. Våpenevnen lades 60 % raskere.'},
  flaske:{n:'Pilegrimsskjellet',t:'rel',d:'Relikvie. Flaskene leger 20 % mer.'},
  krone:{n:'Tornekronen',t:'rel',d:'Relikvie fra en fullført pilegrimsferd. +10 % skade og +10 % helse.'}};
+const VIRT=[['liv','Utholdende kropp','+6 % maks helse per nivå',[2,4,6]],['rull','Lett fot','Rulling koster 10 % mindre utholdenhet per nivå',[2,4,6]],['minne','Godt minne','Behold 25 % av nåden når du faller, per nivå',[2,4,6]],['glod','Kampglød','Våpenevnen lades 15 % raskere per nivå',[2,4,6]],['parer','Tålmodig skjold','Pareringsvinduet er 10 % lengre per nivå',[2,4,6]],['seier','Seierens nåde','Hvert drap helbreder 1,5 % av helsen per nivå',[3,5,7]],['offer','Rikt offer','+8 % nåde fra fiender per nivå',[2,4,6]],['kilde','Pilegrimens kilde','+1 flaske per nivå',[6,10]],['gunst','Helgenenes gunst','Velsignelsesvalg viser fire kort',[8]],['eng','Skytsengel','Én gang per hvile: overlev et dødelig slag med 1 helse',[12]]];
+const vt=k=>(P&&P.vir&&P.vir[k])||0;
 const hasA=k=>P&&P.acc&&(P.acc.r.includes(k)||P.acc.rel===k);
 const lvl=()=>P.st.vig+P.st.end+P.st.str+P.st.dex+P.st.fai;
 const cost=()=>Math.floor(80*Math.pow(1.14,lvl()));
 const ngH=()=>1+.55*G.ng, ngD=()=>1+.35*G.ng;
 
-function save(){if(G)G.savedT=1.6;try{localStorage.setItem(SAVEKEY,JSON.stringify({wpn:P.wpn,shd:P.shd,inv:P.inv,boons:G.boons,st:P.st,souls:P.souls,maxFl:P.maxFl,lit:G.lit,last:G.last,bossDead:G.bossDead,taken:G.taken,drop:G.drop,ng:G.ng,kills:G.kills,deaths:G.deaths,up:P.up,shards:P.shards,exp:expPack(),npc:G.npc,opened:G.opened,miniDead:G.miniDead,chapSeen:G.chapSeen,expW:W,acc:P.acc,accInv:P.accInv}))}catch(e){}}
+function save(){if(G)G.savedT=1.6;try{localStorage.setItem(SAVEKEY,JSON.stringify({wpn:P.wpn,shd:P.shd,inv:P.inv,boons:G.boons,st:P.st,souls:P.souls,maxFl:P.maxFl,lit:G.lit,last:G.last,bossDead:G.bossDead,taken:G.taken,drop:G.drop,ng:G.ng,kills:G.kills,deaths:G.deaths,up:P.up,shards:P.shards,exp:expPack(),npc:G.npc,opened:G.opened,miniDead:G.miniDead,chapSeen:G.chapSeen,keys:G.keys,expW:W,acc:P.acc,accInv:P.accInv,sup:P.sup,holy:P.holy,glimt:P.glimt,flUp:P.flUp,vir:P.vir}))}catch(e){}}
 function load(){try{const s=JSON.parse(localStorage.getItem(SAVEKEY));if(!s||!s.st)return null;return s}catch(e){return null}}
 
 function mkEnemy(k,x,y){const t=TYPES[k];const hp=t.hp*ngH()*(G&&G.easy?.8:1);return{k,T:t,x,y,hx:x,hy:y,r:t.r,hp,max:hp,face:Math.PI,st:'idle',t:0,atk:null,cd:rand(.2,1),poiseD:0,poiseT:0,dead:false,flash:0,dmgShow:0,dmgT:0,phase:1,z:0,lv:0,anim:Math.random()*10,seen:0}}
 function resetEnemies(){E=[];for(const[k,tx,ty,fl,nm,mh]of SPAWNS){if(TYPES[k].boss&&G.bossDead[k])continue;if(fl==='mini'&&G.miniDead[k+tx])continue;if(!TYPES[k].boss&&ALTARS.some(a=>Math.hypot(a.tx-tx,a.ty-ty)<7.5))continue;const[x,y]=free(tx,ty);const en=mkEnemy(k,x,y);if(fl==='elite'){en.elite=1;en.sz=1.15;en.r*=1.15;en.hp=en.max=en.max*2;en.dm=1.3}if(fl==='mini'){en.mini=1;en.mid=k+tx;en.sz=1.55;en.r*=1.5;en.dm=1.45;en.T={...en.T,name:nm,poise:en.T.poise*2.2,souls:mh*2.2};en.hp=en.max=mh*ngH()*(G.easy?.8:1)}E.push(en)}PR=[];MK=[];RINGS=[];SL=[];WS=[];PP=[];SPK=[];G.boss=null;stopMusic()}
-function fullHeal(){P.hp=maxHp();P.stam=maxSt();P.fp=maxFp();P.flasks=P.maxFl}
+function fullHeal(){P.hp=maxHp();P.stam=maxSt();P.fp=maxFp();P.flasks=P.maxFl+vt('kilde')+(hasB('kilde')?1:0);P.angel=0}
 
 /* ---------------- AUDIO ---------------- */
 let AC=null,MG=null;
@@ -552,6 +620,13 @@ const ZMUS={
  'Jerusalems gater':{root:52,sc:'harm',bpm:70,lute:.7,choir:.45,bell:.3,waves:0,wind:.25},
  'Davids tårn':{root:45,sc:'harm',bpm:56,lute:.2,choir:.7,bell:.4,waves:0,wind:.3},
  'Via Dolorosa':{root:47,sc:'phr',bpm:50,lute:.2,choir:.85,bell:.45,waves:0,wind:.2},
+ 'Saltgrottene':{root:45,sc:'aeol',bpm:50,lute:.15,choir:.5,bell:.2,waves:.7,wind:.1},
+ 'Den brente landsbyen':{root:44,sc:'phr',bpm:56,lute:.2,choir:.6,bell:.2,waves:0,wind:.6},
+ 'De dypeste gravene':{root:41,sc:'harm',bpm:48,lute:0,choir:.6,bell:.5,waves:0,wind:.1},
+ 'Beleiringsleiren':{root:46,sc:'harm',bpm:66,lute:.3,choir:.5,bell:.1,waves:0,wind:.5},
+ 'Kedrondalen':{root:50,sc:'dor',bpm:56,lute:.5,choir:.6,bell:.2,waves:0,wind:.35},
+ 'Byens kjellere':{root:44,sc:'harm',bpm:50,lute:.1,choir:.6,bell:.4,waves:.3,wind:.1},
+ 'Martyrenes krypt':{root:42,sc:'phr',bpm:46,lute:0,choir:.85,bell:.55,waves:0,wind:.1},
  'Gravkirken':{root:43,sc:'phr',bpm:48,lute:0,choir:1,bell:.55,waves:0,wind:.1}};
 const mf=m=>440*Math.pow(2,(m-69)/12);
 function muInit(){if(!AC||MU.bus)return;MU.bus=AC.createGain();MU.bus.gain.value=MU.on?.55:0;MU.bus.connect(MG);
@@ -630,7 +705,7 @@ const padSwap=()=>{try{return localStorage.getItem('korsfarer-padswap')==='1'}ca
 const GP={act:-9,prev:[],lx:0,ly:0,rx:0,ry:0,block:false,sprint:false,aT:0,rFlick:0};
 const dz=(x,y,d=.22)=>{const m=Math.hypot(x,y);if(m<d)return[0,0];const k=Math.min(1,(m-d)/(1-d))/m;return[x*k,y*k]};
 function padLock(){let best=null,bd=1e9;for(const e of lockable()){const d=Math.hypot(e.x-P.x,e.y-P.y),a=Math.abs(angDiff(Math.atan2(e.y-P.y,e.x-P.x),P.face));const sc=d*(1+a*.8);if(sc<bd){bd=sc;best=e}}return best}
-function ovOpen(){for(const id of ['boon','smith','altar','pause','win','title'])if($(id)&&$(id).classList.contains('on'))return $(id);return null}
+function ovOpen(){for(const id of ['boon','smith','virtue','altar','pause','win','title'])if($(id)&&$(id).classList.contains('on'))return $(id);return null}
 function navFocus(d){const ov=ovOpen();if(!ov)return;const bs=[...ov.querySelectorAll('button')].filter(b=>!b.disabled&&b.offsetParent);if(!bs.length)return;let i=bs.indexOf(document.activeElement);i=i<0?0:(i+d+bs.length)%bs.length;bs[i].focus();bs[i].scrollIntoView({block:'nearest'})}
 function pollPad(dt){const pads=navigator.getGamepads?navigator.getGamepads():[];let gp=null;for(const p of pads)if(p&&p.connected){gp=p;break}
   if(!gp){GP.block=GP.sprint=false;GP.lx=GP.ly=GP.rx=GP.ry=0;return}
@@ -647,7 +722,7 @@ function pollPad(dt){const pads=navigator.getGamepads?navigator.getGamepads():[]
     if(pr(12)||pr(14))navFocus(-1);if(pr(13)||pr(15))navFocus(1);
     const sy=ax[1]||0,sx=ax[0]||0;GP.navT=(GP.navT||0)-dt;if(Math.max(Math.abs(sy),Math.abs(sx))>.6&&GP.navT<=0){navFocus((Math.abs(sy)>Math.abs(sx)?sy:sx)>0?1:-1);GP.navT=.22}else if(Math.max(Math.abs(sy),Math.abs(sx))<.3)GP.navT=0;
     if(pr(0)){audio();let f=document.activeElement;if(!f||f.tagName!=='BUTTON'||!ov.contains(f)){navFocus(0);f=document.activeElement}if(f&&f.tagName==='BUTTON'&&!f.disabled)f.click()}
-    if(pr(1)||pr(9)){if(ov.id==='altar'||ov.id==='smith')closeAltar();else if(ov.id==='pause')togglePause()}
+    if(pr(1)||pr(9)){if(ov.id==='altar'||ov.id==='smith'||ov.id==='virtue')closeAltar();else if(ov.id==='pause')togglePause()}
     GP.prev=bt;return}
   if(!G||!G.run){GP.prev=bt;return}
   if(pr(9)){if($('boon').classList.contains('on')){}else togglePause();GP.prev=bt;return}
@@ -669,7 +744,7 @@ function wallHit(x,y,r,ghost){const x0=Math.floor((x-r)/T),x1=Math.floor((x+r)/T
   for(let ty=y0;ty<=y1;ty++)for(let tx=x0;tx<=x1;tx++)if(SOLID[get(tx,ty)]){const cx=clamp(x,tx*T,tx*T+T),cy=clamp(y,ty*T,ty*T+T);if((x-cx)**2+(y-cy)**2<r*r)return true}
   if(!ghost)for(const g of GATES)if(gateSolid(g)){const cx=clamp(x,g.x,g.x+g.w),cy=clamp(y,g.y,g.y+g.h);if((x-cx)**2+(y-cy)**2<r*r)return true}
   return false}
-function gateSolid(g){if(g.kind==='door')return!G.opened[g.id];if(G.bossDead[g.boss])return false;if(g.kind==='bars')return true;return G.boss&&G.boss.k===g.boss}
+function gateSolid(g){if(g.kind==='door'||g.kind==='lock')return!G.opened[g.id];if(G.bossDead[g.boss])return false;if(g.kind==='bars')return true;return G.boss&&G.boss.k===g.boss}
 function move(e,dx,dy){const n=Math.max(1,Math.ceil(Math.max(Math.abs(dx),Math.abs(dy))/6));dx/=n;dy/=n;let hit=false;
   for(let i=0;i<n;i++){if(!wallHit(e.x+dx,e.y,e.r))e.x+=dx;else hit=true;if(!wallHit(e.x,e.y+dy,e.r))e.y+=dy;else hit=true}return hit}
 function los(ax,ay,bx,by){const d=Math.hypot(bx-ax,by-ay),n=Math.ceil(d/16);for(let i=1;i<n;i++){const x=ax+(bx-ax)*i/n,y=ay+(by-ay)*i/n;if(SIGHT[get(Math.floor(x/T),Math.floor(y/T))])return false}return true}
@@ -682,12 +757,13 @@ function inArc(e,px,py,pr,reach,arc){const d=Math.hypot(px-e.x,py-e.y);if(d>reac
 function inLine(e,px,py,pr,reach,wid){const dx=px-e.x,dy=py-e.y,c=Math.cos(e.face),s=Math.sin(e.face);const al=dx*c+dy*s,pp=Math.abs(-dx*s+dy*c);return al>=-pr&&al<=reach+pr&&pp<=wid/2+pr}
 
 /* ---------------- PLAYER ---------------- */
-const SPEC={stor:'Korsfarerens vrede',sverd:'Korsets dom',sabel:'Ørkenvind',hammer:'Jordskjelv',spyd:'Himmelspyd',lys:'Lysstøtter'};
+const SPECF={dolk:'sabel',tvilling:'sabel',oks:'hammer',flegel:'hammer',stav:'lys',lanse:'spyd',askebrann:'sverd',stor:'sverd'};
+const SPEC={dolk:'Skyggestikk',tvilling:'Serafdans',oks:'Nordavind',flegel:'Jordskjelv',stav:'Eremittens lys',lanse:'Himmelspyd',askebrann:'Askestorm',stor:'Korsfarerens vrede',sverd:'Korsets dom',sabel:'Ørkenvind',hammer:'Jordskjelv',spyd:'Himmelspyd',lys:'Lysstøtter'};
 function special(){if((P.sp||0)<100){S.empty();ftext(P.x,P.y-30,'Evnen er ikke ladet','#cfc6b0',13);return}
-  P.sp=0;const a=aimAngle(),w=P.wpn,c=Math.cos(a),sn=Math.sin(a);P.face=a;P.state='special';P.t=0;P.dur=.5;P.iframe=.4;P.hit=new Set();G.kick=1;hitstop(.06);
-  ftext(P.x,P.y-44,SPEC[w],'#ffe08a',16);S.pray();tone(180,.5,.1,'sawtooth',90);
+  P.sp=0;const a=aimAngle(),w=SPECF[P.wpn]||P.wpn,c=Math.cos(a),sn=Math.sin(a);P.face=a;P.state='special';P.t=0;P.dur=.5;P.iframe=.4;P.hit=new Set();G.kick=1;hitstop(.06);
+  ftext(P.x,P.y-44,SPEC[P.wpn],'#ffe08a',16);S.pray();tone(180,.5,.1,'sawtooth',90);
   const area=(x,y,r,d,pz)=>{for(const e of E)if(!e.dead&&!e.hidden&&e.z<30&&Math.hypot(e.x-x,e.y-y)<r+e.r)hurtEnemy(e,d,pz,'heavy')};
-  if(w==='sverd'||w==='stor'){for(let i=0;i<4;i++){const b=a+i*Math.PI/2;PP.push({x:P.x+Math.cos(b)*30,y:P.y+Math.sin(b)*30,vx:Math.cos(b)*460,vy:Math.sin(b)*460,life:.85,dmg:heavyD()*.9,r:32,hit:new Set(),kind:'wave',a:b})}
+  if(w==='sverd'){for(let i=0;i<4;i++){const b=a+i*Math.PI/2;PP.push({x:P.x+Math.cos(b)*30,y:P.y+Math.sin(b)*30,vx:Math.cos(b)*460,vy:Math.sin(b)*460,life:.85,dmg:heavyD()*.9,r:32,hit:new Set(),kind:'wave',a:b})}
     SL.push({x:P.x,y:P.y,a,arc:TAU,r:92,t:0,max:.22,col:'rgba(255,230,140,.95)'});area(P.x,P.y,92,heavyD()*1.2,70);RINGS.push({x:P.x,y:P.y,r:8,max:110,t:0,col:'#ffe08a'});shake(10)}
   else if(w==='sabel'){const sx=P.x,sy=P.y;for(let i=0;i<8;i++){move(P,c*34,sn*34);P.ghosts.push({x:P.x,y:P.y,a:.4,k:i/8})}
     const dx=P.x-sx,dy=P.y-sy,L2=dx*dx+dy*dy||1;for(const e of E){if(e.dead||e.hidden||e.z>30)continue;const t=Math.max(0,Math.min(1,((e.x-sx)*dx+(e.y-sy)*dy)/L2));if(Math.hypot(e.x-(sx+dx*t),e.y-(sy+dy*t))<44+e.r)hurtEnemy(e,lightD()*2.8,45,'heavy')}
@@ -715,15 +791,15 @@ function startAct(a){
   if(a==='special'){special();return}
   if(P.stam<=0){return}
   if(a==='light'||a==='heavy'){const W=WP();let mv;
-    if(a==='light'){if(P.state==='roll'){mv=mkMove('dash',{k:'th',r:98,w:32,m:1.6});mv.lunge=430;P.combo=0;P.iframe=.12}
-      else if(P.state==='move'&&P.sprinting){mv=mkMove('sprint',{k:'s',r:84,a:2.5,m:1.4});mv.lunge=340;P.combo=0}
+    if(a==='light'){if(P.state==='roll'){mv=mkMove('dash',{k:'th',r:98,w:32,m:P.wpn==='dolk'?3.2:1.6});mv.lunge=430;P.combo=0;P.iframe=.12}
+      else if(P.state==='move'&&P.sprinting){mv=mkMove('sprint',{k:'s',r:84,a:2.5,m:P.wpn==='lanse'?2.8:1.4});mv.lunge=340;P.combo=0}
       else{P.combo=P.state==='light'&&P.mv&&P.mv.kind==='light'?(P.combo+1)%W.chain.length:0;mv=mkMove('light',W.chain[P.combo])}}
     else{if(P.state==='light'&&P.mv&&P.mv.kind==='light'&&P.combo>=1){mv=mkMove('fin',{k:'spin',r:88,m:1.25});ftext(P.x,P.y-20,'Avslutter','#ffd27a',13)}else mv=mkMove('heavy',W.heavy);P.combo=0}
     P.stam-=mv.cost;P.stamT=.65;P.mv=mv;P.state=a;P.t=0;P.dur=mv.dur;P.hit=new Set();P.sl=false;P.face=aimAngle();(a==='heavy'?S.heavy:S.swing)();return}
-  const d=PA[a];P.stam-=d.cost*(a==='roll'&&hasB('fart')?.7:1);P.stamT=.65;
+  const d=PA[a];P.stam-=d.cost*(a==='roll'&&hasB('fart')?.7:1)*(a==='roll'?1-.1*vt('rull'):1);P.stamT=.65;
   if(a==='roll'){let mx=(K.KeyD?1:0)-(K.KeyA?1:0),my=(K.KeyS?1:0)-(K.KeyW?1:0);if(!mx&&!my&&(GP.lx||GP.ly)){mx=GP.lx;my=GP.ly}
     if(mx||my){P.rollA=Math.atan2(my,mx)}else{P.rollA=aimAngle()}P.rollS=1;P.dodged=false;P.face=P.rollA;G.dashFx=.12;
-    P.state='roll';P.t=0;P.dur=d.dur;S.roll();tone(260,.12,.06,'sine',520);part(P.x,P.y,10,'rgba(200,185,150,.55)',90,.45,5,{ang:P.rollA+Math.PI,spread:.7,h:4});return}
+    P.state='roll';P.t=0;P.dur=d.dur;S.roll();if(hasB('bolge'))PP.push({x:P.x,y:P.y,vx:Math.cos(P.rollA)*380,vy:Math.sin(P.rollA)*380,life:.55,dmg:12+P.st.fai*2,r:24,hit:new Set(),kind:'wave',a:P.rollA});tone(260,.12,.06,'sine',520);part(P.x,P.y,10,'rgba(200,185,150,.55)',90,.45,5,{ang:P.rollA+Math.PI,spread:.7,h:4});return}
 }
 const lockable=()=>E.filter(e=>!e.dead&&!e.hidden&&Math.hypot(e.x-P.x,e.y-P.y)<560&&los(P.x,P.y,e.x,e.y));
 function lockFx(){if(P.lock){tone(880,.08,.04,'triangle',1200);part(P.lock.x,P.lock.y,8,'#fff0c8',120,.3,2,{add:true})}}
@@ -733,12 +809,12 @@ function cycleLock(dir){const L=lockable();if(!L.length){P.lock=null;return}if(!
   const ref=Math.atan2(P.lock.y-P.y,P.lock.x-P.x);let best=null,bv=1e9;for(const e of L){if(e===P.lock)continue;let d=angDiff(Math.atan2(e.y-P.y,e.x-P.x),ref)*dir;if(d<=0)d+=TAU;if(d<bv){bv=d;best=e}}if(best){P.lock=best;lockFx()}}
 function clickLock(){const t=lockNearCursor();if(!t||t===P.lock){P.lock=t===P.lock?null:P.lock;return}P.lock=t;lockFx()}
 function hurtPlayer(dmg,sx,sy,o={}){
-  if(P.state==='dead')return'miss';if(P.iframe>0){if(P.state==='roll'&&!P.dodged){P.dodged=true;G.slow=.28;ftext(P.x,P.y-10,'Unnvik!','#bfe0ff',17);S.parry();part(P.x,P.y,16,'#bfe0ff',200,.4,2.5,{add:true});P.stam=Math.min(maxSt(),P.stam+10)}return'miss'}
-  dmg*=ngD()*(G.easy?.6:1)*(hasA('grad')?1.12:1);const ang=Math.atan2(sy-P.y,sx-P.x),front=Math.abs(angDiff(ang,P.face))<1.45;
+  if(P.state==='dead')return'miss';if(P.iframe>0){if(P.state==='roll'&&!P.dodged){P.dodged=true;G.slow=.28;ftext(P.x,P.y-10,'Unnvik!','#bfe0ff',17);S.parry();part(P.x,P.y,16,'#bfe0ff',200,.4,2.5,{add:true});P.stam=Math.min(maxSt(),P.stam+10);if(hasB('stille'))P.empower=2.5}return'miss'}
+  dmg*=ngD()*(G.easy?.6:1)*(hasA('grad')?1.12:1)*(hasB('motstand')?.85:1);const ang=Math.atan2(sy-P.y,sx-P.x),front=Math.abs(angDiff(ang,P.face))<1.45;
   const blocking=P.block&&front;
   if(blocking){
     if(o.parry!==false&&o.src&&G.t-P.blockT<SH().parry*(hasA('parade')?1.5:1)){parry(o.src);return'parry'}
-    const c=dmg*(o.fire?.7:1.05)*SH().stab*(hasB('jerntro')?.7:1);P.stam-=c;P.stamT=.8;S.block();part(P.x+Math.cos(P.face)*16,P.y+Math.sin(P.face)*16,8,'#ffd27a',180,.3,2,{add:true});
+    const c=dmg*(o.fire?.7:1.05)*SH().stab*(hasB('jerntro')?.7:1);P.stam-=c;P.stamT=.8;if(hasB('mur'))P.hp=Math.min(maxHp(),P.hp+4);S.block();part(P.x+Math.cos(P.face)*16,P.y+Math.sin(P.face)*16,8,'#ffd27a',180,.3,2,{add:true});
     push(P,ang+Math.PI,o.big?140:70);
     if(P.stam<0){P.stam=0;P.block=false;P.state='stagger';P.t=0;P.dur=.95;ftext(P.x,P.y-30,'Garden brutt','#ff8a6a',14);take(dmg*.6,o);S.stag()}
     else if(o.fire||SH().leak)take(dmg*Math.max(SH().leak,o.fire?.35:0),o,true);
@@ -747,15 +823,15 @@ function hurtPlayer(dmg,sx,sy,o={}){
   const armor=P.state==='heavy'&&P.mv&&(hasB('uboy')||(P.t>P.mv.a0*.5&&P.t<P.mv.a1));
   if(!armor&&P.hp>0){P.state='stagger';P.t=0;P.dur=o.big?.6:PA.stagger.dur}
   return'hit'}
-function take(d,o,soft){P.hp-=d;G.flash=soft?.15:.35;S.hurt();shake(soft?3:o.big?14:8);if(!soft)hitstop(.06);part(P.x,P.y,soft?4:12,o.fire?'#ff8a2a':'#8e1410',160,.5,3);if(P.hp<=0)die()}
+function take(d,o,soft){P.hp-=d;if(P.hp<=0&&vt('eng')&&!P.angel){P.angel=1;P.hp=1;P.iframe=1.2;banner('Skytsengelen','Et dødelig slag ble avverget','#fff0c0',2.6);S.pray()}if(o&&o.src&&hasB('lys2')&&!o.src.dead)hurtEnemy(o.src,20+P.st.fai*2,0,'holy');G.flash=soft?.15:.35;S.hurt();shake(soft?3:o.big?14:8);if(!soft)hitstop(.06);part(P.x,P.y,soft?4:12,o.fire?'#ff8a2a':'#8e1410',160,.5,3);if(P.hp<=0)die()}
 function push(e,a,s){e.kvx=Math.cos(a)*s;e.kvy=Math.sin(a)*s}
 function parry(e){e.st='stun';e.t=e.T.boss?1.5:2.2;e.atk=null;S.parry();if(hasB('skjold')){const h=maxHp()*.12;P.hp=Math.min(maxHp(),P.hp+h);ftext(P.x,P.y-50,'+'+Math.round(h),'#bfe8a8',13)}hitstop(.14);shake(6);P.stam=Math.min(maxSt(),P.stam+15);
   part((e.x+P.x)/2,(e.y+P.y)/2,22,'#ffe9a8',260,.45,2.5,{add:true});ftext(P.x,P.y-34,'PARERT','#ffe08a',18)}
 function die(){P.hp=0;P.state='dead';P.t=0;G.deathT=0;G.deaths++;stopMusic();S.death();P.lock=null;
-  if(P.souls>0)G.drop={x:P.x,y:P.y,v:P.souls};else G.drop=null;P.souls=0;G.boss=null;save()}
+  const keep=Math.floor(P.souls*Math.min(.75,.25*vt('minne'))),lost=P.souls-keep;if(lost>0)G.drop={x:P.x,y:P.y,v:lost};else G.drop=null;P.souls=keep;P.rage=0;G.boss=null;save()}
 
 function updatePlayer(dt){
-  const p=P;p.t+=dt;p.iframe=Math.max(0,p.iframe-dt);
+  const p=P;p.t+=dt;if(p.empower>0)p.empower-=dt;if(p.rageT>0){p.rageT-=dt;if(p.rageT<=0)p.rage=0}if(hasB('tro2'))p.fp=Math.min(maxFp(),p.fp+2.5*dt);p.iframe=Math.max(0,p.iframe-dt);
   if(p.kvx){move(p,p.kvx*dt,p.kvy*dt);p.kvx*=Math.pow(.0005,dt);p.kvy*=Math.pow(.0005,dt);if(Math.abs(p.kvx)+Math.abs(p.kvy)<5)p.kvx=p.kvy=0}
   if(p.state==='dead'){G.deathT+=dt;if(G.deathT>4.2)respawn();return}
   let mx=(K.KeyD?1:0)-(K.KeyA?1:0),my=(K.KeyS?1:0)-(K.KeyW?1:0);if(!mx&&!my&&(GP.lx||GP.ly)){mx=GP.lx;my=GP.ly}const ml=Math.hypot(mx,my);if(ml){mx/=ml;my/=ml;p.dir=Math.atan2(my,mx)}
@@ -765,7 +841,7 @@ function updatePlayer(dt){
   p.block=(s==='move'||(s==='light'&&WP().guardAtk))&&blockHeld()&&p.stam>0;
   const sprint=((K.ShiftLeft||K.ShiftRight)&&performance.now()-shiftT>200)||GP.sprint;
   if(s==='move'){
-    let sp=155;p.sprinting=false;if(p.block)sp=SH().spd;else if(sprint&&ml&&p.stam>0){sp=250;p.sprinting=true;p.stam-=20*dt;p.stamT=.35}if(hasB('fart'))sp*=1.15;
+    let sp=155;p.sprinting=false;if(p.block)sp=SH().spd;else if(sprint&&ml&&p.stam>0){sp=250;p.sprinting=true;if(!hasB('vei')){p.stam-=20*dt;p.stamT=.35}}if(hasB('fart'))sp*=1.15;
     p.vx=lerp(p.vx||0,mx*sp,Math.min(1,dt*16));p.vy=lerp(p.vy||0,my*sp,Math.min(1,dt*16));move(p,p.vx*dt,p.vy*dt);
     if(ml){p.stepA=(p.stepA||0)+dt*sp;if(p.stepA>(p.sprinting?60:48)){p.stepA=0;noise(.06,zoneOf(p.x,p.y)[0].includes('borg')||zoneOf(p.x,p.y)[0].includes('kata')?1400:600,.05,'bandpass',.8)}}p.face=turnTo(p.face,aimAngle(),18*dt);p.walk=ml?(p.walk||0)+dt*sp/18:0}
   else if(s==='light'||s==='heavy'){const m=p.mv;p.vx=p.vy=0;
@@ -786,7 +862,7 @@ function updatePlayer(dt){
   else if(s==='roll'){const k=p.t/p.dur;const sp=lerp(580,110,k*k)*p.rollS;move(p,Math.cos(p.rollA)*sp*dt,Math.sin(p.rollA)*sp*dt);
     p.gT-=dt;if(p.gT<=0){p.gT=.045;p.ghosts.push({x:p.x,y:p.y,a:.3,k:p.t/p.dur});if(hasB('spor'))PP.push({x:p.x,y:p.y,vx:0,vy:0,life:.9,dmg:8+P.st.fai*1.5,r:20,hit:new Set(),kind:'trail'})}
     p.iframe=(p.t>.02&&p.t<.28)?.01:0;if(p.t>=p.dur)p.state='move'}
-  else if(s==='drink'){move(p,mx*50*dt,my*50*dt);if(!p.drank&&p.t>.55){p.drank=true;p.flasks--;const h=(maxHp()*.42+40)*(hasB('vann')?1.25:1)*(G.npc.fb?1.25:1)*(hasA('flaske')?1.2:1);p.hp=Math.min(maxHp(),p.hp+h);S.drink();part(p.x,p.y,24,'#ffe6a0',90,.9,2.5,{add:true,up:60});ftext(p.x,p.y-30,'+'+Math.round(h),'#ffe6a0',14)}if(p.t>=p.dur)p.state='move'}
+  else if(s==='drink'){move(p,mx*50*dt,my*50*dt);if(!p.drank&&p.t>.55){p.drank=true;p.flasks--;const h=(maxHp()*.42+40)*(hasB('vann')?1.25:1)*(G.npc.fb?1.25:1)*(1+.1*(P.flUp||0))*(hasA('flaske')?1.2:1);p.hp=Math.min(maxHp(),p.hp+h);S.drink();part(p.x,p.y,24,'#ffe6a0',90,.9,2.5,{add:true,up:60});ftext(p.x,p.y-30,'+'+Math.round(h),'#ffe6a0',14)}if(p.t>=p.dur)p.state='move'}
   else if(s==='pray'){if(!p.did&&p.t>.45){p.did=true;const R=hasB('ekko')?190:135;RINGS.push({x:p.x,y:p.y,r:10,max:R,t:0});shake(6);
       for(const e of E){if(e.dead)continue;const d=Math.hypot(e.x-p.x,e.y-p.y);if(d<R+e.r){hurtEnemy(e,prayD()*(e.T.fire?1.3:1),45,'pray');if(!e.T.boss)push(e,Math.atan2(e.y-p.y,e.x-p.x),260)}}
       for(const q of PR)if(Math.hypot(q.x-p.x,q.y-p.y)<R)q.life=0;
@@ -796,7 +872,7 @@ function updatePlayer(dt){
       hurtEnemy(e,lightD()*3.2+heavyD()*.8,0,'rip');if(!e.dead){e.st='stag';e.t=.7}}}
     if(p.t<.4)p.did=false;if(p.t>=p.dur){p.state='move';p.did=false}}
   else if(s==='stagger'){if(p.t>=p.dur)p.state='move'}
-  p.stamT-=dt;if(p.stamT<=0&&s!=='roll'&&!(s==='light'||s==='heavy')&&!(sprint&&ml&&s==='move'))p.stam=Math.min(maxSt(),p.stam+(p.block?26:62)*dt);
+  p.stamT-=dt;if(p.stamT<=0&&s!=='roll'&&!(s==='light'||s==='heavy')&&!(sprint&&ml&&s==='move'))p.stam=Math.min(maxSt(),p.stam+(p.block?26:62)*dt*(hasB('stav2')?1.3:1));
   if(p.lock&&(p.lock.dead||Math.hypot(p.lock.x-p.x,p.lock.y-p.y)>700))p.lock=null;
   // pickups & drop
   if(G.drop&&Math.hypot(G.drop.x-p.x,G.drop.y-p.y)<28){p.souls+=G.drop.v;ftext(p.x,p.y-34,'Nåde gjenvunnet: '+G.drop.v,'#ffe08a',15);S.souls();part(G.drop.x,G.drop.y,30,'#ffd76a',200,.8,2.5,{add:true});G.drop=null;save()}
@@ -807,6 +883,10 @@ function updatePlayer(dt){
     else if(k.k==='boon'){offerBoon('Et helgenskrin gløder i mørket')}
     else if(k.k==='acc'){giveAcc(k.w)}
     else if(k.k==='segl'){banner('Godrics segl','Et rødt solmerke i bronse. Væpneren Tomas venter i Fyrtårnets helligdom.','#f0b890',4.2)}
+    else if(k.k==='key'){G.keys=G.keys||{};G.keys[k.key]=1;banner(KEYN[k.key],'Den passer i en låst port på veien videre','#ffd76a',4.2)}
+    else if(k.k==='holy'){p.holy=(p.holy||0)+k.v;banner('Hellig stål','+'+k.v+'. Smeden trenger det for å styrke våpen forbi +5.','#fff0c0',3.6)}
+    else if(k.k==='glimt'){p.glimt=(p.glimt||0)+k.v;banner('Lysglimt','+'+k.v+'. Brukes ved Brødrenes minnestein i helligdommen.','#fff0c0',3.4)}
+    else if(k.k==='drope'){p.flUp=(p.flUp||0)+1;banner('Hellig dråpe','Flaskene dine leger 10 % mer','#e8d9a8',3.4)}
     else if(k.k==='staal'){p.shards+=k.v;banner('Relikviestål','+'+k.v+' stål. Styrk våpenet ditt ved et alter.','#bcd6ee',3.4)}
     else if(k.k==='tro'){P.st.fai+=1;p.fp=maxFp();banner('Helgenrelikvie','Troen din styrkes (+1 Tro)','#a8c0ff',3.2)}
     else{p.souls+=k.v;banner('Glemt offergave','+'+k.v+' nåde','#ffe08a',2.6)}save()}}
@@ -817,10 +897,10 @@ function updatePlayer(dt){
 
 /* ---------------- ENEMIES ---------------- */
 function hurtEnemy(e,dmg,poise,kind){if(e.dead||e.hidden)return;
-  if(kind==='light'||kind==='heavy'||kind==='rip'){if(hasB('martyr')&&P.hp<maxHp()*.5)dmg*=1.25;if(kind==='heavy'&&hasB('uboy'))dmg*=1.2;if(kind==='rip'&&hasB('dom')){dmg*=1.5;P.stam=maxSt()}if(hasB('ild')&&kind!=='rip'){e.burn=3}}
-  if((kind==='light'||kind==='heavy')&&P.state!=='special')P.sp=Math.min(100,(P.sp||0)+dmg*.3*(hasA('evne')?1.6:1));
+  if(kind==='light'||kind==='heavy'||kind==='rip'){if(hasB('martyr')&&P.hp<maxHp()*.5)dmg*=1.25;if(kind==='heavy'&&hasB('uboy'))dmg*=1.2;if(kind==='rip'&&hasB('dom')){dmg*=1.5;P.stam=maxSt()}if((hasB('ild')||WP().burn)&&kind!=='rip'){e.burn=3}if(hasB('flamme')&&e.burn>0&&kind!=='rip')dmg*=1.5;if(P.empower>0&&kind!=='rip'){dmg*=1.6;P.empower=0;ftext(e.x,e.y-e.r-24,'Stille slag','#e8b0ff',13)}if(P.rage)dmg*=1+.08*P.rage;if(kind==='rip'&&hasB('blod'))P.hp=Math.min(maxHp(),P.hp+maxHp()*.2);if(kind==='light'&&hasB('sol')&&Math.random()<.15){RINGS.push({x:P.x,y:P.y,r:8,max:90,t:0,col:'#ffe08a'});for(const o of E)if(o!==e&&!o.dead&&!o.hidden&&Math.hypot(o.x-P.x,o.y-P.y)<90+o.r)hurtEnemy(o,prayD()*.5,8,'holy')}}
+  if((kind==='light'||kind==='heavy')&&P.state!=='special')P.sp=Math.min(100,(P.sp||0)+dmg*.3*(hasA('evne')?1.6:1)*(1+.15*vt('glod')));
   if(kind==='burn'||kind==='holy'||kind==='ally'){if(kind==='ally')S.hit();e.hp-=dmg;e.flash=.06;e.dmgShow=(e.dmgT>0?e.dmgShow:0)+dmg;e.dmgT=1.6;if(kind==='holy'){e.poiseD+=poise;e.sq=.6;part(e.x,e.y,6,'#ffe9a8',140,.3,2,{add:true})}if(e.st==='idle')e.st='chase';if(e.hp<=0)kill(e);return}
-  if(e.T.guard&&kind==='light'&&(e.st==='chase'||e.st==='rec'||e.st==='idle')&&Math.abs(angDiff(Math.atan2(P.y-e.y,P.x-e.x),e.face))<1.1){
+  if(e.T.guard&&kind==='light'&&!WP().pierce&&(e.st==='chase'||e.st==='rec'||e.st==='idle')&&Math.abs(angDiff(Math.atan2(P.y-e.y,P.x-e.x),e.face))<1.1){
     dmg*=.25;poise*=.5;S.block();part(e.x+Math.cos(e.face)*e.r,e.y+Math.sin(e.face)*e.r,8,'#ffd27a',160,.3,2,{add:true});ftext(e.x,e.y-e.r-16,'Blokkert','#cfc6b0',12)}
   else{S.hit();hitstop(kind==='heavy'?.08:.045);part(e.x,e.y,kind==='heavy'?16:9,e.T.fire?'#e46a26':e.k==='skel'||e.k==='archer'?'#e8e0cc':'#6a0e0b',kind==='heavy'?220:150,.5,3)}
   if(e.st==='idle'){e.st='chase'}
@@ -831,7 +911,7 @@ function hurtEnemy(e,dmg,poise,kind){if(e.dead||e.hidden)return;
   if(e.T.boss&&e.phase===1&&e.hp<e.max*.5&&e.hp>0){e.phase=2;e.st='roar';e.t=1.4;e.atk=null;e.z=0;banner(e.T.name,{lord:'Asken flammer opp',konge:'Kronen brenner',vokter:'Steinen sprekker, og lyset strømmer ut',tarn:'Han kaster skjoldet'}[e.k]||'Han kaster seg inn i mørket','#ff7a4a',2.6);shake(14);S.boom();part(e.x,e.y,60,e.k==='lord'?'#ff6a1a':'#5a2aa0',300,1,4,{add:true})}
   if(e.hp<=0)kill(e)}
 function giveAcc(k){if(P.accInv.includes(k))return false;P.accInv.push(k);const a=ACC[k];if(a.t==='r'){const i=P.acc.r.indexOf(null);if(i>=0)P.acc.r[i]=k}else if(!P.acc.rel)P.acc.rel=k;banner(a.n,a.d+' Bytt i pausemenyen (Esc).','#e8c8ff',4.4);S.bell();save();return true}
-function kill(e){e.dead=true;G.kills++;if(e.mini){G.miniDead[e.mid]=1;{const ak={flag40:'tro',sand44:'liv',knight179:'evne'}[e.mid];if(ak)setTimeout(()=>giveAcc(ak),3600)}banner(e.T.name,'Beseiret','#ffd27a',3.2);shake(10);setTimeout(()=>{if(G.run&&!G.menu)offerBoon('En byrde er løftet')},1400)}const v=Math.round((e.elite?2.5:1)*e.T.souls*(1+.4*G.ng)*(hasB('host')?1.25:1)*(hasA('grad')?1.35:1));if(hasB('host'))P.hp=Math.min(maxHp(),P.hp+4);if(e.T.explode)MK.push({x:e.x,y:e.y,t:1.3,max:1.3,rad:95,dmg:42,kind:'corpse'});P.souls+=v;ftext(e.x,e.y-e.r-10,'+'+v,'#ffe08a',13);{const sh=e.T.boss||e.mini?3:e.elite?2:Math.random()<(e.T.hp>=150?.32:e.T.hp>=60?.09:.03)?1:0;if(sh){P.shards+=sh;setTimeout(()=>ftext(e.x,e.y-e.r-26,'+'+sh+' relikviestål','#bcd6ee',13),250)}}
+function kill(e){e.dead=true;G.kills++;if(e.mini){G.miniDead[e.mid]=1;{const ak={flag40:'tro',sand44:'liv',knight179:'evne'}[e.mid];if(ak)setTimeout(()=>giveAcc(ak),3600);if(e.mid==='tvakt318')giveWpn('tvilling');if(e.mid==='hexer63')P.shards+=3;if(e.mid==='knight212')P.holy=(P.holy||0)+1;P.holy=(P.holy||0)+1;P.glimt=(P.glimt||0)+3}banner(e.T.name,'Beseiret','#ffd27a',3.2);shake(10);setTimeout(()=>{if(G.run&&!G.menu)offerBoon('En byrde er løftet')},1400)}const v=Math.round((e.elite?2.5:1)*e.T.souls*(1+.4*G.ng)*(hasB('host')?1.25:1)*(hasA('grad')?1.35:1)*(1+.08*vt('offer')));if(vt('seier'))P.hp=Math.min(maxHp(),P.hp+maxHp()*.015*vt('seier'));if(hasB('raseri')){P.rage=Math.min(5,(P.rage||0)+1);P.rageT=6}if(hasB('host'))P.hp=Math.min(maxHp(),P.hp+4);if(e.T.explode)MK.push({x:e.x,y:e.y,t:1.3,max:1.3,rad:95,dmg:42,kind:'corpse'});P.souls+=v;ftext(e.x,e.y-e.r-10,'+'+v,'#ffe08a',13);{if(e.elite){P.glimt=(P.glimt||0)+1;ftext(e.x,e.y-e.r-40,'+1 lysglimt','#fff0c0',13)}const sh=e.T.boss||e.mini?3:e.elite?2:Math.random()*(hasB('skall')?.71:1)<(e.T.hp>=150?.32:e.T.hp>=60?.09:.03)?1:0;if(sh){P.shards+=sh;setTimeout(()=>ftext(e.x,e.y-e.r-26,'+'+sh+' relikviestål','#bcd6ee',13),250)}}
   part(e.x,e.y,e.T.boss?120:26,e.T.fire?'#ff7a2a':'#cbbd9c',e.T.boss?320:170,e.T.boss?1.6:.9,3,{add:!!e.T.fire});
   part(e.x,e.y,e.T.boss?60:10,'#ffe08a',90,1.4,2,{add:true,up:50});
   for(let i=0;i<(e.T.boss?40:Math.min(12,3+e.T.souls/25|0));i++){const a=rand(0,TAU),sp=rand(80,220);WS.push({x:e.x,y:e.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,t:0})}
@@ -839,6 +919,7 @@ function kill(e){e.dead=true;G.kills++;if(e.mini){G.miniDead[e.mid]=1;{const ak=
   if(e.T.boss){G.bossDead[e.k]=1;G.boss=null;stopMusic();S.victory();hitstop(.4);shake(20);
     const DB={lord:['ASKEHERREN ER FALT','Porten østover er åpen. Jerusalem venter bak Oljeberget.'],vokter:['SERAFEN GRÅTER IKKE MER','Jerusalems murer venter'],tarn:['DAVIDS TÅRN ER FRITT','Følg Via Dolorosa til Gravkirken'],konge:['JERUSALEM ER GJENVUNNET','Knel ved Graven']}[e.k]||['EN FALLEN SJEL ER FORLØST','Veien videre er åpen'];
     banner(DB[0],DB[1],'#ffd76a',6,true);
+    const HB={hadrian:1,colossus:1,lord:2,vokter:2,tarn:2,konge:3}[e.k]||1;P.holy=(P.holy||0)+HB;P.glimt=(P.glimt||0)+5;setTimeout(()=>ftext(P.x,P.y-50,'+'+HB+' hellig stål  +5 lysglimt','#fff0c0',14),2600);
     const DW={hadrian:'sabel',colossus:'hammer',vokter:'lys',tarn:'stor'}[e.k];if(DW)giveWpn(DW);
     const BT={hadrian:'Hadrians sjel finner fred',colossus:'Beinene legger seg til ro',lord:'Asken trekker seg tilbake',vokter:'Serafen finner hvile',tarn:'Gerolt legger ned sverdet'}[e.k];if(BT)setTimeout(()=>offerBoon(BT),2200);save()}}
 function giveWpn(w){if(!P.inv.w.includes(w)){P.inv.w.push(w);setTimeout(()=>banner(WEAPONS[w].n,'Et nytt våpen er ditt','#f0dca0',3.6),1200)}}
@@ -928,24 +1009,27 @@ function interact(){if(P.state!=='move')return;
     if(!G.lit[i]){G.lit[i]=true;S.bell();banner('ALTERET ER TENT','','#ffd76a',3,true);part(a.x,a.y,50,'#ffe08a',240,1.2,3,{add:true,up:80})}
     G.last=i;openAltar(i);return}
   const c=nearest(npcList(),60);if(c){talk(c);return}
+  for(const g of GATES)if(g.kind==='lock'&&!G.opened[g.id]&&Math.hypot(g.x+g.w/2-P.x,g.y+g.h/2-P.y)<100){if(G.keys&&G.keys[g.key]){G.opened[g.id]=1;S.boom();shake(6);banner(g.n+' er åpnet',KEYN[g.key],'#d8c7a0',3);save()}else{S.empty();ftext(P.x,P.y-30,'Låst','#cfc6b0',14);banner(g.n+' er låst',KEYHINT[g.key],'#cfc6b0',4.6)}return}
   for(const g of GATES)if(g.kind==='door'&&!G.opened[g.id]&&Math.hypot(g.x+g.w/2-P.x,g.y+g.h/2-P.y)<72){if(g.side()){G.opened[g.id]=1;S.boom();shake(5);banner('Snarvei åpnet',g.n,'#d8c7a0',3);save()}else{S.empty();ftext(P.x,P.y-30,'Den åpnes ikke fra denne siden','#cfc6b0',13)}return}
   const l=nearest(LORE,56);if(l){openDlg(l);return}
   if(G.bossDead.konge&&Math.hypot(P.x-GOAL.x,P.y-GOAL.y)<120){winGame();return}
   if(ALLY.on&&Math.hypot(ALLY.x-P.x,ALLY.y-P.y)<50){say('Væpneren Tomas',[['Jeg er rett bak deg.','Ridder Godric sa alltid at skjoldet skal opp før sverdet.','Byen er nær nå. Jeg kjenner det.'][(G.t|0)%3]]);return}}
 const GOAL={x:374.5*T,y:32.5*T};
+const KEYN={k_borg:'Borgnøkkelen',k_ben:'Beinnøkkelen',k_port:'Beleiringsnøkkelen',k_get:'Getsemanes nøkkel',k_tarn:'Tårnnøkkelen',k_kirke:'Gravkirkens nøkkel'};
+const KEYHINT={k_borg:'Borgporten er låst. Grottene under klosterhagen skjuler nøkkelen.',k_ben:'Beinporten er låst. Nøkkelen ligger i de dypeste gravene under Gravkapellet.',k_port:'Askeherrens port er låst. Nøkkelen er i beleiringsleiren sør for alteret.',k_get:'Getsemanes port er låst. Nøkkelen er nede i Kedrondalen.',k_tarn:'Tårnporten er låst. Nøkkelen er i byens kjellere.',k_kirke:'Gravkirkens port er låst. Nøkkelen er i martyrenes krypt under Via Dolorosa.'};
 /* ---------------- NPCs ---------------- */
 const NP=(tx,ty)=>{const[x,y]=free(tx,ty);return{x,y}};
-const NPOS={smed:NP(25,53),maren:NP(11,58),tomas:NP(13,51),odo0:NP(55,29),odo1:NP(134,30),odo2:NP(164,30),odo3:NP(21,59)};
-function npcList(){const n=G.npc,L=[{id:'smed',n:'Smeden Bertil',look:'smith',...NPOS.smed},{id:'maren',n:'Søster Maren',look:'priest',...NPOS.maren}];
+const NPOS={stein:NP(21,50),smed:NP(25,53),maren:NP(11,58),tomas:NP(13,51),odo0:NP(55,29),odo1:NP(134,30),odo2:NP(164,30),odo3:NP(21,59)};
+function npcList(){const n=G.npc,L=[{id:'stein',n:'Brødrenes minnestein',look:'stone',...NPOS.stein},{id:'smed',n:'Smeden Bertil',look:'smith',...NPOS.smed},{id:'maren',n:'Søster Maren',look:'priest',...NPOS.maren}];
   if(n.tomas<2)L.push({id:'tomas',n:'Væpneren Tomas',look:'squire',...NPOS.tomas});
   const o=n.odo;let op=null;if(o===0)op=NPOS.odo0;else if(o===1&&G.lit[2])op=NPOS.odo1;else if(o===1)op=NPOS.odo0;else if(o===2&&G.lit[3])op=NPOS.odo2;else if(o===2)op=NPOS.odo1;else if(o===3)op=G.miniDead.knight179?NPOS.odo3:NPOS.odo2;else op=NPOS.odo3;
   L.push({id:'odo',n:'Pilegrimen Odo',look:'pilgrim',...op});return L}
 const say=(who,txt,done)=>openDlg({who,txt,done});
-function talk(c){const n=G.npc,id=c.id;
+function talk(c){const n=G.npc,id=c.id;if(id==='stein'){openVirtue();return}
   if(id==='smed'){if(!n.smed){n.smed=1;say(c.n,['Hm. En korsfarer som fortsatt har hodet sitt på. Det er sjeldent nå.','Jeg smidde for Morgengryets orden i tjue år. Nå smir jeg for den som tør gå inn i asken.','Finn relikviestål. Det ligger i ruinene, og de døde bærer det med seg. Gi meg stålet og litt nåde, så gjør jeg våpenet ditt sterkere.'],()=>{save();openSmith()})}else openSmith();return}
   if(id==='maren'){
     if(n.maren===0){n.maren=1;say(c.n,['Lyset bar deg hit. Fyrtårnet her har brent i tre hundre år, og asken har ennå ikke våget å slukke det.','Hvil her så ofte du trenger. Ta denne. Den har tilhørt en bror som ikke kom tilbake.'],()=>{P.maxFl++;P.flasks++;banner('Pilegrimsflaske','Søster Maren gir deg en ekstra flaske','#e8d9a8',3.2);save()});return}
-    if(n.maren===1&&G.bossDead.hadrian){n.maren=2;say(c.n,['Ordensmester Hadrian er falt? Da kan brødrene hans endelig hvile.','La meg velsigne vannet ditt. Det skal lege dypere enn før.'],()=>{G.npc.fb=1;banner('Velsignet vann','Flaskene dine leger 25 % mer','#e8d9a8',3.2);save()});return}
+    if(n.maren===1&&G.bossDead.hadrian){n.maren=2;giveWpn('stav');say(c.n,['Ordensmester Hadrian er falt? Da kan brødrene hans endelig hvile.','La meg velsigne vannet ditt. Det skal lege dypere enn før.','Og ta denne staven. Eremitten som bar den, sa at den lyser sterkest for den som tror.'],()=>{G.npc.fb=1;banner('Velsignet vann','Flaskene dine leger 25 % mer','#e8d9a8',3.2);save()});return}
     if(n.maren===2&&G.bossDead.colossus){n.maren=3;say(c.n,['Beinhvelvet er stille. Jeg hørte det i bønnen i natt.','Helgenene ser deg nå. Be, og de svarer.'],()=>{save();offerBoon('Søster Maren ber for deg')});return}
     say(c.n,[['Fyrtårnet lyser for alle som fortsatt går. Gå, og kom tilbake.','Hadrian var en god mann en gang. Det er det verste med asken: den tar de beste først.','Når du er sliten, er det ingen skam å hvile. Det er skam å gi opp.'][(G.t|0)%3]]);return}
   if(id==='tomas'){
@@ -959,7 +1043,7 @@ function talk(c){const n=G.npc,id=c.id;
     if(o===3&&G.miniDead.knight179){n.odo=4;say(c.n,['Du gjorde det. Jeg kjente det her, i brystet, da han fikk fred.','Jeg skal bli her ved fyrtårnet en stund. Ta imot det siste jeg har: bønnen hans mor lærte ham.'],()=>{save();offerBoon('Odos takknemlighet')});return}
     if(o===3){say(c.n,['Beinkammeret ligger nord for Gravkapellet. Gi ham fred.']);return}
     say(c.n,['Havet høres likt ut som hjemme. Det er rart, alt annet er så forskjellig.']);return}}
-function drawNPC(c){const x=c.x,y=c.y*PK,L=c.look,b=Math.sin(G.t*2+x)*1;ell(x+2,y+3,15,6,'rgba(0,0,0,.4)');
+function drawNPC(c){const x=c.x,y=c.y*PK,L=c.look,b=Math.sin(G.t*2+x)*1;if(L==='stone'){ell(x+3,y+3,22,7,'rgba(0,0,0,.4)');rr(x-16,y-50,32,50,[12,12,2,2],'#6e6a62');rr(x-16,y-50,6,50,[12,0,0,2],'#7e7a72');ctx.fillStyle='rgba(255,240,200,'+(.35+.25*Math.sin(G.t*2))+')';for(let i=0;i<5;i++)ctx.fillRect(x-9,y-40+i*7,18,1.5);crossOn(x,y-58,6,'#d8b25a');if(Math.hypot(c.x-P.x,c.y-P.y)<120){ctx.font='12px "EB Garamond",serif';ctx.textAlign='center';ctx.fillStyle='rgba(233,225,207,.85)';ctx.fillText(c.n,x,y-70)}return}ell(x+2,y+3,15,6,'rgba(0,0,0,.4)');
   if(L==='smith'){rr(x+18,y-14,26,10,2,'#3a3a3e');rr(x+24,y-6,14,8,1,'#2a2a2e');if(Math.random()<.04)part(c.x+31,c.y,3,'#ffb050',90,.3,1.5,{add:true,h:14})}
   const robe={smith:'#5a3a24',priest:'#d8d2c2',squire:'#2e4a7a',pilgrim:'#6a5a44'}[L];
   rr(x-10,y-26+b,20,26,[6,6,2,2],robe);
@@ -1018,26 +1102,30 @@ $('altar').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
   if(b.dataset.go){const j=+b.dataset.go;G.last=j;const a=ALTARS[j];P.x=a.x+26;P.y=a.y+14;resetEnemies();save();$('aname').textContent=a.n;renderAltar();S.bell()}});
 function gradeTxt(w){return Object.entries(w.sc).map(([k,g])=>({str:'Sty',dex:'Fer',fai:'Tro'}[k])+' '+g).join(' · ')}
 function equipHTML(alt){const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-  const ws=P.inv.w.map(k=>{const w=WEAPONS[k],m=scaleM(w)*upM(k),u=P.up[k]||0,c=upCost(k);const ub=alt?(u>=UPMAX?`<button disabled>+${UPMAX} (maks)</button>`:`<button data-upw="${k}" ${P.shards<c.st||P.souls<c.na?'disabled':''} title="Koster ${c.st} relikviestål og ${c.na} nåde">Styrk til +${u+1}<br><span style="font-size:11px">${c.st} stål · ${c.na} nåde</span></button>`):'';return`<div class="it ${P.wpn===k?'on':''}"><div><b>${esc(wName(k))}</b> <span class="g">${gradeTxt(w)}</span><br><span class="muted">${esc(w.d)} Skade ${Math.round(w.base*m)} / ${Math.round(w.hb*m)}. Evne: ${SPEC[k]}.</span></div><span style="display:flex;gap:6px">${ub}<button data-eqw="${k}" ${P.wpn===k?'disabled':''}>${P.wpn===k?'I bruk':'Bruk'}</button></span></div>`}).join('');
-  const ss=P.inv.s.map(k=>{const w=SHIELDS[k];return`<div class="it ${P.shd===k?'on':''}"><div><b>${esc(w.n)}</b><br><span class="muted">${esc(w.d)}</span></div><button data-eqs="${k}" ${P.shd===k?'disabled':''}>${P.shd===k?'I bruk':'Bruk'}</button></div>`}).join('');
+  const ws=P.inv.w.map(k=>{const w=WEAPONS[k],m=scaleM(w)*upM(k),u=P.up[k]||0,c=upCost(k);const ub=alt?(u>=UPMAX?`<button disabled>+${UPMAX} (maks)</button>`:`<button data-upw="${k}" ${P.shards<c.st||P.souls<c.na||(P.holy||0)<c.ho?'disabled':''}>Styrk til +${u+1}<br><span style="font-size:11px">${c.st} stål${c.ho?' · '+c.ho+' hellig stål':''} · ${c.na} nåde</span></button>`):'';return`<div class="it ${P.wpn===k?'on':''}"><div><b>${esc(wName(k))}</b> <span class="g">${gradeTxt(w)}</span><br><span class="muted">${esc(w.d)} Skade ${Math.round(w.base*m)} / ${Math.round(w.hb*m)}. Evne: ${SPEC[k]}.</span></div><span style="display:flex;gap:6px">${ub}<button data-eqw="${k}" ${P.wpn===k?'disabled':''}>${P.wpn===k?'I bruk':'Bruk'}</button></span></div>`}).join('');
+  const ss=P.inv.s.map(k=>{const w=SHIELDS[k],sl=(P.sup||{})[k]||0,sc=supCost(k);const sb=alt?(sl>=SUPMAX?`<button disabled>+${SUPMAX} (maks)</button>`:`<button data-ups="${k}" ${P.shards<sc.st||P.souls<sc.na?'disabled':''}>Styrk til +${sl+1}<br><span style="font-size:11px">${sc.st} stål · ${sc.na} nåde</span></button>`):'';return`<div class="it ${P.shd===k?'on':''}"><div><b>${esc(w.n)}${sl?' +'+sl:''}</b><br><span class="muted">${esc(w.d)}</span></div><span style="display:flex;gap:6px">${sb}<button data-eqs="${k}" ${P.shd===k?'disabled':''}>${P.shd===k?'I bruk':'Bruk'}</button></span></div>`}).join('');
   if(alt)return ws+ss;
   const slot=k=>P.acc.r.includes(k)||P.acc.rel===k;
   const as=P.accInv.length?`<div style="font:700 14px Cinzel,serif;color:#c8a8e8;margin:12px 0 4px">Ringer og relikvier <span class="muted" style="font:13px 'EB Garamond',serif">(2 ringer og 1 relikvie samtidig)</span></div>`+P.accInv.map(k=>{const a=ACC[k],on=slot(k);return`<div class="it ${on?'on':''}"><div><b>${esc(a.n)}</b> <span class="g">${a.t==='r'?'Ring':'Relikvie'}</span><br><span class="muted">${esc(a.d)}</span></div><button data-acc="${k}">${on?'Ta av':'Ta på'}</button></div>`}).join(''):'';
   return ws+ss+as}
 function renderJourney(){const cur=inHub(P.x,P.y)?-1:chapOf(P.x);$('pJourney').innerHTML=CHAP.map((c,i)=>{const done=G.bossDead[c[2]],seen=i<=(G.chapSeen??0);return`<div style="margin:2px 0;${seen?'':'opacity:.45'}"><b style="font-family:Cinzel,serif;color:${done?'#ffd76a':i===cur?'#e9e1cf':'#8f846c'}">${done?'✓':i===cur?'▸':'·'} Etasje ${ROM[i]}: ${seen?c[1]:'???'}</b>${seen?` <span class="muted">· ${done?'beseiret':'boss'}: ${TYPES[c[2]].name}</span>`:''}</div>`}).join('')}
-function renderEquip(){renderJourney();const h=equipHTML();$('aEquip').innerHTML=h;$('pEquip').innerHTML=h;$('sEquip').innerHTML=equipHTML(true);$('sShards').textContent=P.shards;$('sSouls').textContent=P.souls;$('pBoons').innerHTML=G.boons.length?G.boons.map(k=>{const b=BOONS.find(x=>x[0]===k);return`<div style="margin:3px 0"><b style="color:${SAINTS[b[1]][1]};font-family:Cinzel,serif">${b[2]}</b> · ${b[3]}</div>`}).join(''):'Ingen ennå. Finn helgenskrin i verden, eller beseir en boss.'}
+function renderEquip(){renderJourney();const h=equipHTML();$('aEquip').innerHTML=h;$('pEquip').innerHTML=h;$('sEquip').innerHTML=equipHTML(true);$('sShards').textContent=P.shards;$('sHoly').textContent=P.holy||0;$('sSouls').textContent=P.souls;$('pBoons').innerHTML=G.boons.length?G.boons.map(k=>{const b=BOONS.find(x=>x[0]===k);return`<div style="margin:3px 0"><b style="color:${SAINTS[b[1]][1]};font-family:Cinzel,serif">${b[2]}</b> · ${b[3]}</div>`}).join(''):'Ingen ennå. Finn helgenskrin i verden, eller beseir en boss.'}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!G)return;if(b.dataset.eqw){P.wpn=b.dataset.eqw;S.block();save();renderEquip();if(G.menu&&$('altar').classList.contains('on'))renderAltar()}if(b.dataset.eqs){P.shd=b.dataset.eqs;S.block();save();renderEquip()}
   if(b.dataset.acc){const k=b.dataset.acc,a=ACC[k];if(a.t==='r'){const i=P.acc.r.indexOf(k);if(i>=0)P.acc.r[i]=null;else{let j=P.acc.r.indexOf(null);if(j<0){P.acc.r[1]=P.acc.r[0];j=0}P.acc.r[j]=k}}else P.acc.rel=P.acc.rel===k?null:k;P.hp=Math.min(P.hp,maxHp());P.stam=Math.min(P.stam,maxSt());S.block();save();renderEquip();if($('altar').classList.contains('on'))renderAltar()}
-  if(b.dataset.upw){const k=b.dataset.upw,c=upCost(k);if((P.up[k]||0)<UPMAX&&P.shards>=c.st&&P.souls>=c.na){P.shards-=c.st;P.souls-=c.na;P.up[k]=(P.up[k]||0)+1;S.bell();tone(520,.25,.08,'triangle',1040);save();renderEquip();setTimeout(()=>{const n=document.querySelector('[data-upw="'+k+'"]');if(n&&!n.disabled)n.focus()},10)}}
+  if(b.dataset.vir){const k=b.dataset.vir,v=VIRT.find(x=>x[0]===k),l=vt(k),c=v[3][l];if(c&&(P.glimt||0)>=c){P.glimt-=c;P.vir[k]=l+1;if(k==='liv')P.hp=maxHp();if(k==='kilde')P.flasks++;S.pray();banner(v[1],'Nivå '+(l+1),'#fff0c0',2.4);save();renderVirtue();setTimeout(()=>{const n=document.querySelector('[data-vir="'+k+'"]');(n&&!n.disabled?n:$('vList').querySelector('button:not([disabled])')||$('bVirtLeave')).focus()},10)}}
+  if(b.dataset.ups){const k=b.dataset.ups,c=supCost(k);P.sup=P.sup||{};if((P.sup[k]||0)<SUPMAX&&P.shards>=c.st&&P.souls>=c.na){P.shards-=c.st;P.souls-=c.na;P.sup[k]=(P.sup[k]||0)+1;S.bell();save();renderEquip()}}
+  if(b.dataset.upw){const k=b.dataset.upw,c=upCost(k);if((P.up[k]||0)<UPMAX&&P.shards>=c.st&&P.souls>=c.na&&(P.holy||0)>=c.ho){P.shards-=c.st;P.souls-=c.na;P.holy-=c.ho;P.up[k]=(P.up[k]||0)+1;S.bell();tone(520,.25,.08,'triangle',1040);save();renderEquip();setTimeout(()=>{const n=document.querySelector('[data-upw="'+k+'"]');if(n&&!n.disabled)n.focus()},10)}}
   if(b.dataset.boon){const k=b.dataset.boon;if(!G.boons.includes(k))G.boons.push(k);const bo=BOONS.find(x=>x[0]===k);$('boon').classList.remove('on');G.menu=false;S.pray();banner(bo[2],SAINTS[bo[1]][0]+' velsigner deg','#ffe9a8',3);part(P.x,P.y,40,SAINTS[bo[1]][1],240,1,3,{add:true,up:60});save()}});
 function offerBoon(sub){const left=BOONS.filter(b=>!G.boons.includes(b[0]));if(!left.length){P.souls+=600;banner('Helgenskrin','Alle helgenene har velsignet deg. +600 nåde','#ffe08a',3);return}
-  const pick=[];const pool=left.slice();while(pick.length<3&&pool.length)pick.push(pool.splice(Math.random()*pool.length|0,1)[0]);
+  const pick=[];const pool=left.slice();while(pick.length<(vt('gunst')?4:3)&&pool.length)pick.push(pool.splice(Math.random()*pool.length|0,1)[0]);
   $('bsub').textContent=(sub?sub+'. ':'')+'Velg én velsignelse. Den varer resten av pilegrimsferden.';
   $('bcards').innerHTML=pick.map(b=>`<button data-boon="${b[0]}" style="border-color:${SAINTS[b[1]][1]}"><span class="saint" style="color:${SAINTS[b[1]][1]}">${SAINTS[b[1]][0]}</span><b>${b[2]}</b>${b[3]}</button>`).join('');
   G.menu=true;$('boon').classList.add('on');S.bell();setTimeout(()=>{const f=$('bcards').querySelector('button');if(f)f.focus()},50)}
-function closeAltar(){G.menu=false;$('altar').classList.remove('on');$('smith').classList.remove('on')}
+function closeAltar(){G.menu=false;$('altar').classList.remove('on');$('smith').classList.remove('on');$('virtue').classList.remove('on')}
+function renderVirtue(){$('vGlimt').textContent=P.glimt||0;$('vList').innerHTML=VIRT.map(([k,n,d,c])=>{const l=vt(k),max=c.length,nx=c[l];return`<div class="it ${l?'on':''}"><div><b>${n}</b> <span class="g">${l}/${max}</span><br><span class="muted">${d}</span></div><button data-vir="${k}" ${l>=max||(P.glimt||0)<nx?'disabled':''}>${l>=max?'Fullført':'Lær ('+nx+' lysglimt)'}</button></div>`}).join('')}
+function openVirtue(){G.menu=true;renderVirtue();$('virtue').classList.add('on');S.bell();setTimeout(()=>{const b=$('vList').querySelector('button:not([disabled])')||$('bVirtLeave');b.focus()},30)}
 function openSmith(){G.menu=true;renderEquip();$('smith').classList.add('on');S.block();setTimeout(()=>{const b=$('sEquip').querySelector('[data-upw]:not([disabled])')||$('bSmithLeave');b.focus()},30)}
-$('bLeave').onclick=closeAltar;$('bSmithLeave').onclick=closeAltar;
+$('bLeave').onclick=closeAltar;$('bSmithLeave').onclick=closeAltar;$('bVirtLeave').onclick=closeAltar;
 function togglePause(){G.paused=!G.paused;if(G.paused)renderEquip();$('pause').classList.toggle('on',G.paused)}
 $('pkeys').innerHTML=$('title').querySelector('.keys').innerHTML;
 $('bResume').onclick=togglePause;
@@ -1050,7 +1138,7 @@ $('bEasy').onclick=easyToggle;$('bEasy2').onclick=easyToggle;easyLbl();
 $('bQuit').onclick=()=>{save();G.paused=false;G.run=false;muStop();$('pause').classList.remove('on');showTitle()};
 
 function startGame(s){if(document.activeElement)document.activeElement.blur();G=freshG();P=freshP();expReset();G.easy=easyOn();ALLY.on=false;G.hintT=s?0:26;
-  if(s){Object.assign(P.st,s.st);P.souls=s.souls||0;P.maxFl=s.maxFl||3;(s.lit||[]).forEach((v,i)=>G.lit[i]=v);if(s.inv)P.inv=s.inv;if(s.wpn&&WEAPONS[s.wpn])P.wpn=s.wpn;if(s.shd&&SHIELDS[s.shd])P.shd=s.shd;G.boons=s.boons||[];G.last=s.last||0;G.bossDead=s.bossDead||{};G.taken=s.taken||{};G.drop=s.drop||null;G.ng=s.ng||0;G.kills=s.kills||0;G.deaths=s.deaths||0;P.up=s.up||{};P.shards=s.shards||0;if(s.npc)G.npc=Object.assign(G.npc,s.npc);G.opened=s.opened||{};G.miniDead=s.miniDead||{};G.chapSeen=s.chapSeen??chapOf(ALTARS[s.last||0].x);if(s.acc)P.acc=s.acc;if(s.accInv)P.accInv=s.accInv;expUnpack(s.exp,s.expW||228);
+  if(s){Object.assign(P.st,s.st);P.souls=s.souls||0;P.maxFl=s.maxFl||3;(s.lit||[]).forEach((v,i)=>G.lit[i]=v);if(s.inv)P.inv=s.inv;if(s.wpn&&WEAPONS[s.wpn])P.wpn=s.wpn;if(s.shd&&SHIELDS[s.shd])P.shd=s.shd;G.boons=s.boons||[];G.last=s.last||0;G.bossDead=s.bossDead||{};G.taken=s.taken||{};G.drop=s.drop||null;G.ng=s.ng||0;G.kills=s.kills||0;G.deaths=s.deaths||0;P.up=s.up||{};P.shards=s.shards||0;if(s.npc)G.npc=Object.assign(G.npc,s.npc);G.opened=s.opened||{};G.miniDead=s.miniDead||{};G.keys=s.keys||{};{const LA={l_borg:['hadrian',2],l_ben:['colossus',4],l_port:['lord',6],l_get:['vokter',7],l_tarn:['tarn',8],l_kirke:['konge',99]};for(const id in LA){const[b,a]=LA[id];if(G.bossDead[b]||G.lit[a])G.opened[id]=1}}G.chapSeen=s.chapSeen??chapOf(ALTARS[s.last||0].x);if(s.acc)P.acc=s.acc;if(s.accInv)P.accInv=s.accInv;P.sup=s.sup||{};P.holy=s.holy||0;P.glimt=s.glimt||0;P.flUp=s.flUp||0;P.vir=s.vir||{};expUnpack(s.exp,s.expW||228);
     const a=ALTARS[G.last];P.x=a.x+26;P.y=a.y+14}
   fullHeal();resetEnemies();G.run=true;MU.zone='';muStart();$('title').classList.remove('on');$('win').classList.remove('on');cam.x=P.x;cam.y=P.y;
 save()}
@@ -1065,7 +1153,7 @@ function epilogue(){const n=G.npc,L=[];
 function winGame(){G.won=true;G.run=false;muStop();S.victory();save();const m=Math.round((Date.now()-G.start)/60000);
   $('wtxt').innerHTML=`<p>Du bar eden fra stranden ved Jaffa, gjennom ørkenen og asken, over Oljeberget og inn gjennom Løveporten. Ved Graven brant asken bort. Brødrene dine hviler nå i fred, og pilegrimsveien til Jerusalem er åpen igjen.</p>${epilogue()}<p>Nivå ${lvl()+1} · ${G.kills} fiender beseiret · ${G.deaths} ganger falt${G.ng?` · Pilegrimsferd ${G.ng+1}`:''}</p>`;
   $('win').classList.add('on')}
-$('bNG').onclick=()=>{const s={st:P.st,souls:P.souls,maxFl:P.maxFl,wpn:P.wpn,shd:P.shd,inv:P.inv,boons:G.boons,lit:[true,false,false,false,false,!!G.lit[5]],last:0,bossDead:{},taken:G.taken,up:P.up,shards:P.shards,npc:G.npc,exp:expPack(),acc:P.acc,accInv:P.accInv,opened:G.opened,drop:null,ng:G.ng+1,kills:G.kills,deaths:G.deaths};try{localStorage.setItem(SAVEKEY,JSON.stringify(s))}catch(e){}startGame(s);banner('Pilegrimsferd '+(s.ng+1),'Asken har vokst seg sterkere. Minibossene har reist seg igjen.','#ff9a5a',4);if(!P.accInv.includes('krone'))setTimeout(()=>giveAcc('krone'),4500)};
+$('bNG').onclick=()=>{const s={st:P.st,souls:P.souls,maxFl:P.maxFl,wpn:P.wpn,shd:P.shd,inv:P.inv,boons:G.boons,lit:[true,false,false,false,false,!!G.lit[5]],last:0,bossDead:{},taken:G.taken,up:P.up,shards:P.shards,npc:G.npc,exp:expPack(),acc:P.acc,accInv:P.accInv,opened:G.opened,keys:G.keys,sup:P.sup,holy:P.holy,glimt:P.glimt,flUp:P.flUp,vir:P.vir,drop:null,ng:G.ng+1,kills:G.kills,deaths:G.deaths};try{localStorage.setItem(SAVEKEY,JSON.stringify(s))}catch(e){}startGame(s);banner('Pilegrimsferd '+(s.ng+1),'Asken har vokst seg sterkere. Minibossene har reist seg igjen.','#ff9a5a',4);if(!P.accInv.includes('krone'))setTimeout(()=>giveAcc('krone'),4500)};
 $('bWinQuit').onclick=()=>{$('win').classList.remove('on');showTitle()};
 
 /* ---------------- RENDER (3/4-perspektiv) ---------------- */
@@ -1080,7 +1168,8 @@ const FLAKES=Array.from({length:90},()=>({x:Math.random(),y:Math.random(),s:rand
 const CHAP=[[127,'Kysten ved Jaffa','hadrian'],[204,'Askedalen og katakombene','colossus'],[228,'Foran Jerusalems murer','lord'],[288,'Oljeberget','vokter'],[349,'Jerusalem','tarn'],[999,'Gravkirken','konge']],ROM=['I','II','III','IV','V','VI'];
 const inHub=(x,y)=>x/T<32&&y/T>46.5;
 function chapOf(x){const tx=x/T;for(let i=0;i<CHAP.length;i++)if(tx<CHAP[i][0])return i;return CHAP.length-1}
-function zoneOf(x,y){const tx=x/T;if(tx<32&&y/T>46.5)return['Fyrtårnets helligdom',.22,'#0a0c12'];if(tx<64&&y/T<24&&tx>36)return['Den tørre oasen',.25,'#140d06'];if(tx<64&&y/T>44.5)return['Den sunkne klosterhagen',.36,'#050c07'];for(const z of ZONES)if(tx<z[0])return[z[1],z[2],z[3]];return ZONES[ZONES.length-1].slice(1)}
+function zoneOf(x,y){const tx=x/T,ty=y/T;if(tx<32&&ty>46.5)return['Fyrtårnets helligdom',.22,'#0a0c12'];if(ty>47.5&&tx>=127&&tx<158)return['Den brente landsbyen',.5,'#140605'];if(ty>50.5&&tx>=196&&tx<232)return['Beleiringsleiren',.48,'#140605'];if(ty>51&&tx>=232&&tx<268)return['Kedrondalen',.42,'#0a0c14'];
+  if(ty>63.5){if(tx<75)return['Saltgrottene',.62,'#04080c'];if(tx<200)return['De dypeste gravene',.66,'#04070a'];if(tx<292)return['Kedrondalen',.42,'#0a0c14'];if(tx<348)return['Byens kjellere',.62,'#0a0806'];return['Martyrenes krypt',.64,'#0c0604']}if(ty>59.5&&tx>=292&&tx<350)return['Byens kjellere',.62,'#0a0806'];if(tx<64&&y/T<24&&tx>36)return['Den tørre oasen',.25,'#140d06'];if(tx<64&&y/T>44.5)return['Den sunkne klosterhagen',.36,'#050c07'];for(const z of ZONES)if(tx<z[0])return[z[1],z[2],z[3]];return ZONES[ZONES.length-1].slice(1)}
 const sAng=a=>Math.atan2(Math.sin(a)*PK,Math.cos(a));
 function circle(x,y,r,c){ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.fill()}
 function ell(x,y,rx,ry,c){ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,TAU);ctx.fill()}
@@ -1148,7 +1237,8 @@ function drawLoreS(l){const x=l.x,y=l.y*PK;
     ctx.save();ctx.translate(x+14,y-4);ctx.rotate(-.3);ctx.fillStyle='#cfd3da';ctx.fillRect(0,-1.5,30,3);ctx.restore();return}
   ell(x+3,y+3,13,5,'rgba(0,0,0,.4)');rr(x-9,y-32,18,32,[7,7,1,1],'#4d443b');rr(x-9,y-32,4,32,[7,0,0,1],'#5e544a');
   ctx.fillStyle=`rgba(255,220,140,${.5+.3*Math.sin(G.t*2+l.x)})`;ctx.fillRect(x-4,y-24,8,2);ctx.fillRect(x-5,y-19,10,1.5);ctx.fillRect(x-4,y-15,8,1.5);ctx.fillRect(x-3,y-11,6,1.5)}
-function drawGateRow(g,ty){if(g.kind==='door'){if(G.opened[g.id])return;const x=g.x,yb=ty*T*PK,w=g.w;ctx.fillStyle='#3d2a1a';ctx.fillRect(x,yb-WH,w,T*PK+WH);ctx.fillStyle='#4f3822';for(let i=3;i<w;i+=10)ctx.fillRect(x+i,yb-WH+2,7,T*PK+WH-4);ctx.fillStyle='#2a2522';ctx.fillRect(x,yb-WH+8,w,4);ctx.fillRect(x,yb+T*PK-14,w,4);circle(x+w/2,yb-WH/2+8,3,'#8a8070');return}
+function drawGateRow(g,ty){if(g.kind==='lock'){if(G.opened[g.id])return;const x=g.x,yb=ty*T*PK;ctx.fillStyle='#14110f';ctx.fillRect(x,yb-WH,T,T*PK+WH);ctx.fillStyle='#3a332c';for(let i=3;i<T;i+=7)ctx.fillRect(x+i,yb-WH,3,T*PK+WH);ctx.fillStyle='#4a4038';ctx.fillRect(x,yb-WH+6,T,4);ctx.fillRect(x,yb+T*PK-12,T,4);if(ty===Math.floor((g.y+g.h/2)/T)){rr(x+T/2-8,yb-WH/2-4,16,18,3,'#b8902c');circle(x+T/2,yb-WH/2+3,3,'#2a1a10')}return}
+  if(g.kind==='door'){if(G.opened[g.id])return;const x=g.x,yb=ty*T*PK,w=g.w;ctx.fillStyle='#3d2a1a';ctx.fillRect(x,yb-WH,w,T*PK+WH);ctx.fillStyle='#4f3822';for(let i=3;i<w;i+=10)ctx.fillRect(x+i,yb-WH+2,7,T*PK+WH-4);ctx.fillStyle='#2a2522';ctx.fillRect(x,yb-WH+8,w,4);ctx.fillRect(x,yb+T*PK-14,w,4);circle(x+w/2,yb-WH/2+8,3,'#8a8070');return}
   if(G.bossDead[g.boss])return;const x=g.x,yb=ty*T*PK;
   if(g.kind==='bars'){ctx.fillStyle='#1d1a18';for(let i=4;i<T;i+=8)ctx.fillRect(x+i,yb-WH,3,T*PK+WH);ctx.fillStyle='#3a3530';ctx.fillRect(x,yb-WH+6,T,4);ctx.fillRect(x,yb+T*PK-10,T,4);return}
   const solid=gateSolid(g),c=solid?'255,120,60':'235,230,215';const gr=ctx.createLinearGradient(0,yb+T*PK,0,yb-WH*1.6);gr.addColorStop(0,`rgba(${c},.38)`);gr.addColorStop(1,`rgba(${c},0)`);ctx.fillStyle=gr;ctx.fillRect(x+4,yb-WH*1.6,T-8,T*PK+WH*1.6);
@@ -1368,7 +1458,7 @@ function draw(){
   ctx.setTransform(Zd,0,0,Zd,ex,ey);
   const ents=E.filter(e=>!e.dead&&Math.abs(e.x-cam.x)<vw/2+200&&Math.abs(e.y-cam.y)<vh/2+300);ents.push(P);
   for(const a of ALTARS)ents.push({y:a.y,dr:()=>drawAltarS(a,ALTARS.indexOf(a))});for(const l of LORE)ents.push({y:l.y,dr:()=>drawLoreS(l)});for(const c of npcList())if(Math.abs(c.x-cam.x)<vw/2+80)ents.push({y:c.y,dr:()=>drawNPC(c)});if(ALLY.on)ents.push({y:ALLY.y,dr:()=>drawNPC({x:ALLY.x,y:ALLY.y,look:'squire',sw:ALLY.sw,n:'Tomas'})});for(const b of BRAZ)ents.push({y:b.y,dr:()=>drawBrazier(b)});for(const p of PROPS)if(Math.abs(p.x-cam.x)<vw/2+40&&Math.abs(p.y-cam.y)<vh/2+60)ents.push({y:p.y,dr:()=>drawProp(p)});
-  for(const k of PICKS)if(!G.taken[k.id])ents.push({y:k.y,dr:()=>{const b=Math.sin(G.t*3+k.x)*4,col=k.k==='tro'?'180,200,255':k.k==='staal'?'190,220,240':k.k==='segl'?'255,170,120':k.k==='acc'?'220,180,255':'255,235,170';ell(k.x,k.y*PK,8,3,'rgba(0,0,0,.3)');const g=ctx.createRadialGradient(k.x,k.y*PK-22-b,1,k.x,k.y*PK-22-b,16);g.addColorStop(0,`rgba(${col},1)`);g.addColorStop(1,`rgba(${col},0)`);ctx.fillStyle=g;ctx.beginPath();ctx.arc(k.x,k.y*PK-22-b,16,0,TAU);ctx.fill()}});
+  for(const k of PICKS)if(!G.taken[k.id])ents.push({y:k.y,dr:()=>{const b=Math.sin(G.t*3+k.x)*4,col=k.k==='tro'?'180,200,255':k.k==='staal'?'190,220,240':k.k==='segl'?'255,170,120':k.k==='acc'?'220,180,255':k.k==='key'?'255,215,110':k.k==='holy'||k.k==='glimt'?'255,250,220':k.k==='drope'?'170,210,255':'255,235,170';ell(k.x,k.y*PK,8,3,'rgba(0,0,0,.3)');const g=ctx.createRadialGradient(k.x,k.y*PK-22-b,1,k.x,k.y*PK-22-b,16);g.addColorStop(0,`rgba(${col},1)`);g.addColorStop(1,`rgba(${col},0)`);ctx.fillStyle=g;ctx.beginPath();ctx.arc(k.x,k.y*PK-22-b,16,0,TAU);ctx.fill()}});
   if(Math.abs(GOAL.x-cam.x)<vw)ents.push({y:GOAL.y+20,dr:drawTomb});if(G.drop){const d=G.drop;ents.push({y:d.y,dr:()=>{const b=Math.sin(G.t*3)*4;circle(d.x,d.y*PK-24-b,5,'#fff4c8');const g=ctx.createRadialGradient(d.x,d.y*PK-24-b,1,d.x,d.y*PK-24-b,18);g.addColorStop(0,'rgba(255,220,120,.8)');g.addColorStop(1,'rgba(255,180,40,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(d.x,d.y*PK-24-b,18,0,TAU);ctx.fill()}})}
   ents.sort((a,b)=>a.y-b.y);
   const ty0=Math.max(0,Math.floor(y0/T)-1),ty1=Math.min(H-1,Math.ceil((y0+vh)/T)+Math.ceil(WH/(T*PK))+1),tx0=Math.max(0,Math.floor(x0/T)-1),tx1=Math.min(W-1,Math.ceil((x0+vw)/T)+1);
@@ -1426,13 +1516,13 @@ function hud(z){const D=DPR;ctx.setTransform(D,0,0,D,0,0);const vw=innerWidth,vh
   ctx.font='700 20px Cinzel,serif';ctx.fillStyle='#e9e1cf';ctx.textAlign='left';ctx.fillText(P.flasks,22,6);ctx.font='12px "EB Garamond",serif';ctx.fillStyle='#a2977f';ctx.fillText('R',50,18);ctx.restore();
   // souls
   ctx.save();ctx.textAlign='right';ctx.fillStyle='rgba(10,8,8,.75)';ctx.fillRect(vw-170,vh-56,148,38);ctx.strokeStyle='#5a4622';ctx.strokeRect(vw-170,vh-56,148,38);
-  ctx.font='700 20px Cinzel,serif';ctx.fillStyle='#e9e1cf';ctx.fillText(P.souls,vw-34,vh-30);ctx.font='13px "EB Garamond",serif';ctx.fillStyle='#bfa66a';ctx.textAlign='left';ctx.fillText('Nåde',vw-160,vh-31);if(P.shards){ctx.font='13px "EB Garamond",serif';ctx.fillStyle='#bcd6ee';ctx.textAlign='right';ctx.fillText('Relikviestål '+P.shards,vw-24,vh-64)}ctx.restore();
+  ctx.font='700 20px Cinzel,serif';ctx.fillStyle='#e9e1cf';ctx.fillText(P.souls,vw-34,vh-30);ctx.font='13px "EB Garamond",serif';ctx.fillStyle='#bfa66a';ctx.textAlign='left';ctx.fillText('Nåde',vw-160,vh-31);{ctx.font='13px "EB Garamond",serif';ctx.textAlign='right';const parts=[];if(P.shards)parts.push('Stål '+P.shards);if(P.holy)parts.push('Hellig stål '+P.holy);if(P.glimt)parts.push('Lysglimt '+P.glimt);ctx.fillStyle='#bcd6ee';if(parts.length)ctx.fillText(parts.join(' · '),vw-24,vh-64)}ctx.restore();
   // boss bar
   const BB=G.boss&&!G.boss.dead?G.boss:E.find(e=>e.mini&&!e.dead&&e.st!=='idle'&&Math.hypot(e.x-P.x,e.y-P.y)<650);
   if(BB){const b=BB,w=Math.min(720,vw*.7),x=(vw-w)/2,y=vh-52;bossGhost=bossGhost>b.hp?Math.max(b.hp,bossGhost-b.max*.25/60):b.hp;
     ctx.font='600 16px Cinzel,serif';ctx.fillStyle='#e9e1cf';ctx.textAlign='left';ctx.fillText(b.T.name,x,y-8);bar(x,y,w,10,b.hp,b.max,'#8e1c14',bossGhost)}
   // prompt
-  let pr='';if(P.state==='move'&&!G.dlg){const a=nearest(ALTARS,60);const nc=nearest(npcList(),60),dr=GATES.find(g=>g.kind==='door'&&!G.opened[g.id]&&Math.hypot(g.x+g.w/2-P.x,g.y+g.h/2-P.y)<72);if(a&&!G.boss)pr=G.lit[ALTARS.indexOf(a)]?'E  Hvil ved alteret':'E  Tenn alteret';else if(nc)pr='E  Snakk med '+nc.n;else if(dr)pr='E  Åpne døren';else if(nearest(LORE,56))pr=nearest(LORE,56).npc?'E  Snakk':'E  Les';else if(G.bossDead.konge&&Math.hypot(P.x-GOAL.x,P.y-GOAL.y)<120)pr='E  Knel ved Graven'}
+  let pr='';if(P.state==='move'&&!G.dlg){const a=nearest(ALTARS,60);const nc=nearest(npcList(),60),lk=GATES.find(g=>g.kind==='lock'&&!G.opened[g.id]&&Math.hypot(g.x+g.w/2-P.x,g.y+g.h/2-P.y)<100),dr=GATES.find(g=>g.kind==='door'&&!G.opened[g.id]&&Math.hypot(g.x+g.w/2-P.x,g.y+g.h/2-P.y)<72);if(a&&!G.boss)pr=G.lit[ALTARS.indexOf(a)]?'E  Hvil ved alteret':'E  Tenn alteret';else if(lk)pr=G.keys&&G.keys[lk.key]?'E  Lås opp '+lk.n.toLowerCase():'Låst: '+lk.n;else if(nc)pr=nc.id==='stein'?'E  Les navnene på steinen':'E  Snakk med '+nc.n;else if(dr)pr='E  Åpne døren';else if(nearest(LORE,56))pr=nearest(LORE,56).npc?'E  Snakk':'E  Les';else if(G.bossDead.konge&&Math.hypot(P.x-GOAL.x,P.y-GOAL.y)<120)pr='E  Knel ved Graven'}
   if(pr&&GP.act>mouse.t)pr=pr.replace(/^E  /,'✕  ');
   if(pr){ctx.font='600 16px Cinzel,serif';const w=ctx.measureText(pr).width+40;ctx.fillStyle='rgba(10,8,8,.82)';ctx.fillRect((vw-w)/2,vh*.7,w,36);ctx.strokeStyle='#6b5426';ctx.strokeRect((vw-w)/2,vh*.7,w,36);ctx.fillStyle='#e9e1cf';ctx.textAlign='center';ctx.fillText(pr,vw/2,vh*.7+24)}
   if(false){const al=Math.min(1,G.hintT/2);ctx.globalAlpha=al;const items=GP.act>mouse.t?[['A','rull (hold: løp)'],['RB','hugg'],['RT','tungt hugg'],['LB','skjold og parering'],['X','helbred'],['Y','bønn']]:[['Mellomrom','rull / dash'],['Venstreklikk','hugg'],['F','tungt hugg'],['Høyreklikk','skjold og parering'],['R','helbred'],['Q','bønn']];
