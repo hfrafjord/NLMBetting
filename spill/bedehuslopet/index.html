@@ -11961,7 +11961,7 @@ vv#####.#.#.....##.#.#.#
   <p class="sub">Et løp gjennom bedehusets lengste gang</p>
   <div class="btns" id="titleBtns"></div>
   <p class="small" style="margin-top:14px">Piltastene og mellomrom · <kbd>M</kbd> lyd av/på · <kbd>Esc</kbd> pause</p>
-  <p class="small" style="margin:4px 0 0;opacity:.7">Versjon 17.12 · 4</p>
+  <p class="small" style="margin:4px 0 0;opacity:.7">Versjon 17.12 · 5</p>
 </div></div>
 
 <div class="ov" id="levels"><div class="card"><h2>Velg bane</h2><div id="worlds"></div><div class="btns"><button class="ghost" data-go="title">Tilbake</button></div></div></div>
@@ -12547,8 +12547,8 @@ function smoothAng(u){const uu=wrapU(u);const i=Math.min(S-1,Math.floor(uu/W));c
 function angDiff(a,b){let d=(b-a)%TAU;if(d>Math.PI)d-=TAU;if(d<-Math.PI)d+=TAU;return d}
 function render(dt){
   if(!P){renderer.render(scene,camera);return}
-  const target=smoothAng(P.u);
-  camAng+=angDiff(camAng,target)*(1-Math.exp(-7*dt));pAng+=angDiff(pAng,target)*(1-Math.exp(-12*dt));
+  const si=Math.floor(wrapU(P.u)/W);const target=ang(si);
+  camAng+=angDiff(camAng,target)*(1-Math.exp(-8*dt));pAng+=angDiff(pAng,target)*(1-Math.exp(-14*dt));
   // figur
   surf(P.u,Math.max(P.h,P.through?P.h:0),P.z,playerObj.position);
   playerObj.rotation.set(0,0,pAng+Math.PI/2);
