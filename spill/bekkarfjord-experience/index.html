@@ -191,7 +191,7 @@ footer a{color:#f2d27a}
     <div id="slots"></div>
    </div>
   </div>
-  <div id="bar"><span id="hint">Piltaster eller WASD for å gå. E eller mellomrom for å gjøre ting.</span><button id="mus" title="Musikk av/på (M)">♪ Musikk</button><button id="pause" title="Pause (Esc/P)">⏸ Pause</button><button id="bag">Sekk og mål (I)</button></div>
+  <div id="bar"><span id="hint">Piltaster eller WASD for å gå. E eller mellomrom for å gjøre ting.</span><button id="mus" title="Musikk av/på (M)">♪ Musikk</button><button id="pause" title="Pause (Esc/P)">⏸ Pause</button><button id="seilhjem" hidden title="Seil hjem (H)">⚓ Seil hjem</button><button id="bag">Sekk og mål (I)</button></div>
  </div>
  <div id="pad"><div class="dp"><button data-k="up" aria-label="Opp">▲</button><button data-k="left" aria-label="Venstre">◀</button><button data-k="down" aria-label="Ned">▼</button><button data-k="right" aria-label="Høyre">▶</button></div><button id="act" aria-label="Handling">E</button></div>
 </div>
@@ -555,8 +555,9 @@ function kjolleDecor(t){const m=MAPS.kjolle;const z=m.spots[0];label((z.x+z.w/2)
  const cx=(z.x+z.w/2)*TS,cy=(z.y+z.h/2)*TS+8;ctx.fillStyle='#f4f4f4';for(let i=0;i<6;i++){const a=t*.6+i*1.1,bx=Math.round(cx+Math.cos(a)*50),by=Math.round(cy-14+Math.sin(a)*16),wg=Math.sin(t*8+i)>0?1:0;ctx.fillRect(bx-3,by-wg,3,1);ctx.fillRect(bx,by,1,1);ctx.fillRect(bx+1,by-wg,3,1)}
  if(DARK>.2)LIGHTS.push({x:pl.x,y:pl.y-8,r:36})}
 function sailMin(){return (S.up.motor?40:60)-(S.up.kartplotter?20:0)}
+function seilMeny(){const mn=Math.max(10,sailMin()-(S.prep&&S.prep.motor?15:0));dlg({who:'Sjarken',title:'Seil hjem',text:'Du kan seile rett til kai herfra, uansett hvor du er. Det koster ingen energi, bare tid.',choices:[{t:`Hjem til kaia i Bekkarfjord (${mn} min)`,f:()=>sailHome('gard')},{t:`Til kaia i Lebesby (${mn} min)`,f:()=>sailHome('lebesby')},{t:'Bli ute og fiske'}]})}
 function sailHome(to){const min=Math.max(10,sailMin()-prepUse('motor',15));if(!use(0,min))return;S.boatAt=to;if(to==='gard')go('gard',25*TS+8,22*TS+8,1);else go('lebesby',31*TS+8,23*TS+8,3);toast(`Du seilte i ${min} minutter og la til kai ${to==='gard'?'hjemme i Bekkarfjord':'i Lebesby'}.`)}
-function sail(to){const min=Math.max(10,sailMin()-prepUse('motor',15));if(!use(0,min))return;if(to==='kjolle'){go('kjolle',15*TS+8,35*TS+8,1);if(!S.tut.kjolle){S.tut.kjolle=1;dlg({who:'Skipperen på radioen',title:'Havet ved Kjøllefjord',text:'Her ute på Kjøllefjordbanken står torsken tett – og om vinteren kommer skreien. Fisk på banken, sett garn, og seil hjem gjennom sundet i sør når du er ferdig.'})}else toast(`Du seilte i ${min} minutter ut til Kjøllefjord.`)}
+function sail(to){const min=Math.max(10,sailMin()-prepUse('motor',15));if(!use(0,min))return;if(to==='kjolle'){go('kjolle',15*TS+8,35*TS+8,1);setTimeout(()=>toast('Vil du hjem? Trykk «⚓ Seil hjem» (H) når som helst.'),1500);if(!S.tut.kjolle){S.tut.kjolle=1;dlg({who:'Skipperen på radioen',title:'Havet ved Kjøllefjord',text:'Her ute på Kjøllefjordbanken står torsken tett – og om vinteren kommer skreien. Fisk på banken, sett garn, og seil hjem gjennom sundet i sør når du er ferdig.'})}else toast(`Du seilte i ${min} minutter ut til Kjøllefjord.`)}
  else{go('fjord',19*TS+8,3*TS+8,0);toast(`Du seilte i ${min} minutter tilbake til Laksefjorden.`)}}
 function buildLebesby(){const m=mk(40,26,G);m.out=1;m.name='Lebesby';
  for(let x=0;x<40;x++)rc(m,x,0,1,2+(hash(x,7)>.6?1:0),M);
@@ -1077,7 +1078,7 @@ function carStep(dt){const P=car.path;car.d+=dt*(S.up.pickup?11:8);const i=Math.
 function carEnd(){const c=car;car=null;if(c.to==='lebesby')go('lebesby',4*TS+8,14*TS+8,0);else go('gard',6*TS,15*TS+4,0);toast(`Du kjørte i ${c.min} minutter langs fjorden.`)}
 function carD(x,y){ctx.save();ctx.translate(Math.round(x),Math.round(y));ctx.scale(pl.flip?-.75:.75,.75);DRAW.car({x:-1,y:-14/TS});ctx.restore();if(DARK>.15)LIGHTS.push({x:x+(pl.flip?-14:14),y:y-4,r:26})}
 function toSea(){if(S.weather==='storm')return dlg({who:'Sjarken',text:'Det er storm på fjorden i dag. Bølgene slår over kaia – sjarken blir liggende. Men du kan fiske litt fra brygga, eller bruke dagen på å stelle redskapen.',choices:[{t:'Stell redskap og sjark',f:()=>stell('Sjarken')},{t:'Fisk fra brygga',f:landFish},{t:'Ok'}]});
- const mn=sailMin();dlg({who:'Sjarken',title:'Hvor vil du seile?',text:'Bekkarfjorden har mest kveite og sei. Det beste torskefisket er ute ved Kjøllefjord.',choices:[{t:'Ut på fjorden',f:toFjord},{t:`Seil rett til Kjøllefjord (${mn} min)`,f:()=>{if(S.energy<4&&!use(4,0))return;S.boatAt='sea';sail('kjolle')}},{t:'Bli på land'}]})}
+ const mn=sailMin();dlg({who:'Sjarken',title:'Hvor vil du seile?',text:'Bekkarfjorden har mest kveite og sei. Det beste torskefisket er ute ved Kjøllefjord.',choices:[{t:'Ut på fjorden',f:toFjord},{t:`Seil rett til Kjøllefjord (${mn} min)`,f:()=>{S.boatAt='sea';sail('kjolle')}},{t:'Bli på land'}]})}
 function toFjord(){const fromL=S.scene==='lebesby';S.boatAt='sea';if(fromL)go('fjord',17*TS+8,68*TS+8,2);else go('fjord',82*TS+8,55*TS+8,2);if(!S.tut.sea){S.tut.sea=1;dlg({who:'Hilde roper fra land',title:'Ute på fjorden',text:'Styr sjarken med piltastene. Trykk E for å fiske hvor som helst – men <b>Kveitebanken</b> gir kveite og <b>Seifeltet</b> gir sei. Det beste torskefisket er ute ved <b>Kjøllefjord</b>.<br><br>Hver torsk eller skrei gir 1 kvotepoeng, kveite gir 3 (perfekt fangst gir 1 ekstra). Femten poeng gir tre til fem kongekrabber i kvoten. Sett teinene på <b>Teinefeltet</b> og trekk dem dagen etter!<br><br>Kartet er tegnet etter ekte kartdata: Du starter innerst i Bekkarfjorden. Kveitebanken og Seifeltet ligger i Bekkarfjorden, og Teinefeltet ute i Laksefjorden. Seiler du nordover ut fjorden, kommer du til Kjøllefjord. Vil du til Lebesby, følger du fjorden ut og svinger sørover til <b>Kai: Lebesby</b>. Trykk I og velg «Kart» for å se oversikten.'})}}
 let fade=0;
 function go(sc,x,y,dir){S.scene=sc;pl.x=x;pl.y=y;pl.dir=dir;fade=1;K.up=K.down=K.left=K.right=0}
@@ -1676,13 +1677,13 @@ addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input,text
  if(DL){if(e.repeat||performance.now()-opened<200)return;const dm=/^Digit([1-9])$/.exec(c);if(dm)return choose(+dm[1]-1);
   if(DL.pause&&(c==='Escape'||c==='KeyP'))return closeDlg();const ch=DL.choices||[{t:'OK'}];if(['Space','KeyE','Enter','Escape'].includes(c)&&ch.length===1)choose(0);return}
  if(!running)return;if(k){K[k]=1;return}if(e.repeat)return;
- if(c==='Space'||c==='KeyE'||c==='Enter'){if(car)return carEnd();interact()}if(c==='KeyI'||c==='Tab')menu();if(c==='Escape'||c==='KeyP')pauseGame()});
+ if(c==='Space'||c==='KeyE'||c==='Enter'){if(car)return carEnd();interact()}if(c==='KeyI'||c==='Tab')menu();if(c==='KeyH'&&MAP().boat)seilMeny();if(c==='Escape'||c==='KeyP')pauseGame()});
 addEventListener('keyup',e=>{const k=KEYMAP[e.code];if(k)K[k]=0;if(mg)mg.key(e.code,false)});
 addEventListener('blur',()=>{K.up=K.down=K.left=K.right=0});
 document.querySelectorAll('.dp button').forEach(b=>{const k=b.dataset.k;b.addEventListener('pointerdown',e=>{e.preventDefault();K[k]=1});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>K[k]=0))});
 $('#act').addEventListener('pointerdown',e=>{e.preventDefault();if(mg)return mg.key('Space',true);if(DL){const ch=DL.choices||[];if(ch.length===1)choose(0);return}if(running){if(car)return carEnd();interact()}});
 $('#act').addEventListener('pointerup',()=>{if(mg)mg.key('Space',false)});
-$('#bag').addEventListener('click',()=>{if(running&&!DL)menu()});
+$('#bag').addEventListener('click',()=>{if(running&&!DL)menu()});$('#seilhjem').addEventListener('click',()=>{if(running&&!DL&&MAP().boat)seilMeny()});
 $('#pause').addEventListener('click',e=>{e.stopPropagation();pauseGame()});
 function pauseGame(){if(!running||DL||mg)return;K.up=K.down=K.left=K.right=0;dlg({pause:1,who:'Pause',title:'Spillet er satt på pause',text:`${['Vinter','Vår','Sommer','Høst'][season()]}, dag ${dom()} · År ${year()}. Klokka står stille til du fortsetter.`,choices:[{t:'Fortsett'},{t:'Sekk og mål',f:()=>menu()},{t:'Kart',f:()=>menu('kart')},{t:'Til hovedmenyen',f:toTitle}]})}
 function toTitle(){dlg({who:'Hovedmenyen',title:'Gå til hovedmenyen?',text:loadSave()?'Spillet lagres hver natt når du legger deg. Går du til hovedmenyen nå, starter du igjen fra i morges neste gang du trykker «Fortsett».':'Spillet lagres første gang når du legger deg. Du har ikke sovet ennå, så går du til hovedmenyen nå, er dette spillet ikke lagret.',choices:[{t:'Ja, gå til hovedmenyen',f:()=>{closeDlg();mg=null;running=false;K.up=K.down=K.left=K.right=0;$('#title').hidden=false;delAsk=0;renderSlots()}},{t:'Nei, fortsett å spille'}]})}
@@ -1781,7 +1782,8 @@ function hud(){const set=(id,v)=>{const e=$(id);if(e.textContent!==v)e.textConte
  set('#hdate',`${DAYS[wday()].slice(0,3)} ${dom()}. ${SEAS[season()].toLowerCase()} · År ${year()}`);set('#htime',hhmm(S.time));set('#hwx',WXN[S.weather]);
  set('#hmoney',kr(S.money));set('#hkv',`Krabbekvote ${S.kvote} (${S.kp}/${KPN})`);$('#hen').style.width=clamp(S.energy/S.maxE*100,0,100)+'%';
  const g=GOALS.find(([n,f])=>!f());set('#hgoal',running&&g?'Neste: '+g[0]:'');
- if(running&&!DL){const tg=car?null:target();const h=car?'Kjører langs den ekte veien · E: hopp over':tg&&tg.hint?'E: '+tg.hint:MAP().name+' · '+(MAP().boat?'Styr sjarken med piltastene':'I: sekk og mål');if(h!==lastHint){lastHint=h;$('#hint').textContent=h}}}
+ if(running&&!DL){const tg=car?null:target();const h=car?'Kjører langs den ekte veien · E: hopp over':tg&&tg.hint?'E: '+tg.hint:MAP().name+' · '+(MAP().boat?'Styr sjarken med piltastene · H: seil hjem':'I: sekk og mål');if(h!==lastHint){lastHint=h;$('#hint').textContent=h}}
+ {const sb=$('#seilhjem'),v=!(running&&MAP().boat&&!car);if(sb.hidden!==v)sb.hidden=v}}
 MAPS.hus=buildHus();MAPS.gard=buildFarm();MAPS.fjos=buildFjos();MAPS.fjord=buildFjord();MAPS.lebesby=buildLebesby();MAPS.kjolle=buildKjolle();MAPS.vidda=buildVidda();MAPS.myra=buildMyra();MAPS.nabo=buildNabo();MAPS.lakselv=buildLakselv();MAPS.elektro_in=buildElektroIn();MAPS.senter_in=buildSenterIn();MAPS.kafe_in=buildKafeIn();MAPS.misjon_in=buildMisjonIn();
 S=defaults(newState());S.time=1200;refreshCows();
 /* ---------- musikk (original, generert med Web Audio) ---------- */
