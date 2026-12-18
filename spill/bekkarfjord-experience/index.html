@@ -1193,7 +1193,7 @@ function fishEnd(f,msg,o={}){mg=null;S.time+=10;let text=msg||'';if(f){xp('fiske
   text=`Du fikk ${FL?'en liten':f==='kveite'?'en svær':'en fin'} <b>${ITEMS[f].n.toLowerCase()}</b> på ${kg} kg!`+(rec?' <b>Ny rekord!</b>':'')+(o.perfect?' <b>Perfekt fangst</b> – du slapp den aldri ut av sonen!':'')+(kp?` (+${kp} kvotepoeng)`:'')+(f==='skrei'?' Skreien er torsken som kommer inn til kysten for å gyte om vinteren – den er ekstra verdifull.':'')}
  if(o.chest){S.stats.chest=(S.stats.chest||0)+1;const r=Math.random();let g;if(r<.3){const m=ri(100,400);S.money+=m;g=`${kr(m)} i gamle mynter`}else if(r<.55){give('agn',6);g='6 sild til agn'}else if(r<.75){give('teine');g='en krabbeteine'}else{give('glasskule');g='en gammel glasskule fra et garn'}text+=`<br><br>Skattekista inneholdt <b>${g}</b>!`}
  if(f)S.log[f]=S.log[f];
- DL=null;dlg({who:FL?'Fiske fra brygga':'Fiske',title:f?'Fisk!':'Ingen fangst',text,choices:[{t:'Fisk igjen',f:fishStart},{t:'Ferdig for nå'}]})}
+ DL=null;dlg({who:FL?'Fiske fra brygga':'Fiske',title:f?'Fisk!':'Ingen fangst',text,def:0,choices:[{t:'Fisk igjen (mellomrom)',f:fishStart},{t:'Ferdig for nå'}]})}
 function teinerAct(){if(S.teiner.set>0){if(S.day<=S.teiner.day)return dlg({who:'Teinefeltet',text:`${S.teiner.set} teiner står i sjøen. De må stå over natta før du kan trekke dem.`});
   if(!use(12,40))return;let caught=0;for(let i=0;i<S.teiner.set;i++)caught+=ri(0,S.up.krabbekar?4:3);const keep=Math.min(caught,S.kvote),rel=caught-keep;
   S.kvote-=keep;if(keep){give('krabbe',keep);const e=S.log.krabbe=S.log.krabbe||{n:0,max:0};e.n+=keep;e.max=Math.max(e.max,rnd(1.5,4.5))}S.stats.krabbe+=keep;give('teine',S.teiner.set);const n=S.teiner.set;S.teiner={set:0,day:-1};
@@ -1675,7 +1675,7 @@ addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input,text
  if(k||c==='Space'||(c==='Tab'&&running&&!DL))e.preventDefault();
  if(mg){e.preventDefault();if(!e.repeat)mg.key(c,true);return}
  if(DL){if(e.repeat||performance.now()-opened<200)return;const dm=/^Digit([1-9])$/.exec(c);if(dm)return choose(+dm[1]-1);
-  if(DL.pause&&(c==='Escape'||c==='KeyP'))return closeDlg();const ch=DL.choices||[{t:'OK'}];if(['Space','KeyE','Enter','Escape'].includes(c)&&ch.length===1)choose(0);return}
+  if(DL.pause&&(c==='Escape'||c==='KeyP'))return closeDlg();const ch=DL.choices||[{t:'OK'}];if(['Space','KeyE','Enter','Escape'].includes(c)&&ch.length===1)choose(0);else if(DL.def!=null&&['Space','KeyE','Enter'].includes(c))choose(DL.def);return}
  if(!running)return;if(k){K[k]=1;return}if(e.repeat)return;
  if(c==='Space'||c==='KeyE'||c==='Enter'){if(car)return carEnd();interact()}if(c==='KeyI'||c==='Tab')menu();if(c==='KeyH'&&MAP().boat)seilMeny();if(c==='Escape'||c==='KeyP')pauseGame()});
 addEventListener('keyup',e=>{const k=KEYMAP[e.code];if(k)K[k]=0;if(mg)mg.key(e.code,false)});
