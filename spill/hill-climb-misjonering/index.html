@@ -178,7 +178,7 @@ const VEH=[
 const TRUCK={id:'lastebil',n:'Lastebil',price:0,
  wx:[-2.55,-1.5,1.75],wy:-0.2,r:0.55,rest:0.55,M:22,I:60,T:44,omax:30,ks:900,cs:55,mu:1.1,drain:0.9,react:1.0,air:34,drive:[1,1,0],
  cp:[[-3.5,0.0],[2.65,0.0],[2.68,2.4],[1.1,2.72],[-3.5,0.95],[0,-0.15]],head:[1.85,1.75],hr:0.28};
-VEH.forEach(v=>{save.upv[v.id]=Object.assign({motor:0,fjaer:0,dekk:0,tank:0,luft:0,stab:0,magnet:0},save.upv[v.id]||{})});
+VEH.concat([TRUCK]).forEach(v=>{save.upv[v.id]=Object.assign({motor:0,fjaer:0,dekk:0,tank:0,luft:0,stab:0,magnet:0},save.upv[v.id]||{})});
 if(!VEH.some(v=>v.id===save.veh&&save.own[v.id]))save.veh='jeep';
 const curV=()=>VEH.find(v=>v.id===save.veh)||VEH[0];
 
@@ -221,7 +221,7 @@ function makeCar(v,u,x,y){return{v,x,y,vx:0,vy:0,a:0,w:0,M:v.M,I:v.I,ground:true
     wh:v.wx.map((lx,i)=>({lx,ly:v.wy,x:x+lx,y:y+v.wy-v.rest,vx:0,vy:0,om:0,ang:0,m:1,r:v.r,I:0.5*v.r*v.r,drive:v.drive?v.drive[i]:1,c:false,Fn:0,ct:null})),
     T:v.T*(1+0.15*u.motor),omax:v.omax+4*u.motor,ks:v.ks*(1+0.08*u.fjaer),cs:v.cs*(1+0.15*u.fjaer),mu:v.mu+0.1*u.dekk,drain:v.drain/(1+0.25*u.tank),
     air:v.air*(1+0.15*(u.luft||0)),react:v.react*Math.max(0.5,1-0.05*(u.stab||0)),mag:1.75+0.5*(u.magnet||0)}}
-function newCar(){const v=L.truck?TRUCK:curV();car=makeCar(v,L.truck?{motor:0,fjaer:0,dekk:0,tank:0}:save.upv[v.id],4,hAt(4)+v.r+v.rest-v.wy+0.1);
+function newCar(){const v=L.truck?TRUCK:curV();car=makeCar(v,save.upv[v.id],4,hAt(4)+v.r+v.rest-v.wy+0.1);
   trac=L.truck?{x:car.x+TR_X,y:car.y+TR_Y+0.02,vx:0,vy:0,a:0,w:0,M:6,I:4.2,off:false}:null}
 /* traktoren: løs på lasteplanet. Sirkler [x,y,r,hjul] i traktorens ramme (origo i tyngdepunktet) */
 const TR_X=-1.35,TR_Y=1.75,TRC=[[-0.6,-0.3,0.7,1],[0.85,-0.58,0.42,1],[1.27,0.1,0.1,0],[1.24,-0.45,0.1,0],[-0.98,1.38,0.1,0],[0.18,1.38,0.1,0],[-1.28,-0.35,0.1,0]];
@@ -495,8 +495,9 @@ function drawCar(c){const ca=Math.cos(c.a),sa=Math.sin(c.a);
 }
 const thumbs={};
 function vehThumb(v){if(thumbs[v.id])return thumbs[v.id];const oc=document.createElement('canvas');oc.width=300;oc.height=150;const keep=ctx,ke=ended;ctx=oc.getContext('2d');ended=false;
-  ctx.translate(150,118);ctx.scale(48,-48);const c=makeCar(v,{motor:0,fjaer:0,dekk:0,tank:0},0,0);c.wh.forEach(w=>{w.y=v.wy-v.rest+0.13});
-  ctx.translate(0,v.r-c.wh[0].y);drawCar(c);ctx=keep;ended=ke;return thumbs[v.id]=oc.toDataURL()}
+  const xs=v.cp.map(q=>q[0]),x0=Math.min(...xs),x1=Math.max(...xs),sc=Math.min(48,270/(x1-x0));
+  ctx.translate(150-sc*(x0+x1)/2,122);ctx.scale(sc,-sc);const c=makeCar(v,{motor:0,fjaer:0,dekk:0,tank:0},0,0);c.wh.forEach(w=>{w.y=v.wy-v.rest+0.13});
+  ctx.translate(0,v.r-c.wh[0].y);drawCar(c);if(v===TRUCK){ctx.save();ctx.translate(c.x,c.y);VDRAW.lastebilSide();ctx.restore()}ctx=keep;ended=ke;return thumbs[v.id]=oc.toDataURL()}
 function drawWorld(){
   const vw=W/cam.ppm,x0=cam.x-vw/2-3,x1=cam.x+vw/2+3;
   ctx.save();ctx.translate(W/2,H*0.55);ctx.scale(cam.ppm,-cam.ppm);ctx.translate(-cam.x,-cam.y);
@@ -546,13 +547,16 @@ function showMenu(){state='menu';gas=brake=false;setPed();$('hud').hidden=true;$
   show('<div class="pan"><div class="top"><div><h1>Hill Climb Misjonering</h1><p>Kjør misjonær <b>Malvin Ommedal</b> opp bratte veier til landsbyene. Samle mynter, fyll drivstoff, og ikke slå hodet i bakken.</p></div>'+coinChip()+'</div>'+
   '<div class="cards">'+LEVELS.map((l,i)=>'<button class="card" data-act="level" data-v="'+i+'"><div class="art" style="background:linear-gradient('+l.sky[0]+','+l.sky[1]+' 52%,'+l.far+' 52%,'+l.mid+' 70%,'+l.top+' 70%,'+l.soil[0]+' 78%,'+l.soil[1]+')"><b'+(l.title?' style="font-size:21px;right:10px"':'')+'>'+(l.title||l.name)+'</b><em>'+(save.done[l.id]?'Fullført':l.tag)+'</em></div><div class="cb"><div class="c">'+l.country+'</div>'+l.desc+'<div class="m"><span>Mål: '+l.goal+' m</span><span>Rekord: '+(save.best[l.id]||0)+' m</span></div></div></button>').join('')+'</div>'+
   '<div class="row"><button class="btn g" data-act="garage">Garasje</button><span class="keys">Du kjører: <b>'+curV().n+'</b>. Tastatur: høyre pil eller D for gass, venstre pil eller A for brems, P for pause. På mobil bruker du pedalene.</span></div></div>')}
-function showGarage(){state='menu';$('hud').hidden=true;$('pedals').hidden=true;const cv_=curV(),U=save.upv[cv_.id];
+let gView=null;
+function showGarage(){state='menu';$('hud').hidden=true;$('pedals').hidden=true;const cv_=gView==='lastebil'?TRUCK:curV(),U=save.upv[cv_.id];
   const SN=['Kraft','Fart','Stabilitet','Sparsom'];
   show('<div class="pan"><div class="top"><h2>Garasjen</h2>'+coinChip()+'</div><p>Velg kjøretøy og bygg det om. Hvert kjøretøy har sine egne oppgraderinger.</p>'+
-  '<div class="vehs">'+VEH.map(v=>{const own=save.own[v.id],on=v.id===save.veh;return '<div class="veh'+(on?' on':'')+'"><img alt="" src="'+vehThumb(v)+'"><div class="vn">'+v.n+'</div><div class="d">'+v.d+'</div>'+
+  '<div class="vehs">'+VEH.map(v=>{const own=save.own[v.id],on=v.id===save.veh&&!gView;return '<div class="veh'+(on?' on':'')+'"><img alt="" src="'+vehThumb(v)+'"><div class="vn">'+v.n+'</div><div class="d">'+v.d+'</div>'+
     '<div class="vst">'+v.st.map((n,i)=>'<span>'+SN[i]+'</span><b>'+[0,1,2,3,4].map(j=>'<i class="'+(j<n?'on':'')+'"></i>').join('')+'</b>').join('')+'</div>'+
-    (on?'<button class="btn o" disabled>Valgt</button>':own?'<button class="btn g" data-act="pick" data-v="'+v.id+'">Velg</button>':'<button class="btn" data-act="buyv" data-v="'+v.id+'"'+(save.coins<v.price?' disabled':'')+'><span class="coin" style="display:inline-block;vertical-align:-3px;margin-right:6px"></span>'+v.price+'</button>')+'</div>'}).join('')+'</div>'+
-  '<h3 class="disp">Oppgraderinger for '+cv_.n+'</h3>'+
+    (on?'<button class="btn o" disabled>Valgt</button>':own&&v.id===save.veh?'<button class="btn g" data-act="gview" data-v="">Vis</button>':own?'<button class="btn g" data-act="pick" data-v="'+v.id+'">Velg</button>':'<button class="btn" data-act="buyv" data-v="'+v.id+'"'+(save.coins<v.price?' disabled':'')+'><span class="coin" style="display:inline-block;vertical-align:-3px;margin-right:6px"></span>'+v.price+'</button>')+'</div>'}).join('')+
+  '<div class="veh'+(gView==='lastebil'?' on':'')+'"><img alt="" src="'+vehThumb(TRUCK)+'"><div class="vn">Lastebil</div><div class="d">Brukes på banen «Med lastebil til Haydom». Den har egne oppgraderinger, som gjør det lettere å få traktoren trygt fram.</div>'+
+  (gView==='lastebil'?'<button class="btn o" disabled>Viser</button>':'<button class="btn g" data-act="gview" data-v="lastebil">Oppgrader</button>')+'</div></div>'+
+  '<h3 class="disp">Oppgraderinger for '+(gView==='lastebil'?'lastebilen':cv_.n)+'</h3>'+
   UPG.map(u=>{const lv=U[u.k],cost=COST[lv];return '<div class="up"><div><div class="n">'+u.n+'</div><div class="d">'+u.d+'</div><div class="pips">'+COST.map((_,i)=>'<i class="'+(i<lv?'on':'')+'"></i>').join('')+'</div></div>'+
     (lv>=MAXL?'<button class="btn" disabled>Maks</button>':'<button class="btn" data-act="buy" data-v="'+u.k+'"'+(save.coins<cost?' disabled':'')+'><span class="coin" style="display:inline-block;vertical-align:-3px;margin-right:6px"></span>'+cost+'</button>')+'</div>'}).join('')+
   '<div class="row" style="margin-top:8px"><button class="btn o" data-act="menu">Tilbake</button></div></div>')}
@@ -561,15 +565,15 @@ function showOver(d,prev){$('pedals').hidden=true;
   const msg={head:car.v.n+' veltet. Slipp gassen litt i bratte bakker, og vipp fronten ned med bremsen.',fuel:'Plukk opp de grønne kannene for å fylle tanken, eller kjøp større tank i garasjen.',tractor:'Den røde Massey Fergusonen står løst på lasteplanet. Kjør rolig over toppene, unngå hopp, og slipp gassen før bratte bakker.',
     win:L.truck?'Malvin kom fram til sykehuset i Haydom med traktoren i behold. Nå kan de pløye åkrene til sykehuset.':'Malvin kom fram til '+L.name+' i '+L.country+'. Folk i landsbyen tar imot ham.'}[endReason];
   show('<div class="pan sm"><h2>'+t+'</h2><p>'+msg+'</p><div class="stats"><div><b>'+d+' m</b><span>Distanse</span></div><div><b>'+cpHits+' av '+cps.length+'</b><span>Sjekkpunkter</span></div><div><b>+'+runCoins+'</b><span>Mynter'+(bonus?' (målbonus '+bonus+')':'')+'</span></div><div><b>'+Math.max(d,prev)+' m</b><span>'+(d>prev?'Ny rekord!':'Rekord')+'</span></div></div><p>Du har '+save.coins+' mynter totalt.</p>'+
-  '<div class="row"><button class="btn g" data-act="retry">Kjør igjen</button><button class="btn" data-act="garage">Garasje</button><button class="btn o" data-act="menu">Baner</button></div></div>')}
+  '<div class="row"><button class="btn g" data-act="retry">Kjør igjen</button><button class="btn" data-act="garage" data-v="'+(L.truck?'lastebil':'')+'">Garasje</button><button class="btn o" data-act="menu">Baner</button></div></div>')}
 function showPause(){if(state!=='play'||ended)return;state='pause';gas=brake=false;setPed();
   show('<div class="pan sm"><h2>Pause</h2><div class="row"><button class="btn g" data-act="resume">Fortsett</button><button class="btn" data-act="retry">Start på nytt</button><button class="btn o" data-act="menu">Avslutt</button></div></div>')}
 ov.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;audioInit();if(AC&&AC.state==='suspended')AC.resume();const a=b.dataset.act,v=b.dataset.v;
-  if(a==='level')startLevel(+v);else if(a==='garage')showGarage();else if(a==='menu'){if(state==='pause')ended=true;showMenu()}
+  if(a==='level')startLevel(+v);else if(a==='garage'){gView=v==='lastebil'?'lastebil':null;showGarage()}else if(a==='gview'){gView=v||null;showGarage()}else if(a==='menu'){if(state==='pause')ended=true;showMenu()}
   else if(a==='retry')startLevel(sel);else if(a==='resume'){state='play';show('')}
-  else if(a==='buy'){const U=save.upv[save.veh],lv=U[v];if(lv<MAXL&&save.coins>=COST[lv]){save.coins-=COST[lv];U[v]=lv+1;persist();sfx('bonus');resetRun();showGarage()}}
+  else if(a==='buy'){const U=save.upv[gView||save.veh],lv=U[v];if(lv<MAXL&&save.coins>=COST[lv]){save.coins-=COST[lv];U[v]=lv+1;persist();sfx('bonus');resetRun();showGarage()}}
   else if(a==='buyv'){const q=VEH.find(x=>x.id===v);if(q&&!save.own[v]&&save.coins>=q.price){save.coins-=q.price;save.own[v]=true;save.veh=v;persist();sfx('win');resetRun();showGarage()}}
-  else if(a==='pick'){if(save.own[v]){save.veh=v;persist();resetRun();showGarage()}}});
+  else if(a==='pick'){if(save.own[v]){save.veh=v;gView=null;persist();resetRun();showGarage()}}});
 
 /* ---------- Kontroller ---------- */
 function setPed(){$('bGas').classList.toggle('on',gas);$('bBrake').classList.toggle('on',brake)}
