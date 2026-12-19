@@ -9,7 +9,7 @@
 <meta property="og:locale" content="nb_NO">
 <meta property="og:site_name" content="NLM spill">
 <meta property="og:title" content="Vepsene kommer">
-<meta property="og:description" content="Vepsene kommer: forsvar bløtkakene mot vepsene på stevneplassen, leirstedet og generalforsamlingen. Åtte baner, ni forsvarere, merker og uendelig modus.">
+<meta property="og:description" content="Vepsene kommer: forsvar bløtkakene mot vepsene på stevneplassen, leirstedet og generalforsamlingen. Åtte baner, tolv forsvarere, merker og uendelig modus.">
 <meta property="og:url" content="https://hfrafjord.github.io/NLMBetting/spill/vepsene-kommer/">
 <meta property="og:image" content="https://hfrafjord.github.io/NLMBetting/nlm/deling.jpg">
 <meta property="og:image:width" content="1200">
@@ -17,7 +17,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Vepsene kommer</title>
-<meta name="description" content="Vepsene kommer: forsvar bløtkakene mot vepsene på stevneplassen, leirstedet og generalforsamlingen. Åtte baner, ni forsvarere, merker og uendelig modus.">
+<meta name="description" content="Vepsene kommer: forsvar bløtkakene mot vepsene på stevneplassen, leirstedet og generalforsamlingen. Åtte baner, tolv forsvarere, merker og uendelig modus.">
 <link rel="stylesheet" href="../../nlm/fonts/fredoka-nunito.css">
 <style>
 :root{--ink:#2b2a1c;--red:#c8423a;--gold:#f2b632;--mute:#7a6f55}
@@ -35,9 +35,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:#5f8f43;font:15px/1.35
 #bell{position:relative}#bell small{position:absolute;bottom:1px;left:0;right:0;font:700 10px Nunito;color:var(--mute)}
 #stage{flex:1 1 0;width:100%;display:flex;align-items:center;justify-content:center;min-height:0;padding:6px 0;overflow:hidden;position:relative;z-index:1}
 canvas{display:block;border-radius:14px;box-shadow:0 6px 0 #0003;touch-action:none}
-#bar{flex:none;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;width:100%;max-width:520px}
-.tw{border:0;border-radius:11px;background:#fffbea;padding:2px 1px;box-shadow:0 3px 0 #0002;cursor:pointer;font:inherit;color:inherit;display:flex;align-items:center;justify-content:center;gap:3px;line-height:1.05}
-.tw span{font-size:18px}.tw b{font-size:10.5px;display:block}.tw small{font-size:10px;color:var(--mute)}
+#bar{flex:none;display:grid;grid-template-columns:repeat(6,1fr);gap:4px;width:100%;max-width:520px}
+.tw{border:0;border-radius:11px;background:#fffbea;padding:2px 1px;box-shadow:0 3px 0 #0002;cursor:pointer;font:inherit;color:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;line-height:1.05;text-align:center}
+.tw span{font-size:17px;line-height:1.1}.tw b{font-size:10px;display:block;white-space:nowrap}.tw small{font-size:9.5px;color:var(--mute)}
 .tw[aria-pressed=true]{background:var(--gold);box-shadow:0 3px 0 #a87a10}
 .tw:disabled{opacity:.45}
 #info{flex:none;width:100%;max-width:520px;background:#fffbea;border-radius:12px;padding:4px 10px;margin-bottom:6px;display:flex;align-items:center;gap:8px;box-shadow:0 3px 0 #0002;height:50px;overflow:hidden}
@@ -87,7 +87,7 @@ details.legend summary{cursor:pointer;font-weight:700}
 @media (min-width:640px) and (min-aspect-ratio:1/1) and (max-height:640px){
 #app{grid-template-rows:auto auto auto minmax(0,1fr) auto}
 #info{min-height:0;margin:6px 0;padding:4px 8px}#info p{font-size:12px;-webkit-line-clamp:3}#info button{padding:4px 6px;font-size:12px}
-#bar{gap:4px}.tw{flex-direction:row;padding:3px 2px;gap:3px}.tw span{font-size:18px}.tw b{font-size:11px}.tw small{font-size:10px}
+#bar{gap:4px}.tw{flex-direction:row;padding:3px 2px;gap:3px;text-align:left}.tw span{font-size:18px}.tw b{font-size:11px}.tw small{font-size:10px}
 #go{min-height:46px;font-size:15px}
 }
 </style>
@@ -105,7 +105,7 @@ details.legend summary{cursor:pointer;font-weight:700}
 <div class="ov" id="menu"><div class="card"><h1 class="disp">Vepsene kommer</h1><p>Det er stevnesommer, og bløtkakene står på bordet. Men vepsene har luktet syltetøy! Sett ut forsvarere langs stien og pass på kakene til stevnet er over.</p>
   <details class="legend"><summary>Forsvarerne og vepsene</summary>
   <div>👵 <b>Tante med fluesmekker</b>: slår hardt, men kort.</div><div>🧑 <b>Ungdom med vifte</b>: når langt og vifter fort.</div><div>🧃 <b>Saftfelle</b>: vepsene setter seg fast og går sakte.</div><div>🔥 <b>Grillen</b>: røyken treffer mange på en gang.</div>
-  <div>🧓 <b>Vaktmester med spray</b>: giften virker over tid og går gjennom panser.</div><div>🎯 <b>Speider med sprettert</b>: lang rekkevidde, sikter på den sterkeste.</div><div>🎺 <b>Hornmusikken</b>: forsvarerne i nærheten blir sterkere.</div><div>🎟️ <b>Loddsalg</b>: gir penger hver gang en bølge starter.</div><div>🪤 <b>Fluepapir</b>: legges <i>på</i> stien og fanger vepsene som går over. Brukes opp.</div>
+  <div>🧓 <b>Vaktmester med spray</b>: giften virker over tid og går gjennom panser.</div><div>🎯 <b>Speider med sprettert</b>: lang rekkevidde, sikter på den sterkeste.</div><div>🎺 <b>Hornmusikken</b>: forsvarerne i nærheten blir sterkere.</div><div>🎟️ <b>Loddsalg</b>: gir penger hver gang en bølge starter.</div><div>🪤 <b>Fluepapir</b>: legges <i>på</i> stien og fanger vepsene som går over. Brukes opp.</div><div>📢 <b>Predikanten</b>: vepsene i nærheten sovner av de lange prekenene.</div><div>🔍 <b>Speider med lupe</b>: brenner med sola, blir varmere jo lenger den sikter. God mot dronninger.</div><div>🐦 <b>Fuglekassa</b>: kjøttmeisen hopper fra veps til veps.</div>
   <div>🔔 <b>Kirkeklokka</b>: alle vepsene stopper opp en liten stund.</div>
   <div style="margin-top:6px"><b>Pansret veps</b> tåler svake slag. <b>Vepsebolet</b> sprekker til fire nye veps. <b>Klegg</b> er rask og seig.</div></details>
   <details class="legend" id="mrk"><summary id="mrkS">Merker</summary><div class="merker" id="mrkL"></div></details>
@@ -139,10 +139,13 @@ const TW={
  sprett:{n:'Speider med sprettert',s:'Sprettert',e:'🎯',c:110,r:150,d:15,cd:1.8,strong:1,i:'Lang rekkevidde. Sikter på den sterkeste.',m4:'Skarpskytter',m4i:'av og til et ekstra hardt skudd'},
  korps:{n:'Hornmusikken',s:'Korps',e:'🎺',c:100,r:70,d:0,buff:[.25,.35,.5,.6],i:'Gjør forsvarerne rundt sterkere.',m4:'Full musikk',m4i:'de slår også raskere'},
  lodd:{n:'Loddsalg',s:'Lodd',e:'🎟️',c:80,r:0,d:0,pay:[14,24,38,58],i:'Gir penger hver gang en bølge starter.',m4:'Storloddtrekning',m4i:'enda mer penger'},
- papir:{n:'Fluepapir',s:'Papir',e:'🪤',c:40,r:17,d:0,ch:[5,8,12,16],path:1,i:'Legges på stien. Fanger vepsene som går over, til det er fullt.',m4:'Superlim',m4i:'fanger enda flere'}
+ papir:{n:'Fluepapir',s:'Papir',e:'🪤',c:40,r:17,d:0,ch:[5,8,12,16],path:1,i:'Legges på stien. Fanger vepsene som går over, til det er fullt.',m4:'Superlim',m4i:'fanger enda flere'},
+ preken:{n:'Predikanten',s:'Preken',e:'📢',c:130,r:66,d:1.5,cd:4.2,i:'Holder lange prekener. Vepsene i nærheten sovner en liten stund.',m4:'Vekkelsesmøte',m4i:'prekener oftere og hardere'},
+ lupe:{n:'Speider med lupe',s:'Lupe',e:'🔍',c:150,r:84,d:2.2,cd:0,i:'Brenner med sola. Jo lenger den holder på samme veps, jo varmere blir det. Går gjennom panser.',m4:'Brennglass',m4i:'blir varm dobbelt så fort'},
+ fugl:{n:'Fuglekassa',s:'Fugl',e:'🐦',c:95,r:100,d:4,cd:1.1,i:'Kjøttmeisen spiser en veps og flyr videre til den neste.',m4:'Kjøttmeis-familien',m4i:'fuglene tar fem veps på en tur'}
 };
 const AIMS=['først','sist','sterkest','nærmest'],AIMN={først:'Først',sist:'Sist',sterkest:'Sterkest',nærmest:'Nærmest'};
-const canAim=k=>['tante','vifte','grill','spray','sprett'].includes(k);
+const canAim=k=>['tante','vifte','grill','spray','sprett','lupe','fugl'].includes(k);
 // merker
 const MRK=[['forste','Første stevne','Vinn en bane.'],['tre','Strålende komité','Tre stjerner på en bane.'],['feilfri','Ikke en smule','Vinn uten å miste en eneste kake.'],['dronning','Majestetisk','Slå vepsedronninga.'],['kongen','Kongemakt','Slå Vepsekongen.'],['mester','Mesterlig','Få en forsvarer til mesternivå.'],['korps','Full besetning','Ha tre hornmusikker på banen samtidig.'],['rik','Kasserer','Ha 2000 kr på en gang.'],['klokke','Klokkeren','Ring i kirkeklokka 25 ganger.'],['papir','Klistremerke','Fang 100 veps med fluepapir.'],['tusen','Vepsejeger','Slå 1000 veps.'],['titusen','Skadedyrkontrollen','Slå 10 000 veps.'],['evig','Evig sommer','Klar 30 bølger i uendelig modus.'],['alle','Generalsekretær','Vinn alle de seks hovedbanene.'],['bonus','Misjonær','Vinn begge bonusbanene.']];
 let merker=store.get('vepsene:merker',{}),life=store.get('vepsene:totalt',{kills:0,bell:0,papir:0});
@@ -228,7 +231,7 @@ cv.addEventListener('pointerdown',e=>{if(st!=='build'&&st!=='wave')return;const 
   sel=null;ui()});
 function place(k,c,r){const T=TW[k];if(c<0||c>=COLS||r<0||r>=ROWS-1||towers.some(t=>t.c===c&&t.r===r)||money<T.c)return false;
   if(T.path?!pathSet.has(c+','+r):blocked.has(c+','+r))return false;
-  money-=T.c;towers.push({k,c,r,x:c*C+C/2,y:r*C+C/2,lv:1,cd:0,inv:T.c,ang:0,swing:0,kills:0,aim:k==='sprett'?'sterkest':'først',ch:T.ch?T.ch[0]:0});sBuild();return true}
+  money-=T.c;towers.push({k,c,r,x:c*C+C/2,y:r*C+C/2,lv:1,cd:0,inv:T.c,ang:0,swing:0,kills:0,aim:k==='sprett'||k==='lupe'?'sterkest':'først',ch:T.ch?T.ch[0]:0});sBuild();return true}
 cv.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||!buildT){hov=null;return}const r=cv.getBoundingClientRect();hov={c:Math.floor((e.clientX-r.left)/sc/C),r:Math.floor((e.clientY-r.top)/sc/C)}});
 cv.addEventListener('pointerleave',()=>hov=null);
 // spill-løkka
@@ -241,7 +244,7 @@ function step(dt){clock+=dt;bellCd=Math.max(0,bellCd-dt);
     if(!spawnQ.length&&!ens.length){st='build';const bonus=20+wave*5;money+=bonus;store.set('vepsene:totalt',life);if(endless&&wave>=30)award('evig');if(wave>=WAVES()){finish(true);return}say('Bølge '+wave+' klar! +'+bonus+' kr');autoT=1.5;ui()}}
   if(st==='build'&&auto&&wave>0){autoT-=dt;if(autoT<=0)sendWave()}
   for(const e of ens){const E=EN[e.k];e.slow=Math.max(0,e.slow-dt*2);if(e.psnT>0){e.psnT-=dt;e.hp-=e.psn*dt;if(e.psrc)e.last=e.psrc}
-    if(e.stun>0)e.stun-=dt;else e.d+=E.sp*(map.spd||1)*(1-Math.min(.75,e.slow))*dt;e.wob+=dt*14;
+    if(e.pimm>0)e.pimm-=dt;if(e.stun>0)e.stun-=dt;else e.d+=E.sp*(map.spd||1)*(1-Math.min(.75,e.slow))*dt;e.wob+=dt*14;
     if(E.brood&&e.stun<=0){e.bt-=dt;if(e.bt<=0){e.bt=E.brood;spawn('veps',e.p,Math.max(0,e.d-14))}}
     if(e.d>=LEN[e.p]){e.dead=1;e.leak=1;lost+=E.dmg;kaker=Math.max(0,kaker-E.dmg);sCake();say(E.boss?E.n+' tok '+E.dmg+' kaker!':E.n+' tok '+(E.dmg>1?E.dmg+' kaker!':'en kake!'));ui();if(kaker<=0){finish(false);return}}}
   // hornmusikken
@@ -254,12 +257,19 @@ function step(dt){clock+=dt;bellCd=Math.max(0,bellCd-dt);
     if(t.k==='korps'||t.k==='lodd'){t.swing=Math.max(0,t.swing-dt*2);if(t.k==='korps'&&ens.length&&Math.random()<dt*1.2)t.swing=1;continue}
     const S=stat(t,t.buff);t.cd-=dt;t.swing=Math.max(0,t.swing-dt*4);
     if(t.k==='saft'){for(const e of ens){const[x,y]=posAt(e.d,e.p);if(Math.hypot(x-t.x,y-t.y)<S.r){e.slow=Math.max(e.slow,S.slow);e.hp-=S.d*dt;e.last=t}}continue}
+    if(t.k==='lupe'){let tg=t.tgt&&!t.tgt.dead&&ens.includes(t.tgt)?t.tgt:null;if(tg){const[x,y]=posAt(tg.d,tg.p);if(Math.hypot(x-t.x,y-t.y)>=S.r)tg=null}
+      if(!tg){const c=[];for(const e of ens){if(e.dead)continue;const[x,y]=posAt(e.d,e.p);if(Math.hypot(x-t.x,y-t.y)<S.r)c.push(e)}const aim=t.aim||'sterkest',rem=e=>LEN[e.p]-e.d;
+        if(aim==='sterkest')c.sort((a,b)=>b.hp-a.hp);else if(aim==='sist')c.sort((a,b)=>rem(b)-rem(a));else if(aim==='nærmest'){const dd=e=>{const[x,y]=posAt(e.d,e.p);return Math.hypot(x-t.x,y-t.y)};c.sort((a,b)=>dd(a)-dd(b))}else c.sort((a,b)=>rem(a)-rem(b));tg=c[0]||null;t.heat=0}
+      t.tgt=tg;if(tg){const mx=t.lv>=4?5:3;t.heat=Math.min(mx,(t.heat||0)+dt*(t.lv>=4?1.6:.8));tg.hp-=S.d*(1+t.heat)*dt;tg.last=t;const[x,y]=posAt(tg.d,tg.p);t.ang=Math.atan2(y-t.y,x-t.x)}continue}
     if(t.cd>0)continue;const inR=[];for(const e of ens){if(e.dead)continue;const[x,y]=posAt(e.d,e.p);if(Math.hypot(x-t.x,y-t.y)<S.r)inR.push(e)}
     if(!inR.length)continue;
     const aim=t.aim||'først',rem=e=>LEN[e.p]-e.d;if(aim==='sterkest')inR.sort((a,b)=>b.hp-a.hp);else if(aim==='sist')inR.sort((a,b)=>rem(b)-rem(a));else if(aim==='nærmest'){const dd=e=>{const[x,y]=posAt(e.d,e.p);return Math.hypot(x-t.x,y-t.y)};inR.sort((a,b)=>dd(a)-dd(b))}else inR.sort((a,b)=>rem(a)-rem(b));
     const tgt=inR[0];t.cd=S.cd;const[tx,ty]=posAt(tgt.d,tgt.p);t.ang=Math.atan2(ty-t.y,tx-t.x);t.swing=1;
     if(t.k==='grill'){fx.push({k:'smoke',x:tx,y:ty,t:0,r:S.splash});for(const e of ens){const[x,y]=posAt(e.d,e.p);if(Math.hypot(x-tx,y-ty)<S.splash){hit(e,S.d,t);if(t.lv>=4)poison(e,2.5*(1+t.buff),2,t)}}}
     else if(t.k==='spray'){poison(tgt,S.psn,3,t);fx.push({k:'spray',x:tx,y:ty,fx:t.x,fy:t.y,t:0});if(t.lv>=4)for(const e of ens){if(e===tgt)continue;const[x,y]=posAt(e.d,e.p);if(Math.hypot(x-tx,y-ty)<36)poison(e,S.psn*.7,3,t)}}
+    else if(t.k==='preken'){const st=.75+.15*(t.lv-1);fx.push({k:'ring',x:t.x,y:t.y,t:0,r:S.r});for(const e of inR){if((e.pimm||0)>0)continue;e.stun=Math.max(e.stun,EN[e.k].boss?st*.35:st);e.pimm=st+1.4;hit(e,S.d*(t.lv>=4?3:1),t)}t.cd=S.cd*(t.lv>=4?.75:1);tone(196,.3,'triangle',.03)}
+    else if(t.k==='fugl'){let cur=tgt,hops=t.lv>=4?5:3,px=t.x,py=t.y;const done=new Set();while(cur&&hops-->0){done.add(cur);hit(cur,S.d,t);const[x,y]=posAt(cur.d,cur.p);fx.push({k:'bird',x,y,fx:px,fy:py,t:0});px=x;py=y;
+        let nx=null,nd=58;for(const e of ens){if(e.dead||done.has(e))continue;const[ex,ey]=posAt(e.d,e.p);const dd=Math.hypot(ex-x,ey-y);if(dd<nd){nd=dd;nx=e}}cur=nx}}
     else if(t.k==='sprett'){let d=S.d,crit=t.lv>=4&&Math.random()<.25;if(crit)d*=3;hit(tgt,d,t);fx.push({k:'shot',x:tx,y:ty,fx:t.x,fy:t.y,t:0,crit})}
     else{const n=t.k==='tante'&&t.lv>=4?2:1;for(const e of inR.slice(0,n)){hit(e,S.d,t);const[x,y]=posAt(e.d,e.p);fx.push({k:t.k==='tante'?'swat':'gust',x,y,fx:t.x,fy:t.y,t:0});if(t.k==='vifte'&&t.lv>=4&&!EN[e.k].boss)e.d=Math.max(0,e.d-5)}if(t.k==='tante')sSwat()}}
   for(const e of ens)if(!e.dead&&e.hp<=0){e.dead=1;const E=EN[e.k];money+=E.rw;if(e.last)e.last.kills=(e.last.kills||0)+1;life.kills++;if(life.kills>=1000)award('tusen');if(life.kills>=10000)award('titusen');if(e.k==='dronning')award('dronning');if(e.k==='kongen')award('kongen');const[x,y]=posAt(e.d,e.p);fx.push({k:'pop',x,y,t:0,txt:'+'+E.rw});sPop();
@@ -306,6 +316,7 @@ function draw(){cx.setTransform(dpr*sc,0,0,dpr*sc,0,0);const G=map.g||(map.id===
     if(t.k==='tante'&&t.swing){cx.save();cx.translate(t.x,t.y);cx.rotate(t.ang-1+t.swing*1.2);cx.fillStyle=t.lv>=4?'#d4a017':'#3a6fb8';cx.fillRect(10,-2,18,4);cx.fillRect(26,-6,8,12);cx.restore()}
     if(t.k==='korps'&&t.swing){cx.font='11px serif';cx.fillText('♪',t.x+14,t.y-14-t.swing*4)}
     for(let i=0;i<t.lv;i++){cx.fillStyle=t.lv>=4?'#c8423a':'#f2b632';cx.beginPath();cx.arc(t.x-(t.lv-1)*4+i*8,t.y+17,2.8,0,7);cx.fill()}}
+  for(const t of towers)if(t.k==='lupe'&&t.tgt&&!t.tgt.dead){const[x,y]=posAt(t.tgt.d,t.tgt.p),h=Math.min(1,(t.heat||0)/3);cx.strokeStyle='rgba(255,'+Math.round(220-h*150)+',60,'+(.45+h*.4)+')';cx.lineWidth=2+h*3;cx.beginPath();cx.moveTo(t.x,t.y);cx.lineTo(x,y);cx.stroke();cx.fillStyle='rgba(255,200,80,.6)';cx.beginPath();cx.arc(x,y,3+h*4,0,7);cx.fill()}
   // veps
   for(const e of ens){const[x,y]=posAt(e.d,e.p),E=EN[e.k],s=E.sz*1.35,yy=y+(e.stun>0?0:Math.sin(e.wob)*2);
     if(e.k==='bol'){cx.fillStyle='#b8ad97';cx.beginPath();cx.arc(x,yy,s,0,7);cx.fill();cx.strokeStyle='#8c826d';cx.lineWidth=1.5;for(let i=-1;i<=1;i++){cx.beginPath();cx.ellipse(x,yy+i*s*.45,s*.9*Math.sqrt(1-i*i*.2),s*.18,0,0,7);cx.stroke()}cx.fillStyle='#3d3528';cx.beginPath();cx.arc(x,yy+s*.55,s*.2,0,7);cx.fill()}
@@ -325,6 +336,8 @@ function draw(){cx.setTransform(dpr*sc,0,0,dpr*sc,0,0);const G=map.g||(map.id===
   for(const f of fx){const a=Math.max(0,1-f.t/.6);if(f.k==='smoke'){cx.fillStyle='rgba(120,120,120,'+(.45*a)+')';cx.beginPath();cx.arc(f.x,f.y,f.r*(.5+f.t),0,7);cx.fill()}
     else if(f.k==='gust'||f.k==='spray'){cx.strokeStyle=f.k==='spray'?'rgba(110,210,110,'+a+')':'rgba(255,255,255,'+a+')';cx.lineWidth=f.k==='spray'?4:2;cx.beginPath();cx.moveTo(f.fx+(f.x-f.fx)*f.t*1.6,f.fy+(f.y-f.fy)*f.t*1.6);cx.lineTo(f.fx+(f.x-f.fx)*Math.min(1,f.t*1.6+.3),f.fy+(f.y-f.fy)*Math.min(1,f.t*1.6+.3));cx.stroke()}
     else if(f.k==='shot'){const p=Math.min(1,f.t*5);cx.fillStyle=f.crit?'#e2552f':'#5b4636';cx.beginPath();cx.arc(f.fx+(f.x-f.fx)*p,f.fy+(f.y-f.fy)*p,f.crit?4:3,0,7);cx.fill();if(f.crit&&p>=1){cx.fillStyle='rgba(226,85,47,'+a+')';cx.font='600 12px Fredoka';cx.fillText('Pang!',f.x,f.y-12)}}
+    else if(f.k==='ring'){cx.strokeStyle='rgba(255,236,170,'+a+')';cx.lineWidth=3;cx.beginPath();cx.arc(f.x,f.y,f.r*Math.min(1,f.t*2.2),0,7);cx.stroke();if(f.t<.5){cx.font='12px serif';cx.fillText('💤',f.x+16,f.y-18-f.t*20)}}
+    else if(f.k==='bird'){const p=Math.min(1,f.t*4);cx.font='14px serif';cx.fillText('🐦',f.fx+(f.x-f.fx)*p,f.fy+(f.y-f.fy)*p-6*Math.sin(p*Math.PI))}
     else if(f.k==='swat'){cx.strokeStyle='rgba(255,255,255,'+a+')';cx.lineWidth=3;cx.beginPath();cx.arc(f.x,f.y,6+f.t*20,0,7);cx.stroke()}
     else if(f.k==='pop'){const big=f.txt.length>6,aa=Math.max(0,1-f.t/(big?1.4:.6));cx.fillStyle=big?'rgba(47,122,69,'+aa+')':'rgba(255,240,150,'+aa+')';cx.font='600 '+(big?18:12)+'px Fredoka';cx.fillText(f.txt,f.x,f.y-f.t*30)}}
 }
@@ -344,7 +357,7 @@ $('pz').onclick=()=>st==='pause'?resume():pause();$('pGo').onclick=resume;$('pRe
 $('eCont').onclick=()=>{if(st!=='end'||endless)return;endless=true;st='build';autoT=1.5;nextList=waveList(wave+1);$('end').hidden=true;ui();say('Bølgene fortsetter!')};
 $('spd').onclick=()=>{speed=speed%3+1;$('spd').textContent='×'+speed;$('spd').setAttribute('aria-pressed',speed>1)};
 addEventListener('keydown',e=>{if(e.code==='Escape'||e.code==='KeyP'){if(st==='pause')resume();else pause()}if(e.code==='Space'&&(st==='build'||st==='wave')){e.preventDefault();$('go').click()}if(e.code==='KeyB')$('bell').click();
-  const n=['Digit1','Digit2','Digit3','Digit4','Digit5','Digit6','Digit7','Digit8','Digit9'].indexOf(e.code);if(e.code==='KeyA'&&(st==='build'||st==='wave'))$('auto').click();if(n>=0&&(st==='build'||st==='wave')){const k=Object.keys(TW)[n];if(money>=TW[k].c){buildT=buildT===k?null:k;sel=null;ui()}}});
+  const n=['Digit1','Digit2','Digit3','Digit4','Digit5','Digit6','Digit7','Digit8','Digit9','Digit0','Minus','Equal'].indexOf(e.code);if(e.code==='KeyA'&&(st==='build'||st==='wave'))$('auto').click();if(n>=0&&(st==='build'||st==='wave')){const k=Object.keys(TW)[n];if(money>=TW[k].c){buildT=buildT===k?null:k;sel=null;ui()}}});
 addEventListener('blur',pause);
 map=MAPS[0];mapPx();towers=[];ens=[];fx=[];kaker=15;wave=0;resize();menu();
 }
