@@ -34,6 +34,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 #pad .g{display:flex;gap:10px}
 #pad button{pointer-events:auto;width:70px;height:70px;border-radius:50%;border:0;background:#fffdf6dd;font:600 26px Fredoka,sans-serif;color:var(--ink);box-shadow:0 4px 0 #0003;touch-action:none}
 #pad button.on{background:#f2b632;transform:translateY(2px)}
+#pad button{width:64px;height:64px}#pad button.hb{width:56px;height:56px;align-self:center;font-size:11px;line-height:1.1;background:#f6e2a8dd}
 #pad button.gas{background:#bfe5c4dd}#pad button.rev{background:#f2c9c4dd;font-size:15px}
 #msg{position:fixed;left:0;right:0;top:36%;text-align:center;font-size:32px;color:#fff;text-shadow:0 3px 0 #0007;pointer-events:none;opacity:0;transition:opacity .15s}
 #msg.on{opacity:1}
@@ -59,9 +60,9 @@ button.alt{background:#5d6b72;box-shadow:0 5px 0 #3a454b}
 <canvas id="c"></canvas>
 <div id="hud" hidden><div><small>Bil</small><b class="disp" id="hL">1</b></div><div><small>Tid</small><b class="disp" id="hT">0,0</b></div><div><small>Bulker</small><b class="disp" id="hD">0</b></div><button id="pz" aria-label="Pause">II</button></div>
 <div id="task" hidden></div>
-<div id="pad"><div class="g"><button data-k="left">◀</button><button data-k="right">▶</button></div><div class="g"><button class="rev" data-k="down">Revers</button><button class="gas" data-k="up">▲</button></div></div>
+<div id="pad"><div class="g"><button data-k="left">◀</button><button data-k="right">▶</button></div><div class="g"><button class="hb" data-k="hb">Hånd-<br>brekk</button><button class="rev" data-k="down">Revers</button><button class="gas" data-k="up">▲</button></div></div>
 <div id="msg" class="disp"></div>
-<div class="ov" id="menu"><div class="box"><h1 class="disp">Parkeringsvakten</h1><p>Først er det regionkonferanse i NLM Region Nord, så GF, så den store regionkonferansen i Region Sørvest, og til slutt sommerstevnet. Alle ber deg parkere bilen deres. Kjør inn på den gule plassen og stå stille, helst rett og midt i ruta. Ikke lag bulker!</p><div id="levels"></div><p class="hint">Piltaster eller WASD: kjør og styr. Pil ned eller S: brems og rygg. R: start bilen på nytt.</p><button class="go" id="play">Kjør</button></div></div>
+<div class="ov" id="menu"><div class="box"><h1 class="disp">Parkeringsvakten</h1><p>Først er det regionkonferanse i NLM Region Nord, så GF, så den store regionkonferansen i Region Sørvest, så sommerstevnet, og til slutt juletrefesten. Alle ber deg parkere bilen deres. Kjør inn på den gule plassen og stå stille, helst rett og midt i ruta. Ikke lag bulker!</p><div id="levels"></div><p class="hint">Piltaster eller WASD: kjør og styr. Pil ned eller S: brems og rygg. Mellomrom: håndbrekk, for å drifte. R: start bilen på nytt.</p><p class="hint" id="drRec"></p><button class="go" id="play">Kjør</button></div></div>
 <div class="ov" id="brief" hidden><div class="box"><h2 class="disp" id="bT"></h2><p id="bP"></p><button class="go" id="bGo">Få nøklene</button><button class="go alt" id="bMenu">Til hovedmenyen</button></div></div>
 <div class="ov" id="pause" hidden><div class="box"><h2 class="disp">Pause</h2><p id="pP"></p><button class="go" id="pGo">Fortsett</button><button class="go alt" id="pRe">Start bilen på nytt</button><button class="go alt" id="pMenu">Til hovedmenyen</button></div></div>
 <div class="ov" id="done" hidden><div class="box"><h2 class="disp" id="dT"></h2><div class="stars" id="dS"></div><div class="row"><div><small>Tid</small><b class="disp" id="dTi"></b></div><div><small>Presisjon</small><b class="disp" id="dP"></b></div><div><small>Bulker</small><b class="disp" id="dB"></b></div></div><p id="dTx"></p><button class="go" id="dNext">Neste bil</button><button class="go alt" id="dRetry">Prøv igjen</button><button class="go alt" id="dMenu">Til hovedmenyen</button></div></div>
@@ -80,7 +81,7 @@ const SG=i=>stars[LEVELS[i].id]||0;
 let ac,eng,engG;function A(){if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==='suspended')ac.resume();return ac}
 function tone(f,d,type,v,delay){const a=A();if(!a)return;const t=a.currentTime+(delay||0),o=a.createOscillator(),g=a.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(v||.06,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.02)}
 function engineOn(){const a=A();if(!a||eng)return;eng=a.createOscillator();engG=a.createGain();const f=a.createBiquadFilter();f.type='lowpass';f.frequency.value=400;eng.type='sawtooth';eng.frequency.value=40;engG.gain.value=0;eng.connect(f);f.connect(engG);engG.connect(a.destination);eng.start()}
-function engineSet(sp,on){if(!eng)return;eng.frequency.setTargetAtTime(38+Math.abs(sp)*.9,ac.currentTime,.05);engG.gain.setTargetAtTime(on?.035+Math.min(.03,Math.abs(sp)*.0004):0,ac.currentTime,.1)}
+function engineSet(sp,on){if(!on&&typeof squeal==='function')squeal(0);if(!eng)return;eng.frequency.setTargetAtTime(38+Math.abs(sp)*.9,ac.currentTime,.05);engG.gain.setTargetAtTime(on?.035+Math.min(.03,Math.abs(sp)*.0004):0,ac.currentTime,.1)}
 const sBump=()=>{tone(90,.2,'square',.08);tone(60,.25,'sawtooth',.06)},sWin=()=>[523,659,784,1047].forEach((f,i)=>tone(f,.18,'triangle',.06,i*.08)),sBeep=()=>tone(1200,.06,'square',.03),sHonk=()=>{tone(392,.2,'square',.05);tone(330,.25,'square',.05,.22)};
 
 // plassen: rader med parkeringsruter. a = retning bilens nese skal peke (opp = -PI/2)
@@ -130,8 +131,18 @@ const LEVELS=[
  {id:'tobusser',who:'Vanlig bil',t:'To busser',p:'Både bussen fra Nord og bussen fra Sørvest står i kjøregangen. Finn veien mellom dem.',spot:'B8',fill:.85,st:1,obj:[{k:'buss',x:90,y:180,w:96,h:30},{k:'buss',x:270,y:363,w:96,h:30}]},
  {id:'misjonaer',who:'Misjonæren',t:'Tilbake til Etiopia',p:'Misjonæren skal rekke flyet tilbake til Etiopia. Rygg ut, pass på Gunvor og kom deg ut på veien.',exit:1,start:'C8',fill:1,seed:2,gunvor:1,st:1,goalTxt:'Til flyet →',doneTxt:'Misjonæren rakk flyet!'},
  {id:'nattmote',who:'Vanlig bil',t:'Nattmøte',p:'Nattmøtet varer til langt på natt. Det er bekmørkt, plassen er full, og bilen skal rygges inn.',spot:'D9',rev:1,fill:1,dark:1,st:1},
- {id:'stevneslutt',who:'Stevnesjefen',t:'Stevnet er slutt',p:'Stevnesjefen er sistemann ut. Det er mørkt og glatt, bokbordet står i veien, og Gunvor rydder kaffekopper.',exit:1,start:'B9',fill:1,dark:1,ice:1,gunvor:1,st:1,obj:[{k:'bokbord',x:150,y:363,w:56,h:20}],goalTxt:'Hjem →',doneTxt:'Stevnet er over for i år!'}];
-const GRP={0:'Regionkonferansen i Region Nord (lett)',8:'GF',19:'Regionkonferansen i Region Sørvest (størst)',26:'Sommerstevnet (vanskeligst)'};
+ {id:'stevneslutt',who:'Stevnesjefen',t:'Stevnet er slutt',p:'Stevnesjefen er sistemann ut. Det er mørkt og glatt, bokbordet står i veien, og Gunvor rydder kaffekopper.',exit:1,start:'B9',fill:1,dark:1,ice:1,gunvor:1,st:1,obj:[{k:'bokbord',x:150,y:363,w:56,h:20}],goalTxt:'Hjem →',doneTxt:'Stevnet er over for i år!'},
+ {id:'julestart',who:'Søndagsskolen',t:'Juletrefesten',p:'Det er juletrefest på bedehuset, og juletreet står midt i kjøregangen. Plassen er hvit og glatt.',spot:'C3',fill:.75,snow:1,ice:1,jul:1,obj:[{k:'juletre',x:180,y:180,w:30,h:30}]},
+ {id:'nissen',who:'Nissen',t:'Nissen kommer',p:'Nissen kommer med sekken full av godteposer. Han vil rygge inn, så han kommer fort ut til neste juletrefest.',spot:'B6',rev:1,fill:.85,snow:1,ice:1,jul:1},
+ {id:'pakker',who:'Pakkebilen',t:'Pakkebilen',p:'Bilen er full av julegaver til basaren. Ingen bulker, ellers blir det knust glass i pakkene.',spot:'D2',fill:.8,snow:1,fragile:1,jul:1},
+ {id:'kakefat',who:'Vanlig bil',t:'Sju slag',p:'Det er mørkt allerede klokka fire, og Gunvor bærer kakefat med sju slag over plassen.',spot:'A7',fill:.85,dark:1,gunvor:1,jul:1},
+ {id:'broyting',who:'Vanlig bil',t:'Brøytekanter',p:'Brøytebilen har vært her og lagt igjen snøhauger i kjøregangene. Kjør rundt dem.',spot:'D6',fill:.8,snow:1,ice:1,jul:1,obj:[{k:'snohaug',x:100,y:363,w:60,h:26},{k:'snohaug',x:262,y:180,w:60,h:26}]},
+ {id:'glattis',who:'Vanlig bil',t:'Glattisen',p:'Vaktmesteren har glemt å strø. Prøv håndbrekket, men stå stille i ruta til slutt.',spot:'A0',fill:.6,snow:1,ice:1,jul:1},
+ {id:'julebuss',who:'Vanlig bil',t:'Julebussen',p:'Bussen med koret fra nabobedehuset står i kjøregangen nederst. Den siste plassen er ved siden av.',spot:'C9',fill:.9,snow:1,jul:1,obj:[{k:'buss',x:180,y:363,w:96,h:30}]},
+ {id:'lysmesse',who:'Vanlig bil',t:'Lysmesse',p:'Alle lys er slukket under lysmessa, og plassen er full. Rygg inn på den siste plassen.',spot:'B9',rev:1,fill:.9,dark:1,jul:1},
+ {id:'julemiddag',who:'Familien',t:'Hjem til julemiddagen',p:'Ribba står i ovnen. Rygg ut, pass på Gunvor og kom deg ut på veien før det blir svidd.',exit:1,start:'D1',fill:.9,snow:1,ice:1,gunvor:1,jul:1,goalTxt:'Til ribba →',doneTxt:'Familien rakk julemiddagen!'},
+ {id:'julenatt',who:'Vaktmesteren',t:'Julenatt',p:'Vaktmesteren har slukket lysene i juletreet og er sistemann ut. Det er bekmørkt og glatt, og snøhaugen står i veien.',exit:1,start:'C0',fill:1,dark:1,snow:1,ice:1,gunvor:1,jul:1,obj:[{k:'juletre',x:180,y:180,w:30,h:30},{k:'snohaug',x:250,y:363,w:60,h:26}],goalTxt:'Hjem →',doneTxt:'God jul!'}];
+const GRP={0:'Regionkonferansen i Region Nord (lett)',8:'GF',19:'Regionkonferansen i Region Sørvest (størst)',26:'Sommerstevnet',36:'Juletrefesten (glatt og mørkt)'};
 // fast utfylling for hver bane, så alle får samme plass (og banen er sjekket at den går an)
 function mb(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function hashId(str){let h=2166136261;for(const ch of str)h=Math.imul(h^ch.charCodeAt(0),16777619);return h>>>0}
@@ -156,10 +167,10 @@ function load(i){lv=i;const L=LEVELS[i];parked=[];goal=null;gun=null;
   if(L.exit){car={x:startS.x,y:startS.y,a:startS.a,vx:0,vy:0,steer:0,col:'#6e8b3d'};goal={exit:1,x:300,y:ROAD.y+ROAD.h/2,w:110,h:ROAD.h-8}}
   else{car={x:316,y:ROAD.y+ROAD.h/2+12,a:Math.PI,vx:0,vy:0,steer:0,col:L.who==='Predikanten'?'#f4f4f4':L.who==='Tante Olga'?'#b46fa0':L.fragile?'#f6c6d0':'#3a6fb8'};goal=Object.assign({},keep,{w:SW-4,h:SD-4})}
   if(L.gunvor)gun={x:30,y:190,dir:1,sp:28,hit:0};
-  t=0;dents=0;hold=0;st='brief';$('bT').textContent=(L.gf?'GF · ':L.sv?'Region Sørvest · ':L.st?'Sommerstevnet · ':'Region Nord · ')+L.t;$('bP').textContent=L.p;$('brief').hidden=false;$('menu').hidden=true;$('done').hidden=true;
+  t=0;dents=0;hold=0;skid=[];dr=0;st='brief';$('bT').textContent=(L.gf?'GF · ':L.sv?'Region Sørvest · ':L.st?'Sommerstevnet · ':L.jul?'Juletrefesten · ':'Region Nord · ')+L.t;$('bP').textContent=L.p;$('brief').hidden=false;$('menu').hidden=true;$('done').hidden=true;
   $('task').textContent=L.exit?'Kjør ut på veien til høyre':'Parker på den gule plassen'+(L.rev?', med fronten ut':'');hud()}
 let taskT;function go(){A();engineOn();st='drive';$('brief').hidden=true;$('pause').hidden=true;$('hud').hidden=false;$('task').hidden=false;clearTimeout(taskT);taskT=setTimeout(()=>$('task').hidden=true,3500)}
-function pause(){if(st!=='drive')return;st='pause';keys={};engineSet(0,false);$('pP').textContent=(LEVELS[lv].gf?'GF':LEVELS[lv].sv?'Region Sørvest':LEVELS[lv].st?'Sommerstevnet':'Region Nord')+' · '+LEVELS[lv].t;$('pause').hidden=false}
+function pause(){if(st!=='drive')return;st='pause';keys={};engineSet(0,false);$('pP').textContent=(LEVELS[lv].gf?'GF':LEVELS[lv].sv?'Region Sørvest':LEVELS[lv].st?'Sommerstevnet':LEVELS[lv].jul?'Juletrefesten':'Region Nord')+' · '+LEVELS[lv].t;$('pause').hidden=false}
 function resume(){if(st!=='pause')return;$('pause').hidden=true;st='drive';last=performance.now()}
 function hud(){$('hL').textContent=(lv+1)+'/'+LEVELS.length;$('hT').textContent=t.toFixed(1).replace('.',',');$('hD').textContent=dents}
 function flash(s){const m=$('msg');m.textContent=s;m.classList.add('on');clearTimeout(msgT);msgT=setTimeout(()=>m.classList.remove('on'),900)}
@@ -178,13 +189,25 @@ function finish(){st='done';engineSet(0,false);const L=LEVELS[lv],r=evalPark();c
   $('dNext').textContent=lv<LEVELS.length-1?'Neste bil':'Til menyen';$('done').hidden=false;$('task').hidden=true;
   if(window.__nlm)window.__nlm('parkeringsvakten',LEVELS.reduce((a,_,i)=>a+SG(i),0))}
 function crash(){dents++;sBump();flash('Bulk!');flashT=.3;hud()}
+let skid=[],dr=0,drBest=store.get('parkeringsvakten:drift',0),sq,sqG;
+const f1=v=>v.toFixed(1).replace('.',',');
+function squeal(v){const a=ac;if(!a)return;if(!sq){sq=a.createOscillator();sqG=a.createGain();sq.type='triangle';sq.frequency.value=800;sqG.gain.value=0;sq.connect(sqG);sqG.connect(a.destination);sq.start()}
+  sq.frequency.setTargetAtTime(760+v*140,a.currentTime,.05);sqG.gain.setTargetAtTime(v*.014,a.currentTime,.05)}
+function drift(dt,lat,sl){const sp=Math.hypot(car.vx,car.vy),on=sl>.25&&Math.abs(lat)>8&&sp>18;
+  if(on){dr+=dt;const c=Math.cos(car.a),s=Math.sin(car.a);[[-14,-9],[-14,9]].forEach(([x,y],i)=>{const p={x:car.x+x*c-y*s,y:car.y+x*s+y*c},q=car['sk'+i];if(q)skid.push([q.x,q.y,p.x,p.y]);car['sk'+i]=p});
+    if(skid.length>700)skid.splice(0,skid.length-700);squeal(Math.min(1,Math.abs(lat)/40))}
+  else{car.sk0=car.sk1=null;squeal(0);if(dr>.7){const v=Math.round(dr*10)/10;if(v>drBest){drBest=v;store.set('parkeringsvakten:drift',v);flash('Ny driftrekord: '+f1(v)+' s!')}else flash('Drift! '+f1(v)+' s')}dr=0}}
 function step(dt){const L=LEVELS[lv];t+=dt;
   const up=keys.up,dn=keys.down,lf=keys.left,rt=keys.right;
   const target=(lf?-1:0)+(rt?1:0);car.steer+=(target*.62-car.steer)*Math.min(1,dt*(target?6:8));
   const fx=Math.cos(car.a),fy=Math.sin(car.a);let fv=car.vx*fx+car.vy*fy,lv2=-car.vx*fy+car.vy*fx;
-  const acc=L.ice?70:140;if(up)fv+=acc*dt;if(dn)fv-=(fv>5?260:acc*.8)*dt;if(!up&&!dn)fv*=Math.pow(L.ice?.85:.25,dt);
-  fv=Math.max(-55,Math.min(110,fv));lv2*=Math.pow(L.ice?.4:.0005,dt);
-  car.a+=fv/(CL*.85)*Math.tan(car.steer)*dt;const nfx=Math.cos(car.a),nfy=Math.sin(car.a);car.vx=nfx*fv-nfy*lv2;car.vy=nfy*fv+nfx*lv2;
+  // håndbrekk: bakhjulene låser seg, grepet slipper og bilen kan drifte
+  const hb=keys.hb;car.slip=(car.slip||0)+((hb?1:0)-(car.slip||0))*Math.min(1,dt*(hb?10:2.2));const sl=car.slip;
+  const acc=(L.ice?70:140)*(hb?.6:1);if(up)fv+=acc*dt;if(dn)fv-=(fv>5?260:acc*.8)*dt;if(!up&&!dn)fv*=Math.pow(L.ice?.85:.25,dt);if(hb)fv*=Math.pow(L.ice?.7:.4,dt);
+  fv=Math.max(-55,Math.min(110,fv));lv2*=Math.pow(L.ice?.4:.0005,dt*(1-.9*sl));
+  const wx=fx*fv-fy*lv2,wy=fy*fv+fx*lv2;
+  car.a+=fv/(CL*.85)*Math.tan(car.steer)*dt*(1+1.4*sl);const nfx=Math.cos(car.a),nfy=Math.sin(car.a),g=1-.85*sl;car.vx=(nfx*fv-nfy*lv2)*g+wx*(1-g);car.vy=(nfy*fv+nfx*lv2)*g+wy*(1-g);
+  drift(dt,lv2,sl);
   const ox0=car.x,oy0=car.y,oa=car.a;car.x+=car.vx*dt;car.y+=car.vy*dt;
   // kollisjon: skyv bilen ut av det den treffer, og la den gli langs kanten
   const OB=obstacles();let hit=null,imp=0;
@@ -213,11 +236,14 @@ function drawCar(o,col,isPlayer){cx.save();cx.translate(o.x,o.y);cx.rotate(o.a);
   cx.fillStyle='#bcd8ea';rr(L*.08,-Wd/2+3,L*.18,Wd-6,3);cx.fill();cx.fillStyle='#9fc0d6';rr(-L*.36,-Wd/2+3,L*.12,Wd-6,3);cx.fill();cx.fillStyle='#fff5';rr(-L*.2,-Wd/2+4,L*.26,Wd-8,3);cx.fill();
   cx.fillStyle='#ffe07a';cx.fillRect(L/2-3,-Wd/2+2,3,4);cx.fillRect(L/2-3,Wd/2-6,3,4);cx.fillStyle='#c8423a';cx.fillRect(-L/2,-Wd/2+2,2,4);cx.fillRect(-L/2,Wd/2-6,2,4);
   if(isPlayer){cx.fillStyle='#22303a';[[L*.3,-Wd/2-1],[L*.3,Wd/2-2],[-L*.3,-Wd/2-1],[-L*.3,Wd/2-2]].forEach(([x,y],i)=>{cx.save();cx.translate(x+3,y+1.5);if(i<2)cx.rotate(car.steer);cx.fillRect(-4,-1.5,8,3);cx.restore()});
-    if(keys.down&&Math.hypot(car.vx,car.vy)>1){cx.fillStyle='#ff4a3a';cx.fillRect(-L/2-2,-Wd/2+1,3,5);cx.fillRect(-L/2-2,Wd/2-6,3,5)}}
+    if((keys.down||keys.hb)&&Math.hypot(car.vx,car.vy)>1){cx.fillStyle='#ff4a3a';cx.fillRect(-L/2-2,-Wd/2+1,3,5);cx.fillRect(-L/2-2,Wd/2-6,3,5)}}
   cx.restore()}
 function drawObj(o){if(o.k==='buss'){drawCar(o,'#2f7a45');cx.save();cx.translate(o.x,o.y);cx.rotate(o.a);cx.fillStyle='#fff';cx.font='700 8px Nunito';cx.textAlign='center';cx.fillText('MISJONSBUSS',-6,3);cx.restore();return}
   cx.save();cx.translate(o.x,o.y);cx.rotate(o.a);
   if(o.k==='kjegle'){cx.fillStyle='#ff7a1a';cx.beginPath();cx.arc(0,0,o.w/2,0,7);cx.fill();cx.fillStyle='#fff';cx.beginPath();cx.arc(0,0,o.w/4,0,7);cx.fill()}
+  else if(o.k==='juletre'){cx.fillStyle='#0003';cx.beginPath();cx.arc(3,4,o.w/2,0,7);cx.fill();[[15,'#1f5e34'],[11,'#2a7a43'],[7,'#36924f']].forEach(([r,c])=>{cx.fillStyle=c;cx.beginPath();for(let i=0;i<16;i++){const rr2=i%2?r*.62:r,a=i*Math.PI/8;cx.lineTo(Math.cos(a)*rr2,Math.sin(a)*rr2)}cx.closePath();cx.fill()});
+    const B=['#c8423a','#f2b632','#3a6fb8','#fff'];for(let i=0;i<7;i++){const a=i*.9,r=4+i*1.4;cx.fillStyle=B[i%4];cx.beginPath();cx.arc(Math.cos(a)*r,Math.sin(a)*r,1.6,0,7);cx.fill()}cx.fillStyle='#ffd23a';cx.beginPath();for(let i=0;i<10;i++){const r=i%2?1.8:4.2,a=i*Math.PI/5-Math.PI/2;cx.lineTo(Math.cos(a)*r,Math.sin(a)*r)}cx.fill()}
+  else if(o.k==='snohaug'){cx.fillStyle='#0002';rr(-o.w/2+2,-o.h/2+3,o.w,o.h,o.h/2);cx.fill();cx.fillStyle='#f4f7fa';rr(-o.w/2,-o.h/2,o.w,o.h,o.h/2);cx.fill();cx.fillStyle='#dfe6ec';cx.beginPath();cx.ellipse(-o.w*.18,o.h*.12,o.w*.2,o.h*.22,0,0,7);cx.ellipse(o.w*.2,-o.h*.08,o.w*.16,o.h*.2,0,0,7);cx.fill()}
   else if(o.k==='bokbord'){cx.fillStyle='#0003';cx.fillRect(-o.w/2+2,-o.h/2+3,o.w,o.h);cx.fillStyle='#9a6a3a';cx.fillRect(-o.w/2,-o.h/2,o.w,o.h);const BC=['#c8423a','#3a6fb8','#f2b632','#2f7a45','#e9e4da'];for(let i=0;i<8;i++){cx.fillStyle=BC[i%5];cx.fillRect(-o.w/2+3+i*6.5,-o.h/2+3,5,7)}cx.fillStyle='#fff';cx.font='700 6px Nunito';cx.textAlign='center';cx.fillText('BØKER',0,o.h/2-2)}
   else if(o.k==='telt'){cx.fillStyle='#0003';cx.fillRect(-o.w/2+3,-o.h/2+4,o.w,o.h);for(let i=0;i<7;i++){cx.fillStyle=i%2?'#c8423a':'#fff';cx.fillRect(-o.w/2+i*o.w/7,-o.h/2,o.w/7+.5,o.h)}cx.strokeStyle='#0004';cx.lineWidth=1;cx.strokeRect(-o.w/2,-o.h/2,o.w,o.h);cx.fillStyle='#fffdf6';rr(-22,-8,44,16,5);cx.fill();cx.fillStyle='#22303a';cx.font='600 10px Fredoka';cx.textAlign='center';cx.fillText('KAFFE',0,4)}
   cx.restore()}
@@ -241,6 +267,7 @@ function draw(tm){cx.setTransform(dpr,0,0,dpr,0,0);cx.fillStyle='#7fae5a';cx.fil
   // oppmerking
   cx.strokeStyle=SN?'#c6ced566':'#ffffffcc';cx.lineWidth=2;SPOTS.forEach(s=>{const vert=Math.abs(Math.sin(s.a))>.5;cx.beginPath();if(vert){cx.moveTo(s.x-SW/2,s.y-SD/2);cx.lineTo(s.x-SW/2,s.y+SD/2);cx.moveTo(s.x+SW/2,s.y-SD/2);cx.lineTo(s.x+SW/2,s.y+SD/2)}cx.stroke()});
   cx.beginPath();cx.moveTo(20,214+SD);cx.lineTo(148,214+SD);cx.moveTo(212,214+SD);cx.lineTo(340,214+SD);cx.stroke();
+  if(skid.length){cx.strokeStyle=SN?'#7d868f99':'#15151a88';cx.lineWidth=2.6;cx.lineCap='round';cx.beginPath();skid.forEach(k=>{cx.moveTo(k[0],k[1]);cx.lineTo(k[2],k[3])});cx.stroke();cx.lineCap='butt'}
   // mål
   const L=LEVELS[lv];if(goal&&!goal.exit){const pulse=.5+.5*Math.sin(tm*5);cx.fillStyle='rgba(242,182,50,'+(.35+pulse*.25)+')';cx.fillRect(goal.x-SW/2+2,goal.y-SD/2+2,SW-4,SD-4);cx.strokeStyle='#f2b632';cx.lineWidth=3;cx.strokeRect(goal.x-SW/2+2,goal.y-SD/2+2,SW-4,SD-4);
     const nose=L.rev?goal.a+Math.PI:goal.a;cx.save();cx.translate(goal.x,goal.y);cx.rotate(nose);cx.fillStyle='#fff';cx.beginPath();cx.moveTo(14,0);cx.lineTo(2,-7);cx.lineTo(2,7);cx.fill();cx.restore()}
@@ -249,7 +276,7 @@ function draw(tm){cx.setTransform(dpr,0,0,dpr,0,0);cx.fillStyle='#7fae5a';cx.fil
   // bedehuset og gjerde
   cx.fillStyle='#f3ecdc';cx.fillRect(0,10,WW,70);cx.fillStyle='#b8322a';cx.beginPath();cx.moveTo(-6,14);cx.lineTo(WW/2,-12);cx.lineTo(WW+6,14);cx.closePath();cx.fill();
   for(let i=0;i<6;i++){const x=24+i*58;if(Math.abs(x+12-DOOR.x)<40)continue;cx.fillStyle='#bfe0f2';cx.fillRect(x,30,24,30);cx.strokeStyle='#fff';cx.lineWidth=2;cx.strokeRect(x,30,24,30)}
-  cx.fillStyle='#6b3a1e';cx.fillRect(DOOR.x-16,36,32,44);cx.fillStyle='#22303a';cx.font='600 12px Fredoka';cx.textAlign='center';const gf=LEVELS[lv]&&LEVELS[lv].gf;if(gf){cx.fillStyle='#fff';rr(WW/2-34,2,68,30,7);cx.fill();drawLogo(cx,WW/2-16,17,24,'#ff0b4c');cx.fillStyle='#22303a';cx.font='600 18px Fredoka';cx.textAlign='left';cx.fillText('GF',WW/2-2,24);cx.textAlign='center'}else{const t=LEVELS[lv]&&LEVELS[lv].st?'SOMMERSTEVNET':'REGIONKONFERANSEN · REGION '+(LEVELS[lv]&&LEVELS[lv].sv?'SØRVEST':'NORD');cx.font='600 11px Fredoka';const tw=cx.measureText(t).width,x0=WW/2-(tw+26)/2;cx.fillStyle='#fff';rr(x0-6,3,tw+38,28,6);cx.fill();drawOldLogo(cx,x0+9,17,24,'#8b0d22','#fff');cx.fillStyle='#22303a';cx.textAlign='left';cx.fillText(t,x0+24,21);cx.textAlign='center'}if(gf){const F=['#c8423a','#f2b632','#3a6fb8','#2f7a45'];for(let i=0;i<14;i++){cx.fillStyle=F[i%4];cx.beginPath();cx.moveTo(8+i*25,34);cx.lineTo(28+i*25,34);cx.lineTo(18+i*25,43);cx.fill()}}
+  cx.fillStyle='#6b3a1e';cx.fillRect(DOOR.x-16,36,32,44);cx.fillStyle='#22303a';cx.font='600 12px Fredoka';cx.textAlign='center';const gf=LEVELS[lv]&&LEVELS[lv].gf;if(gf){cx.fillStyle='#fff';rr(WW/2-34,2,68,30,7);cx.fill();drawLogo(cx,WW/2-16,17,24,'#ff0b4c');cx.fillStyle='#22303a';cx.font='600 18px Fredoka';cx.textAlign='left';cx.fillText('GF',WW/2-2,24);cx.textAlign='center'}else{const t=LEVELS[lv]&&LEVELS[lv].st?'SOMMERSTEVNET':LEVELS[lv]&&LEVELS[lv].jul?'JULETREFEST':'REGIONKONFERANSEN · REGION '+(LEVELS[lv]&&LEVELS[lv].sv?'SØRVEST':'NORD');cx.font='600 11px Fredoka';const tw=cx.measureText(t).width,x0=WW/2-(tw+26)/2;cx.fillStyle='#fff';rr(x0-6,3,tw+38,28,6);cx.fill();drawOldLogo(cx,x0+9,17,24,'#8b0d22','#fff');cx.fillStyle='#22303a';cx.textAlign='left';cx.fillText(t,x0+24,21);cx.textAlign='center'}if(gf){const F=['#c8423a','#f2b632','#3a6fb8','#2f7a45'];for(let i=0;i<14;i++){cx.fillStyle=F[i%4];cx.beginPath();cx.moveTo(8+i*25,34);cx.lineTo(28+i*25,34);cx.lineTo(18+i*25,43);cx.fill()}}
   cx.fillStyle='#e9dcc0';WALLS.filter(w=>w.k==='gjerde').forEach(w=>{cx.fillRect(w.x-w.w/2,w.y-w.h/2,w.w,w.h)});cx.fillStyle='#c9b996';WALLS.filter(w=>w.k==='gjerde').forEach(w=>{const v=w.h>w.w;for(let i=0;i<(v?w.h:w.w);i+=14)v?cx.fillRect(w.x-w.w/2,w.y-w.h/2+i,w.w,3):cx.fillRect(w.x-w.w/2+i,w.y-w.h/2,3,w.h)});
   // biler og ting
   objs().forEach(drawObj);parked.forEach(p=>drawCar(p,p.col));
@@ -261,7 +288,7 @@ let last=performance.now();
 function loop(now){const dt=Math.min(.033,(now-last)/1000);last=now;flashT=Math.max(0,flashT-dt);if(st==='drive')step(dt);draw(now/1000);requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
 // styring
-const KM={ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right'};
+const KM={Space:'hb',ShiftLeft:'hb',ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right'};
 addEventListener('keydown',e=>{if(KM[e.code]){keys[KM[e.code]]=true;e.preventDefault()}
   if(e.code==='KeyR'&&st==='drive'){load(lv);go()}
   if(e.code==='Escape'||e.code==='KeyP'){e.preventDefault();if(st==='drive')pause();else if(st==='pause')resume();else if(st==='brief'||st==='done')menu()}
@@ -271,7 +298,7 @@ document.querySelectorAll('#pad button').forEach(b=>{const k=b.dataset.k;const o
   b.addEventListener('pointerdown',on);['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,off))});
 function menu(){st='menu';engineSet(0,false);$('menu').hidden=false;$('done').hidden=true;$('pause').hidden=true;$('brief').hidden=true;$('hud').hidden=true;$('task').hidden=true;car=null;
   $('levels').innerHTML=LEVELS.map((L,i)=>{const open=i===0||SG(i-1)||SG(i);return(GRP[i]?'<div class="grp">'+GRP[i]+'</div>':'')+'<button data-i="'+i+'"'+(open?'':' disabled')+'>'+(i+1)+'<small>'+'★'.repeat(SG(i))+'☆'.repeat(3-SG(i))+'</small></button>'}).join('');
-  $('levels').querySelectorAll('button').forEach(b=>b.onclick=()=>load(+b.dataset.i))}
+  $('drRec').textContent=drBest?'Lengste drift: '+f1(drBest)+' s':'';$('levels').querySelectorAll('button').forEach(b=>b.onclick=()=>load(+b.dataset.i))}
 $('play').onclick=()=>{let i=0;while(i<LEVELS.length-1&&SG(i))i++;load(i)};
 $('bGo').onclick=go;$('pz').onclick=()=>st==='pause'?resume():pause();$('pGo').onclick=resume;$('pRe').onclick=()=>{load(lv);go()};$('pMenu').onclick=menu;$('bMenu').onclick=menu;$('dMenu').onclick=menu;addEventListener('blur',pause);$('dRetry').onclick=()=>{load(lv);go()};$('dNext').onclick=()=>{if(lv<LEVELS.length-1)load(lv+1);else menu()};
 menu();
